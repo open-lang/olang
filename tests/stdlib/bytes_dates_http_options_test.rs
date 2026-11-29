@@ -434,6 +434,137 @@ fn http_client_failures_say_their_cause() {
     assert!(bad.contains("builder error: "), "{bad}");
 }
 
+/// A self-signed certificate for `pin.test` (P-256, valid to 2126) and
+/// its key, for a TLS server no system trusts.
+const PINNED_CERTIFICATE: &str = "-----BEGIN CERTIFICATE-----
+MIIBXTCCAQKgAwIBAgIUQVmOQjKDwYp5gPU2bV0uAJ1LD6gwCgYIKoZIzj0EAwIw
+EzERMA8GA1UEAwwIcGluLnRlc3QwIBcNMjYxMTI5MDUwNDU4WhgPMjEyNjExMDUw
+NTA0NThaMBMxETAPBgNVBAMMCHBpbi50ZXN0MFkwEwYHKoZIzj0CAQYIKoZIzj0D
+AQcDQgAEEHw6r0BiZwyldGc0DE3H+IpxGrQwgUQUQt+ZzHbEOMjGVCqNgIofnrFA
+A+0v2aPVoF8StaTwU1VYVhKu21K1a6MyMDAwHQYDVR0OBBYEFBBVM5WDmpCi3/NO
+zhlQufngsUOgMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDSQAwRgIhAM5T
+PectfvGD2S0JE8cLDe527EjaPBtxTUk0FlNdyx/lAiEAkpfEGvicn4zmKRB0hMFu
+oAegmyvA+x77cB9CTX4ZmNg=
+-----END CERTIFICATE-----
+";
+const PINNED_KEY: &str = "-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgcXaaoiCLD4FSM9bk
+682WJ9O8RRYs9XdW+aSd20YR1TqhRANCAAQQfDqvQGJnDKV0ZzQMTcf4inEatDCB
+RBRC35nMdsQ4yMZUKo2Aih+esUAD7S/Zo9WgXxK1pPBTVVhWEq7bUrVr
+-----END PRIVATE KEY-----
+";
+/// The SHA-256 of that certificate's SubjectPublicKeyInfo:
+/// `openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | shasum -a 256`.
+const PINNED_KEY_SHA256: &str = "b51903cc516f5241b2e69eeb880296ca10f9b8036f861be3c5d0faf5372ba24c";
+
+/// A TLS server on 127.0.0.1 with that certificate, answering every
+/// request `200 pinned`. Its port.
+fn pinned_server() -> u16 {
+    use rustls::pki_types::pem::PemObject;
+    use rustls::pki_types::{CertificateDer, PrivateKeyDer};
+    use std::io::{Read, Write};
+    let certificate = CertificateDer::from_pem_slice(PINNED_CERTIFICATE.as_bytes()).unwrap();
+    let key = PrivateKeyDer::from_pem_slice(PINNED_KEY.as_bytes()).unwrap();
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let config = std::sync::Arc::new(
+        rustls::ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(vec![certificate], key)
+            .unwrap(),
+    );
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let config = config.clone();
+            std::thread::spawn(move || {
+                let connection = rustls::ServerConnection::new(config).unwrap();
+                let mut tls = rustls::StreamOwned::new(connection, stream);
+                let mut request = [0u8; 4096];
+                // the handshake runs in the first read; a refused one ends here
+                if tls.read(&mut request).is_err() {
+                    return;
+                }
+                let _ = tls.write_all(
+                    b"HTTP/1.1 200 OK\r\nContent-Length: 6\r\nConnection: close\r\n\r\npinned",
+                );
+                tls.conn.send_close_notify();
+                let _ = tls.flush();
+            });
+        }
+    });
+    port
+}
+
+#[test]
+fn a_pinned_key_is_all_the_trust_a_request_needs() {
+    let port = pinned_server();
+    let get = |options: &str| {
+        run(&format!(
+            "match http.get(\"https://127.0.0.1:{port}/\", {options}) {{ Ok(r) => r.body, Err(e) => \"Err: \" + e }}"
+        ))
+        .unwrap()
+    };
+    assert_eq!(
+        get(&format!("#{{ \"pin_sha256\": \"{PINNED_KEY_SHA256}\" }}")),
+        "pinned"
+    );
+    let other = "00".repeat(32);
+    assert_eq!(
+        get(&format!(
+            "#{{ \"pin_sha256\": [\"{other}\", \"{}\"] }}",
+            PINNED_KEY_SHA256.to_uppercase()
+        )),
+        "pinned"
+    );
+    let wrong = get(&format!("#{{ \"pin_sha256\": \"{other}\" }}"));
+    assert!(
+        wrong.starts_with("Err: ")
+            && wrong.contains("did not match pin_sha256")
+            && wrong.contains(PINNED_KEY_SHA256),
+        "{wrong}"
+    );
+    // without a pin, a certificate no system trusts is refused as before
+    let unpinned = get("#{}");
+    assert!(unpinned.starts_with("Err: "), "{unpinned}");
+    let e = err("http.get(\"https://127.0.0.1:1/\", #{ \"pin_sha256\": \"abc\" })");
+    assert!(e.contains("64 hex digits"), "{e}");
+}
+
+#[test]
+fn a_servers_key_can_be_learned_before_it_is_pinned() {
+    let port = pinned_server();
+    assert_eq!(
+        run(&format!("unwrap(http.server_key_sha256(\"https://127.0.0.1:{port}/\", #{{ \"timeout_ms\": 5000 }}))")).unwrap(),
+        PINNED_KEY_SHA256
+    );
+    // a closed port, and a server that does not speak TLS, are Errs
+    assert_eq!(
+        run("show(is_err(http.server_key_sha256(\"https://127.0.0.1:1/\")))").unwrap(),
+        "true"
+    );
+    let plain = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let plain_port = plain.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        use std::io::Write;
+        for mut stream in plain.incoming().flatten() {
+            let _ = stream.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n");
+        }
+    });
+    let answer = run(&format!(
+        "show(http.server_key_sha256(\"https://127.0.0.1:{plain_port}/\"))"
+    ))
+    .unwrap();
+    assert!(
+        answer.starts_with("Err(\"http.server_key_sha256: TLS handshake"),
+        "{answer}"
+    );
+    let e = err("http.server_key_sha256(\"https://127.0.0.1:1/\", #{ \"bearer\": \"x\" })");
+    assert!(e.contains("unknown option"), "{e}");
+}
+
 #[test]
 fn bytes_to_and_from_hex() {
     assert_eq!(

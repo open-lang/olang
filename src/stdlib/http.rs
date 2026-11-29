@@ -78,6 +78,12 @@ pub fn create_http_module() -> Value {
         create_builtin_function("response_with_headers", 3),
     );
 
+    // The server's key, learned before it is pinned (`pin_sha256`).
+    module.insert(
+        "server_key_sha256".to_string(),
+        create_builtin_function("server_key_sha256", 1),
+    );
+
     // Utility functions
     module.insert(
         "parse_url".to_string(),
@@ -137,6 +143,7 @@ pub fn call_http_function(
         "notify_all" => http_notify_all(args),
         "held" => http_held(args),
         "response_with_headers" => http_response_with_headers(args),
+        "server_key_sha256" => pinned::server_key_sha256(args),
         "parse_url" => parse_url(args),
         "encode_query" => encode_query(args),
         "decode_query" => decode_query(args),
@@ -158,6 +165,10 @@ pub(crate) struct RequestOpts {
     /// The response body as `Bytes` rather than text (an image, an
     /// archive: text decoding would replace what is not UTF-8).
     pub(crate) bytes: bool,
+    /// SHA-256 hashes of the server keys to accept (`pin_sha256`): with
+    /// any, the connection is accepted only when the leaf certificate's
+    /// SubjectPublicKeyInfo hashes to one of them (see [`pinned`]).
+    pub(crate) pin_sha256: Vec<[u8; pinned::PIN_LENGTH]>,
 }
 
 pub(crate) fn parse_opts(
@@ -253,9 +264,21 @@ pub(crate) fn parse_opts(
                     .into());
                 }
             },
+            "pin_sha256" => {
+                let pins: Vec<&Value> = match value {
+                    Value::List(pins) => pins.iter().collect(),
+                    single => vec![single],
+                };
+                if pins.is_empty() {
+                    return Err(format!("{fname}: \"pin_sha256\" is an empty list").into());
+                }
+                for pin in pins {
+                    opts.pin_sha256.push(pinned::parse_pin(fname, pin)?);
+                }
+            }
             other => {
                 return Err(format!(
-                    "{fname}: unknown option \"{other}\" — the options are \"headers\", \"timeout_ms\", \"bearer\", \"basic\", and \"bytes\""
+                    "{fname}: unknown option \"{other}\" — the options are \"headers\", \"timeout_ms\", \"bearer\", \"basic\", \"bytes\", and \"pin_sha256\""
                 )
                 .into());
             }
@@ -304,10 +327,15 @@ fn perform(
 ) -> Result<Value, Box<dyn std::error::Error>> {
     // 30 s unless told: the blocking client's default, which the async
     // one does not have (a request with no `timeout_ms` would wait forever).
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_millis(
-            opts.timeout_ms.unwrap_or(30_000),
-        ))
+    let mut client_builder = reqwest::Client::builder().timeout(std::time::Duration::from_millis(
+        opts.timeout_ms.unwrap_or(30_000),
+    ));
+    let pin_check =
+        (!opts.pin_sha256.is_empty()).then(|| pinned::PinCheck::new(opts.pin_sha256.clone()));
+    if let Some(pin_check) = &pin_check {
+        client_builder = client_builder.tls_backend_preconfigured(pin_check.client_config());
+    }
+    let client = client_builder
         .build()
         .map_err(|e| format!("{method}: could not build HTTP client: {e}"))?;
 
@@ -356,10 +384,16 @@ fn perform(
             None => return stopped(),
             Some(Ok(response)) => response,
             Some(Err(e)) => {
-                return Ok(Value::Err(Box::new(Value::String(Arc::new(client_error(
-                    &format!("{upper} request failed"),
-                    &e,
-                ))))));
+                // A key that matched no pin says so in its own words
+                // (rustls would show the error's debug form).
+                let refused = pin_check.as_ref().and_then(|check| check.refused_key());
+                let message = match refused {
+                    Some(seen) => format!(
+                        "{upper} request failed: the server's key did not match pin_sha256 (its SHA-256 is {seen})"
+                    ),
+                    None => client_error(&format!("{upper} request failed"), &e),
+                };
+                return Ok(Value::Err(Box::new(Value::String(Arc::new(message)))));
             }
         };
         let status = response.status().as_u16() as i64;
@@ -421,6 +455,279 @@ fn perform(
             )))))),
         }
     })
+}
+
+/// `pin_sha256`: a TLS connection accepted by its server's key alone.
+///
+/// The verifier accepts the server when the SHA-256 of its leaf
+/// certificate's SubjectPublicKeyInfo (the DER of the key and its
+/// algorithm, what `openssl x509 -pubkey | openssl pkey -pubin -outform
+/// der | shasum -a 256` hashes) is one of the pins, whatever signed the
+/// certificate and whatever name it carries: a self-signed server, or
+/// one reached by its IP address. The handshake's signature is still
+/// checked against that key, so a server that only copied the
+/// certificate cannot complete it.
+mod pinned {
+    use crate::ast::Value;
+    use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
+    use rustls::crypto::CryptoProvider;
+    use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
+    use rustls::{CertificateError, DigitallySignedStruct, SignatureScheme};
+    use sha2::{Digest, Sha256};
+    use std::sync::Arc;
+
+    /// A SHA-256 hash, in bytes.
+    pub(super) const PIN_LENGTH: usize = 32;
+
+    /// A pin as given: 64 hex digits, colons between pairs allowed (as
+    /// `openssl` prints a fingerprint).
+    pub(super) fn parse_pin(
+        fname: &str,
+        value: &Value,
+    ) -> Result<[u8; PIN_LENGTH], Box<dyn std::error::Error>> {
+        let shape = || {
+            format!(
+                "{fname}: \"pin_sha256\" is the SHA-256 of the server's public key as 64 hex digits (or a list of them), got {value}"
+            )
+        };
+        let Value::String(text) = value else {
+            return Err(shape().into());
+        };
+        let digits: String = text.chars().filter(|c| *c != ':').collect();
+        let mut pin = [0u8; PIN_LENGTH];
+        hex::decode_to_slice(digits.trim(), &mut pin).map_err(|_| shape())?;
+        Ok(pin)
+    }
+
+    /// The verifier of one pinned request, kept so its failure can say
+    /// which key the server had.
+    pub(super) struct PinCheck {
+        verifier: Arc<PinnedKeyVerifier>,
+    }
+
+    impl PinCheck {
+        pub(super) fn new(pins: Vec<[u8; PIN_LENGTH]>) -> PinCheck {
+            PinCheck {
+                verifier: Arc::new(PinnedKeyVerifier::new(Some(pins))),
+            }
+        }
+
+        pub(super) fn client_config(&self) -> rustls::ClientConfig {
+            config_with(self.verifier.clone())
+        }
+
+        /// The hex of the key the server presented, when it matched no pin.
+        pub(super) fn refused_key(&self) -> Option<String> {
+            let seen = (*self.verifier.seen.lock().unwrap_or_else(|e| e.into_inner()))?;
+            let pins = self.verifier.pins.as_ref()?;
+            (!pins.contains(&seen)).then(|| hex::encode(seen))
+        }
+    }
+
+    fn config_with(verifier: Arc<PinnedKeyVerifier>) -> rustls::ClientConfig {
+        rustls::ClientConfig::builder_with_provider(verifier.provider.clone())
+            .with_safe_default_protocol_versions()
+            .expect("the default provider supports the default protocol versions")
+            .dangerous()
+            .with_custom_certificate_verifier(verifier)
+            .with_no_client_auth()
+    }
+
+    /// Accepts a server whose key hashes to one of `pins`, or, with no
+    /// pins (`http.server_key_sha256`), any key; either way it keeps the
+    /// hash it saw.
+    #[derive(Debug)]
+    struct PinnedKeyVerifier {
+        pins: Option<Vec<[u8; PIN_LENGTH]>>,
+        seen: std::sync::Mutex<Option<[u8; PIN_LENGTH]>>,
+        provider: Arc<CryptoProvider>,
+    }
+
+    impl PinnedKeyVerifier {
+        fn new(pins: Option<Vec<[u8; PIN_LENGTH]>>) -> PinnedKeyVerifier {
+            PinnedKeyVerifier {
+                pins,
+                seen: std::sync::Mutex::new(None),
+                provider: Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
+            }
+        }
+    }
+
+    /// How long `http.server_key_sha256` may take unless told.
+    const KEY_FETCH_TIMEOUT_MS: u64 = 10_000;
+    /// The port an `https://` URL that names none is served on.
+    const HTTPS_PORT: u16 = 443;
+
+    /// `http.server_key_sha256(url[, #{ "timeout_ms": Int }])`: complete a
+    /// TLS handshake with the URL's host and port, trusting neither its
+    /// chain nor its name, and answer the SHA-256 (lowercase hex) of the
+    /// leaf certificate's SubjectPublicKeyInfo, what `pin_sha256` compares.
+    /// No HTTP request is sent. The answer is what the server presented,
+    /// not a proof of who it is: a program authenticates it some other
+    /// way before it pins it.
+    pub(super) fn server_key_sha256(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
+        let function = "http.server_key_sha256";
+        if args.is_empty() || args.len() > 2 {
+            return Err(format!(
+                "{function} expects a URL and an optional options map, got {} arguments",
+                args.len()
+            )
+            .into());
+        }
+        let Value::String(url) = &args[0] else {
+            return Err(format!(
+                "{function}: the URL must be a String, got {}",
+                args[0].type_name()
+            )
+            .into());
+        };
+        let mut timeout_ms = KEY_FETCH_TIMEOUT_MS;
+        if let Some(options) = args.get(1).filter(|o| !matches!(o, Value::Unit)) {
+            let options = options.as_options();
+            let Value::Map(entries) = options.as_ref() else {
+                return Err(format!(
+                    "{function}: options must be a map (#{{ \"timeout_ms\": 5000 }}), got {}",
+                    options.type_name()
+                )
+                .into());
+            };
+            for (key, value) in entries.iter() {
+                match (key.as_str(), value) {
+                    ("timeout_ms", Value::Integer(ms)) if *ms > 0 => timeout_ms = *ms as u64,
+                    ("timeout_ms", other) => {
+                        return Err(format!(
+                            "{function}: \"timeout_ms\" must be a positive integer, got {other}"
+                        )
+                        .into());
+                    }
+                    (other, _) => {
+                        return Err(format!(
+                            "{function}: unknown option \"{other}\" (it takes \"timeout_ms\")"
+                        )
+                        .into());
+                    }
+                }
+            }
+        }
+        let failed = |message: String| {
+            Ok(Value::Err(Box::new(Value::String(Arc::new(format!(
+                "{function}: {message}"
+            ))))))
+        };
+        let parsed = match url::Url::parse(url) {
+            Ok(parsed) => parsed,
+            Err(e) => return failed(format!("{url:?} is not a URL: {e}")),
+        };
+        let Some(host) = parsed.host_str() else {
+            return failed(format!("{url:?} names no host"));
+        };
+        let host = host
+            .trim_start_matches('[')
+            .trim_end_matches(']')
+            .to_string();
+        let port = parsed.port().unwrap_or(HTTPS_PORT);
+        let server_name = match ServerName::try_from(host.clone()) {
+            Ok(name) => name,
+            Err(e) => return failed(format!("{host:?} is not a host name: {e}")),
+        };
+        let timeout = std::time::Duration::from_millis(timeout_ms);
+        match handshake(&host, port, server_name, timeout) {
+            Ok(seen) => Ok(Value::Ok(Box::new(Value::String(Arc::new(hex::encode(
+                seen,
+            )))))),
+            Err(message) => failed(message),
+        }
+    }
+
+    fn handshake(
+        host: &str,
+        port: u16,
+        server_name: ServerName<'static>,
+        timeout: std::time::Duration,
+    ) -> Result<[u8; PIN_LENGTH], String> {
+        use std::net::ToSocketAddrs;
+        let address = (host, port)
+            .to_socket_addrs()
+            .map_err(|e| format!("cannot resolve {host}: {e}"))?
+            .next()
+            .ok_or_else(|| format!("{host} has no address"))?;
+        let mut socket = std::net::TcpStream::connect_timeout(&address, timeout)
+            .map_err(|e| format!("cannot connect to {host}:{port}: {e}"))?;
+        socket
+            .set_read_timeout(Some(timeout))
+            .and_then(|()| socket.set_write_timeout(Some(timeout)))
+            .map_err(|e| e.to_string())?;
+        let verifier = Arc::new(PinnedKeyVerifier::new(None));
+        let mut connection =
+            rustls::ClientConnection::new(Arc::new(config_with(verifier.clone())), server_name)
+                .map_err(|e| e.to_string())?;
+        while connection.is_handshaking() {
+            connection
+                .complete_io(&mut socket)
+                .map_err(|e| format!("TLS handshake with {host}:{port} failed: {e}"))?;
+        }
+        let seen = *verifier.seen.lock().unwrap_or_else(|e| e.into_inner());
+        seen.ok_or_else(|| format!("{host}:{port} presented no certificate"))
+    }
+
+    impl ServerCertVerifier for PinnedKeyVerifier {
+        fn verify_server_cert(
+            &self,
+            end_entity: &CertificateDer<'_>,
+            _intermediates: &[CertificateDer<'_>],
+            _server_name: &ServerName<'_>,
+            _ocsp_response: &[u8],
+            _now: UnixTime,
+        ) -> Result<ServerCertVerified, rustls::Error> {
+            let certificate = webpki::EndEntityCert::try_from(end_entity)
+                .map_err(|_| rustls::Error::InvalidCertificate(CertificateError::BadEncoding))?;
+            let seen: [u8; PIN_LENGTH] =
+                Sha256::digest(certificate.subject_public_key_info().as_ref()).into();
+            *self.seen.lock().unwrap_or_else(|e| e.into_inner()) = Some(seen);
+            match &self.pins {
+                None => return Ok(ServerCertVerified::assertion()),
+                Some(pins) if pins.contains(&seen) => return Ok(ServerCertVerified::assertion()),
+                Some(_) => {}
+            }
+            Err(rustls::Error::InvalidCertificate(
+                CertificateError::ApplicationVerificationFailure,
+            ))
+        }
+
+        fn verify_tls12_signature(
+            &self,
+            message: &[u8],
+            certificate: &CertificateDer<'_>,
+            signature: &DigitallySignedStruct,
+        ) -> Result<HandshakeSignatureValid, rustls::Error> {
+            rustls::crypto::verify_tls12_signature(
+                message,
+                certificate,
+                signature,
+                &self.provider.signature_verification_algorithms,
+            )
+        }
+
+        fn verify_tls13_signature(
+            &self,
+            message: &[u8],
+            certificate: &CertificateDer<'_>,
+            signature: &DigitallySignedStruct,
+        ) -> Result<HandshakeSignatureValid, rustls::Error> {
+            rustls::crypto::verify_tls13_signature(
+                message,
+                certificate,
+                signature,
+                &self.provider.signature_verification_algorithms,
+            )
+        }
+
+        fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+            self.provider
+                .signature_verification_algorithms
+                .supported_schemes()
+        }
+    }
 }
 
 /// A client failure as a program sees it (OL-376). A `timeout_ms` that
