@@ -71,6 +71,7 @@ the sentence that documents the function in its module's section.
 - [`gui` — windows drawn by olang](#gui--windows-drawn-by-olang)
 - [`http` — HTTP](#http--http)
 - [`db` — SQLite](#db--sqlite)
+- [`pg` — PostgreSQL](#pg--postgresql)
 - [`dom` — the browser](#dom--the-browser)
 - [`testing` — assertions](#testing--assertions)
 - [`sim` — simulated worlds](#sim--simulated-worlds)
@@ -97,7 +98,7 @@ touch. A `use str` is accepted, and keeps a file's import list
 explicit, but is never required for the native modules.
 
 **One environment note:** `fs`, `os`, `proc`, `pty`, `tty`, `gui`,
-`http`, and `db` need an operating system and are absent from the
+`http`, `db`, and `pg` need an operating system and are absent from the
 [browser build](wasm.md), where calling them reports exactly that.
 `dom` is the reverse: browser-only, an error everywhere else.
 
@@ -3923,11 +3924,24 @@ how a request carries headers, a timeout, and authentication:
 | `"bearer"` | sets `Authorization: Bearer <token>` |
 | `"basic"` | `(user, password)` tuple: HTTP basic auth |
 | `"bytes"` | `true`: the response `body` is `Bytes`, not text (an image, an archive) |
+| `"pin_sha256"` | the SHA-256 of the server's public key as 64 hex digits, or a list of them: the TLS connection is accepted only when the leaf certificate's SubjectPublicKeyInfo hashes to one of them, whoever signed it and whatever name it carries (a self-signed server, one reached by its IP address). The handshake is still checked against that key. A key that matches none is `Err("... the server's key did not match pin_sha256 (its SHA-256 is <hex>)")`. `openssl x509 -in cert.pem -pubkey -noout \| openssl pkey -pubin -outform der \| shasum -a 256` prints a certificate's pin |
 
 A request that fails otherwise answers an `Err` that says its cause (a
 refused connection, a body cut short, a URL that does not parse).
 An unknown option key raises rather than being ignored — a typo'd option
 must not become a request that quietly lacked its auth header.
+
+<a id="http-server_key_sha256"></a>`http.server_key_sha256(url[, opts])`
+finds the value to pin: it completes a TLS handshake with the URL's
+host and port (443 unless the URL names one), trusting neither the
+certificate's chain nor its name, and answers `Ok` of the SHA-256 of the
+leaf certificate's SubjectPublicKeyInfo as 64 lowercase hex digits, the
+value `pin_sha256` compares. It sends no HTTP request. It is `Err` when
+it cannot connect or the server does not speak TLS. Its one option is
+`timeout_ms` (10 s unless given). The answer is only what the server
+presented, so it is not trusted by itself: a program learns the key on
+first contact, authenticates it some other way (a pairing code the
+server's owner reads out, an HMAC over the key), and only then pins it.
 
 ```olang no-run
 let resp = unwrap(http.get("https://api.example.com/me", {
@@ -4214,6 +4228,93 @@ unwrap(db.close(c))
 tasks sharing a connection take turns. `db.interrupt` is the one call
 that never waits for that lock.
 
+## `pg` — PostgreSQL
+
+`pg` is a client for a PostgreSQL server. It is shaped like `db`, so
+code moves between the two: `pg.connect` answers a pool where
+`db.open` answers a connection, and the other calls take it as `db`'s
+take a connection. Placeholders are `$1`, `$2`, ..., bound from a List.
+(`no-run`: it needs a server.)
+
+| Function | Description |
+|---|---|
+| <a id="pg-connect"></a>`pg.connect(url)` / `pg.connect(url, opts)` | a pool of connections to the server at `url` (libpq's form, `postgres://user:password@host:port/database`); one connection is opened at once, so a wrong password or an unreachable host is this call's `Err`; options below; `Ok(pool)` |
+| <a id="pg-execute"></a>`pg.execute(pool, sql)` / `pg.execute(pool, sql, params)` | run one statement; `Ok(rows changed)` |
+| <a id="pg-query"></a>`pg.query(pool, sql)` / with `params` | `Ok` of the rows, each a map of column name to value |
+| <a id="pg-query_one"></a>`pg.query_one(pool, sql)` / with `params` | `Ok(row)`, the first row as a map, or `Ok(())` when there is none |
+| <a id="pg-transaction"></a>`pg.transaction(pool, f)` | `f(tx)` inside BEGIN ... COMMIT on one connection of the pool's: `execute`, `query` and `query_one` take `tx` where they take a pool. It commits unless `f` returns an `Err` or raises, which roll back, and hands `f`'s result through. A `tx` kept past its transaction answers `Err("... the transaction is over")` |
+| <a id="pg-migrate"></a>`pg.migrate(pool, steps)` | as [`db.migrate`](#db-migrate): a list of versions, each a list of SQL; a `schema_version` table; each version in its own transaction; the failing statement quoted; a recorded version past the head of `steps` an `Err`. It holds a session advisory lock while it runs, so two processes starting at once do not both apply a version; `Ok(version)` |
+| <a id="pg-close"></a>`pg.close(pool)` | close the pool: its idle connections now, the ones in use as they come back; every later call on it is an `Err` |
+
+Options for `pg.connect`. An unknown key raises, as `http`'s do:
+
+| Option | Meaning |
+|---|---|
+| `"max_connections"` | how many connections the pool opens at most (8 unless given) |
+| `"connect_timeout_ms"` | how long connecting may take, and how long a call waits for a connection to come free when all are in use (5000 unless given) |
+| `"statement_timeout_ms"` | set as `statement_timeout` on each connection; none unless given |
+| `"tls"` | `"disable"` (plain TCP) or `"require"` (TLS, the server's certificate checked against the system's trust store and its host name). Unless given, `"require"` when the URL says `sslmode=require`, else `"disable"` |
+
+A pool is shared: tasks and the workers of `http.serve` that hold it
+(a handler that captured it) use the same pool. Each call leases a
+connection for itself and gives it back, and each `pg.transaction`
+holds one for the whole of `f`, so transactions on several workers run
+side by side, each on its own connection. A call that finds every
+connection in use waits for one, up to `connect_timeout_ms`.
+
+Parameters are bound by the type the server gives each one when it
+prepares the statement:
+
+| olang value | binds to |
+|---|---|
+| `Int` | `int2`, `int4`, `int8` (an `Err` when it does not fit), `float4`, `float8`, `numeric`, `oid` |
+| `Float` | `float4`, `float8`, `numeric` |
+| `String` | `text`, `varchar`, `char(n)`, `name`, an enum; `uuid`; `json`/`jsonb` (the String is JSON text); `timestamptz`, `timestamp`, `date`, `time` in ISO-8601 (`2026-11-28T09:30:00Z`, a space for the `T`; a timestamptz with no offset is UTC); `numeric` (`"12.50"`); `inet`, `cidr` |
+| `Bool` | `bool` |
+| `Bytes` | `bytea` |
+| `()` | NULL, for any type |
+| a Map, a record or a List | `json`/`jsonb`, written as JSON; a List also binds to an array type (`int8[]`, `text[]`: `WHERE id = ANY($1)`) |
+
+A value that does not fit its parameter is an `Err` naming it
+(`"pg.execute: parameter $2: a String cannot be bound to a parameter of
+type int4 ..."`); a cast in the SQL (`$2::text`) changes what the server
+asks for.
+
+Values read back: NULL is `()`; `int2`, `int4`, `int8` and `oid` an
+`Int`; `float4` and `float8` a `Float`; `bool` a `Bool`; `text`,
+`varchar`, `char(n)`, `name` and enums a `String`; `bytea` `Bytes`;
+`timestamptz` an ISO-8601 String in UTC (`2026-11-28T09:30:00.250Z`),
+`timestamp`, `date` and `time` ISO-8601 Strings without a zone; `uuid`
+a String; `json` and `jsonb` the olang values `json.parse` gives;
+`numeric` a String to its scale (`"12.3400"`); `inet` and `cidr` a
+String (`"10.0.0.1"`, `"10.0.0.0/8"`); `interval` an ISO-8601 duration
+(`"P1DT2H"`); an array a List. Any other type is an `Err` naming it:
+cast it in the SQL (`column::text`) to read it.
+
+What the server refuses is an `Err` with its message and SQLSTATE code
+(`Err("pg.query: syntax error at or near \"SELEC\" [SQLSTATE 42601]")`);
+a call made wrongly raises.
+
+`pg` needs the `net` capability: the database is a server reached over
+the network. (`db`'s capability is for SQLite's files.) A pool is a
+handle a trace cannot hold, so `olang replay` reaches the server again.
+
+```olang no-run
+let pool = unwrap(pg.connect(unwrap(os.get_env("DATABASE_URL")), { max_connections: 4 }))
+unwrap(pg.migrate(pool, [
+    ["CREATE TABLE notes (id BIGSERIAL PRIMARY KEY, title TEXT NOT NULL, tags JSONB NOT NULL DEFAULT '[]')"],
+]))
+let id = unwrap(pg.transaction(pool, (tx) => {
+    let row = unwrap(pg.query_one(tx, "INSERT INTO notes (title, tags) VALUES ($1, $2) RETURNING id",
+        ["first", ["draft"]]))
+    Ok(row.id)
+}))
+for note in unwrap(pg.query(pool, "SELECT id, title, tags FROM notes WHERE id >= $1", [id])) {
+    println(`${note.id}: ${note.title} ${show(note.tags)}`)
+}
+unwrap(pg.close(pool))
+```
+
 ## `dom` — the browser
 
 When olang runs in a browser (the [WebAssembly build](wasm.md)), the page itself becomes a device the program can drive:
@@ -4318,8 +4419,8 @@ navigation, and localStorage persistence.
 
 `dom` is the one browser-only module: in a native build every call but
 `dom.available` reports that it needs the wasm build, mirroring how
-`fs`, `os`, `proc`, `pty`, `tty`, `gui`, `http`, and `db` are absent
-from the browser. The example is therefore `no-run`; it runs on a page,
+`fs`, `os`, `proc`, `pty`, `tty`, `gui`, `http`, `db`, and `pg` are
+absent from the browser. The example is therefore `no-run`; it runs on a page,
 not in the test harness:
 
 ```olang no-run

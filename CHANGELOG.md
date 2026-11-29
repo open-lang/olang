@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **`pg`, a PostgreSQL client** (OL-680). `pg.connect(url, options)`
+  answers a pool that tasks and the workers of `http.serve` share;
+  `pg.execute`, `pg.query` and `pg.query_one` take it as `db`'s take a
+  connection, with `$1, $2, ...` parameters bound by the type the server
+  gives each one (a value that does not fit is an `Err` naming the
+  parameter). `pg.transaction(pool, f)` runs `f(tx)` on one connection
+  of its own inside BEGIN ... COMMIT and rolls back on an `Err` or a
+  raise. `pg.migrate` is `db.migrate` under an advisory lock. Rows read
+  back as maps: integers, floats, Bools, text, `Bytes` for bytea, parsed
+  JSON for json and jsonb, ISO-8601 text for times, numeric as text,
+  arrays as Lists. Options: `max_connections`, `connect_timeout_ms`,
+  `statement_timeout_ms` and `tls` (`"disable"` or `"require"`). It
+  needs the `net` capability. Experimental.
+- **http: `pin_sha256`, a request that trusts its server by its key**
+  (OL-681). With the SHA-256 of the server's public key (its leaf
+  certificate's SubjectPublicKeyInfo, as hex, or a list of them), a
+  request is accepted only by that key, whoever signed the certificate
+  and whatever name it carries: a self-signed server, or one reached by
+  its IP address. A key that matches no pin is an `Err` that says the
+  key it saw. `http.server_key_sha256(url)` answers that hash from a
+  handshake and sends no request, for a program that learns a key on
+  first contact and authenticates it some other way before pinning it.
+  Experimental.
+
 ## [1.1.0] - 2026-11-26
 
 Upgrading from 1.0: the shelf (`~/.olang/shelf.toml`) has a new layout,

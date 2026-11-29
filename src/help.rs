@@ -7206,6 +7206,77 @@ if banner != () => dom.set_text(banner, "hello") else => ()"##],
             &[r##"if is_err(result) => unwrap(db.rollback(conn)) else => unwrap(db.commit(conn))"##],
         );
 
+        self.doc_ex(
+            "http.server_key_sha256",
+            "http.server_key_sha256(url[, #{ \"timeout_ms\": Int }])",
+            "Result",
+            "HTTP",
+            "the SHA-256 (hex) of the TLS server's public key, what pin_sha256 compares, from a handshake that trusts neither chain nor name and sends no request; not trusted by itself: authenticate it another way before pinning it",
+            &[r##"let key = unwrap(http.server_key_sha256("https://192.168.1.20:8443/"))"##],
+        );
+
+        // --- pg: PostgreSQL ---
+        self.doc_ex(
+            "pg.connect",
+            "pg.connect(url[, #{ \"max_connections\": Int, \"connect_timeout_ms\": Int, \"statement_timeout_ms\": Int, \"tls\": \"disable\" | \"require\" }])",
+            "Result",
+            "Database",
+            "connect to a PostgreSQL server: a pool of connections (8 unless told), one opened now so a bad URL or password is this call's Err; share it across threads and http workers",
+            &[r##"let pool = unwrap(pg.connect("postgres://app:secret@127.0.0.1:5432/app"))"##],
+        );
+        self.doc_ex(
+            "pg.execute",
+            "pg.execute(pool_or_tx, sql[, params])",
+            "Result",
+            "Database",
+            "run a statement with $1, $2, ... bound from the params List, each by the type the server gives it — Ok(rows changed)",
+            &[r##"unwrap(pg.execute(pool, "INSERT INTO notes (title) VALUES ($1)", ["first"]))"##],
+        );
+        self.doc_ex(
+            "pg.query",
+            "pg.query(pool_or_tx, sql[, params])",
+            "Result",
+            "Database",
+            "run a query — Ok of the rows, each a map of column name to value",
+            &[r##"unwrap(pg.query(pool, "SELECT id, title FROM notes WHERE id > $1", [10]))"##],
+        );
+        self.doc_ex(
+            "pg.query_one",
+            "pg.query_one(pool_or_tx, sql[, params])",
+            "Result",
+            "Database",
+            "the first row as a map, or Ok(()) when there is none",
+            &[r##"unwrap(pg.query_one(pool, "SELECT count(*) AS n FROM notes"))"##],
+        );
+        self.doc_ex(
+            "pg.transaction",
+            "pg.transaction(pool, f)",
+            "the value f returned (Err rolls back)",
+            "Database",
+            "f(tx) inside BEGIN ... COMMIT on one connection of the pool's: commit unless f returns an Err or raises, which roll back; f's result is handed through",
+            &[r##"pg.transaction(pool, (tx) => {
+    unwrap(pg.execute(tx, "UPDATE accounts SET balance = balance - $1 WHERE id = $2", [10, 1]))
+    unwrap(pg.execute(tx, "UPDATE accounts SET balance = balance + $1 WHERE id = $2", [10, 2]))
+    Ok(())
+})"##],
+        );
+        self.doc_ex(
+            "pg.migrate",
+            "pg.migrate(pool, steps)",
+            "Result",
+            "Database",
+            "bring the schema to the head of steps (a list of versions, each a list of SQL), as db.migrate does, under an advisory lock so two processes do not migrate at once — Ok(version)",
+            &[r##"unwrap(pg.migrate(pool, [["CREATE TABLE notes (id BIGSERIAL PRIMARY KEY, title TEXT NOT NULL)"]]))"##],
+        );
+        self.doc_ex(
+            "pg.close",
+            "pg.close(pool)",
+            "Result",
+            "Database",
+            "close the pool: its idle connections now, the ones in use as they come back",
+            &[r##"unwrap(pg.close(pool))"##],
+        );
+
         // --- random: remaining generators ---
         self.doc_ex(
             "random.gauss",

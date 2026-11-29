@@ -72,7 +72,7 @@ from the frozen core outward:
 |---|---|---|
 | **Stable** | Syntax and behavior are frozen. A documented program keeps parsing and keeps giving the same result, under the semver contract above. | the core language, macros, the listed stdlib modules, `cell`, `testing` |
 | **Stable in behavior, evolving in scope** | Every documented function behaves as written, permanently. The *set* of functions grows additively; nothing existing changes. | concurrency, the execution tiers, the data stack, gradual typing, `runtime`, `asset`, `collections` |
-| **Experimental** | The model is settled and tested, but the surface may still change: a minor release may change or remove an Experimental function, option or field, with a CHANGELOG note saying what to change ([Versioning](#versioning)). Build on it knowing that. | capabilities and `caps`, `http.serve`, `dom`, `gui`, `tty`, `pty`, `vt`, `toad`, `sim`, `peg` |
+| **Experimental** | The model is settled and tested, but the surface may still change: a minor release may change or remove an Experimental function, option or field, with a CHANGELOG note saying what to change ([Versioning](#versioning)). Build on it knowing that. | capabilities and `caps`, `http.serve`, `dom`, `gui`, `tty`, `pty`, `vt`, `toad`, `sim`, `peg`, `pg`, the http client's `pin_sha256` and `http.server_key_sha256` |
 | **Reserved** | Not accepted at all. Writing one is a parse error, and if it ever gains meaning that will be purely additive. | intersection annotations (`A & B`) |
 
 Every module stdlib.md documents sits in exactly one tier. A name the
@@ -298,6 +298,13 @@ entry saying so; nothing graduates silently.
 - **`peg`** — grammars for structured text. The grammar notation, the
   tree's shape and an error's fields may still change; a parse that
   succeeds keeps matching what it matched.
+- **`pg`**, the PostgreSQL client, new in 1.2. Its calls are shaped
+  like `db`'s and should stay so, but the pool's options, which types
+  bind and read and how, and the words of its errors may still change.
+- **`pin_sha256` and `http.server_key_sha256`**, new in 1.2: how a
+  request trusts a server by its key alone. The hash they use (SHA-256
+  of the leaf certificate's SubjectPublicKeyInfo) stays; the option's
+  forms and the error's words may change.
 
 ### Reserved — not accepted, and additive if they ever are
 
