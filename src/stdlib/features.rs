@@ -15,7 +15,7 @@ use std::sync::Arc;
 /// worlds (their tasks are threads), and `toad`'s engine (it draws through
 /// `gui`'s window and the GPU).
 const NATIVE_ONLY: &[&str] = &[
-    "db", "fs", "gui", "http", "os", "proc", "pty", "sim", "toad", "tty", "vt",
+    "db", "fs", "gui", "http", "os", "pg", "proc", "pty", "sim", "toad", "tty", "vt",
 ];
 
 /// The modules only the full profile adds to the browser's.

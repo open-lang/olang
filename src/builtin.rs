@@ -1182,6 +1182,20 @@ impl BuiltinFunctions {
             return db_transaction(arguments, interpreter);
         }
 
+        // `pg.transaction(pool, f)` calls `f` with a transaction on a
+        // connection of its own, as `db.transaction` does.
+        #[cfg(feature = "native")]
+        if name == "pg.transaction" {
+            return pg_transaction(arguments, interpreter);
+        }
+
+        // Handle pg (PostgreSQL) functions
+        #[cfg(feature = "native")]
+        if let Some(pg_function) = name.strip_prefix("pg.") {
+            return crate::stdlib::pg::call_pg_function(pg_function, arguments)
+                .map_err(|e| InterpreterError::runtime(e.to_string()));
+        }
+
         // Handle db (SQLite) functions
         #[cfg(feature = "native")]
         if let Some(db_function) = name.strip_prefix("db.") {
@@ -4757,6 +4771,45 @@ fn db_transaction(
         },
         Err(raised) => {
             let _ = db("rollback", vec![conn]);
+            Err(raised)
+        }
+    }
+}
+
+/// `pg.transaction(pool, f)`: `f(tx)` inside BEGIN … COMMIT on a
+/// connection leased from the pool for the whole of `f`, so transactions
+/// on other threads (every http worker's) run on connections of their
+/// own. An `Err` returned by `f` rolls back and is handed through; a
+/// raise inside `f` rolls back and propagates; anything else commits and
+/// is returned.
+#[cfg(feature = "native")]
+fn pg_transaction(
+    arguments: Vec<Value>,
+    interpreter: &mut crate::interpreter::Interpreter,
+) -> Result<Value, InterpreterError> {
+    use crate::stdlib::pg::{Finish, transaction_begin, transaction_end};
+    if arguments.len() != 2 {
+        return Err(InterpreterError::ArityMismatch {
+            expected: 2,
+            got: arguments.len(),
+        });
+    }
+    let function = arguments[1].clone();
+    let transaction = match transaction_begin(&arguments[0]).map_err(InterpreterError::runtime)? {
+        Ok(transaction) => transaction,
+        Err(failed) => return Ok(failed),
+    };
+    match interpreter.call_function(function, vec![transaction.clone()]) {
+        Ok(failed @ Value::Err(_)) => {
+            let _ = transaction_end(&transaction, Finish::Rollback);
+            Ok(failed)
+        }
+        Ok(value) => match transaction_end(&transaction, Finish::Commit) {
+            Ok(()) => Ok(value),
+            Err(failed) => Ok(failed),
+        },
+        Err(raised) => {
+            let _ = transaction_end(&transaction, Finish::Rollback);
             Err(raised)
         }
     }

@@ -41,6 +41,7 @@ fn every_callable_module_has_help_entries() {
         "os",
         "http",
         "db",
+        "pg",
         "chan",
         "proc",
         "pty",

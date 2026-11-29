@@ -3635,7 +3635,7 @@ module's functions (`{name}.…`)"
                 // (`ods`, `gui`, `vt`, …) register a usual count instead.
                 const MIN_REGISTERED: &[&str] = &[
                     "str", "col", "math", "json", "toml", "csv", "re", "dates", "time", "base64",
-                    "fs", "os", "db", "crypto", "chan", "task", "cell", "proc", "bytes",
+                    "fs", "os", "db", "pg", "crypto", "chan", "task", "cell", "proc", "bytes",
                     "compress", "bigint", "random", "caps", "runtime", "asset", "vec", "meta",
                     "testing", "md",
                 ];

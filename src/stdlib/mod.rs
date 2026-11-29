@@ -45,6 +45,8 @@ pub mod meta;
 #[cfg(feature = "native")]
 pub mod os;
 pub mod peg;
+#[cfg(feature = "native")]
+pub mod pg;
 pub mod persistent;
 #[cfg(feature = "native")]
 pub mod proc;
@@ -116,6 +118,8 @@ pub fn get_stdlib() -> crate::ast::ValueMap {
     stdlib.insert("crypto".to_string(), crypto::create_crypto_module());
     #[cfg(feature = "native")]
     stdlib.insert("db".to_string(), db::create_db_module());
+    #[cfg(feature = "native")]
+    stdlib.insert("pg".to_string(), pg::create_pg_module());
     stdlib.insert("csv".to_string(), csv::create_csv_module());
     stdlib.insert("dates".to_string(), dates::create_dates_module());
     stdlib.insert("vec".to_string(), vec::create_vec_module());

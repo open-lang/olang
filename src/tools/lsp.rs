@@ -81,6 +81,7 @@ const MODULES: &[&str] = &[
     "os",
     "http",
     "db",
+    "pg",
     "testing",
     "ods",
     "stats",

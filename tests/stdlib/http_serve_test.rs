@@ -264,6 +264,68 @@ http.serve(0, handle, #{ "workers": 2, "queue_capacity": 8 })
     );
 }
 
+/// One `pg` pool made before `http.serve`, captured by the handler: every
+/// worker's clone of it is the same pool, and transactions on several
+/// workers at once each run on a connection of their own. Needs a
+/// PostgreSQL server (OLANG_TEST_PG_URL, as tests/stdlib/stdlib_db_test.rs
+/// says); passes with a note without one.
+#[test]
+fn workers_share_one_pg_pool_and_run_transactions_side_by_side() {
+    let Some(url) = std::env::var("OLANG_TEST_PG_URL")
+        .ok()
+        .filter(|u| !u.is_empty())
+    else {
+        eprintln!("note: OLANG_TEST_PG_URL is unset, so this PostgreSQL test did not run");
+        return;
+    };
+    let source = r#"
+let pool = unwrap(pg.connect("PG_URL", #{ "max_connections": 4 }))
+unwrap(pg.execute(pool, "DROP TABLE IF EXISTS olang_pg_served"))
+unwrap(pg.execute(pool, "CREATE TABLE olang_pg_served (n int)"))
+unwrap(pg.execute(pool, "INSERT INTO olang_pg_served VALUES (0)"))
+fn handle(req) = {
+    if req.path == "/count" => to_string(unwrap(pg.query_one(pool, "SELECT n FROM olang_pg_served")).n)
+    else => unwrap(pg.transaction(pool, (tx) => {
+        unwrap(pg.execute(tx, "UPDATE olang_pg_served SET n = n + 1"))
+        unwrap(pg.execute(tx, "SELECT pg_sleep(0.05)"))
+        Ok("hit")
+    }))
+}
+http.serve(0, handle, #{ "workers": 8 })
+"#
+    .replace("PG_URL", &url);
+    let (_guard, port) = spawn_server(&source);
+    let requests = 24;
+    let barrier = Arc::new(Barrier::new(requests));
+    let clients: Vec<_> = (0..requests)
+        .map(|_| {
+            let barrier = Arc::clone(&barrier);
+            std::thread::spawn(move || {
+                barrier.wait();
+                request(
+                    port,
+                    "GET /hit HTTP/1.1\r\nHost: t\r\nConnection: close\r\n\r\n",
+                )
+            })
+        })
+        .collect();
+    for client in clients {
+        let response = client.join().expect("client thread");
+        assert!(
+            response.starts_with("HTTP/1.1 200") && response.ends_with("hit"),
+            "got: {response}"
+        );
+    }
+    let count = request(
+        port,
+        "GET /count HTTP/1.1\r\nHost: t\r\nConnection: close\r\n\r\n",
+    );
+    assert!(
+        count.ends_with(&format!("\r\n\r\n{requests}")),
+        "got: {count}"
+    );
+}
+
 /// A server whose handler writes to shared SQLite on every request and can
 /// report the row count — the same shape as examples/web/loadtest.
 const COUNTING_SERVER: &str = r#"

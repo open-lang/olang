@@ -79,6 +79,12 @@ fn cap_of(full_name: &str) -> Option<CapUse> {
     if full_name.starts_with("db.") {
         return Some(CapUse::Db);
     }
+    // PostgreSQL is a server reached over the network: `net`, as `http`'s
+    // client is (`db` is SQLite's local files). Not recorded: a pool is
+    // a native handle a trace cannot hold, so a replay reaches the server.
+    if full_name.starts_with("pg.") {
+        return Some(CapUse::Net);
+    }
     // The data stack is pure except where it touches files. Those calls
     // demand `fs` at the matching level, so a program granted `db` and
     // `net` but not `fs` cannot read a CSV off disk through `ods` — the
@@ -284,6 +290,7 @@ pub fn sim_handling(full_name: &str) -> SimHandling {
         "fs.",
         "http.",
         "db.",
+        "pg.",
         "proc.",
         "pty.",
         "os.",
@@ -462,7 +469,7 @@ fn sim_fs(name: &str) -> bool {
 /// macro: stderr is no channel).
 pub fn expansion_blocked(full_name: &str) -> bool {
     const BLOCKED_MODULE_PREFIXES: &[&str] = &[
-        "fs.", "http.", "db.", "proc.", "os.", "time.", "random.", "task.", "chan.", "tty.",
+        "fs.", "http.", "db.", "pg.", "proc.", "os.", "time.", "random.", "task.", "chan.", "tty.",
         "gui.", "pty.", "vt.", "runtime.", "testing.", "asset.",
     ];
     const BLOCKED_NAMES: &[&str] = &["par_map", "par_filter", "print", "println"];
@@ -732,10 +739,16 @@ mod tests {
             };
             assert_eq!(sim_handling(name), expected, "{name}");
         }
-        // Every member of `http` is now answered by a world or pure: none
-        // is refused, and none reaches a socket (sim/http.rs).
+        // Every member of `http` is answered by a world or pure, and none
+        // reaches a socket (sim/http.rs), but `server_key_sha256`: a
+        // world's network has no TLS, so it is refused there.
         for name in surface.iter().filter(|n| n.starts_with("http.")) {
-            assert_ne!(sim_handling(name), SimHandling::Refused, "{name}");
+            let expected_refused = name == "http.server_key_sha256";
+            assert_eq!(
+                sim_handling(name) == SimHandling::Refused,
+                expected_refused,
+                "{name}"
+            );
         }
         // the rest of `os` stays refused: the machine, real processes
         for name in [
