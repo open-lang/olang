@@ -55,7 +55,7 @@ release and the date stays.
 | 1.1.3 | 1 February 2027 | Cancellation and timing; `olang test` over many files |
 | 1.1.4 | 1 March 2027 | Copies and slow paths on the compiled tiers |
 | 1.1.5 | 1 April 2027 | Channels, the plain `textarea`, tests that depend on timing |
-| 1.2.0 | 15 April 2027 | Standard library: XML and HTML, archives, semver, plist, file metadata, downloads, hashes. Tooling: `olang fmt` at a width, `olang fix records`, JSON output. `+=`, slices and field shorthand. The stdlib's new names, with the old ones kept as aliases. From 1.1.0: the public registry and its site, a split's second pane, a small window under its memory target, `olang test` keeping a path out of its walk |
+| 1.2.0 | 15 April 2027 | Standard library: XML and HTML, archives, semver, plist, file metadata, downloads, hashes, `pg` a PostgreSQL client, `http` requests pinned by `pin_sha256`. Tooling: `olang fmt` at a width, `olang fix records`, JSON output. `+=`, slices and field shorthand. The stdlib's new names, with the old ones kept as aliases. From 1.1.0: the public registry and its site, a split's second pane, a small window under its memory target, `olang test` keeping a path out of its walk |
 | 1.2.1 | 1 May 2027 | Tier fallbacks, the language server's delay on a large file |
 | 1.2.2, 1.2.3 | 1 June, 1 July 2027 | Fixes found in use |
 | 1.3.0 | 15 July 2027 | Concurrency: `chan.select`, sockets that do not cost a thread, one program image across workers, cancellation inside long builtins, native parallel loops. Packed arrays and string views. A profiler that names lines. Typed modules as Experimental |
