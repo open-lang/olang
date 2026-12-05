@@ -33,6 +33,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   first contact and authenticates it some other way before pinning it.
   Experimental.
 
+## [1.1.1] - 2026-12-03
+
+### Fixed
+
+- **One olang home serves 1.0.x and 1.1 again** (OL-660). 1.1.0 refused
+  a `~/.olang/shelf.toml` in 1.0's layout (libraries pinned under
+  `shelf/pins/`) until `otc doctor --fix` moved it, and after the move
+  1.0.x refused the new file, so with both installed one of them could
+  not resolve any shelf library. 1.1 now reads 1.0's layout as it is: a
+  pinned library gives its snapshot, the other snapshots under `pins/`
+  still answer the commits a lock names, and the file is left as 1.0
+  wrote it. It is written in the new format only when 1.1 changes the
+  shelf (`otc shelf add`, a copy fetched or made again for a lock), and
+  1.0.x stops reading it from then on. `otc doctor --fix` still moves
+  the shelf to the new layout, also after 1.1 has written over an
+  unmoved home.
+
 ## [1.1.0] - 2026-11-26
 
 Upgrading from 1.0: the shelf (`~/.olang/shelf.toml`) has a new layout,
@@ -11733,7 +11750,8 @@ opt-in bytecode tier (`--ovm-tier`) is now honest, tested, and fast.
 - `crypto.decrypt_aes` accepts the output of `crypto.encrypt_aes` directly
   (the embedded nonce is parsed rather than requiring manual hex slicing).
 
-[Unreleased]: https://github.com/ooyeku/olang/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/ooyeku/olang/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/ooyeku/olang/compare/v1.1.0...v1.1.1
 [1.0.3]: https://github.com/ooyeku/olang/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/ooyeku/olang/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ooyeku/olang/compare/v1.0.0...v1.0.1
