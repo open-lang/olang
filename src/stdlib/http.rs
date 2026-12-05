@@ -2913,6 +2913,7 @@ mod tests {
                 "notify",
                 "notify_all",
                 "held",
+                "server_key_sha256",
             ];
 
             for func_name in expected_functions {
@@ -2931,7 +2932,7 @@ mod tests {
                 }
             }
 
-            assert_eq!(fields.len(), 18, "Expected 18 functions in http module");
+            assert_eq!(fields.len(), 19, "Expected 19 functions in http module");
         } else {
             panic!("Expected struct for http module, got: {:?}", module);
         }
