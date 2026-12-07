@@ -10,6 +10,17 @@
 //! ```
 //!
 //! Each crate has `pub fn module() -> olang_ext::Module` at its root.
+//!
+//! An extension written in Zig is listed by its source:
+//!
+//! ```toml
+//! strdist = { zig = "zig/strdist.zig" }           # or a folder with src/root.zig
+//! ```
+//!
+//! For each, `olang ext build` writes a small crate under
+//! `.olang/ext/zig/NAME/` whose build script compiles the Zig with
+//! `olang_ext::zig::build` and whose `module()` reads it across the C ABI
+//! (`olang_ext::c`); from there it is built in like any Rust crate.
 //! `olang ext build` writes a small Cargo project under `.olang/ext/`
 //! whose `main` installs every listed module and then runs olang's own
 //! command line (`olang::cli::main`), builds it, and puts the binary at
@@ -38,6 +49,9 @@ pub struct Extension {
     pub name: String,
     /// The Cargo dependency, as an inline table's text.
     pub spec: String,
+    /// For an extension written in Zig, its root source file: the crate
+    /// `spec` names is the one `olang ext build` writes for it.
+    pub zig: Option<PathBuf>,
 }
 
 impl Extension {
@@ -72,6 +86,15 @@ pub fn extensions(root: &Path) -> Result<Vec<Extension>, String> {
         }
         let spec = match value {
             toml::Value::String(v) => format!("{{ version = {} }}", toml::Value::String(v.clone())),
+            toml::Value::Table(t) if t.contains_key("zig") => {
+                let (spec, file) = zig_entry(root, name, t)?;
+                out.push(Extension {
+                    name: name.clone(),
+                    spec,
+                    zig: Some(file),
+                });
+                continue;
+            }
             toml::Value::Table(t) => {
                 const KEYS: &[&str] = &[
                     "version",
@@ -86,7 +109,7 @@ pub fn extensions(root: &Path) -> Result<Vec<Extension>, String> {
                 ];
                 if let Some(k) = t.keys().find(|k| !KEYS.contains(&k.as_str())) {
                     return Err(format!(
-                        "olang.toml: extension `{name}` has `{k}`; an extension takes {}",
+                        "olang.toml: extension `{name}` has `{k}`; an extension takes {} (or `zig` alone)",
                         KEYS.join(", ")
                     ));
                 }
@@ -116,9 +139,81 @@ pub fn extensions(root: &Path) -> Result<Vec<Extension>, String> {
         out.push(Extension {
             name: name.clone(),
             spec,
+            zig: None,
         });
     }
     Ok(out)
+}
+
+/// A `{ zig = "..." }` entry: the dependency on the crate `olang ext
+/// build` writes for it, and its root Zig file.
+fn zig_entry(root: &Path, name: &str, t: &toml::Table) -> Result<(String, PathBuf), String> {
+    if let Some(k) = t.keys().find(|k| k.as_str() != "zig") {
+        return Err(format!(
+            "olang.toml: extension `{name}` has `zig` and `{k}`; a Zig extension takes `zig` alone"
+        ));
+    }
+    let ok_module = name.chars().next().is_some_and(|c| c.is_ascii_lowercase())
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+    if !ok_module {
+        return Err(format!(
+            "olang.toml: a Zig extension is listed by its module's name, and `{name}` is not one (lowercase letters, digits and _)"
+        ));
+    }
+    let Some(toml::Value::String(p)) = t.get("zig") else {
+        return Err(format!(
+            "olang.toml: extension `{name}`: `zig` is the path of a .zig file, or of a folder with src/root.zig"
+        ));
+    };
+    let given = root.join(p);
+    let file = if given.is_dir() {
+        given.join("src").join("root.zig")
+    } else {
+        given
+    };
+    if !file.is_file() {
+        return Err(format!(
+            "olang.toml: extension `{name}`: {} is not a Zig file (`zig` names a .zig file, or a folder with src/root.zig)",
+            file.display()
+        ));
+    }
+    let file = file.canonicalize().unwrap_or(file);
+    let crate_dir = root.join(DIR).join("ext").join("zig").join(name);
+    let spec = format!(
+        "{{ path = {}, package = \"olang-zig-{}\" }}",
+        toml::Value::String(crate_dir.to_string_lossy().into()),
+        name.replace('_', "-")
+    );
+    Ok((spec, file))
+}
+
+/// The crate `olang ext build` writes for a Zig extension: (Cargo.toml,
+/// build.rs, lib.rs).
+pub fn zig_crate_files(name: &str, file: &Path) -> (String, String, String) {
+    let version = env!("CARGO_PKG_VERSION");
+    let cargo = format!(
+        "# Written by `olang ext build` for the Zig extension `{name}`. Edits are\n\
+         # lost at the next build.\n\
+         [package]\nname = \"olang-zig-{pkg}\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\nbuild = \"build.rs\"\n\n\
+         [lib]\nname = \"{name}\"\npath = \"lib.rs\"\n\n\
+         [dependencies]\nolang-ext = \"{version}\"\n\n\
+         [build-dependencies]\nolang-ext = \"{version}\"\n",
+        pkg = name.replace('_', "-")
+    );
+    let lit = format!("{:?}", file.to_string_lossy());
+    let build = format!(
+        "// Written by `olang ext build`: compiles {path} with Zig.\n\
+         fn main() {{\n    olang_ext::zig::build(\"{name}\", {lit});\n}}\n",
+        path = file.display(),
+    );
+    let lib = format!(
+        "// Written by `olang ext build`: the Zig extension `{name}`, read across\n\
+         // the C ABI.\n\
+         olang_ext::zig_module!({name});\n"
+    );
+    (cargo, build, lib)
 }
 
 fn inline(t: &toml::Table) -> String {
@@ -265,6 +360,19 @@ pub fn build(root: &Path, opts: &BuildOptions) -> Result<PathBuf, String> {
     let source = source();
     let dir = root.join(DIR).join("ext");
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    if exts.iter().any(|e| e.zig.is_some()) {
+        olang_ext::zig::check_zig()?;
+    }
+    for e in &exts {
+        if let Some(file) = &e.zig {
+            let zdir = dir.join("zig").join(&e.name);
+            std::fs::create_dir_all(&zdir).map_err(|e| format!("{}: {e}", zdir.display()))?;
+            let (cargo, build, lib) = zig_crate_files(&e.name, file);
+            write_if_changed(&zdir.join("Cargo.toml"), &cargo)?;
+            write_if_changed(&zdir.join("build.rs"), &build)?;
+            write_if_changed(&zdir.join("lib.rs"), &lib)?;
+        }
+    }
     let (cargo, main) = project_files(&exts, &source, opts);
     write_if_changed(&dir.join("Cargo.toml"), &cargo)?;
     write_if_changed(&dir.join("main.rs"), &main)?;
@@ -285,6 +393,11 @@ pub fn build(root: &Path, opts: &BuildOptions) -> Result<PathBuf, String> {
         .arg("--manifest-path")
         .arg(dir.join("Cargo.toml"))
         .env("CARGO_TARGET_DIR", &target);
+    // a release build of the project's olang builds its Zig as fast as
+    // it can; otherwise Zig keeps its safety checks
+    if opts.release && std::env::var_os("OLANG_ZIG_OPTIMIZE").is_none() {
+        cmd.env("OLANG_ZIG_OPTIMIZE", "ReleaseFast");
+    }
     // the browser runtime olang embeds: the source tree's, when built
     if let Source::Tree(p) = &source {
         let wasm = p.join("target/wasm32-unknown-unknown/release/olang_playground.wasm");
@@ -501,15 +614,79 @@ mod tests {
     }
 
     #[test]
+    fn a_zig_extension_is_read_as_the_crate_ext_build_writes_for_it() {
+        let dir = project(&format!(
+            "{HEAD}[extensions]\nstrdist = {{ zig = \"zig/strdist.zig\" }}\nfolder = {{ zig = \"zf\" }}\n"
+        ));
+        std::fs::create_dir_all(dir.path().join("zig")).unwrap();
+        std::fs::write(dir.path().join("zig/strdist.zig"), "").unwrap();
+        std::fs::create_dir_all(dir.path().join("zf/src")).unwrap();
+        std::fs::write(dir.path().join("zf/src/root.zig"), "").unwrap();
+        let exts = extensions(dir.path()).unwrap();
+        assert_eq!(exts[0].name, "strdist");
+        assert!(exts[0].zig.as_ref().unwrap().ends_with("zig/strdist.zig"));
+        assert!(
+            exts[0].spec.contains(".olang/ext/zig/strdist\""),
+            "{}",
+            exts[0].spec
+        );
+        assert!(exts[0].spec.contains("package = \"olang-zig-strdist\""));
+        assert!(exts[1].zig.as_ref().unwrap().ends_with("zf/src/root.zig"));
+        // the project's main installs it by its name, as a Rust crate
+        let (_, main) = project_files(
+            &exts,
+            &Source::CratesIo("1.2.0".into()),
+            &BuildOptions::default(),
+        );
+        assert!(main.contains("strdist::module(),"), "{main}");
+        let (cargo, build, lib) = zig_crate_files("strdist", exts[0].zig.as_ref().unwrap());
+        assert!(cargo.contains("name = \"olang-zig-strdist\""), "{cargo}");
+        assert!(cargo.contains("[lib]\nname = \"strdist\""), "{cargo}");
+        assert!(
+            cargo.contains("[build-dependencies]\nolang-ext = "),
+            "{cargo}"
+        );
+        assert!(
+            build.contains("olang_ext::zig::build(\"strdist\", \""),
+            "{build}"
+        );
+        assert!(lib.contains("olang_ext::zig_module!(strdist);"), "{lib}");
+    }
+
+    #[test]
+    fn a_malformed_zig_entry_is_refused_naming_it() {
+        let dir = project(&format!(
+            "{HEAD}[extensions]\ns = {{ zig = \"nope.zig\" }}\n"
+        ));
+        let e = extensions(dir.path()).unwrap_err();
+        assert!(
+            e.contains("extension `s`") && e.contains("is not a Zig file"),
+            "{e}"
+        );
+        let dir = project(&format!(
+            "{HEAD}[extensions]\ns = {{ zig = \"a.zig\", version = \"1\" }}\n"
+        ));
+        let e = extensions(dir.path()).unwrap_err();
+        assert!(e.contains("takes `zig` alone"), "{e}");
+        let dir = project(&format!(
+            "{HEAD}[extensions]\nmy-ext = {{ zig = \"a.zig\" }}\n"
+        ));
+        let e = extensions(dir.path()).unwrap_err();
+        assert!(e.contains("listed by its module's name"), "{e}");
+    }
+
+    #[test]
     fn the_project_installs_each_extension_and_runs_olang_s_command_line() {
         let exts = vec![
             Extension {
                 name: "image".into(),
                 spec: "{ version = \"1.2\" }".into(),
+                zig: None,
             },
             Extension {
                 name: "my-ext".into(),
                 spec: "{ path = \"/x\" }".into(),
+                zig: None,
             },
         ];
         let opts = BuildOptions {

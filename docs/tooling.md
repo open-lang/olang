@@ -64,7 +64,7 @@ talk to ([Editor support](editors.md)).
 | `olang fix units [path]` | Rewrite `to_int(math.floor(e))` (and `ceil`, `round`, `trunc`) as `math.floor(e)` |
 | `olang test [path]` | Discover and run `test` blocks; `--coverage` reports coverage |
 | `olang build <file>` | Compile to a self-contained executable; `-o OUT` names it; `--app` carries the program's modules, its dependencies', and their assets |
-| `olang ext build [path]` | Build the project its own olang, with the Rust extensions olang.toml lists ([Rust extensions](extensions.md)) |
+| `olang ext build [path]` | Build the project its own olang, with the Rust and Zig extensions olang.toml lists ([Rust extensions](extensions.md)) |
 | `olang ext list` | The Rust extension modules this olang carries, with their functions and capabilities |
 | `olang inspect <binary>` | Read a built binary's source, manifest, capabilities, provenance |
 | `olang caps [path]` | Show the capability grant a program or binary carries |
@@ -2019,8 +2019,8 @@ if boot != () && boot.running != () => { unwrap(mark_good(boot.layers)) } else =
 
 ## `olang ext`
 
-A project can add modules written in Rust: it lists the crates under
-`[extensions]` in its olang.toml, and `olang ext build` builds the
+A project can add modules written in Rust or Zig: it lists the crates
+(or Zig files) under `[extensions]` in its olang.toml, and `olang ext build` builds the
 project its own olang with them compiled in. [Rust
 extensions](extensions.md) is the whole story; these are the commands.
 
@@ -2031,7 +2031,9 @@ olang ext build --no-default-features --features native,full   # olang's own fea
 olang ext list                  # the extension modules, functions and capabilities
 ```
 
-`ext build` needs Cargo. It writes `.olang/ext/` (a Cargo project),
+`ext build` needs Cargo, and Zig 0.17 when a `{ zig = ... }` extension
+is listed. It writes `.olang/ext/` (a Cargo project, with a small crate
+under `.olang/ext/zig/` for each Zig extension),
 builds it, copies the binary to `.olang/bin/olang` with a stamp of
 what it was built from, and adds `.olang/.gitignore`. It exits 1, with
 Cargo's output, when the build fails.
@@ -2504,6 +2506,8 @@ nothing should depend on them.
 | `OLANG_LOCK_READONLY` | yes | `1`: resolve as usual but never write `olang.lock`. |
 | `OLANG_DENY` | yes | Deny capabilities for the run, as `--deny`: a comma list of `fs`, `fs-write`, `net`, `proc`, `db`, `env`. |
 | `OLANG_NO_HANDOFF` | yes | `1`: run this olang even in a project that has its own ([`olang ext`](#olang-ext)). |
+| `OLANG_ZIG` | yes | The `zig` that builds a project's Zig extensions, when it is not the one on PATH ([Zig extensions](extensions.md#writing-an-extension-in-zig)). |
+| `OLANG_ZIG_OPTIMIZE` | yes | The Zig optimize mode for Zig extensions: `Debug`, `ReleaseSafe` (the default), `ReleaseFast` (the default with `--release`) or `ReleaseSmall`. |
 | `OLANG_SOURCE` | yes | An olang source tree for `olang ext build` to build the project's olang from, instead of the published `olangc` crate. |
 | `OLANG_PARALLELISM` | yes | Thread count for `par_map`/`par for` and other parallel work (also `--ovm-parallelism N`). A program can set its own cap with [`task.set_parallelism`](stdlib.md#task--background-threads), which, unlike this variable, its child processes do not inherit. |
 | `OLANG_HTTP_WORKERS` | yes | Default worker count for `http.serve` when the options map does not set one. |
