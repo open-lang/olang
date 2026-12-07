@@ -27,14 +27,20 @@
 //! }
 //! ```
 //!
+//! A module written in Zig (or C) crosses the C ABI in [`c`]: the Zig
+//! package `olang_ext.zig` makes its description, [`zig::build`] compiles
+//! it from a `build.rs`, and [`zig_module!`] reads it as a [`Module`].
+//!
 //! Its version moves in lockstep with olang's (olang-ext 1.1.x is olang
 //! 1.1.x), and a change to the API is recorded in olang's CHANGELOG.
 
+pub mod c;
 mod convert;
 mod ctx;
 mod module;
 mod object;
 mod value;
+pub mod zig;
 
 pub use convert::{Bytes, FromExt, IntoExt, ret};
 pub use ctx::{Ctx, StopFn};

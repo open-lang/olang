@@ -29,6 +29,12 @@ impl Ctx {
         self.function
     }
 
+    /// What `should_stop` asks: for a module across the C ABI, which
+    /// asks it through its own call.
+    pub fn stop_fn(&self) -> StopFn {
+        self.stop
+    }
+
     /// Whether the program asked this call to stop: Ctrl-C, a
     /// `runtime.call_budget` that ran out, or a cancelled task. A long
     /// loop asks between steps (it is a relaxed atomic load when nothing

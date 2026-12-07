@@ -146,15 +146,20 @@ impl<'a> Args<'a> {
     /// the parameter, the type it wants and the type it got.
     pub fn get<T: FromExt>(&self, i: usize) -> Result<T, Raise> {
         let v = self.raw(i);
-        T::from_ext(v).ok_or_else(|| {
-            Raise::new(format!(
-                "{}: {} must be {}, got {}",
-                self.function,
-                self.param(i),
-                with_article(&T::expected()),
-                v.type_name()
-            ))
-        })
+        T::from_ext(v).ok_or_else(|| self.wrong(i, &T::expected()))
+    }
+
+    /// The raise for an `i`th argument that is not what the function
+    /// wanted (`expected`: `"List of Float"`), naming the function, the
+    /// parameter and the type it got.
+    pub fn wrong(&self, i: usize, expected: &str) -> Raise {
+        Raise::new(format!(
+            "{}: {} must be {}, got {}",
+            self.function,
+            self.param(i),
+            with_article(expected),
+            self.raw(i).type_name()
+        ))
     }
 
     /// The `i`th argument as a value of the extension type `T`, borrowed.
@@ -231,6 +236,10 @@ pub struct Module {
     pub doc: &'static str,
     /// The olang-ext version it was built against.
     pub api: (u32, u32),
+    /// Why a module made from a C ABI descriptor could not be read:
+    /// `validate` refuses it with this.
+    #[doc(hidden)]
+    pub invalid: Option<String>,
 }
 
 impl Module {
@@ -244,6 +253,7 @@ impl Module {
             types: Vec::new(),
             doc: "",
             api: crate::API_VERSION,
+            invalid: None,
         }
     }
 
@@ -310,6 +320,9 @@ impl Module {
     /// named twice, parameter names unique. olang checks it at start and
     /// refuses to run with a malformed module, naming what is wrong.
     pub fn validate(&self) -> Result<(), String> {
+        if let Some(why) = &self.invalid {
+            return Err(why.clone());
+        }
         let ok_ident = |s: &str| {
             let mut cs = s.chars();
             cs.next().is_some_and(|c| c.is_ascii_lowercase())
