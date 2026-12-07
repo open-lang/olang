@@ -4342,6 +4342,7 @@ dependencies = [
  "olang",
  "olang-ext",
  "olang-image",
+ "olang-strdist",
  "tempfile",
 ]
 
@@ -4377,6 +4378,13 @@ name = "olang-playground"
 version = "1.1.2"
 dependencies = [
  "olang",
+]
+
+[[package]]
+name = "olang-strdist"
+version = "1.1.2"
+dependencies = [
+ "olang-ext",
 ]
 
 [[package]]

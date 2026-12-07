@@ -9,15 +9,26 @@ description = "A Rust extension (fastmath) and the olang that carries it: what `
 default = ["native", "full"]
 native = ["olang/native"]
 full = ["olang/full"]
+# the strdist extension, written in Zig: needs Zig 0.17 (`make test-zig`)
+zig = ["dep:olang-strdist"]
 
 [dependencies]
 olang = { path = "..", default-features = false }
 olang-ext = { path = "../olang-ext" }
 olang-image = { path = "../extensions/image" }
+olang-strdist = { path = "../extensions/strdist", optional = true }
+
+[build-dependencies]
+olang-ext = { path = "../olang-ext" }
 
 [[bin]]
 name = "olang-demo"
 path = "src/bin/olang-demo.rs"
+
+[[bin]]
+name = "olang-demo-zig"
+path = "src/bin/olang-demo-zig.rs"
+required-features = ["zig"]
 
 [dev-dependencies]
 tempfile = "3"

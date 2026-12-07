@@ -2,7 +2,7 @@
 published as `olangc` (binary and library still `olang`), `olang-ods` as
 `olangc-ods`, `olang-ext` and `olang-ext-macros` under their own names
 (what an extension crate depends on, in lockstep with olang), the
-`olang-image` extension, and olang's patched copy of `im`
+`olang-image` and `olang-strdist` (Zig) extensions, and olang's patched copy of `im`
 (vendor/im, which the cycle collector needs: vendor/im/OLANG.md) as
 `olangc-im`, since a
 `[patch]` does not reach a crate installed from crates.io. The
@@ -40,6 +40,16 @@ t = re.sub(r'^version = "[^"]+"', f'version = "{ver}"', t, count=1, flags=re.M)
 t = re.sub(r'^\[package\]\n', '[package]\nhomepage = "https://olang.dev"\n', t, count=1, flags=re.M)
 assert 'olang-ext = { path = "../../olang-ext", version = "' in t
 t = re.sub(r'olang-ext = \{ path = "../../olang-ext", version = "[^"]+" \}', f'olang-ext = {{ path = "../../olang-ext", version = "={ver}" }}', t, count=1)
+p.write_text(t)
+
+# strdist, the first-party Zig extension: olang-ext is both its
+# dependency and its build-dependency (building it needs Zig 0.17)
+p = out/"extensions/strdist/Cargo.toml"
+t = p.read_text()
+t = re.sub(r'^version = "[^"]+"', f'version = "{ver}"', t, count=1, flags=re.M)
+t = re.sub(r'^\[package\]\n', '[package]\nhomepage = "https://olang.dev"\n', t, count=1, flags=re.M)
+assert t.count('olang-ext = { path = "../../olang-ext", version = "') == 2
+t = re.sub(r'olang-ext = \{ path = "../../olang-ext", version = "[^"]+" \}', f'olang-ext = {{ path = "../../olang-ext", version = "={ver}" }}', t, count=2)
 p.write_text(t)
 
 # olang's copy of im, under a name of its own; the library is still `im`

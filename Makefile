@@ -1,4 +1,4 @@
-.PHONY: all build install remove clean test test-slow wasm dist prepush
+.PHONY: all build install remove clean test test-zig test-slow wasm dist prepush
 
 WASM_TARGET := wasm32-unknown-unknown
 # Cargo's target folder: CARGO_TARGET_DIR when it is set, as cargo, `cargo
@@ -30,6 +30,11 @@ clean:
 # main.rs), so an edit relinks a handful, not one per test file.
 test:
 	cargo test --workspace --profile fasttest
+
+# Zig extensions: the strdist extension (Zig) in an olang, on both tiers,
+# and olang_ext.zig's own checks. Needs Zig 0.17 on PATH (or OLANG_ZIG).
+test-zig:
+	cargo test --profile fasttest -p olang-ext-demo --features zig --test zig_test
 
 # The slow checks kept out of `make test` (timing and cost bounds, long
 # runs), marked #[ignore]. The release check runs them.

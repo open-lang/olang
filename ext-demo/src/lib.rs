@@ -136,3 +136,10 @@ fn stats(_cx: &Ctx, args: &Args) -> Result<ExtValue, Raise> {
 pub fn module() -> Module {
     fastmath::module().func("stats", &["xs"], stats)
 }
+
+/// zigdemo, written in Zig (`zig/zigdemo.zig`): built with the `zig`
+/// feature.
+#[cfg(feature = "zig")]
+pub mod zigdemo {
+    olang_ext::zig_module!(zigdemo);
+}

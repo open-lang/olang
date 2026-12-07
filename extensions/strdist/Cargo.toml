@@ -1,0 +1,17 @@
+[package]
+name = "olang-strdist"
+version = "1.1.2"
+edition = "2024"
+description = "String distances and nearest-word search for olang: the first olang extension written in Zig."
+license = "MIT"
+repository = "https://github.com/ooyeku/olang"
+readme = "README.md"
+build = "build.rs"
+# the Zig source ships with the crate; building it needs Zig 0.17
+include = ["Cargo.toml", "README.md", "build.rs", "src/**"]
+
+[dependencies]
+olang-ext = { path = "../../olang-ext", version = "1.1.2" }
+
+[build-dependencies]
+olang-ext = { path = "../../olang-ext", version = "1.1.2" }

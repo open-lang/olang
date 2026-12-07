@@ -14,7 +14,10 @@ categories = ["development-tools"]
 [workspace]
 members = [".", "otc", "playground", "olang-ods", "olang-ext", "olang-ext-macros", "extensions/image", "ext-demo", "xtask"]
 # Patched dependencies (see [patch.crates-io] below), not members.
-exclude = ["vendor"]
+# extensions/strdist is Zig and needs Zig 0.17 to build: not a member, so a
+# plain `cargo build` or `cargo test` never needs Zig. `make test-zig`
+# builds and tests it.
+exclude = ["vendor", "extensions/strdist"]
 
 [features]
 default = ["native", "full", "gui", "toad", "gamepad", "audio"]
