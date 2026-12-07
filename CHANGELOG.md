@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Zig extensions.** A module can be written in Zig: list its source
+  in olang.toml (`strdist = { zig = "zig/strdist.zig" }`) and `olang ext
+  build` compiles it with Zig 0.17 and builds it in beside the Rust ones,
+  with the same calls, argument errors, capabilities, stopping and
+  both tiers. The Zig side is `olang_ext.zig`, given to the build by the
+  olang that builds it: a namespace of plain typed functions exported by
+  `ol.exportModule`, with slices, optionals, tuples, error unions
+  (raise), `ol.Result` (`Ok`/`Err`), `ol.Bytes`, structs as maps, and
+  types of the extension's own with fields, display, equality, hash and
+  `deinit`. Under it is a C ABI (`olang_ext.h`, `olang_ext::c`) that a
+  module in C can use too; a Zig extension published as a crate uses
+  `olang_ext::zig::build` and `olang_ext::zig_module!`. `olang-strdist`,
+  the first Zig extension, gives Levenshtein, Damerau, Hamming and
+  Jaro-Winkler distances and a nearest-word index. `OLANG_ZIG` and
+  `OLANG_ZIG_OPTIMIZE` choose the `zig` and its optimize mode. The guide
+  is [Writing an extension in Zig](docs/extensions.md#writing-an-extension-in-zig).
 - **`pg`, a PostgreSQL client** (OL-680). `pg.connect(url, options)`
   answers a pool that tasks and the workers of `http.serve` share;
   `pg.execute`, `pg.query` and `pg.query_one` take it as `db`'s take a

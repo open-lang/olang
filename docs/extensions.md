@@ -5,14 +5,15 @@ Part of [the olang book](README.md) · [Command-line tooling](tooling.md) ·
 [Stability and compatibility](stability.md)
 
 Sometimes the library you need already exists in Rust, or a loop is hot
-enough that you want it in Rust. An extension is how you get there: a
-Rust crate that defines an olang module. A project lists the crates it
+enough that you want it in Rust or Zig. An extension is how you get
+there: a Rust crate, or a Zig file, that defines an olang module. A project lists the crates it
 wants in its `olang.toml`, `olang ext build` builds the project its own
 olang with those modules inside, and from then on every program in the
 project can call them, as it calls `math` or `json`.
 
-Extensions are new in olang 1.1.2. Any change to the API is recorded in
-the CHANGELOG with what to change.
+Rust extensions are new in olang 1.1.2, and [Zig
+extensions](#writing-an-extension-in-zig) in 1.2.0. Any change to the API
+is recorded in the CHANGELOG with what to change.
 
 ## Table of contents
 
@@ -25,6 +26,7 @@ the CHANGELOG with what to change.
 - [Long calls and stopping](#long-calls-and-stopping)
 - [Without the macros](#without-the-macros)
 - [Testing an extension](#testing-an-extension)
+- [Writing an extension in Zig](#writing-an-extension-in-zig)
 - [How it works](#how-it-works)
 - [What extensions do not do yet](#what-extensions-do-not-do-yet)
 
@@ -42,6 +44,7 @@ version = "0.1.0"
 olang-image = "1.1"                                        # crates.io
 fastmath = { git = "https://github.com/someone/fastmath", tag = "v1" }
 local = { path = "rust/local" }                            # a crate in the project
+strdist = { zig = "zig/strdist.zig" }                      # Zig source in the project
 ```
 
 ```bash
@@ -54,7 +57,9 @@ An entry is a Cargo dependency: a version string, or a table with
 `version`, `git` (with `branch`, `tag` or `rev`), `path`, `package`
 (when the crate's name differs from the key), `features` and
 `default-features`. Any other key is refused by name. A `path` is read
-from the project's folder.
+from the project's folder. An extension written in Zig is listed by its
+module's name with `zig`, the path of its `.zig` file or of a folder
+with `src/root.zig` ([Writing an extension in Zig](#writing-an-extension-in-zig)).
 
 `olang ext build` needs Rust and Cargo ([rustup.rs](https://rustup.rs)).
 It writes a small Cargo project under `.olang/ext/`, builds it, and puts
@@ -403,6 +408,145 @@ fn dot_multiplies_and_sums() {
 To test it from olang, make a project that lists it by `path`, run
 `olang ext build`, and run `olang test` there.
 
+## Writing an extension in Zig
+
+An extension can be written in Zig. It is a namespace of plain typed
+functions and one `comptime` block that exports it; `olang ext build`
+compiles it with Zig and builds it in beside any Rust ones, and from then
+on it is a module like the others: the same calls, errors, capabilities,
+stopping and both tiers.
+
+```toml
+# olang.toml
+[extensions]
+strdist = { zig = "zig/strdist.zig" }
+```
+
+```zig
+// zig/strdist.zig
+const std = @import("std");
+const ol = @import("olang_ext");
+
+pub const strdist = struct {
+    /// Edits that turn a into b.
+    pub fn levenshtein(cx: *ol.Ctx, a: []const u8, b: []const u8) !i64 {
+        // ...
+    }
+
+    /// The same length, or a raise.
+    pub fn hamming(cx: *ol.Ctx, a: []const u8, b: []const u8) !i64 {
+        if (a.len != b.len) return cx.raise("lengths differ: {d} and {d}", .{ a.len, b.len });
+        // ...
+    }
+
+    pub fn bump(x: i64, by: ?i64) i64 {
+        return x + (by orelse 1);
+    }
+};
+
+comptime {
+    ol.exportModule(strdist, .{
+        .name = "strdist",
+        .doc = "String distances.",
+        .funcs = .{
+            .levenshtein = .{ .params = .{ "a", "b" }, .doc = "Edits that turn a into b." },
+            .hamming = .{ .params = .{ "a", "b" } },
+            .bump = .{ .params = .{ "x", "by?" } },
+        },
+    });
+}
+```
+
+Every `pub fn` of the namespace is a function of the module, with the
+same name. Zig keeps no parameter names, so `.funcs` names each
+function's parameters (one ending in `?` may be left out of a call) and
+may give it a `.doc` and `.caps`; the build stops with a message when a
+function's names are missing. The module's own `.caps` and `.types` go
+beside `.name`. The `olang_ext` module is olang's own `olang_ext.zig`,
+given to the build at the version of the olang that builds it, so the
+two sides always agree.
+
+Parameters and results convert as in Rust:
+
+| olang | Zig |
+|---|---|
+| `()` | `void` as a result; `null` of an optional |
+| `Bool` | `bool` |
+| `Int` | `i64`, and the other integer types (out of range raises) |
+| `Float` | `f64`, `f32`; an `Int` converts to a float too |
+| `String` | `[]const u8` (UTF-8) |
+| `Bytes` | `ol.Bytes` (`.data` is the bytes) |
+| `List` | a slice `[]const T` |
+| a tuple | a Zig tuple, `struct { i64, []const u8 }` |
+| `()` or a value | `?T` |
+| `Ok(x)` / `Err(e)` | `ol.Result(T, E)`: `.{ .ok = x }` or `.{ .err = e }` |
+| `Map` | a plain struct, as a result: its fields are the keys |
+| a value of the extension's type | `*const T` as a parameter, `T` as a result |
+| anything | `ol.Value`, unconverted (`kind()`, `asInt()`, `get(key)`, ...) |
+
+A parameter of type `*ol.Ctx` is not an argument but the call: ask
+`cx.shouldStop()` in a long loop and return `error.Stopped` when it is
+true. A function that returns an error union raises when it returns an
+error: `cx.raise("...", .{...})` raises with a message (olang names the
+function in front of it), `error.Stopped` stops, and any other error
+raises with its name (`error.NotReady` is `strdist.f: NotReady`).
+
+Arguments, and slices and text made for them, last for the call:
+copy what you keep. Memory a call needs only while it runs comes from
+`cx.arena()`, which olang frees when the call returns; return a slice
+made there and olang copies it. A Zig panic ends the program, as a Rust
+panic does.
+
+A type of the extension's own is a struct with `pub const olang_name`,
+listed in `.types`. Its plain fields (numbers, bools, text) are its olang
+fields, or the ones `pub const olang_fields` names; `display(self,
+out: ol.Text)`, `eql`, `hash` and `deinit` are used when it has them.
+A value returned to olang is copied into memory from `ol.allocator` and
+belongs to olang from then on: what it points to must be its own (made
+with `ol.allocator` and freed in `deinit`), never the call's.
+
+```zig
+pub const Index = struct {
+    pub const olang_name = "Index";
+    pub const olang_fields = .{"size"};
+
+    words: [][]const u8,
+    size: i64,
+
+    pub fn display(self: *const Index, out: ol.Text) void {
+        out.print("Index({d} words)", .{self.size});
+    }
+
+    pub fn deinit(self: *Index) void {
+        for (self.words) |w| ol.allocator.free(w);
+        ol.allocator.free(self.words);
+    }
+};
+```
+
+A value may cross threads; a type whose values must not says
+`pub const olang_confined = true;`.
+
+`olang ext build` needs Zig 0.17 (from
+[ziglang.org](https://ziglang.org/download/)) beside Rust, and says so
+when it is missing or another version; `OLANG_ZIG` names a `zig` that is
+not on PATH. The Zig is built ReleaseSafe, keeping its safety checks, or
+ReleaseFast with `--release`; `OLANG_ZIG_OPTIMIZE` chooses another mode.
+A Zig extension uses Zig's standard library, not Zig packages of its own
+yet.
+
+`olang-strdist` is a Zig extension published as a crate: a small Rust
+crate whose `build.rs` calls `olang_ext::zig::build("strdist",
+"src/strdist.zig")` and whose `lib.rs` is `olang_ext::zig_module!(strdist);`.
+That is how to publish one, and it is listed like any crate
+(`olang-strdist = "1.2"`).
+
+Under it is a C ABI, `olang_ext.h` in the `olang-ext` crate: a module
+exports `olang_ext_module_NAME`, which returns a description of its
+functions and types, and reads and makes values through a table of
+functions olang hands it. A module in C, or any language that can make
+a C function, can be written against it the same way.
+
 ## How it works
 
 olang has no runtime loading of native code; an extension is compiled
@@ -416,6 +560,11 @@ fn main() {
     olang::cli::main();
 }
 ```
+
+A Zig extension is built in the same way: `olang ext build` writes a
+small crate for it under `.olang/ext/zig/`, whose build script compiles
+the Zig to a static library and whose `module()` reads its description
+through the C ABI.
 
 `olang` here is olang itself as a library (`olangc` on crates.io, at
 exactly the running olang's version), so the project's olang is the
