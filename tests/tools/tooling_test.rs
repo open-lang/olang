@@ -42,14 +42,206 @@ test "runs after a failure" {
     let out = olang().arg("test").arg(&dir).output().expect("run");
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(!out.status.success(), "failures must exit nonzero");
-    assert!(stdout.contains("✓ doubling works"), "got: {stdout}");
-    assert!(stdout.contains("✗ deliberately red"), "got: {stdout}");
+    assert!(
+        !stdout.contains("doubling works"),
+        "a pass is quiet by default: {stdout}"
+    );
+    assert!(
+        stdout.contains("math_test.ol: deliberately red"),
+        "a failure names its file and block: {stdout}"
+    );
     assert!(stdout.contains("wrong on purpose"), "got: {stdout}");
     assert!(
-        stdout.contains("✓ runs after a failure"),
+        stdout.contains("2 passed, 1 failed"),
         "a failing block must not stop later blocks: {stdout}"
     );
+    // the failures again, last, above the totals
+    let lines: Vec<&str> = stdout.lines().collect();
+    let n = lines.len();
+    assert!(n >= 2, "{stdout}");
+    assert!(
+        lines[n - 2].contains("✗") && lines[n - 2].contains("math_test.ol: deliberately red"),
+        "{stdout}"
+    );
+
+    let out = olang()
+        .args(["test", "--verbose"])
+        .arg(&dir)
+        .output()
+        .expect("run");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("✓ doubling works"), "got: {stdout}");
+    assert!(stdout.contains("✗ deliberately red"), "got: {stdout}");
+    assert!(stdout.contains("✓ runs after a failure"), "got: {stdout}");
     assert!(stdout.contains("2 passed, 1 failed"), "got: {stdout}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Quiet by default: a passing run is its totals line, and what a file
+/// prints shows only under that file's failures.
+#[test]
+fn test_runner_holds_output_and_shows_it_only_under_failures() {
+    let dir = fixture_dir("held_output");
+    std::fs::write(
+        dir.join("green_test.ol"),
+        "println(\"green says hello\")\ntest \"fine\" { eprintln(\"green logs\"); assert_true(true) }\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("red_test.ol"),
+        "println(\"red says hello\")\ntest \"broken\" { eprintln(\"red logs\"); assert_eq(1, 2) }\n",
+    )
+    .unwrap();
+    for jobs in ["1", "4"] {
+        let out = olang()
+            .args(["test", "--jobs", jobs])
+            .arg(&dir)
+            .output()
+            .expect("run");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(1), "{stdout}");
+        assert!(
+            stdout.contains("red_test.ol: broken"),
+            "jobs {jobs}: {stdout}"
+        );
+        assert!(stdout.contains("red says hello"), "jobs {jobs}: {stdout}");
+        assert!(stdout.contains("red logs"), "jobs {jobs}: {stdout}");
+        assert!(
+            !stdout.contains("green says hello") && !stderr.contains("green says hello"),
+            "a passing file's output is hidden (jobs {jobs}): {stdout}{stderr}"
+        );
+        assert!(
+            !stdout.contains("green logs") && !stderr.contains("green logs"),
+            "jobs {jobs}: {stdout}{stderr}"
+        );
+        assert!(
+            stdout.contains("1 passed, 1 failed  (2 test files"),
+            "jobs {jobs}: {stdout}"
+        );
+
+        let out = olang()
+            .args(["test", "--verbose", "--jobs", jobs])
+            .arg(&dir)
+            .output()
+            .expect("run");
+        let all = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        for said in [
+            "green says hello",
+            "green logs",
+            "red says hello",
+            "✓ fine",
+            "✗ broken",
+        ] {
+            assert!(
+                all.contains(said),
+                "--verbose shows {said:?} (jobs {jobs}): {all}"
+            );
+        }
+    }
+
+    std::fs::remove_file(dir.join("red_test.ol")).unwrap();
+    let out = olang().arg("test").arg(&dir).output().expect("run");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "{stdout}");
+    assert_eq!(
+        stdout.trim_end().lines().count(),
+        1,
+        "the totals alone: {stdout}"
+    );
+    assert!(stdout.contains("1 passed, 0 failed"), "{stdout}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Files in processes of their own agree with one process on what passed
+/// and what failed, and say them in the files' order, also once the run
+/// has the files' times from the last and starts the longest first.
+#[test]
+fn test_runner_jobs_agree_with_one_process() {
+    let dir = fixture_dir("jobs_agree");
+    let home = fixture_dir("jobs_agree_home");
+    for i in 0..6 {
+        let red = if i % 2 == 0 {
+            "assert_eq(1, 2)"
+        } else {
+            "assert_true(true)"
+        };
+        std::fs::write(
+            dir.join(format!("f{i}_test.ol")),
+            format!("test \"one {i}\" {{ assert_true(true) }}\ntest \"two {i}\" {{ {red} }}\n"),
+        )
+        .unwrap();
+    }
+    std::fs::write(
+        dir.join("setup_test.ol"),
+        "let x = 1 / 0\ntest \"never\" { assert_true(true) }\n",
+    )
+    .unwrap();
+    let totals = |jobs: &str| {
+        let out = olang()
+            .args(["test", "--jobs", jobs])
+            .arg(&dir)
+            .env("OLANG_HOME", &home)
+            .output()
+            .expect("run");
+        let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+        let failures: Vec<String> = stdout
+            .lines()
+            .filter(|l| l.starts_with("  ✗ ") || l.contains("✗"))
+            .map(|l| l.to_string())
+            .collect();
+        let last = stdout.lines().last().unwrap_or("").to_string();
+        (
+            out.status.code(),
+            last.split("  (").next().unwrap_or("").to_string(),
+            failures,
+        )
+    };
+    let one = totals("1");
+    let many = totals("3");
+    assert_eq!(one.0, Some(1));
+    assert_eq!(one.1.trim(), "9 passed, 4 failed", "{one:?}");
+    assert_eq!(one, many);
+    let times = std::fs::read_dir(home.join("state").join("test-times"))
+        .map(|d| d.count())
+        .unwrap_or(0);
+    assert_eq!(times, 1, "the run keeps its files' times");
+    assert_eq!(one, totals("3"), "a run planned from the last one's times");
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+/// A file whose process runs past the limit fails, with what it printed,
+/// and the other files are reported as usual.
+#[test]
+fn test_runner_stops_a_file_past_the_limit() {
+    let dir = fixture_dir("file_timeout");
+    std::fs::write(
+        dir.join("a_test.ol"),
+        "test \"quick\" { assert_true(true) }\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("b_test.ol"),
+        "println(\"about to wait\")\ntest \"forever\" { let mut n = 0; while true { n = n + 1 } }\n",
+    )
+    .unwrap();
+    let out = olang()
+        .args(["test", "--jobs", "2"])
+        .arg(&dir)
+        .env("OLANG_TEST_TIMEOUT", "2")
+        .output()
+        .expect("run");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(out.status.code(), Some(1), "{stdout}");
+    assert!(stdout.contains("b_test.ol: file error"), "{stdout}");
+    assert!(stdout.contains("OLANG_TEST_TIMEOUT"), "{stdout}");
+    assert!(stdout.contains("about to wait"), "{stdout}");
+    assert!(stdout.contains("1 passed, 1 failed"), "{stdout}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -455,6 +647,7 @@ fn test_runner_runs_the_projects_own_blocks_and_dependencies_only_with_deps() {
     for target in [app.clone(), app.join("tests")] {
         let out = olang()
             .arg("test")
+            .arg("--verbose")
             .arg(&target)
             .current_dir(&app)
             .output()
@@ -473,6 +666,7 @@ fn test_runner_runs_the_projects_own_blocks_and_dependencies_only_with_deps() {
     let out = olang()
         .arg("test")
         .arg("--deps")
+        .arg("--verbose")
         .arg(&app)
         .current_dir(&app)
         .output()

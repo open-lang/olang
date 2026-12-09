@@ -16,6 +16,7 @@ use std::sync::Arc;
 mod errors;
 pub(crate) mod loop_promo;
 mod modules;
+pub(crate) use modules::macro_names_in;
 pub(crate) mod ops;
 
 /// The recursion limit that turns runaway recursion into a clean
@@ -6545,6 +6546,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         } else {
             None
         };
+        crate::tools::test_progress::block_started(&test_decl.name);
         let events = crate::tools::test_events::enabled();
         let event_at = if events {
             let file = self.test_event_file();
@@ -6611,6 +6613,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
             }
         }
         let ms = started.elapsed().as_secs_f64() * 1000.0;
+        crate::tools::test_progress::block_finished(&test_decl.name, error.is_some());
         if let Some((file, line)) = event_at {
             let failure = error
                 .as_ref()
@@ -6627,10 +6630,16 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                 });
             crate::tools::test_events::test_done(&file, &test_decl.name, line, ms, failure);
         }
+        let module = self
+            .current_module_path
+            .as_deref()
+            .filter(|m| !m.starts_with("__") && self.entry_file.as_deref() != Some(*m))
+            .map(str::to_string);
         self.test_results.push(TestOutcome {
             name: test_decl.name,
             error,
             ms,
+            module,
         });
         Ok(Value::Unit)
     }
@@ -7007,10 +7016,12 @@ the function it shadows is the usual cause; `olang check` names the parameter",
     /// Called from builtin dispatch alongside the gate; a no-op (one branch)
     /// when `--trace-caps` is off.
     pub fn record_caps_use(&mut self, full_name: &str) {
-        if let Some(trace) = self.caps_trace.as_ref()
-            && let Some(u) = crate::caps::required(full_name)
-        {
-            trace.lock().unwrap().insert(u);
+        if let Some(trace) = self.caps_trace.as_ref() {
+            if let Some(uses) = crate::ext::caps_of(full_name) {
+                trace.lock().unwrap().extend(uses.iter().copied());
+            } else if let Some(u) = crate::caps::required(full_name) {
+                trace.lock().unwrap().insert(u);
+            }
         }
     }
 
@@ -7246,7 +7257,22 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         // is attributed.
         crate::caps::required(full_name)?;
         let (caps, package) = self.current_caps()?;
-        let denied = crate::caps::check(&caps, full_name)?;
+        let Some(denied) = crate::caps::check(&caps, full_name) else {
+            // The caller may make the call; a Rust extension's module may
+            // still be attenuated below that ([capabilities.extensions]).
+            let table = self.caps.clone()?;
+            let (module, grant) = table.extension_grant(full_name)?;
+            let held = caps.intersect(*grant);
+            let denied = crate::caps::check(&held, full_name)?;
+            return Some(format!(
+                "capability '{}' denied: {} requires it, and extension '{}' is granted {} (olang.toml [capabilities.extensions.{}])",
+                denied,
+                full_name,
+                module,
+                held.summary(),
+                module
+            ));
+        };
         Some(match package {
             Some(pkg) if pkg.starts_with("unloaded:") => format!(
                 "module {} was unloaded: {} is refused to its code (runtime.unload_module)",
@@ -7577,6 +7603,9 @@ pub struct TestOutcome {
     pub error: Option<String>,
     /// How long the block ran, in milliseconds.
     pub ms: f64,
+    /// The module the block lives in when it is not the file under test
+    /// (an imported module's block); `None` for the file's own.
+    pub module: Option<String>,
 }
 
 pub(crate) mod spawn_registry;

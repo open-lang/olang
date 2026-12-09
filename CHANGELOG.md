@@ -32,6 +32,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   handshake and sends no request, for a program that learns a key on
   first contact and authenticates it some other way before pinning it.
   Experimental.
+- **Rust extensions.** A project lists Rust crates under `[extensions]`
+  in olang.toml (crates.io, git or path, as Cargo dependencies), and
+  `olang ext build` builds the project its own olang with their modules
+  compiled in, at `.olang/bin/olang`. The olang on PATH hands every
+  command run inside the project to it, and says to build again when
+  `[extensions]` changed; `olang build` there bundles it, so a built
+  program carries its extensions. `olang ext list` names the modules,
+  functions and capabilities an olang carries. An extension is written
+  against the new `olang-ext` crate, versioned with olang: plain typed
+  functions under `#[olang_ext::module]`, or the `Module` builder.
+  Plain values cross both ways; a type of the extension's own crosses as
+  one shared value with its own type name, display, equality, fields and
+  methods. A function declares the capabilities it uses (`fs`, `net`,
+  `db`, `proc`, `env`) and is checked on every call like olang's own;
+  `[capabilities.extensions.<name>]` gives one extension less than the
+  program, as a dependency's attenuation does. A long call stops on
+  Ctrl-C, a budget or a cancel through `Ctx::should_stop`. Both tiers
+  call the same Rust. An extension cannot call olang functions yet.
+  `olang-image`, the first extension, opens, resizes, crops and saves
+  PNG and JPEG images. The guide is [Rust extensions](docs/extensions.md).
+
+### Changed
+
+- **The command line is in the library**: `olang::cli::main()` runs the
+  `olang` command, and `src/main.rs` is one call to it. A program that
+  embeds olang can now ship its own `olang` with modules added
+  (`olang::ext::install`, then `olang::cli::main()`).
+
+### Fixed
+
+- **`olang check` says a `use` whose module would not load.** A file
+  that imported a module that does not parse, or listed a name the
+  module does not share (`use calc { add, sub }` with `sub` private),
+  was called clean, and the run stopped at that `use` ("Failed to parse
+  module", "Cannot find 'sub' in calc"). The checker now loads what the
+  run loads: the module's text parsed as the run parses it, and each
+  listed name looked up in what its shares export, with the nearest
+  name when one is close. A `share let` with a pattern
+  (`share let (lo, hi) = …`) exports none of its names, and the message
+  says so. The language server reports the same.
+- **Rename in the language server keeps a pattern's field, and renames
+  a parameter's named arguments.** Renaming a name a field shorthand
+  binds (`let { x } = o`, `fn f({ a, b })`, `Point { x }`, a match
+  arm's `{ kind }`) wrote `{ y }`, a pattern reading a field the value
+  does not have; it now writes `{ x: y }`. Renaming a function's
+  parameter left its calls' named arguments (`area(w: 2)`) naming a
+  parameter no longer there; they are renamed with it, and references
+  and highlights find them, from the declaration or from the key.
+  `meta.rename` keeps a shorthand's field the same way.
+- **Tight integer loops run at their 0.79 times again.** Since
+  1.0.0 every compiled loop polls the stop flag at each back edge
+  (so a budget begun after the code was compiled stops it), and each
+  poll rebuilt the flag's 64-bit address as a constant, four
+  instructions on arm64 before the load. The cross-language collatz
+  went from 49 ms (0.79) to 66 ms (1.0.0) on an Apple M5. The address
+  is now loaded once when the function is entered; the poll is a load
+  and a branch. On x86-64 Linux the poll cost collatz about 12% and now
+  costs nothing measurable.
+- **`olang check` warns where a struct pattern takes another type.** A
+  struct pattern compares fields and not its type's name, so in
+  `match s { Circle { r } => …, Ring { r, inner } => … }` the `Circle`
+  arm took every `Ring` and the `Ring` arm never ran. Comparing the name
+  would change what a 1.x program observes, so it stays proposed for
+  2.0.0; the checker now warns (class `pattern`, which
+  `[check] promote` takes) at an unguarded arm that takes a later arm's
+  type, and at a `let` or arm naming another declared struct than the
+  value's known type. language.md's pattern table and pitfalls.md say
+  it, with the guard that tests the type (`if typeof(s) == "Circle"`).
+- **`olang check` warns when two `use`s bind one namespace**.
+  `use core.search {}` then `use face.search {}` bound one `search`,
+  the later winning, with nothing said.
 
 ## [1.1.1] - 2026-12-03
 
@@ -199,13 +270,13 @@ from the shelf.
 - **A loaded program is smaller** (OL-607). A scope map's node keeps
   only the entries present, where it kept a slot for each of 32, and a
   compile-cache pack is mapped from its file instead of read onto the
-  heap. Loading OlangStudio's window module holds 42 MB of program,
-  where 1.0.3 holds 71 MB with its compile cache off and 125 to 138 MB
-  with it on.
+  heap. Loading a large desktop app's window module holds 42 MB of
+  program, where 1.0.3 holds 71 MB with its compile cache off and 125
+  to 138 MB with it on.
 - **A task shares the module tables until it changes one** (OL-510).
   A spawned task or an http worker copied the module cache and the
-  imported names when it started. An idle task that loaded Shuttle
-  holds 69 KB where it held 200 KB.
+  imported names when it started. An idle task that loaded a web
+  framework holds 69 KB where it held 200 KB.
 - **http: the next connection goes to the worker that went idle last**
   (OL-172), so one request at a time keeps one worker's code warm and
   the others are not each compiled. Eight workers serving 300 requests

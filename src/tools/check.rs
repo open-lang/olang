@@ -530,6 +530,7 @@ fn run_rules(rules_path: &Path, files: &[PathBuf]) -> usize {
     // loaded and run. Rules that legitimately need I/O are out of scope by
     // design; the built-in checker runs no target or rule code at all.
     interp.set_capabilities(crate::caps::CapTable {
+        extensions: Vec::new(),
         app: crate::caps::Caps {
             fs: crate::caps::FsCap::None,
             net: false,
@@ -1013,6 +1014,8 @@ the later binding wins silently for every importer; alias one of them \
     let bare = |path: &[String]| path.last().cloned().unwrap_or_default();
     // Explicit imports seen so far: bound name -> declaration line.
     let mut explicit: Vec<(String, u32)> = Vec::new();
+    // Each `use`'s namespace (its path's last name): the path and line.
+    let mut namespaces: Vec<(String, String, u32)> = Vec::new();
     for stmt in &program.statements {
         let (line, column) = match stmt {
             Statement::Located { line, column, .. } => (*line, *column),
@@ -1050,6 +1053,22 @@ the later binding wins silently for every importer; alias one of them \
             continue;
         };
         let module = u.path.join(".");
+        // two modules of one last name bind one namespace, the later
+        // winning, with nothing said
+        if let Some(last) = u.path.last() {
+            match namespaces.iter().find(|(n, _, _)| n == last) {
+                Some((_, first, first_line)) if *first != module => warn(
+                    format!(
+                        "`use {module}` binds the namespace '{last}', which `use {first}` on line \
+{first_line} bound: '{last}' is {module} from here on, and `{last}.…` no longer reads \
+{first} — import what you need from one of them by name (`use {module} {{ name }}`)"
+                    ),
+                    true,
+                ),
+                Some(_) => {}
+                None => namespaces.push((last.clone(), module.clone(), line)),
+            }
+        }
         let is_wildcard = u
             .items
             .iter()
@@ -2172,7 +2191,7 @@ fn project_dependencies(root: &Path) -> (HashMap<String, PathBuf>, HashMap<Strin
 /// is not there, a typo'd package, a declared dependency that does not
 /// resolve. Said as the run says it, at the `use` (OL-354).
 fn unresolvable_uses(program: &Program, dir: &Path) -> Vec<CheckDiagnostic> {
-    let uses: Vec<(u32, u32, String)> = program
+    let uses: Vec<(u32, u32, String, &[crate::ast::UseItem])> = program
         .statements
         .iter()
         .filter_map(|stmt| {
@@ -2184,7 +2203,7 @@ fn unresolvable_uses(program: &Program, dir: &Path) -> Vec<CheckDiagnostic> {
                 Statement::UseDecl(u) | Statement::ShareDecl(crate::ast::ShareDecl::Use(u))
                     if !u.path.is_empty() =>
                 {
-                    Some((line, column, u.path.join(".")))
+                    Some((line, column, u.path.join("."), u.items.as_slice()))
                 }
                 _ => None,
             }
@@ -2226,7 +2245,7 @@ fn unresolvable_uses(program: &Program, dir: &Path) -> Vec<CheckDiagnostic> {
         gone.hash(&mut h);
         h.finish() as usize
     });
-    let resolves = |folder: &Path, path: &str| -> Result<(), String> {
+    let resolves = |folder: &Path, path: &str| -> Result<PathBuf, String> {
         RESOLVERS.with(|cell| {
             let mut all = cell.borrow_mut();
             let fresh = all.get(folder).is_none_or(|(k, _)| *k != deps_key);
@@ -2239,15 +2258,25 @@ fn unresolvable_uses(program: &Program, dir: &Path) -> Vec<CheckDiagnostic> {
                 }
                 all.insert(folder.to_path_buf(), (deps_key, r));
             }
-            all.get_mut(folder).expect("made above").1.resolve_use(path)
+            all.get_mut(folder)
+                .expect("made above")
+                .1
+                .resolve_use_file(path)
         })
     };
     uses.into_iter()
-        .filter_map(|(line, column, path)| {
-            let message = resolves(dir, &path).err()?;
-            if folders[1..].iter().any(|f| resolves(f, &path).is_ok()) {
-                return None;
-            }
+        .filter_map(|(line, column, path, items)| {
+            let message = match resolves(dir, &path) {
+                // found: the run then loads it, and stops at a module that
+                // does not parse or does not share a name the `use` lists
+                Ok(file) => unloadable_use(&file, &path, items)?,
+                Err(message) => {
+                    if folders[1..].iter().any(|f| resolves(f, &path).is_ok()) {
+                        return None;
+                    }
+                    message
+                }
+            };
             Some(CheckDiagnostic {
                 line,
                 column,
@@ -2259,6 +2288,139 @@ fn unresolvable_uses(program: &Program, dir: &Path) -> Vec<CheckDiagnostic> {
             })
         })
         .collect()
+}
+
+/// Why a `use` that found its module's file still stops the run when it
+/// loads it, as the run says it: the module does not parse, or a name the
+/// `use` lists is none the module shares. `None` when it loads, or when
+/// what it shares cannot be known here (a `share use` of a whole module,
+/// a module built into olang). `olang check` called both clean, and the
+/// run stopped at the `use`.
+fn unloadable_use(file: &Path, path: &str, items: &[crate::ast::UseItem]) -> Option<String> {
+    if !file.is_file() {
+        return None;
+    }
+    let src = crate::tools::read_source(file).ok()?;
+    let module = match parsed_module(file, &src) {
+        Some(m) => m,
+        None => {
+            let e = crate::parser::Parser::new()
+                .parse_module(&src, file.parent())
+                .err()?;
+            let first = e
+                .to_string()
+                .lines()
+                .map(str::trim)
+                .find(|l| !l.is_empty())
+                .unwrap_or("")
+                .to_string();
+            return Some(format!(
+                "module '{}' ({}) does not parse, so the run stops here: {}",
+                path,
+                file.display(),
+                first
+            ));
+        }
+    };
+    let listed: Vec<&str> = items
+        .iter()
+        .filter_map(|i| match i {
+            crate::ast::UseItem::Specific(n) => Some(n.as_str()),
+            crate::ast::UseItem::Aliased { name, .. } => Some(name.as_str()),
+            crate::ast::UseItem::Wildcard => None,
+        })
+        .collect();
+    if listed.is_empty() {
+        return None;
+    }
+    let shared = shared_names(&module)?;
+    let macros = crate::interpreter::macro_names_in(&src);
+    let missing = listed
+        .into_iter()
+        .find(|n| !shared.iter().any(|s| s == n) && !macros.iter().any(|m| m == n))?;
+    let mut message = format!("Cannot find '{}' in {}", missing, path);
+    let near = |s: &&String| {
+        let d = edit_distance(s, missing);
+        d == 1 || (d == 2 && missing.chars().count() >= 5)
+    };
+    if destructured_share(&module, missing) {
+        message.push_str(
+            " — the module binds it in a `share let` with a pattern, which shares none of \
+its names; share it with a `share let` of its own",
+        );
+    } else if let Some(near) = shared
+        .iter()
+        .filter(|s| !s.starts_with("__"))
+        .filter(near)
+        .min_by_key(|s| edit_distance(s, missing))
+    {
+        message.push_str(&format!(" — did you mean '{}'?", near));
+    } else if shared.is_empty() {
+        message.push_str(" — it shares nothing (`share fn`, `share let`, `share type`)");
+    }
+    Some(message)
+}
+
+/// Whether `name` is bound by one of the module's `share let`s with a
+/// pattern (`share let (lo, hi) = …`), which the load does not export.
+fn destructured_share(module: &Program, name: &str) -> bool {
+    module.statements.iter().any(|stmt| match stmt.unwrapped() {
+        Statement::ShareDecl(crate::ast::ShareDecl::Let(l))
+            if !matches!(l.pattern, crate::ast::Pattern::Identifier(_)) =>
+        {
+            let mut names = std::collections::HashSet::new();
+            crate::resolve::pattern_names_of(&l.pattern, &mut names);
+            names.contains(name)
+        }
+        _ => false,
+    })
+}
+
+/// Every name a module's `share`s bind, as loading it exports them: its
+/// shared functions, a `share let` of one name, types (an enum's
+/// variants with it) and re-exports. `None` when a re-export takes a whole module
+/// (`share use m` or `{ * }`), whose names are that module's.
+fn shared_names(module: &Program) -> Option<Vec<String>> {
+    use crate::ast::ShareDecl;
+    let mut out = Vec::new();
+    for stmt in &module.statements {
+        let Statement::ShareDecl(d) = stmt.unwrapped() else {
+            continue;
+        };
+        match d {
+            ShareDecl::Function(f) => out.push(f.name.clone()),
+            // a pattern's names are bound in the module and shared by none
+            ShareDecl::Let(l) => {
+                if let crate::ast::Pattern::Identifier(n) = &l.pattern {
+                    out.push(n.clone());
+                }
+            }
+            ShareDecl::Type(t) => {
+                out.push(t.name.clone());
+                if let crate::ast::TypeDefinition::Enum { variants } = &t.definition {
+                    out.extend(variants.iter().map(|v| v.name.clone()));
+                }
+            }
+            ShareDecl::Use(u) => {
+                if u.items.is_empty()
+                    || u.items
+                        .iter()
+                        .any(|i| matches!(i, crate::ast::UseItem::Wildcard))
+                {
+                    return None;
+                }
+                out.extend(
+                    u.items
+                        .iter()
+                        .filter_map(|i| i.bound_name().map(String::from)),
+                );
+            }
+            // a trait and an impl apply once the module loads; neither is
+            // a name it exports
+            ShareDecl::Trait(_) | ShareDecl::Impl(_) => {}
+        }
+    }
+    Some(out)
 }
 
 fn modules_used_by(
@@ -2721,9 +2883,42 @@ pub fn key_warnings(program: &Program, source: &str) -> Vec<CheckDiagnostic> {
         .collect()
 }
 
+/// The struct patterns at a pattern's top (an or-pattern's alternatives
+/// too): each one's type name and field names.
+fn struct_patterns_of(pattern: &crate::ast::Pattern) -> Vec<(String, Vec<String>)> {
+    use crate::ast::Pattern as P;
+    match pattern {
+        P::Struct {
+            type_name,
+            field_patterns,
+        } => vec![(
+            type_name.clone(),
+            field_patterns.iter().map(|(f, _)| f.clone()).collect(),
+        )],
+        P::Or { alternatives } => alternatives.iter().flat_map(struct_patterns_of).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Whether the struct pattern for `named` at a pattern's top binds or
+/// ignores each field (`T { x, y: _ }`), so it takes every `T` it is given.
+fn irrefutable_fields(pattern: &crate::ast::Pattern, named: &str) -> bool {
+    use crate::ast::Pattern as P;
+    match pattern {
+        P::Struct {
+            type_name,
+            field_patterns,
+        } if type_name == named => field_patterns
+            .iter()
+            .all(|(_, p)| matches!(p, P::Identifier(_) | P::Wildcard)),
+        P::Or { alternatives } => alternatives.iter().any(|a| irrefutable_fields(a, named)),
+        _ => false,
+    }
+}
+
 /// The rule a finding comes from, as `olang check --format json` and the
 /// language server's `code` name it: an advisory's class (`shadow`,
-/// `exhaustiveness`, `shape`, `result`, `copy`), else `scope` (refused
+/// `exhaustiveness`, `shape`, `result`, `copy`, `pattern`), else `scope` (refused
 /// before the program runs), `runtime` (would fail when it runs),
 /// `advisory` (another warning) or `type` (an annotation's promise).
 pub fn rule_of(d: &CheckDiagnostic) -> &'static str {
@@ -2754,6 +2949,7 @@ pub fn promoted_label(d: &CheckDiagnostic) -> Option<&'static str> {
         "result" => "the Result is dropped here",
         "copy" => "the collection is copied here on every pass",
         "no_effect" => "this value is computed and dropped",
+        "pattern" => "this pattern does not compare its type's name",
         _ => return None,
     })
 }
@@ -3889,6 +4085,94 @@ module's functions (`{name}.…`)"
                     if missing.len() == 1 { "it" } else { "them" },
                 ),
             );
+        }
+    }
+
+    /// A struct pattern does not compare its type's name (language.md,
+    /// "Pattern kinds"; comparing it is a 2.0.0 change): `Coord { x, y }`
+    /// matches a `Point` that has those fields. Said where the checker can
+    /// see it happen: a pattern naming another declared struct than the
+    /// value's known type, whose fields that type has (class `pattern`).
+    fn check_struct_pattern_type(
+        &mut self,
+        pattern: &crate::ast::Pattern,
+        value: &SType,
+        span: (u32, u32),
+    ) {
+        let SType::Named(actual) = value else { return };
+        let Some(actual_fields) = self.structs.get(actual).cloned() else {
+            return;
+        };
+        for (named, fields) in struct_patterns_of(pattern) {
+            if named == *actual
+                || !self.structs.contains_key(&named)
+                || !fields
+                    .iter()
+                    .all(|f| actual_fields.iter().any(|(a, _)| a == f))
+            {
+                continue;
+            }
+            self.advise(
+                "pattern",
+                span,
+                format!(
+                    "`{named} {{ … }}` matches this {actual} too: a struct pattern compares \
+fields, not its type's name (until 2.0.0) — test `typeof(value) == \"{named}\"` \
+first (in a match, as the arm's guard)"
+                ),
+            );
+        }
+    }
+
+    /// A `match` whose struct patterns name different types: an earlier
+    /// arm that takes any value with its fields also takes the struct a
+    /// later arm names, which never sees one (class `pattern`).
+    fn check_struct_pattern_arms(
+        &mut self,
+        scrutinee: &SType,
+        arms: &[crate::ast::MatchArm],
+        span: (u32, u32),
+    ) {
+        for arm in arms {
+            self.check_struct_pattern_type(&arm.pattern, scrutinee, span);
+        }
+        let mut said = std::collections::HashSet::new();
+        for (i, arm) in arms.iter().enumerate() {
+            for (later, _) in struct_patterns_of(&arm.pattern) {
+                let Some(later_fields) = self.structs.get(&later).cloned() else {
+                    continue;
+                };
+                // the first earlier arm that takes every `later` it is given
+                let taker = arms[..i].iter().find_map(|earlier| {
+                    if earlier.guard.is_some() {
+                        return None;
+                    }
+                    struct_patterns_of(&earlier.pattern)
+                        .into_iter()
+                        .find(|(named, fields)| {
+                            *named != later
+                                && irrefutable_fields(&earlier.pattern, named)
+                                && fields
+                                    .iter()
+                                    .all(|f| later_fields.iter().any(|(l, _)| l == f))
+                        })
+                        .map(|(named, _)| named)
+                });
+                if let Some(earlier) = taker
+                    && said.insert(later.clone())
+                {
+                    self.advise(
+                        "pattern",
+                        span,
+                        format!(
+                            "the `{later} {{ … }}` arm never sees a {later}: the `{earlier} {{ … }}` \
+arm before it takes one too, since a struct pattern compares fields, not its \
+type's name (until 2.0.0) — test the type with a guard, \
+`{earlier} {{ … }} if typeof(value) == \"{earlier}\"`"
+                        ),
+                    );
+                }
+            }
         }
     }
 
@@ -5033,6 +5317,8 @@ module's functions (`{name}.…`)"
                         };
                         self.bind(&name.clone(), ty);
                     } else {
+                        let value_type = self.infer(value);
+                        self.check_struct_pattern_type(&decl.pattern, &value_type, span);
                         self.bind_pattern_unknown(&decl.pattern.clone());
                     }
                 }
@@ -5484,6 +5770,7 @@ module's functions (`{name}.…`)"
                 self.check_expr(value, span);
                 let scrutinee = self.infer(value);
                 self.check_match_exhaustiveness(&scrutinee, arms, span);
+                self.check_struct_pattern_arms(&scrutinee, arms, span);
                 for arm in arms {
                     self.push_scope();
                     self.bind_pattern_unknown(&arm.pattern.clone());
@@ -5716,6 +6003,7 @@ pub fn run_tier_as(paths: &[PathBuf], json: bool) -> i32 {
         let none = crate::caps::Caps::none();
         let was =
             interpreter.replace_capabilities(Some(std::sync::Arc::new(crate::caps::CapTable {
+                extensions: Vec::new(),
                 app: none,
                 deps: Vec::new(),
                 fixed: false,
@@ -5915,6 +6203,68 @@ mod tests {
 
     fn check(src: &str) -> Vec<CheckDiagnostic> {
         check_program(&Parser::new().parse(src).expect("parses"))
+    }
+
+    #[test]
+    fn two_uses_that_bind_one_namespace_are_said() {
+        // `use core.search {}` then `use face.search {}` bound one
+        // `search`, the later winning, with nothing said
+        let said = |src: &str| -> Vec<String> {
+            use_shadow_warnings(&Parser::new().parse(src).expect("parses"), None)
+                .into_iter()
+                .filter(|d| d.message.contains("binds the namespace"))
+                .map(|d| d.message)
+                .collect()
+        };
+        let d = said("use core.search {}\nuse face.search { g }\n");
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert!(d[0].contains("`use core.search` on line 1"), "{d:?}");
+        assert!(said("use core.search {}\nuse core.search { f }\nuse face.find {}\n").is_empty());
+    }
+
+    #[test]
+    fn a_struct_pattern_that_would_take_another_type_is_said() {
+        // a struct pattern compares fields, not its type's name, so
+        // `Circle { r }` took a Ring, and the `Ring` arm after it never ran
+        let types = "type Circle = struct { r: Float }\n\
+                     type Ring = struct { r: Float, inner: Float }\n\
+                     type Point = struct { x: Int, y: Int }\n\
+                     type Coord = struct { x: Int, y: Int }\n";
+        let said = |src: &str| -> Vec<String> {
+            check(&format!("{types}{src}"))
+                .into_iter()
+                .filter(|d| d.class == Some("pattern"))
+                .map(|d| d.message)
+                .collect()
+        };
+        let d = said(
+            "fn area(s) = match s {\n    Circle { r } => r,\n    Ring { r, inner } => r - inner,\n    _ => 0.0\n}\n",
+        );
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert!(
+            d[0].contains("the `Ring { … }` arm never sees a Ring"),
+            "{d:?}"
+        );
+        // the narrower arm first, a guard, or a field the other lacks: none
+        for quiet in [
+            "fn f(s) = match s {\n    Ring { r, inner } => 1,\n    Circle { r } => 2,\n    _ => 0\n}\n",
+            "fn f(s) = match s {\n    Circle { r } if typeof(s) == \"Circle\" => 1,\n    Ring { r, inner } => 2,\n    _ => 0\n}\n",
+            "fn f(s) = match s {\n    Point { x: 1, y } => 1,\n    Coord { x, y } => 2,\n    _ => 0\n}\n",
+            "fn f(s) = match s {\n    Point { x, y } => 1,\n    Circle { r } => 2,\n    _ => 0\n}\n",
+            "let Point { x, y } = Point { x: 1, y: 2 }\n",
+        ] {
+            assert!(said(quiet).is_empty(), "{quiet}: {:?}", said(quiet));
+        }
+        // a value of a known type read by another type's pattern
+        let d = said("let p = Point { x: 1, y: 2 }\nlet Coord { x, y } = p\n");
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert!(
+            d[0].contains("`Coord { … }` matches this Point too"),
+            "{d:?}"
+        );
+        let d =
+            said("let p = Point { x: 1, y: 2 }\nlet n = match p { Coord { x, y } => x, _ => 0 }\n");
+        assert_eq!(d.len(), 1, "{d:?}");
     }
 
     #[test]

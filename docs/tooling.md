@@ -30,6 +30,7 @@ talk to ([Editor support](editors.md)).
 - [`olang bench`](#olang-bench)
 - [`olang profile`](#olang-profile)
 - [`olang build`](#olang-build)
+- [`olang ext`](#olang-ext)
 - [`olang doc`](#olang-doc)
 - [Notebooks: `.olmd`](#notebooks-olmd)
 - [The REPL](#the-repl)
@@ -63,6 +64,8 @@ talk to ([Editor support](editors.md)).
 | `olang fix units [path]` | Rewrite `to_int(math.floor(e))` (and `ceil`, `round`, `trunc`) as `math.floor(e)` |
 | `olang test [path]` | Discover and run `test` blocks; `--coverage` reports coverage |
 | `olang build <file>` | Compile to a self-contained executable; `-o OUT` names it; `--app` carries the program's modules, its dependencies', and their assets |
+| `olang ext build [path]` | Build the project its own olang, with the Rust extensions olang.toml lists ([Rust extensions](extensions.md)) |
+| `olang ext list` | The Rust extension modules this olang carries, with their functions and capabilities |
 | `olang inspect <binary>` | Read a built binary's source, manifest, capabilities, provenance |
 | `olang caps [path]` | Show the capability grant a program or binary carries |
 | `olang record <file>` | Run a program and record its inputs to a `.olt` trace |
@@ -155,6 +158,8 @@ olang test --deps       # the dependencies' blocks too
 olang test lib/calc.ol tests/calc_test.ol   # several files (or directories) in one run, each once
 olang test --format json tests/            # the run as line-delimited events, for an editor
 olang test tests/ --seeds 50   # a block that runs simulated worlds tries 50 seeds (default 3)
+olang test --verbose    # every block as it runs, and what the files print as they print it
+olang test --jobs 4     # four files at a time (default: two for every three cores; --jobs 1, one after another)
 ```
 
 A *test file* is any `.ol` file containing a top-level `test "name" { ... }`
@@ -239,16 +244,65 @@ passes it: `testing.snapshot(name, value, { update: true })`. It is
 for the long HTML and SVG strings a test would otherwise inline; commit
 the directory.
 
+The report shows what failed and little else. A passing file says
+nothing. What a file prints while it runs (`print`, logs, stderr) is
+held, and shown only when one of its blocks fails or the file itself
+does, under its failures. Each failure names the file, the block and
+the message; the run ends with every failure again, one a line, and a
+line of totals, so they are on screen when it ends. A run where
+everything passes prints the totals line alone:
+
+```text
+  ✗ tests/math_test.ol: deliberately red
+      Runtime error: wrong on purpose
+  output of tests/math_test.ol:
+    computing the double of 21
+────────────────────────────────────────
+  ✗ tests/math_test.ol: deliberately red
+  2 passed, 1 failed  (2 test files, 35ms)
+```
+
+`--verbose` (`-v`) lists every block as it runs, under its file's name,
+with what the files print as they print it:
+
 ```text
 examples/language/markdown/main.ol
   ✓ markdown conversion
 tests/math_test.ol
+computing the double of 21
   ✓ doubling works
   ✗ deliberately red
       Runtime error: wrong on purpose
 ────────────────────────────────────────
+  ✗ tests/math_test.ol: deliberately red
   2 passed, 1 failed  (2 test files, 35ms)
 ```
+
+When more than one file has blocks to run, each file runs in an `olang
+test` process of its own, several at once: `--jobs N` (`-j N`) at a
+time, two for every three cores by default (a test file seldom runs on
+one thread, so a job a core only crowds the machine). The longest files
+start first, by what each took the last time the project's tests ran
+(kept in `~/.olang/state/test-times/`, a file a project), so a slow file
+is not left running alone at the end; the first run, and a file not
+seen before, go in the files' order. While the machine is short of
+memory, no new file starts until one ends. The report still comes in
+the files' order, whatever order they end in; with `--verbose` a file's
+output comes as one piece under its name, above its blocks. A file's
+process that crashes, or runs past 15 minutes (`OLANG_TEST_TIMEOUT`, in
+seconds; `0` for no limit), fails that file, with what it printed.
+Ctrl-C stops them all. `--jobs 1` runs every file in the one process,
+one after another, as do `--coverage` and `--format json`.
+
+On a terminal, one line at the bottom shows the run as it goes, drawn
+again in place: a spinner, a bar, the files done of all of them, the
+blocks passed and failed so far, the time taken and, once the project's
+tests have run before, about how long is left, and the name of a test
+running now. A file's failures print above the line as soon as that
+file ends, and the line is gone before the failures are listed again
+with the totals, which list them in the files' order. Output to a pipe
+or a file, `NO_COLOR`, `TERM=dumb`, `CI`, `--verbose`, `--coverage` and
+`--format json` have no line: the report is as above.
 
 The exit code is non-zero when anything fails — `olang test` slots directly
 into CI. A run that finds no test block passes; `--fail-if-none` makes
@@ -557,7 +611,7 @@ message, tags, line, column, end_line, end_column, range }`:
 `severity` `error`, `warning`, `information` or `hint`; `code` the rule
 (`syntax`, `macro`, `scope`, `runtime`, `type`, `advisory`, an
 advisory's class — `shadow`, `exhaustiveness`, `shape`, `keys`,
-`result`, `copy`, `no_effect` — `unused` for a name nothing reads, `allow` for an
+`result`, `copy`, `no_effect`, `pattern` — `unused` for a name nothing reads, `allow` for an
 [allow comment](#allowing-one-line) that names no class (a warning), `manifest` for olang.toml:
 a `[package] olang` that is not a version is an error, since it names the oldest olang the
 project runs on, see [packages.md](packages.md));
@@ -762,7 +816,7 @@ let cell = 2
 ```
 
 The names are the classes `[check] promote` takes (`exhaustiveness`,
-`shape`, `keys`, `result`, `shadow`, `copy`, `no_effect`, `tier`), plus
+`shape`, `keys`, `result`, `shadow`, `copy`, `no_effect`, `tier`, `pattern`), plus
 `unused` for the hint of a name nothing reads and `all` for every one of
 them; a list is separated by commas, and the text after its last name is
 free. An allow applies to its one line — the line a finding is reported
@@ -987,7 +1041,10 @@ building on every pass: a temporary read again after the rebind, or a
 prepend — see [the rebind forms](performance.md#the-rebind-forms)),
 `no_effect` (an expression statement whose value is dropped and whose
 evaluation does nothing else), `tier` (a function `olang check --tier`
-finds the bytecode tier refuses), and `all`. A
+finds the bytecode tier refuses), `pattern` (a struct pattern that takes
+a struct of another declared type, which it does since a struct pattern
+compares fields and not the type's name: a `Circle { r }` arm before a
+`Ring { r, inner }` one, or `let Coord { x, y } = p` for a `Point`), and `all`. A
 promoted finding fails `olang check` and shows as an error in the
 editor, and its message says which block promoted it.
 
@@ -1959,6 +2016,34 @@ let boot = runtime.code_layer()
 if boot != () && boot.running != () => { unwrap(mark_good(boot.layers)) } else => {}
 ```
 
+## `olang ext`
+
+A project can add modules written in Rust: it lists the crates under
+`[extensions]` in its olang.toml, and `olang ext build` builds the
+project its own olang with them compiled in. [Rust
+extensions](extensions.md) is the whole story; these are the commands.
+
+```bash
+olang ext build                 # .olang/bin/olang, with every listed extension
+olang ext build --release       # fully optimized (slower to build)
+olang ext build --no-default-features --features native,full   # olang's own features
+olang ext list                  # the extension modules, functions and capabilities
+```
+
+`ext build` needs Cargo. It writes `.olang/ext/` (a Cargo project),
+builds it, copies the binary to `.olang/bin/olang` with a stamp of
+what it was built from, and adds `.olang/.gitignore`. It exits 1, with
+Cargo's output, when the build fails.
+
+Afterwards the `olang` on PATH, run inside the project, hands every
+command to the project's olang, so `olang main.ol`, `olang test` and
+the language server see the extensions with nothing else to type. When
+`[extensions]` changed since the build, a command stops and says to run
+`olang ext build` again. `OLANG_NO_HANDOFF=1` runs the PATH olang
+anyway, and `ext build` itself always runs on it. `olang build` in the
+project bundles the project's olang, so a built program carries its
+extensions.
+
 ## `olang doc`
 
 `olang doc` turns your doc comments into an API reference:
@@ -2417,6 +2502,8 @@ nothing should depend on them.
 | `OLANG_REGISTRY` | yes | The registry that version dependencies resolve against: an index's folder or its git address ([packages.md](packages.md#the-registry)). |
 | `OLANG_LOCK_READONLY` | yes | `1`: resolve as usual but never write `olang.lock`. |
 | `OLANG_DENY` | yes | Deny capabilities for the run, as `--deny`: a comma list of `fs`, `fs-write`, `net`, `proc`, `db`, `env`. |
+| `OLANG_NO_HANDOFF` | yes | `1`: run this olang even in a project that has its own ([`olang ext`](#olang-ext)). |
+| `OLANG_SOURCE` | yes | An olang source tree for `olang ext build` to build the project's olang from, instead of the published `olangc` crate. |
 | `OLANG_PARALLELISM` | yes | Thread count for `par_map`/`par for` and other parallel work (also `--ovm-parallelism N`). A program can set its own cap with [`task.set_parallelism`](stdlib.md#task--background-threads), which, unlike this variable, its child processes do not inherit. |
 | `OLANG_HTTP_WORKERS` | yes | Default worker count for `http.serve` when the options map does not set one. |
 | `OLANG_PLOT_THEME` | yes | `dark` or `light`: the theme a `plot` chart takes when its options name none (an editor's notebook kernel follows its appearance). |
@@ -2430,6 +2517,7 @@ nothing should depend on them.
 | `OLANG_UPDATE_SNAPSHOTS` | yes | `1`: `testing.snapshot` rewrites its snapshots instead of comparing (`UPDATE_SNAPSHOTS=1`, the generic spelling, too). |
 | `OLANG_SNAPSHOTS` | yes | `ci`: a snapshot `testing.snapshot` finds no recording of fails instead of being written (for CI). |
 | `OLANG_TEST` | yes | Set to `1` by `olang test` for the files it runs, for a program to read. |
+| `OLANG_TEST_TIMEOUT` | yes | Seconds a test file's own process may run under `olang test` before it is stopped and the file failed (default 900; `0`: no limit). |
 | `OLANG_COMPILE_CACHE` | yes | `0` turns off the compile cache ([ovm.md](ovm.md)). |
 | `OLANG_COMPILE_CACHE_MB` | yes | The compile cache's size cap in MB (default 256). |
 | `OLANG_PARSE_CACHE` | no | `0`: parse every module instead of reading it back from `~/.olang/state/parsed`. An entry unused for two weeks is dropped, and past its cap the least recently used go first, as the compile cache's do. |

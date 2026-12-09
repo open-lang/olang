@@ -396,8 +396,6 @@ person go to stderr), always `#{ format: 1, kind, … }`:
 | any change | `change` | `command`, `dry_run`, `changes` (each `#{ action, what, detail }`), `now` (what is in use after) |
 | any failure | `error` | `command`, `error`, `next` (exit code 1) |
 
-OlangStudio's Packages page reads these shapes.
-
 ## The library shelf
 
 Most of us end up with a few bits of code we reuse everywhere: a date
@@ -1316,6 +1314,11 @@ than taking effect. A named attenuation for a package that is not actually a
 dependency is
 an error, so a typo can never silently grant nothing to the wrong
 name.
+
+A Rust extension's module is attenuated the same way, by its module
+name, under `[capabilities.extensions.<name>]`: a call to one of its
+functions holds its caller's grant and the attenuation
+([Rust extensions](extensions.md#capabilities)).
 
 For a runnable demonstration — the same app run twice against a malicious
 dependency, blocked in one variant and not the other — see

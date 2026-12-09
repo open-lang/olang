@@ -407,6 +407,62 @@ struct JittedFn {
     _bytecode: Arc<CompiledBytecode>,
 }
 
+/// The JIT's slots by function id, in pages of `SlotTable::PAGE`.
+///
+/// Function ids come from one process-wide counter, and every compile
+/// takes new ones: each file `olang test` runs in its process compiles
+/// its modules again (about 2,000 ids a file), and a server compiles
+/// lambdas per request. A flat table indexed by id grew to the counter's
+/// high-water in every VM that compiled anything, so a task's VM late in
+/// a long run allocated, zeroed, scanned and freed megabytes of empty
+/// slots. Only the pages that hold a slot are allocated here; an id on a
+/// missing page reads as an absent slot, as an id past the end of the
+/// flat table did.
+struct SlotTable {
+    pages: Vec<Option<Box<[Option<Slot>]>>>,
+}
+
+impl SlotTable {
+    const PAGE: usize = 256;
+
+    fn new() -> Self {
+        SlotTable { pages: Vec::new() }
+    }
+
+    #[inline]
+    fn get(&self, idx: usize) -> Option<&Option<Slot>> {
+        self.pages
+            .get(idx / Self::PAGE)?
+            .as_ref()
+            .map(|page| &page[idx % Self::PAGE])
+    }
+
+    #[inline]
+    fn get_mut(&mut self, idx: usize) -> Option<&mut Option<Slot>> {
+        self.pages
+            .get_mut(idx / Self::PAGE)?
+            .as_mut()
+            .map(|page| &mut page[idx % Self::PAGE])
+    }
+
+    /// The slot for `idx`, its page made if it has none.
+    fn slot_mut(&mut self, idx: usize) -> &mut Option<Slot> {
+        let page = idx / Self::PAGE;
+        if self.pages.len() <= page {
+            self.pages.resize_with(page + 1, || None);
+        }
+        let page = self.pages[page].get_or_insert_with(|| (0..Self::PAGE).map(|_| None).collect());
+        &mut page[idx % Self::PAGE]
+    }
+
+    fn iter_mut(&mut self) -> impl Iterator<Item = &mut Option<Slot>> {
+        self.pages
+            .iter_mut()
+            .flatten()
+            .flat_map(|page| page.iter_mut())
+    }
+}
+
 enum Slot {
     /// Whitelist passed at registration; compiles on first call with the
     /// argument kinds that call observes.
@@ -422,7 +478,7 @@ enum Slot {
 /// pointers stay valid until the module (and thus the VM) drops.
 pub struct JitCache {
     module: Option<JITModule>,
-    table: Vec<Option<Slot>>,
+    table: SlotTable,
     /// Native calls per function id — the warm-start profile's evidence
     /// that a specialization is worth replaying next run.
     per_fn_calls: Vec<u64>,
@@ -1724,7 +1780,7 @@ impl JitCache {
     pub fn new() -> Self {
         Self {
             module: None,
-            table: Vec::new(),
+            table: SlotTable::new(),
             shadowed: im::HashSet::new(),
             boundary_skip: Vec::new(),
             scratch: ScratchCtx::default(),
@@ -1852,10 +1908,7 @@ impl JitCache {
             // slot per id sized every worker's table to the global
             // high-water — a hundred bytes per lambda anyone ever compiled.
             // An absent slot already reads as "not native".
-            if self.table.len() <= idx {
-                self.table.resize_with(idx + 1, || None);
-            }
-            self.table[idx] = Some(Slot::Pending);
+            *self.table.slot_mut(idx) = Some(Slot::Pending);
             if boundary_unprofitable(bytecode) {
                 crate::tier_stats::note_native(
                     bytecode
@@ -2171,7 +2224,7 @@ impl JitCache {
             .specialize_group(func_id, bytecode, kinds, lookup, &shapes)
             .is_none()
         {
-            self.table[idx] = Some(Slot::Refused);
+            *self.table.slot_mut(idx) = Some(Slot::Refused);
         }
     }
 
@@ -2250,7 +2303,7 @@ impl JitCache {
                         bytecode.def_file.as_deref(),
                         "the native compiler refused it (type inference or code generation, on the argument kinds of its first call)",
                     );
-                    self.table[idx] = Some(Slot::Refused);
+                    *self.table.slot_mut(idx) = Some(Slot::Refused);
                     return None;
                 }
             }
@@ -3484,9 +3537,6 @@ impl JitCache {
             // long as the module (owned by this cache).
             let entry: NativeEntry = unsafe { std::mem::transmute(code) };
             let idx = plan.func_id.index();
-            if self.table.len() <= idx {
-                self.table.resize_with(idx + 1, || None);
-            }
             if jit_debug() {
                 eprintln!(
                     "[jit] fn#{} compiled to native for {:?}",
@@ -3519,7 +3569,7 @@ impl JitCache {
                 // code in the module.
                 Some(Slot::Ready(_)) => {}
                 _ => {
-                    self.table[idx] = Some(Slot::Ready(jf));
+                    *self.table.slot_mut(idx) = Some(Slot::Ready(jf));
                 }
             }
             self.compiled += 1;
@@ -6459,32 +6509,35 @@ fn translate_body(
     // it. The byte is set while any thread anywhere is asked to stop;
     // then a call out asks whether it is this one (and counts the step
     // under a step budget), and only a yes deopts, so the VM raises the
-    // error. The fast path is a load and a branch never taken.
+    // error. The fast path is a load and a branch never taken: the
+    // byte's address is read once, on entry (`flag_var`), and kept. Made
+    // a constant at each poll, it was rebuilt at every back edge (four
+    // instructions on arm64 before the load), which made a tight integer
+    // loop a third slower from 1.0.0.
     let poll_interrupt = true;
     let call_conv = module.target_config().default_call_conv;
-    let interrupt_poll = |builder: &mut FunctionBuilder, deopt: cranelift_codegen::ir::Block| {
-        let addr = builder
-            .ins()
-            .iconst(ptr_ty, crate::interrupt::flag_address() as i64);
-        let flag = builder
-            .ins()
-            .load(types::I8, MemFlagsData::trusted(), addr, 0);
-        let ask = builder.create_block();
-        let cont = builder.create_block();
-        builder.ins().brif(flag, ask, &[], cont, &[]);
-        builder.switch_to_block(ask);
-        builder.set_cold_block(ask);
-        let mut sig = cranelift_codegen::ir::Signature::new(call_conv);
-        sig.returns.push(AbiParam::new(types::I64));
-        let sig_ref = builder.import_signature(sig);
-        let fptr = builder
-            .ins()
-            .iconst(ptr_ty, crate::interrupt::native_poll as *const u8 as i64);
-        let call = builder.ins().call_indirect(sig_ref, fptr, &[]);
-        let here = builder.inst_results(call)[0];
-        builder.ins().brif(here, deopt, &[], cont, &[]);
-        builder.switch_to_block(cont);
-    };
+    let interrupt_poll =
+        |builder: &mut FunctionBuilder, flag_var: Variable, deopt: cranelift_codegen::ir::Block| {
+            let addr = builder.use_var(flag_var);
+            let flag = builder
+                .ins()
+                .load(types::I8, MemFlagsData::trusted(), addr, 0);
+            let ask = builder.create_block();
+            let cont = builder.create_block();
+            builder.ins().brif(flag, ask, &[], cont, &[]);
+            builder.switch_to_block(ask);
+            builder.set_cold_block(ask);
+            let mut sig = cranelift_codegen::ir::Signature::new(call_conv);
+            sig.returns.push(AbiParam::new(types::I64));
+            let sig_ref = builder.import_signature(sig);
+            let fptr = builder
+                .ins()
+                .iconst(ptr_ty, crate::interrupt::native_poll as *const u8 as i64);
+            let call = builder.ins().call_indirect(sig_ref, fptr, &[]);
+            let here = builder.inst_results(call)[0];
+            builder.ins().brif(here, deopt, &[], cont, &[]);
+            builder.switch_to_block(cont);
+        };
 
     // Block leaders: entry, every jump target, every instruction after a
     // conditional jump (the fallthrough edge needs a block).
@@ -6563,6 +6616,8 @@ fn translate_body(
         let declared = builder.declare_var(*ty);
         debug_assert_eq!(declared, Variable::from_u32(i as u32));
     }
+    // the poll's stop byte address, past the dense registers
+    let flag_var = builder.declare_var(ptr_ty);
 
     builder.switch_to_block(entry_block);
     let params: Vec<ClifValue> = builder.block_params(entry_block).to_vec();
@@ -6592,6 +6647,13 @@ fn translate_body(
     }
     builder.def_var(depth_var, params[param_count]);
     builder.def_var(ctx_var, params[param_count + 1]);
+    // the stop byte's address, loaded (a constant would be rematerialized
+    // at each use, inside the loop)
+    let cell = builder
+        .ins()
+        .iconst(ptr_ty, crate::interrupt::flag_cell_address() as i64);
+    let flag_addr = builder.ins().load(ptr_ty, MemFlagsData::trusted(), cell, 0);
+    builder.def_var(flag_var, flag_addr);
     let first = blocks[bytecode.entry_point]
         .or(blocks[0])
         .expect("entry leader");
@@ -6655,7 +6717,7 @@ fn translate_body(
             Instruction::Nop => {}
             Instruction::TailCallSelf { args } => {
                 if poll_interrupt {
-                    interrupt_poll(builder, deopt_block);
+                    interrupt_poll(builder, flag_var, deopt_block);
                 }
                 // Read every argument before writing any parameter — an
                 // argument may be the very parameter register it rebinds.
@@ -8134,7 +8196,7 @@ fn translate_body(
             Instruction::Jump { target } => {
                 let block = blocks[target.0 as usize]?;
                 if poll_interrupt && (target.0 as usize) <= i {
-                    interrupt_poll(builder, deopt_block);
+                    interrupt_poll(builder, flag_var, deopt_block);
                 }
                 if let Some((h, _)) = inference.scratch_region
                     && target.0 as usize == h
@@ -8156,7 +8218,7 @@ fn translate_body(
             }
             Instruction::JumpIfTrue { condition, target } => {
                 if poll_interrupt && (target.0 as usize) <= i {
-                    interrupt_poll(builder, deopt_block);
+                    interrupt_poll(builder, flag_var, deopt_block);
                 }
                 let cond = r#gen.read(builder, condition.0)?;
                 let mut then_block = blocks[target.0 as usize]?;
@@ -8185,7 +8247,7 @@ fn translate_body(
             }
             Instruction::JumpIfFalse { condition, target } => {
                 if poll_interrupt && (target.0 as usize) <= i {
-                    interrupt_poll(builder, deopt_block);
+                    interrupt_poll(builder, flag_var, deopt_block);
                 }
                 let cond = r#gen.read(builder, condition.0)?;
                 let else_block = blocks[target.0 as usize]?;

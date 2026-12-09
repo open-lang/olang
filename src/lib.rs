@@ -23,6 +23,8 @@ pub mod ast;
 pub mod boot_trace; // Where a program's start goes (`OLANG_BOOT_TRACE=1`)
 pub mod builtin;
 pub mod caps;
+#[cfg(feature = "native")]
+pub mod cli; // The `olang` command line (src/main.rs is one call into it)
 pub mod clock;
 pub mod compile_cache; // Compiled bytecode kept between runs
 pub mod contain; // A panic turned into an error where the process must not end
@@ -34,6 +36,9 @@ pub mod diag_source; // A printed diagnostic's source: columns in characters (OL
 pub mod effects;
 pub mod errtrace; // Where a caught error went: its frames, file and line each
 pub mod expand;
+pub mod ext; // Rust extensions a project builds into its olang (olang-ext)
+#[cfg(feature = "native")]
+pub mod ext_build; // `olang ext build`, and the hand-off to a project's olang
 pub mod heap_profile; // What holds the heap, by site: `runtime.heap()`, `olang memory`
 pub mod help;
 pub mod home;
@@ -86,6 +91,8 @@ pub mod vfs;
 // Re-export commonly used types
 pub use ast::{Expr, Program, Value};
 pub use interpreter::Interpreter;
+/// The extension API, for a project's own olang (`olang ext build`).
+pub use olang_ext;
 pub use ovm::OvmValue;
 pub use parser::Parser;
 #[cfg(feature = "native")]

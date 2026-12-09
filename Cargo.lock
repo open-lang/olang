@@ -2985,6 +2985,8 @@ dependencies = [
  "num-traits",
  "png",
  "tiff",
+ "zune-core 0.5.3",
+ "zune-jpeg 0.5.15",
 ]
 
 [[package]]
@@ -4203,7 +4205,7 @@ dependencies = [
 
 [[package]]
 name = "olang"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "accesskit",
  "accesskit_winit",
@@ -4268,6 +4270,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-io-surface",
  "objc2-metal 0.3.2",
+ "olang-ext",
  "olang-ods",
  "parking_lot",
  "parley",
@@ -4326,6 +4329,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "olang-ext"
+version = "1.1.2"
+dependencies = [
+ "olang-ext-macros",
+]
+
+[[package]]
+name = "olang-ext-demo"
+version = "1.1.2"
+dependencies = [
+ "olang",
+ "olang-ext",
+ "olang-image",
+ "tempfile",
+]
+
+[[package]]
+name = "olang-ext-macros"
+version = "1.1.2"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "olang-image"
+version = "1.1.2"
+dependencies = [
+ "image",
+ "olang-ext",
+]
+
+[[package]]
 name = "olang-ods"
 version = "0.77.0"
 dependencies = [
@@ -4337,7 +4374,7 @@ dependencies = [
 
 [[package]]
 name = "olang-playground"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "olang",
 ]
