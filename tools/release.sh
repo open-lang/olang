@@ -259,20 +259,40 @@ fi
 # ── 2. the version bump ──────────────────────────────────────────────
 step "2. Bump the version to $VERSION"
 TODAY=$(date +%Y-%m-%d)
-bumped="Cargo.toml playground/Cargo.toml Cargo.lock CHANGELOG.md"
+# the extension crates move with olang (olang-ext 1.2 is olang 1.2), and
+# olang-ext's API version is read from its own
+EXT_MANIFESTS="olang-ext/Cargo.toml olang-ext-macros/Cargo.toml extensions/image/Cargo.toml extensions/strdist/Cargo.toml ext-demo/Cargo.toml"
+EXT_API="olang-ext/include/olang_ext.h olang-ext/zig/olang_ext.zig"
+bumped="Cargo.toml playground/Cargo.toml $EXT_MANIFESTS $EXT_API Cargo.lock CHANGELOG.md"
 put_back() { git checkout -- $bumped; [ -z "${SNAP:-}" ] || rm -f "$SNAP"; }
 [ $DRY -eq 1 ] && trap put_back EXIT
 
 # the first `version =` of each manifest is its package's
-for m in Cargo.toml playground/Cargo.toml; do
+for m in Cargo.toml playground/Cargo.toml $EXT_MANIFESTS; do
     awk -v v="$VERSION" '!done && /^version = "/ { print "version = \"" v "\""; done = 1; next } { print }' "$m" >"$m.new" && mv "$m.new" "$m"
 done
-# Cargo.lock: the entries of the two packages that carry the version
+# a dependency on an extension crate names the version it moves with
+for m in Cargo.toml $EXT_MANIFESTS; do
+    awk -v v="$VERSION" '
+        /^olang-ext(-macros)? = \{.*version = "/ { sub(/version = "[^"]*"/, "version = \"" v "\"") }
+        { print }' "$m" >"$m.new" && mv "$m.new" "$m"
+done
+# the C header and the Zig package speak olang-ext's major and minor
+awk -v a="$MAJOR" -v b="$MINOR" '
+    /^#define OL_API_MAJOR / { print "#define OL_API_MAJOR " a; next }
+    /^#define OL_API_MINOR / { print "#define OL_API_MINOR " b; next }
+    { print }' olang-ext/include/olang_ext.h >olang-ext/include/olang_ext.h.new &&
+    mv olang-ext/include/olang_ext.h.new olang-ext/include/olang_ext.h
+awk -v a="$MAJOR" -v b="$MINOR" '
+    /^pub const api_version = / { print "pub const api_version = .{ " a ", " b " };"; next }
+    { print }' olang-ext/zig/olang_ext.zig >olang-ext/zig/olang_ext.zig.new &&
+    mv olang-ext/zig/olang_ext.zig.new olang-ext/zig/olang_ext.zig
+# Cargo.lock: the entries of the packages that carry the version
 awk -v v="$VERSION" '
-    /^name = "olang"$/ || /^name = "olang-playground"$/ { mark = 1; print; next }
+    /^name = "(olang|olang-playground|olang-ext|olang-ext-macros|olang-image|olang-strdist|olang-ext-demo)"$/ { mark = 1; print; next }
     mark && /^version = "/ { print "version = \"" v "\""; mark = 0; next }
     { mark = 0; print }' Cargo.lock >Cargo.lock.new && mv Cargo.lock.new Cargo.lock
-ok "Cargo.toml, playground/Cargo.toml and Cargo.lock say $VERSION"
+ok "Cargo.toml, playground/Cargo.toml, the extension crates and Cargo.lock say $VERSION"
 
 # CHANGELOG: open the section under [Unreleased], and the compare links
 PREV=${LAST_TAG:-}

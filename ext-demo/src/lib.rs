@@ -89,6 +89,12 @@ mod fastmath {
         s.trim().parse::<i64>().map_err(|e| e.to_string())
     }
 
+    /// The element of `xs` at `i`, read without a bounds check of its
+    /// own: an extension's bug, a panic, that olang raises as an error.
+    pub fn nth(xs: &[i64], i: i64) -> i64 {
+        xs[i as usize]
+    }
+
     /// A running total of `xs`.
     pub fn acc(xs: &[f64]) -> Acc {
         Acc {

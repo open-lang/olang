@@ -31,6 +31,11 @@ fn install_refuses_clashes_and_malformed_modules_then_installs_once() {
     assert!(e.contains("two extensions are named `one`"), "{e}");
     let e = install(vec![Module::new("one").ty("T"), Module::new("two").ty("T")]).unwrap_err();
     assert!(e.contains("both define the type T"), "{e}");
+    // a type olang code could not name, or one with an olang type's name
+    let e = install(vec![Module::new("one").ty("point")]).unwrap_err();
+    assert!(e.contains("starting with a capital"), "{e}");
+    let e = install(vec![Module::new("one").ty("Int")]).unwrap_err();
+    assert!(e.contains("has the name of an olang type"), "{e}");
     // built for another API version
     let mut old = Module::new("old");
     old.api = (1, 0);

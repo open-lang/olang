@@ -105,6 +105,25 @@ println(attempt(() => fastmath.add(1, 2.0)))
 }
 
 #[test]
+fn a_panic_in_an_extension_raises_naming_the_function() {
+    let out = both_tiers(
+        r#"
+println(fastmath.nth([10, 20], 1))
+match attempt(() => fastmath.nth([10, 20], 5)) {
+    Err(e) => println(starts_with(e, "fastmath.nth panicked: index out of bounds")),
+    Ok(v) => println(v),
+}
+println(fastmath.nth([10, 20], 0))
+"#,
+    );
+    assert_eq!(out, "20\ntrue\n10\n");
+    // uncaught, it ends the program as an error does, not as a crash
+    let (ok, _, err) = run("fastmath.nth([], 0)\n", &[]);
+    assert!(!ok);
+    assert!(err.contains("fastmath.nth panicked"), "{err}");
+}
+
+#[test]
 fn a_declared_capability_is_checked_on_every_call() {
     let src = "println(typeof(fastmath.home()))\n";
     assert_eq!(both_tiers(src), "String\n");

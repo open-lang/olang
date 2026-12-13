@@ -75,6 +75,7 @@ pub fn install(modules: Vec<Module>) -> Result<(), String> {
             return Err(format!("two extensions are named `{}`", m.name));
         }
         for t in &m.types {
+            check_type_name(m.name, t)?;
             if let Some(other) = owners.insert(t, m.name) {
                 return Err(format!(
                     "extensions `{other}` and `{}` both define the type {t}",
@@ -154,6 +155,32 @@ pub(crate) fn modules() -> Vec<Arc<dyn OvmModule>> {
 /// when it is not one. The gate asks this after the stdlib's own table.
 pub fn caps_of(full_name: &str) -> Option<&'static [CapUse]> {
     CAPS_BY_FULL_NAME.get()?.get(full_name).copied()
+}
+
+/// The `typeof` names of olang's own values: an extension type with
+/// one would pass an annotation or a `typeof` test meant for olang's.
+const OLANG_TYPE_NAMES: &[&str] = &[
+    "Int", "Float", "Bool", "String", "List", "Map", "Tuple", "Unit", "Result", "Ok", "Err",
+    "Function", "Builtin", "Range", "Bytes", "Module", "Enum", "Struct", "Union", "Any",
+];
+
+/// An extension type's name must be one olang code can write in an
+/// annotation, and not one of olang's own.
+fn check_type_name(module: &str, type_name: &str) -> Result<(), String> {
+    let mut chars = type_name.chars();
+    let well_formed = chars.next().is_some_and(|c| c.is_ascii_uppercase())
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_');
+    if !well_formed {
+        return Err(format!(
+            "extension `{module}`: type name `{type_name}` must be letters, digits and _, starting with a capital"
+        ));
+    }
+    if OLANG_TYPE_NAMES.contains(&type_name) {
+        return Err(format!(
+            "extension `{module}`: type `{type_name}` has the name of an olang type: rename it"
+        ));
+    }
+    Ok(())
 }
 
 fn cap_use(c: Cap) -> CapUse {
@@ -240,7 +267,10 @@ impl OvmModule for Adapter {
         values.resize(most, ExtValue::Unit);
         let cx = Ctx::new(full, crate::interrupt::should_stop);
         let a = Args::new(full, f.params, &values);
-        match (f.call)(&cx, &a) {
+        // A panic in the extension is its bug, and it raises here, naming
+        // the function, instead of ending the program.
+        let outcome = crate::contain::catch_named(|| format!("{full} panicked"), || (f.call)(&cx, &a))?;
+        match outcome {
             Ok(v) => Ok(from_ext(v, m.name)),
             Err(r) if r.is_stopped() || crate::interrupt::should_stop() => {
                 Err(crate::interrupt::stop_message())
@@ -391,7 +421,9 @@ impl NativeObject for ExtNative {
     }
 
     fn display(&self) -> String {
-        self.obj.display()
+        // printing a value must not end the program on the type's bug
+        crate::contain::catch("display", || self.obj.display())
+            .unwrap_or_else(|_| format!("<{}>", self.obj.type_name()))
     }
 
     fn native_eq(&self, other: &dyn NativeObject) -> bool {
@@ -414,9 +446,13 @@ impl NativeObject for ExtNative {
     }
 
     fn field(&self, name: &str) -> Option<Result<Value, String>> {
-        self.obj
-            .as_dyn()
-            .field(name)
-            .map(|v| Ok(from_ext(v, self.module)))
+        let type_name = self.obj.type_name();
+        match crate::contain::catch_named(
+            || format!("{type_name}.{name} panicked"),
+            || self.obj.as_dyn().field(name),
+        ) {
+            Ok(found) => found.map(|v| Ok(from_ext(v, self.module))),
+            Err(e) => Some(Err(e)),
+        }
     }
 }

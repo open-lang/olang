@@ -52,9 +52,24 @@ pub use value::ExtValue;
 /// plain typed Rust functions (see each for what it generates).
 pub use olang_ext_macros::{module, object};
 
-/// The version of this API. olang refuses a module built against another
-/// minor version, naming both.
-pub const API_VERSION: (u32, u32) = (1, 1);
+/// The version of this API: this crate's major and minor, which are
+/// olang's. olang refuses a module built against another minor version,
+/// naming both.
+pub const API_VERSION: (u32, u32) = (
+    parse_u32(env!("CARGO_PKG_VERSION_MAJOR")),
+    parse_u32(env!("CARGO_PKG_VERSION_MINOR")),
+);
+
+const fn parse_u32(digits: &str) -> u32 {
+    let bytes = digits.as_bytes();
+    let mut value = 0;
+    let mut i = 0;
+    while i < bytes.len() {
+        value = value * 10 + (bytes[i] - b'0') as u32;
+        i += 1;
+    }
+    value
+}
 
 /// Everything an extension usually needs.
 pub mod prelude {
