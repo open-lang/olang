@@ -415,8 +415,8 @@ enum Commands {
         #[arg(long, value_name = "N")]
         seeds: Option<u64>,
         /// List every test block as it runs, passing or not, with what the
-        /// files print as they print it (by default only failures show,
-        /// each with its file's output)
+        /// files print as they print it (by default only failures are
+        /// listed, and a file's prints show when it ends)
         #[arg(short, long)]
         verbose: bool,
         /// How many test files run at once, each in a process of its own
@@ -2365,7 +2365,8 @@ fn notebook_command(action: NotebookAction) -> i32 {
             };
             let Some(web) = crate::notebook_export::web_sdk_dir(web.as_deref()) else {
                 eprintln!(
-                    "olang notebook app: web-sdk is not found: give it with --web DIR (olang's frameworks/web-sdk), WEB_SDK_DIR, or the shelf's `web`"
+                    "olang notebook app: web-sdk is not found. Name its folder (the one holding olang.toml and lib/server.ol), for example\n  olang notebook app {} --web ~/src/olang/frameworks/web-sdk\nor set WEB_SDK_DIR to it, or shelve it once (`otc shelf add <that folder>`).",
+                    file.display()
                 );
                 return 1;
             };

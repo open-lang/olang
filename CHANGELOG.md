@@ -32,6 +32,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   handshake and sends no request, for a program that learns a key on
   first contact and authenticates it some other way before pinning it.
   Experimental.
+
+## [1.1.2] - 2026-12-12
+
+### Added
+
+- **A styled field's `glide`.** With `glide: true`, a field's `scroll_to`
+  eases the view to its line over 240 ms. A line further than three views
+  off is jumped to but for the last three, which glide; where motion is
+  reduced it jumps; the wheel, a scroll bar or a key stops the glide where
+  it is. Olang Studio glides to an agent's edit while following it.
+
 - **Rust extensions.** A project lists Rust crates under `[extensions]`
   in olang.toml (crates.io, git or path, as Cargo dependencies), and
   `olang ext build` builds the project its own olang with their modules
@@ -59,6 +70,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `olang` command, and `src/main.rs` is one call to it. A program that
   embeds olang can now ship its own `olang` with modules added
   (`olang::ext::install`, then `olang::cli::main()`).
+- **`olang test` runs files at once, and its report is the failures.**
+  Each test file runs in a process of its own, two for every three cores
+  by default (`--jobs N`, `-j N`; `--jobs 1` runs them one after another
+  in one process), the slowest files from the last run first. A passing
+  block is no longer listed: each failure names its file and block, the
+  run ends with every failure again above the totals, and a terminal
+  shows a live line while files run. What a file prints is held until
+  it ends, then shown as printed when it passes and under its failures
+  when it does not. `--verbose` (`-v`) lists every block as it runs, as
+  before.
 
 ### Fixed
 
@@ -103,6 +124,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **`olang check` warns when two `use`s bind one namespace**.
   `use core.search {}` then `use face.search {}` bound one `search`,
   the later winning, with nothing said.
+
+### Security
+
+- **A notebook app takes changes only from the page it served.** The app
+  `olang notebook app` writes makes a random token each time it starts
+  and puts it in the page; `nb.set` and `nb.param` refuse a change that
+  does not carry it. Before, another program on the same machine could
+  post to the app's port and set its values. The page is sent with
+  `Cache-Control: no-store`. Write the app again to get the change.
 
 ## [1.1.1] - 2026-12-03
 
@@ -11821,7 +11851,8 @@ opt-in bytecode tier (`--ovm-tier`) is now honest, tested, and fast.
 - `crypto.decrypt_aes` accepts the output of `crypto.encrypt_aes` directly
   (the embedded nonce is parsed rather than requiring manual hex slicing).
 
-[Unreleased]: https://github.com/ooyeku/olang/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/ooyeku/olang/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/ooyeku/olang/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/ooyeku/olang/compare/v1.1.0...v1.1.1
 [1.0.3]: https://github.com/ooyeku/olang/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/ooyeku/olang/compare/v1.0.1...v1.0.2
