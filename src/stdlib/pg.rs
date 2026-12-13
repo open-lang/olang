@@ -899,11 +899,15 @@ fn encode_numeric(text: &str, out: &mut BytesMut) -> Result<(), String> {
         out.extend_from_slice(&sign.to_be_bytes());
         out.extend_from_slice(&scale.to_be_bytes());
     };
-    match text {
-        "NaN" => return Ok(header(out, 0, 0, NUMERIC_NAN, 0)),
-        "Infinity" | "+Infinity" => return Ok(header(out, 0, 0, NUMERIC_POSITIVE_INFINITY, 0)),
-        "-Infinity" => return Ok(header(out, 0, 0, NUMERIC_NEGATIVE_INFINITY, 0)),
-        _ => {}
+    let special = match text {
+        "NaN" => Some(NUMERIC_NAN),
+        "Infinity" | "+Infinity" => Some(NUMERIC_POSITIVE_INFINITY),
+        "-Infinity" => Some(NUMERIC_NEGATIVE_INFINITY),
+        _ => None,
+    };
+    if let Some(sign) = special {
+        header(out, 0, 0, sign, 0);
+        return Ok(());
     }
     let not_a_number = || format!("{text:?} is not a decimal number");
     let (sign, unsigned) = match text.strip_prefix('-') {
