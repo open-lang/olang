@@ -67,6 +67,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   compatibility now has an [Extensions](docs/stability.md#extensions)
   section: extensions are Experimental, and it lists what already holds.
 
+## [1.1.3] - 2026-12-13
+
+### Fixed
+
+- **Loops and tuple-returning functions run natively on x86-64.** A
+  hot loop entered mid-function whose state comes back as several
+  values (n-body's `simulate`, k-means), and a function returning a
+  tuple, failed to compile on x86-64 ("Too many return values to fit
+  in registers") and stayed on the bytecode VM for the whole run.
+  Values past what the platform returns in registers now come back
+  through a buffer the caller passes; the rest still return in
+  registers. On x86-64 Linux, n-body runs in 1.7 s instead of 16.7 s
+  and k-means in 0.44 s instead of 1.15 s. On aarch64 nothing changes
+  up to eight values; a loop with more now compiles too.
+
 ## [1.1.2] - 2026-12-12
 
 ### Added
@@ -11885,7 +11900,8 @@ opt-in bytecode tier (`--ovm-tier`) is now honest, tested, and fast.
 - `crypto.decrypt_aes` accepts the output of `crypto.encrypt_aes` directly
   (the embedded nonce is parsed rather than requiring manual hex slicing).
 
-[Unreleased]: https://github.com/ooyeku/olang/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/ooyeku/olang/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/ooyeku/olang/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/ooyeku/olang/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/ooyeku/olang/compare/v1.1.0...v1.1.1
 [1.0.3]: https://github.com/ooyeku/olang/compare/v1.0.2...v1.0.3
