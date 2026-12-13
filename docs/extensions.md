@@ -12,8 +12,9 @@ olang with those modules inside, and from then on every program in the
 project can call them, as it calls `math` or `json`.
 
 Rust extensions are new in olang 1.1.2, and [Zig
-extensions](#writing-an-extension-in-zig) in 1.2.0. Any change to the API
-is recorded in the CHANGELOG with what to change.
+extensions](#writing-an-extension-in-zig) in 1.2.0. Both are
+Experimental: [Stability](stability.md#extensions) says what may change
+and how you hear of it.
 
 ## Table of contents
 
@@ -265,6 +266,12 @@ cross threads (`thread.spawn`, channels); return `true` from `confined`
 for one that must stay on the thread that made it, and olang refuses to
 move it.
 
+A type's name is the one olang code writes in an annotation, so it
+starts with a capital and has letters, digits and `_`, and it cannot
+be one of olang's own (`Int`, `String`, `List`, `Map`, `Bytes`,
+`Result` and the rest of what `typeof` answers); `install` refuses
+such a module, naming the type.
+
 Operators and indexing on an extension's type (`a + b`, `a[i]`) are not
 supported yet.
 
@@ -284,8 +291,15 @@ There are two kinds of failure, and the return type picks one:
 A function can do both: `Result<Result<(), String>, Raise>` raises on a
 mistake and returns olang's `Err` on a failure to handle.
 
-A Rust panic inside an extension is a bug in the extension, and it ends
-the program; make every failure a `Result`.
+A Rust panic inside an extension is a bug in the extension. olang
+catches it at the call and raises it as a runtime error that names the
+function, what panicked and where (`fastmath.nth panicked: index out
+of bounds: the len is 0 but the index is 0 (at src/lib.rs:95:9)`), so
+`attempt` can catch it and an uncaught one ends the program as any
+error does. A panic in a type's `display` or `field` is caught the
+same way. A panic in `Drop` still ends the program. Make every failure
+you expect a `Result`: state the panic left half-changed is still
+half-changed.
 
 ## Capabilities
 
@@ -494,8 +508,8 @@ raises with its name (`error.NotReady` is `strdist.f: NotReady`).
 Arguments, and slices and text made for them, last for the call:
 copy what you keep. Memory a call needs only while it runs comes from
 `cx.arena()`, which olang frees when the call returns; return a slice
-made there and olang copies it. A Zig panic ends the program, as a Rust
-panic does.
+made there and olang copies it. A Zig panic ends the program: unlike a
+Rust panic, it does not unwind, so olang cannot catch it.
 
 A type of the extension's own is a struct with `pub const olang_name`,
 listed in `.types`. Its plain fields (numbers, bools, text) are its olang

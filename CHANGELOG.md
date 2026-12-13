@@ -49,6 +49,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   first contact and authenticates it some other way before pinning it.
   Experimental.
 
+### Changed
+
+- **A panic in a Rust extension is an error, not a crash.** A panic
+  inside an extension's function, or in its type's `display` or
+  `field`, is caught at the call and raised as a runtime error naming
+  the function, what panicked and where (`fastmath.nth panicked: index
+  out of bounds ...`), so `attempt` catches it. A Zig panic, and a
+  panic in `Drop`, still end the program.
+- **An extension type's name is checked.** It must start with a
+  capital and have letters, digits and `_`, and it cannot be one of
+  olang's own (`Int`, `String`, `Bytes` and the rest); a project's olang
+  refuses such a module at start, naming the type.
+- **`olang-ext` moves with olang's version by itself.** Its API version
+  is its crate's major and minor, and a release bumps the extension
+  crates, the C header and the Zig package with olang. Stability and
+  compatibility now has an [Extensions](docs/stability.md#extensions)
+  section: extensions are Experimental, and it lists what already holds.
+
 ## [1.1.2] - 2026-12-12
 
 ### Added

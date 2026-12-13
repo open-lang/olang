@@ -20,6 +20,7 @@ rules](#versioning) say what could ever change them.
 - [Platforms](#platforms)
 - [What each surface guarantees](#what-each-surface-guarantees)
 - [Tools and file formats](#tools-and-file-formats)
+- [Extensions](#extensions)
 - [Versioning](#versioning)
 - [How this is enforced](#how-this-is-enforced)
 
@@ -72,7 +73,7 @@ from the frozen core outward:
 |---|---|---|
 | **Stable** | Syntax and behavior are frozen. A documented program keeps parsing and keeps giving the same result, under the semver contract above. | the core language, macros, the listed stdlib modules, `cell`, `testing` |
 | **Stable in behavior, evolving in scope** | Every documented function behaves as written, permanently. The *set* of functions grows additively; nothing existing changes. | concurrency, the execution tiers, the data stack, gradual typing, `runtime`, `asset`, `collections` |
-| **Experimental** | The model is settled and tested, but the surface may still change: a minor release may change or remove an Experimental function, option or field, with a CHANGELOG note saying what to change ([Versioning](#versioning)). Build on it knowing that. | capabilities and `caps`, `http.serve`, `dom`, `gui`, `tty`, `pty`, `vt`, `toad`, `sim`, `peg`, `pg`, the http client's `pin_sha256` and `http.server_key_sha256` |
+| **Experimental** | The model is settled and tested, but the surface may still change: a minor release may change or remove an Experimental function, option or field, with a CHANGELOG note saying what to change ([Versioning](#versioning)). Build on it knowing that. | capabilities and `caps`, `http.serve`, `dom`, `gui`, `tty`, `pty`, `vt`, `toad`, `sim`, `peg`, `pg`, the http client's `pin_sha256` and `http.server_key_sha256`, Rust and Zig extensions |
 | **Reserved** | Not accepted at all. Writing one is a parse error, and if it ever gains meaning that will be purely additive. | intersection annotations (`A & B`) |
 
 Every module stdlib.md documents sits in exactly one tier. A name the
@@ -305,6 +306,9 @@ entry saying so; nothing graduates silently.
   request trusts a server by its key alone. The hash they use (SHA-256
   of the leaf certificate's SubjectPublicKeyInfo) stays; the option's
   forms and the error's words may change.
+- **Rust and Zig extensions**: the `olang-ext` crate, `olang_ext.zig`,
+  the C ABI under them, `[extensions]` in olang.toml and `olang ext`.
+  [Extensions](#extensions) says what holds already.
 
 ### Reserved — not accepted, and additive if they ever are
 
@@ -339,6 +343,36 @@ have a contract too, tiered as the language is:
 | `olang sim` and `olang sim view`: their flags, report and exit codes; `.sim/*.simplan` plans; the timeline's `--json` | Experimental | May change in a minor release, recorded in the CHANGELOG. A plan replays only on the olang that saved it. |
 | The bundle format of `olang build`, the registry protocol, `olang profile`'s internals beyond its documented fields | Experimental | May change in a minor release, recorded in the CHANGELOG. |
 | `~/.olang/state` (parse and compile caches, warm profiles), `meta.encode` images, diagnostic and error text, the internal environment variables | Not contract | May change in any release; a cache from another version is ignored, never misread. |
+
+## Extensions
+
+Extensions are Experimental: Rust ones since 1.1.2, Zig ones since
+1.2.0. The API an extension is written against (`olang-ext`'s types,
+traits and macros, `olang_ext.zig`, `olang_ext.h`) may change in a minor
+release, with a CHANGELOG entry under Changed that says what to change
+in the extension. A patch release changes none of it.
+
+Some things hold already, and a minor release keeps them:
+
+- `olang-ext` moves with olang: `olang-ext` 1.2 is the API of olang 1.2,
+  and the C header and the Zig package carry the same major and minor.
+  An olang refuses, before any program runs, a module built for another
+  minor, and names both versions.
+- A module's name, functions, parameters and types are checked when the
+  project's olang starts. A name that clashes with an olang module, an
+  olang type or another extension is refused by name.
+- An extension's function is called the same way on every tier, and the
+  capabilities it declares are checked on every call, by the gate the
+  stdlib's modules go through.
+- A Rust panic inside a call, or in a type's `display` or `field`, is a
+  runtime error that names the function. A Zig panic, and a panic in
+  `Drop`, still end the program.
+- What an extension's own functions do is its author's promise, not
+  olang's: this chapter covers the boundary, not the module behind it.
+
+`[extensions]` in olang.toml and the `olang ext` commands follow the
+tooling rows above once they leave Experimental; until then a change to
+either is recorded in the CHANGELOG with what to change.
 
 ## Versioning
 
