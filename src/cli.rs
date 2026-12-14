@@ -2692,7 +2692,27 @@ fn show_classic_interpreter_error(
 ) {
     // Restore before reporting (idempotent; the callers restore already).
     crate::stdlib::tty::restore_terminal();
-    eprintln!("\n{}", "═══ Execution Error ═══".bright_red().bold());
+    eprint!(
+        "{}",
+        execution_error_report(error, file_path, interpreter, location, source)
+    );
+}
+
+/// The report `olang run` prints for an error the program did not catch:
+/// the `═══ Execution Error ═══` heading, the message with the source line
+/// it was raised at (or the file, when the place is not known), and the
+/// call stack that led there. `source` is the text of `file_path`; an
+/// error placed in another file reads that file.
+pub fn execution_error_report(
+    error: &crate::interpreter::InterpreterError,
+    file_path: &std::path::Path,
+    interpreter: &crate::interpreter::Interpreter,
+    location: Option<crate::ast::ErrorLocation>,
+    source: &str,
+) -> String {
+    use std::fmt::Write;
+    let mut out = String::new();
+    let _ = writeln!(out, "\n{}", "═══ Execution Error ═══".bright_red().bold());
 
     let formatted_error = interpreter.format_error(error);
 
@@ -2720,23 +2740,29 @@ fn show_classic_interpreter_error(
         let report = miette::Report::new(diagnostic).with_source_code(
             crate::diag_source::CharSource::new(display_name, display_source.to_string()),
         );
-        eprintln!("{:?}", report);
+        let _ = writeln!(out, "{:?}", report);
         if !loc.call_stack.is_empty() {
-            eprintln!("  {}", "Call stack (outermost first):".bright_blue().bold());
+            let _ = writeln!(
+                out,
+                "  {}",
+                "Call stack (outermost first):".bright_blue().bold()
+            );
             for name in &loc.call_stack {
-                eprintln!("    → {}", name.bright_white());
+                let _ = writeln!(out, "    → {}", name.bright_white());
             }
-            eprintln!();
+            out.push('\n');
         }
     } else {
-        eprintln!(
+        let _ = writeln!(
+            out,
             "  {}: {}",
             "File".bright_blue().bold(),
             file_path.display().to_string().bright_white()
         );
-        eprintln!("\n{}", formatted_error);
-        eprintln!();
+        let _ = writeln!(out, "\n{}", formatted_error);
+        out.push('\n');
     }
+    out
 }
 
 /// Byte offset of a 1-based (line, column) position in `source` — what
