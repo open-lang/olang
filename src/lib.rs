@@ -44,6 +44,7 @@ pub mod help;
 pub mod home;
 pub mod interpreter;
 pub mod interrupt; // Stopping a running evaluation (`olang repl --serve`)
+pub mod kinds; // Sets of value kinds and what operators make of them
 pub mod layers; // Code layers: an application booting a signed program from outside its bundle
 pub mod log;
 pub mod memory; // The accounting behind `runtime.memory()`

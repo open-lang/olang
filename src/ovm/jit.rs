@@ -46,6 +46,7 @@
 //!   too, unwinding the native stack to the entry wrapper.
 
 use crate::ast::BinaryOp;
+use crate::kinds::{self, Kinds};
 use crate::ovm::FunctionId;
 use crate::ovm::bytecode::{BytecodeOptimizer, CompiledBytecode, Instruction, Register};
 use crate::ovm::value::{OvmValue, ValueData};
@@ -3942,19 +3943,21 @@ fn has_backward_jump(bytecode: &CompiledBytecode) -> bool {
 // constraints, writes accumulate possibilities, and qualification
 // demands each read register's write-set be a singleton inside its
 // allowed set.
-const K_INT: u16 = 1;
-const K_BOOL: u16 = 2;
-const K_UNIT: u16 = 4;
-const K_FLOAT: u16 = 8;
-const K_STRUCT: u16 = 16;
-const K_LIST: u16 = 32;
-const K_TUPLE: u16 = 64;
-const K_STR: u16 = 128;
+//
+// The masks are `crate::kinds::Kinds` sets as bits, and the operator
+// rules that grow them come from that module.
+const K_INT: u16 = Kinds::INT.bits();
+const K_BOOL: u16 = Kinds::BOOL.bits();
+const K_FLOAT: u16 = Kinds::FLOAT.bits();
+const K_STRUCT: u16 = Kinds::STRUCT.bits();
+const K_LIST: u16 = Kinds::LIST.bits();
+const K_TUPLE: u16 = Kinds::TUPLE.bits();
+const K_STR: u16 = Kinds::STR.bits();
 /// Result values ride borrowed `Arc<ResultObject>` pointers, like
-/// structs — the ninth kind, and the reason the masks are u16.
-const K_RESULT: u16 = 256;
+/// structs.
+const K_RESULT: u16 = Kinds::RESULT.bits();
 /// Maps ride borrowed `Arc<crate::ovm::value::OvmMap>` pointers.
-const K_MAP: u16 = 512;
+const K_MAP: u16 = Kinds::MAP.bits();
 /// Largest tuple the JIT returns natively (multi-value return slots).
 /// Raised from 8 alongside MAX_PARAMS: an OSR region returns its
 /// live-outs as one tuple. Tuple variables address as
@@ -4023,9 +4026,8 @@ fn member_signature(
     sig.returns.push(AbiParam::new(types::I64));
     sig
 }
-const K_NUM: u16 = K_INT | K_FLOAT;
-const K_ANY: u16 =
-    K_INT | K_BOOL | K_UNIT | K_FLOAT | K_STRUCT | K_LIST | K_TUPLE | K_STR | K_RESULT | K_MAP;
+const K_NUM: u16 = Kinds::NUMBER.bits();
+const K_ANY: u16 = Kinds::ANY.bits();
 
 fn kind_mask(k: Kind) -> u16 {
     match k {
@@ -5050,13 +5052,11 @@ impl PlanFn {
 
         let const_mask = |idx: u32| -> u16 {
             match bytecode.constants.get(idx as usize).map(|c| &c.data) {
-                Some(ValueData::Integer(_)) => K_INT,
-                Some(ValueData::Boolean(_)) => K_BOOL,
-                Some(ValueData::Unit) => K_UNIT,
-                Some(ValueData::Float(_)) => K_FLOAT,
-                Some(ValueData::String(_)) => K_STR,
-                Some(ValueData::List(_)) => K_LIST,
-                _ => 0,
+                // Native code reads list constants in the boxed layout
+                // only (their element kind comes from classify_list).
+                Some(ValueData::IntList(_) | ValueData::FloatList(_) | ValueData::AstList(_)) => 0,
+                Some(data) => Kinds::of_value(data).bits(),
+                None => 0,
             }
         };
 
@@ -5232,19 +5232,14 @@ impl PlanFn {
                     }
                     narrow!(lhs.0, K_NUM);
                     narrow!(rhs.0, K_NUM);
-                    let l = self.writes[lhs.0 as usize];
-                    let r = self.writes[rhs.0 as usize];
-                    if (l | r) & K_FLOAT != 0 {
-                        grow!(self.writes[dst.0 as usize], K_FLOAT);
-                    }
-                    if l & K_INT != 0 && r & K_INT != 0 {
-                        grow!(self.writes[dst.0 as usize], K_INT);
-                    }
+                    let l = Kinds::from_bits(self.writes[lhs.0 as usize]);
+                    let r = Kinds::from_bits(self.writes[rhs.0 as usize]);
+                    grow!(self.writes[dst.0 as usize], kinds::arithmetic(l, r).bits());
                 }
                 Instruction::Neg { dst, src } => {
                     narrow!(src.0, K_NUM);
-                    let s = self.writes[src.0 as usize];
-                    grow!(self.writes[dst.0 as usize], s & K_NUM);
+                    let s = Kinds::from_bits(self.writes[src.0 as usize]);
+                    grow!(self.writes[dst.0 as usize], kinds::negate(s).bits());
                 }
                 Instruction::Bitwise { dst, lhs, rhs, .. } => {
                     narrow!(lhs.0, K_INT);
@@ -5302,13 +5297,9 @@ impl PlanFn {
                         | BinaryOp::Divide
                         | BinaryOp::Modulo => {
                             narrow!(lhs.0, K_NUM);
-                            let l = self.writes[lhs.0 as usize];
-                            if (l | imm_mask) & K_FLOAT != 0 {
-                                grow!(self.writes[dst.0 as usize], K_FLOAT);
-                            }
-                            if l & K_INT != 0 && imm_mask == K_INT {
-                                grow!(self.writes[dst.0 as usize], K_INT);
-                            }
+                            let l = Kinds::from_bits(self.writes[lhs.0 as usize]);
+                            let arith = kinds::arithmetic(l, Kinds::from_bits(imm_mask));
+                            grow!(self.writes[dst.0 as usize], arith.bits());
                         }
                         BinaryOp::Equal
                         | BinaryOp::NotEqual
@@ -5717,41 +5708,24 @@ impl PlanFn {
                             }
                             grow!(self.writes[dst.0 as usize], K_INT);
                         }
-                        "abs" if args.len() == 1 => {
-                            narrow!(args[0].0, K_NUM);
-                            let a = self.writes[args[0].0 as usize];
-                            grow!(self.writes[dst.0 as usize], a & K_NUM);
-                        }
-                        // a number to an Int (a Float truncated, one
-                        // outside the Int range deopts) or to a Float;
-                        // a string's parse stays on bytecode
-                        "to_int" if args.len() == 1 => {
-                            narrow!(args[0].0, K_NUM);
-                            grow!(self.writes[dst.0 as usize], K_INT);
-                        }
-                        "to_float" if args.len() == 1 => {
-                            narrow!(args[0].0, K_NUM);
-                            grow!(self.writes[dst.0 as usize], K_FLOAT);
-                        }
-                        // three Ints answer an Int; a Float among them a
-                        // Float (codegen refuses the mixes the VM raises on)
-                        "clamp" if args.len() == 3 => {
-                            let mut any = 0;
-                            let mut all = K_NUM;
-                            for a in args {
+                        // abs keeps a number's kind; to_int and to_float
+                        // convert a number (a Float outside the Int range
+                        // deopts; a string's parse stays on bytecode);
+                        // clamp of three Ints answers an Int, a Float
+                        // among them a Float (codegen refuses the mixes
+                        // the VM raises on)
+                        "abs" | "to_int" | "to_float" | "clamp"
+                            if args.len() == if function_name == "clamp" { 3 } else { 1 } =>
+                        {
+                            for a in args.iter() {
                                 narrow!(a.0, K_NUM);
-                                let w = self.writes[a.0 as usize];
-                                any |= w;
-                                all &= w;
                             }
-                            let mut out = 0;
-                            if any & K_FLOAT != 0 {
-                                out |= K_FLOAT;
-                            }
-                            if all & K_INT != 0 {
-                                out |= K_INT;
-                            }
-                            grow!(self.writes[dst.0 as usize], out);
+                            let arg_kinds: Vec<Kinds> = args
+                                .iter()
+                                .map(|a| Kinds::from_bits(self.writes[a.0 as usize]))
+                                .collect();
+                            let out = kinds::call(function_name, &arg_kinds)?;
+                            grow!(self.writes[dst.0 as usize], out.bits());
                         }
                         "map_set" if args.len() == 3 => {
                             narrow!(args[0].0, K_MAP);
@@ -5933,25 +5907,17 @@ impl PlanFn {
                         for a in args.iter() {
                             narrow!(a.0, K_NUM);
                         }
+                        // floor, ceil, round, trunc answer an Int; pow of
+                        // two Ints an Int (translation refuses it: the
+                        // checked power is the VM's); the rest a Float.
                         let id = *builtin_id as usize;
-                        if crate::ovm::bytecode::BytecodeVm::float_math_whole(id) {
-                            // floor, ceil, round, trunc answer an Int.
-                            grow!(self.writes[dst.0 as usize], K_INT);
-                        } else if id == crate::ovm::bytecode::BytecodeVm::FLOAT_MATH_POW {
-                            // pow of two Ints is an Int (translation refuses
-                            // it: the checked power is the VM's); any Float
-                            // makes it a Float.
-                            let l = self.writes[args[0].0 as usize];
-                            let r = self.writes[args[1].0 as usize];
-                            if (l | r) & K_FLOAT != 0 {
-                                grow!(self.writes[dst.0 as usize], K_FLOAT);
-                            }
-                            if l & K_INT != 0 && r & K_INT != 0 {
-                                grow!(self.writes[dst.0 as usize], K_INT);
-                            }
-                        } else {
-                            grow!(self.writes[dst.0 as usize], K_FLOAT);
-                        }
+                        let (name, _) = *crate::ovm::bytecode::BytecodeVm::FLOAT_MATH.get(id)?;
+                        let arg_kinds: Vec<Kinds> = args
+                            .iter()
+                            .map(|a| Kinds::from_bits(self.writes[a.0 as usize]))
+                            .collect();
+                        let out = kinds::call(name, &arg_kinds)?;
+                        grow!(self.writes[dst.0 as usize], out.bits());
                     }
                 }
                 Instruction::Jump { .. }

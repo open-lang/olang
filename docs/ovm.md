@@ -559,7 +559,10 @@ run on bytecode. Register kinds are proven by the same fixpoint inference
 (i64 or f64 per register; mixed int/float arithmetic promotes the
 integer side exactly as the VM does; a register may hold mixed kinds
 only if nothing ever reads it — the dead result slot of an `if`
-statement, say — with liveness flowing backwards through copies).
+statement, say — with liveness flowing backwards through copies). The
+kind sets and the rules for what an operator or a numeric builtin makes
+of them live in `olang::kinds` (`src/kinds.rs`), apart from the JIT, so
+any other code that reasons about kinds uses the same rules.
 Everything else stays on bytecode with zero overhead beyond one table
 lookup per call.
 
@@ -973,6 +976,7 @@ These are real boundaries, stated so you can predict them:
 | `src/compile_cache.rs` | The compile cache's keys, packs, writer and bounds |
 | `src/ovm/value.rs` | `OvmValue`, the 16-byte reference-counted value model |
 | `src/ovm/jit.rs` | The Cranelift JIT: whitelist, kind inference, guards, deopt |
+| `src/kinds.rs` | Kind sets and the operator rules the JIT's kind inference uses |
 | `src/ovm/gc.rs` | Safepoint flags the interpreter polls in loops |
 | `src/native.rs` | Module registry for native values, spanning both tiers |
 | `src/ods/`, `olang-ods/` | The data stack: language surface and pure-Rust engine |
