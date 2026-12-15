@@ -1,35 +1,58 @@
 //! `otc new` — scaffold a project the current toolchain understands: an
-//! `olang.toml` in the `olang::pkg` manifest format plus working source.
+//! `olang.toml` in the `olang::pkg` manifest format plus working source,
+//! in the standard layout (docs/packages.md, "The standard layout").
 //!
-//! Two shapes, matching how the module resolver finds code:
-//! - application (default): entry point at `src/main.ol`, run directly.
-//! - library (`--lib`): public API in `index.ol` at the package root, which
-//!   is where `use <name>` looks when another package depends on this one,
-//!   over implementation modules in `lib/`.
+//! A kind (`--kind`, see `super::kinds`) decides the first files and the
+//! shelf libraries the manifest names: entries at the package root
+//! (`main.ol` for a program, `index.ol` for a library's face), the code
+//! under `lib/` (or the layers `core/` and `face/` for a program with a
+//! window), suites in `tests/`. `--lib` and `--web` are kinds' old names.
 //!
-//! The library shape is deliberately two files rather than one. `index.ol`
-//! has to sit at the root because that is where the resolver looks, but a
-//! library that grows puts everything there by default and ends up with
-//! one long file and no seam. Starting with `lib/` present makes the
-//! second module an obvious addition rather than a refactor, and it makes
-//! `index.ol` what it should be: the list of what the package exports.
+//! The whole project is planned before anything is written, so
+//! `--dry-run --format json` answers every file and its text: what an
+//! editor shows before it creates (Olang Studio's New Project).
 
+use super::kinds::{self, Kind};
+use super::{Changes, ctx};
 use anyhow::{Context, Result};
 use olang::pkg::manifest::{Dependency, Manifest, PackageMeta};
 use semver::Version;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-pub fn execute(name: String, lib: bool, web: bool, web_bare: bool, verbose: bool) -> Result<()> {
-    if name.is_empty() || name.contains(['/', '\\']) {
+/// What `otc new` was asked for, besides the name.
+#[derive(Default)]
+pub struct Options {
+    pub kind: Option<String>,
+    pub lib: bool,
+    pub web: bool,
+    pub web_bare: bool,
+    /// The folder the project's folder is made in (the working folder by default).
+    pub dir: Option<PathBuf>,
+    /// Shelf libraries the manifest names besides the kind's.
+    pub with: Vec<String>,
+    pub git: bool,
+    pub claude_md: bool,
+    pub verify: bool,
+    /// `olang = "<major.minor>"` under [package]: the olang it was made for.
+    pub pin: bool,
+}
+
+/// A project planned: every file with its text, before any is written.
+struct Plan {
+    kind: Kind,
+    ident: String,
+    root: PathBuf,
+    files: Vec<(String, String)>,
+    libraries: Vec<String>,
+}
+
+pub fn execute(name: String, options: Options, verbose: bool) -> Result<()> {
+    let kind = choose_kind(&options)?;
+    if name.is_empty() || name.contains(['/', '\\']) || name == "." || name == ".." {
         return Err(anyhow::anyhow!(
             "Project name must be a plain directory name, got '{}'",
             name
-        ));
-    }
-    if [lib, web, web_bare].iter().filter(|b| **b).count() > 1 {
-        return Err(anyhow::anyhow!(
-            "--lib, --web, and --web-bare are different shapes; pick one"
         ));
     }
     // The directory keeps the name as typed; the package is imported by
@@ -38,117 +61,305 @@ pub fn execute(name: String, lib: bool, web: bool, web_bare: bool, verbose: bool
     // that cannot be made into an identifier is refused up front rather
     // than scaffolding a package nothing can import.
     let ident = import_identifier(&name)?;
-    let root = Path::new(&name);
-    if root.exists() {
-        return Err(anyhow::anyhow!("Directory '{}' already exists", name));
+    let parent = options.dir.clone().unwrap_or_else(|| PathBuf::from("."));
+    if !parent.is_dir() {
+        return Err(anyhow::anyhow!("'{}' is not a folder", parent.display()));
     }
+    let root = parent.join(&name);
+    if root.exists() && !is_empty_dir(&root) {
+        return Err(anyhow::anyhow!(
+            "Directory '{}' already exists",
+            root.display()
+        ));
+    }
+    let plan = plan_project(kind, &ident, root, &options)?;
 
-    fs::create_dir(root).with_context(|| format!("Failed to create directory '{}'", name))?;
+    if ctx().dry_run || ctx().json {
+        return answer_plan(&name, &plan, &options);
+    }
+    write_plan(&plan, &options, verbose)?;
+    narrate(&name, &plan);
+    Ok(())
+}
 
-    // The SDK-shaped web app depends on the shelf's `web` and `validate`;
-    // the manifest records only the names, and the shelf supplies the
-    // directories at install time.
-    let mut dependencies = std::collections::BTreeMap::new();
-    if web {
-        for dep in ["web", "validate"] {
-            dependencies.insert(
-                dep.to_string(),
-                Dependency::Shelf {
-                    shelf: dep.to_string(),
-                    version: None,
-                },
-            );
+/// The kind asked for, by `--kind` or an old flag; a CLI program when none.
+fn choose_kind(options: &Options) -> Result<Kind> {
+    let flags = [options.lib, options.web, options.web_bare]
+        .iter()
+        .filter(|b| **b)
+        .count();
+    if flags > 1 || (flags == 1 && options.kind.is_some()) {
+        return Err(anyhow::anyhow!(
+            "--kind, --lib, --web, and --web-bare are different shapes; pick one"
+        ));
+    }
+    if options.lib {
+        return Ok(Kind::Library);
+    }
+    if options.web {
+        return Ok(Kind::Web);
+    }
+    if options.web_bare {
+        return Ok(Kind::WebBare);
+    }
+    match &options.kind {
+        None => Ok(Kind::Cli),
+        Some(word) => Kind::parse(word).ok_or_else(|| {
+            anyhow::anyhow!(
+                "'{}' is not a kind of project; the kinds are {}",
+                word,
+                kinds::KINDS
+                    .iter()
+                    .map(|(_, n, _)| *n)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        }),
+    }
+}
+
+fn is_empty_dir(path: &Path) -> bool {
+    path.is_dir()
+        && fs::read_dir(path)
+            .map(|mut entries| entries.next().is_none())
+            .unwrap_or(false)
+}
+
+/// Every file the project starts with, the manifest first, each `.ol`
+/// parse-checked: the scaffold's promise is code the parser takes.
+fn plan_project(kind: Kind, ident: &str, root: PathBuf, options: &Options) -> Result<Plan> {
+    let mut libraries: Vec<String> = Vec::new();
+    for name in kind
+        .libraries()
+        .iter()
+        .map(|s| s.to_string())
+        .chain(options.with.iter().map(|s| s.trim().to_string()))
+    {
+        if name.is_empty() {
+            continue;
+        }
+        if name.contains(['/', '\\', '@']) {
+            return Err(anyhow::anyhow!(
+                "--with takes libraries on your shelf by name, got '{}' (add a folder, a version or a GitHub library after, with otc add)",
+                name
+            ));
+        }
+        if !libraries.contains(&name) {
+            libraries.push(name);
         }
     }
+    let mut dependencies = std::collections::BTreeMap::new();
+    for name in &libraries {
+        dependencies.insert(
+            name.clone(),
+            Dependency::Shelf {
+                shelf: name.clone(),
+                version: None,
+            },
+        );
+    }
+    let pin = options.pin.then(|| {
+        let v = Version::parse(olang::version::VERSION).unwrap_or(Version::new(1, 0, 0));
+        format!("{}.{}", v.major, v.minor)
+    });
     let manifest = Manifest {
         package: PackageMeta {
-            name: ident.clone(),
+            name: ident.to_string(),
             version: Version::new(0, 1, 0),
             description: None,
             authors: Vec::new(),
             license: None,
             assets: Vec::new(),
             public: Vec::new(),
-            olang: None,
+            olang: pin,
             lock: None,
         },
         dependencies,
         capabilities: None,
         check: None,
     };
-    manifest
-        .save(root)
-        .map_err(|e| anyhow::anyhow!("Failed to write olang.toml: {}", e))?;
-
-    if web || web_bare {
-        return scaffold_web(root, &ident, web_bare, verbose);
+    let mut manifest_text = manifest.to_toml();
+    if kind == Kind::Extension {
+        manifest_text.push_str(&kinds::extensions_table(ident));
     }
 
-    let sources: Vec<(&str, String)> = if lib {
-        fs::create_dir(root.join("lib")).context("Failed to create lib directory")?;
-        vec![
-            ("index.ol", lib_index_source(&ident)),
-            ("lib/greet.ol", lib_module_source(&ident)),
-        ]
-    } else {
-        fs::create_dir(root.join("src")).context("Failed to create src directory")?;
-        vec![("src/main.ol", app_main_source(&ident))]
+    let mut files: Vec<(String, String)> = vec![("olang.toml".to_string(), manifest_text)];
+    let own = match kind {
+        Kind::Web => super::web::files(ident),
+        Kind::WebBare => super::web::bare_files(ident),
+        _ => kinds::kind_files(kind, ident),
     };
-
-    // The scaffold's promise is that it always generates working code —
-    // refuse to write a program the current parser rejects.
-    for (rel, source) in &sources {
-        olang::parser::Parser::new()
-            .parse(source)
-            .map_err(|e| anyhow::anyhow!("Generated {} does not parse: {}", rel, e))?;
-        fs::write(root.join(rel), source).with_context(|| format!("Failed to write {}", rel))?;
+    let has_readme = own.iter().any(|(rel, _)| rel == "README.md");
+    files.extend(own);
+    if options.verify {
+        files.push(("tools/verify.sh".to_string(), kinds::verify_sh(kind)));
     }
-    let source_rel = sources
-        .iter()
-        .map(|(rel, _)| *rel)
-        .collect::<Vec<_>>()
-        .join(", ");
+    if options.claude_md {
+        files.push(("CLAUDE.md".to_string(), kinds::claude_md(kind, ident)));
+    }
+    if !has_readme {
+        let listed: Vec<String> = files
+            .iter()
+            .map(|(rel, _)| rel.clone())
+            .filter(|rel| rel != "olang.toml" && !rel.ends_with(".gitkeep"))
+            .chain(std::iter::once("README.md".to_string()))
+            .collect();
+        files.push(("README.md".to_string(), kinds::readme(kind, ident, &listed)));
+    }
+    files.push((".gitignore".to_string(), kinds::gitignore(kind)));
 
-    let readme = if lib {
-        lib_readme_source(&ident)
-    } else {
-        app_readme_source(&ident)
+    for (rel, text) in &files {
+        if super::web::parse_checked(rel) {
+            olang::parser::Parser::new()
+                .parse(text)
+                .map_err(|e| anyhow::anyhow!("Generated {} does not parse: {}", rel, e))?;
+        }
+    }
+    Ok(Plan {
+        kind,
+        ident: ident.to_string(),
+        root,
+        files,
+        libraries,
+    })
+}
+
+/// `--dry-run` or `--format json`: the plan as otc's change answer, with
+/// every file's text in `now.files`. Without `--dry-run` it is written too.
+fn answer_plan(name: &str, plan: &Plan, options: &Options) -> Result<()> {
+    if !ctx().dry_run {
+        write_plan(plan, options, false)?;
+    }
+    let mut changes = Changes::new("new");
+    for (rel, _) in &plan.files {
+        changes.push("write", rel.clone(), String::new());
+    }
+    if options.git {
+        changes.push("run", "git init", String::new());
+    }
+    let root = absolute(&plan.root);
+    changes.finish(serde_json::json!({
+        "name": name,
+        "package": plan.ident,
+        "root": root.display().to_string(),
+        "kind": plan.kind.name(),
+        "summary": plan.kind.summary(),
+        "entry": plan.kind.entry(),
+        "run": plan.kind.run_line(),
+        "use": format!("use {}", plan.ident),
+        "libraries": plan.libraries,
+        "files": plan.files.iter().map(|(rel, text)| serde_json::json!({ "path": rel, "text": text })).collect::<Vec<_>>(),
+        "next": next_steps(plan),
+    }));
+    Ok(())
+}
+
+fn absolute(path: &Path) -> PathBuf {
+    if path.is_absolute() {
+        return path.to_path_buf();
+    }
+    std::env::current_dir()
+        .map(|here| here.join(path))
+        .unwrap_or_else(|_| path.to_path_buf())
+}
+
+fn next_steps(plan: &Plan) -> Vec<String> {
+    let mut steps = Vec::new();
+    if !plan.libraries.is_empty() {
+        steps.push("otc install".to_string());
+    }
+    if plan.kind == Kind::Extension {
+        steps.push("olang ext build".to_string());
+    }
+    steps.push(plan.kind.run_line().to_string());
+    steps.push("olang test".to_string());
+    steps
+}
+
+fn write_plan(plan: &Plan, options: &Options, verbose: bool) -> Result<()> {
+    let root = &plan.root;
+    if !root.exists() {
+        fs::create_dir(root)
+            .with_context(|| format!("Failed to create directory '{}'", root.display()))?;
+    }
+    for (rel, text) in &plan.files {
+        let path = root.join(rel);
+        if let Some(folder) = path.parent() {
+            fs::create_dir_all(folder)
+                .with_context(|| format!("Failed to create {}", folder.display()))?;
+        }
+        fs::write(&path, text).with_context(|| format!("Failed to write {}", rel))?;
+        if rel.ends_with(".sh") {
+            make_executable(&path);
+        }
+        if verbose {
+            println!("  wrote {}", rel);
+        }
+    }
+    if matches!(plan.kind, Kind::Web | Kind::WebBare) {
+        fs::create_dir_all(root.join("static")).context("Failed to create static directory")?;
+        if let Some(found) = super::web::wasm_runtime() {
+            fs::copy(&found, root.join("static/olang_playground.wasm"))
+                .with_context(|| format!("Failed to copy {}", found.display()))?;
+        }
+    }
+    if options.git {
+        let status = std::process::Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(root)
+            .status()
+            .context("Failed to run git init")?;
+        if !status.success() {
+            return Err(anyhow::anyhow!("git init failed in {}", root.display()));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn make_executable(path: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o755));
+}
+
+#[cfg(not(unix))]
+fn make_executable(_path: &Path) {}
+
+fn narrate(name: &str, plan: &Plan) {
+    let what = match plan.kind {
+        Kind::Library => "library".to_string(),
+        Kind::Cli => "project".to_string(),
+        Kind::Web => "web app on the web SDK".to_string(),
+        Kind::WebBare => "web app (bare stdlib shape)".to_string(),
+        other => format!("{} project", other.name()),
     };
-    fs::write(root.join("README.md"), readme).context("Failed to write README.md")?;
-    fs::write(root.join(".gitignore"), GITIGNORE).context("Failed to write .gitignore")?;
-
-    if verbose {
-        println!("Created olang.toml, {}, README.md, .gitignore", source_rel);
-    }
-
-    println!(
-        "Created new olang {}: {}",
-        if lib { "library" } else { "project" },
-        name
-    );
-    if ident != name {
+    println!("Created new olang {}: {}", what, name);
+    if plan.ident != name {
         println!(
             "   (imported as `use {}` — the package name is an identifier)",
-            ident
+            plan.ident
         );
     }
     println!();
     println!("Get started:");
-    println!("   cd {}", name);
-    if lib {
-        println!("   olang test           # run the library's tests");
+    println!("   cd {}", plan.root.display());
+    for step in next_steps(plan) {
+        println!("   {}", step);
+    }
+    if plan.kind.is_library() {
         println!();
         println!("Use it from another package:");
         println!(
             "   otc add ../{}  # or: otc shelf add ../{} then otc add by name",
             name, name
         );
-        println!("   use {} {{ hello }}", ident);
-    } else {
-        println!("   olang src/main.ol");
+        println!("   use {} {{ greet }}", plan.ident);
     }
-    git_hint(root);
-    Ok(())
+    if matches!(plan.kind, Kind::Web | Kind::WebBare) && super::web::wasm_runtime().is_none() {
+        println!("   NOTE: no olang_playground.wasm found on this machine — the API works,");
+        println!("   the browser frontend needs it. README.md says how to supply one.");
+    }
+    git_hint(&plan.root);
 }
 
 /// The identifier a package is imported by: the directory name with `-`
@@ -183,189 +394,22 @@ fn git_hint(root: &Path) {
     }
 }
 
-/// The `--web` shape: the full-stack starter (see `super::web`). Every
-/// generated `.ol` file is parse-checked before writing, same promise
-/// as the other shapes.
-fn scaffold_web(root: &Path, name: &str, bare: bool, verbose: bool) -> Result<()> {
-    let files = if bare {
-        super::web::bare_files(name)
-    } else {
-        super::web::files(name)
-    };
-    for (rel, contents) in files {
-        let path = root.join(&rel);
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)
-                .with_context(|| format!("Failed to create {}", parent.display()))?;
-        }
-        if super::web::parse_checked(&rel) {
-            olang::parser::Parser::new()
-                .parse(&contents)
-                .map_err(|e| anyhow::anyhow!("Generated {} does not parse: {}", rel, e))?;
-        }
-        fs::write(&path, contents).with_context(|| format!("Failed to write {}", rel))?;
-        if verbose {
-            println!("  wrote {}", rel);
-        }
+/// `otc new --kinds`: every kind with its line, and as data
+/// `#{ format: 1, kind: "kinds", kinds: [#{ name, summary, entry, libraries, run }] }`.
+pub fn list_kinds() -> Result<()> {
+    if ctx().json {
+        super::emit(serde_json::json!({
+            "format": 1,
+            "kind": "kinds",
+            "kinds": kinds::KINDS.iter().map(|(k, name, summary)| serde_json::json!({
+                "name": name, "summary": summary, "entry": k.entry(),
+                "libraries": k.libraries(), "run": k.run_line(),
+            })).collect::<Vec<_>>(),
+        }));
+        return Ok(());
     }
-    fs::write(
-        root.join(".gitignore"),
-        "# OS noise
-.DS_Store
-# runtime artifacts
-*.db
-static/olang_playground.wasm
-",
-    )
-    .context("Failed to write .gitignore")?;
-
-    fs::create_dir_all(root.join("static")).context("Failed to create static directory")?;
-    let wasm_note = match super::web::wasm_runtime() {
-        Some(found) => {
-            fs::copy(&found, root.join("static/olang_playground.wasm"))
-                .with_context(|| format!("Failed to copy {}", found.display()))?;
-            format!("   (wasm runtime copied from {})", found.display())
-        }
-        None => "   NOTE: no olang_playground.wasm found on this machine — the API works,
-   the browser frontend needs it. README.md says how to supply one."
-            .to_string(),
-    };
-
-    println!(
-        "Created new olang web app{}: {}",
-        if bare {
-            " (bare stdlib shape)"
-        } else {
-            " on the web SDK"
-        },
-        name
-    );
-    println!();
-    println!("Get started:");
-    println!("   cd {}", name);
-    if !bare {
-        println!("   otc install          # resolve `web` and `validate` from your shelf");
+    for (_, name, summary) in kinds::KINDS.iter() {
+        println!("{name:<10} {summary}");
     }
-    println!("   olang main.ol        # http://127.0.0.1:7500");
-    println!("{}", wasm_note);
-    git_hint(root);
     Ok(())
 }
-
-fn app_main_source(name: &str) -> String {
-    format!(
-        r#"// {name}: a starting point.
-println("Hello from {name}!")
-
-let numbers = [1, 2, 3, 4, 5]
-let doubled = numbers |> map((n) => n * 2)
-println("Doubled: ", doubled)
-
-test "doubling works" {{
-    assert_eq(doubled, [2, 4, 6, 8, 10])
-}}
-"#
-    )
-}
-
-fn lib_index_source(name: &str) -> String {
-    format!(
-        r#"// {name} — the public API. This file is what `use {name}` finds,
-// so keeping it to imports and re-exports makes the package's surface
-// readable in one screen. The implementation lives in lib/.
-
-use lib.greet {{ greet }}
-
-share fn hello(who) = greet(who)
-"#
-    )
-}
-
-fn lib_module_source(name: &str) -> String {
-    format!(
-        r#"// {name}/lib/greet.ol — an implementation module.
-//
-// `share` here makes a name visible to the rest of the package; only what
-// index.ol re-exports becomes part of the public API.
-
-share fn greet(who) = `Hello, ${{who}}!`
-
-test "greet works" {{
-    assert_eq(greet("olang"), "Hello, olang!")
-}}
-"#
-    )
-}
-
-fn app_readme_source(name: &str) -> String {
-    format!(
-        r#"# {name}
-
-A new olang project.
-
-```bash
-olang src/main.ol      # run it
-olang test             # run the test blocks
-olang fmt              # format the source
-```
-
-## Dependencies
-
-```bash
-otc add ../somelib        # by path
-otc shelf add ~/code/somelib   # register once on your shelf, then anywhere:
-otc add somelib           # by name
-```
-
-Then in your code:
-
-```olang
-use somelib {{ some_function }}
-```
-"#
-    )
-}
-
-fn lib_readme_source(name: &str) -> String {
-    format!(
-        r#"# {name}
-
-An olang library.
-
-```text
-index.ol        the public API — what `use {name}` finds
-lib/greet.ol    implementation
-```
-
-`index.ol` sits at the package root because that is where the resolver
-looks; keeping it to imports and re-exports means the package's surface
-reads in one screen. Add modules under `lib/` and re-export from
-`index.ol` what callers should see.
-
-```bash
-olang test             # run the library's tests
-olang fmt              # format the source
-```
-
-## Using this library
-
-From the depending package:
-
-```bash
-otc add ../{name}       # by path — or register it once:
-otc shelf add ../{name}
-otc add {name}          # then by name, from any project
-```
-
-```olang
-use {name} {{ greet }}
-println(greet("world"))
-```
-"#
-    )
-}
-
-const GITIGNORE: &str = "\
-# OS noise
-.DS_Store
-";

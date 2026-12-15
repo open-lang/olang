@@ -120,3 +120,168 @@ fn the_bare_web_shape_keeps_every_seam() {
     assert!(!manifest.contains("shelf ="), "{manifest}");
     let _ = std::fs::remove_dir_all(&ws);
 }
+
+/// Every kind is planned whole under `--dry-run --format json`: each file
+/// with its text, the entry, the libraries, and nothing written.
+#[test]
+fn every_kind_is_planned_without_writing() {
+    let ws = workspace("plan");
+    for kind in [
+        "library",
+        "cli",
+        "desktop",
+        "terminal",
+        "web",
+        "web-bare",
+        "service",
+        "site",
+        "notebooks",
+        "game",
+        "extension",
+    ] {
+        let name = format!("p-{kind}");
+        let (out, ok) = otc(
+            &ws,
+            &[
+                "--dry-run",
+                "--format",
+                "json",
+                "new",
+                &name,
+                "--kind",
+                kind,
+            ],
+        );
+        assert!(ok, "{kind}: {out}");
+        let start = out.find('{').expect("a JSON answer");
+        let answer: serde_json::Value =
+            serde_json::from_str(out[start..].lines().next().unwrap()).expect(&out);
+        assert_eq!(answer["kind"], "change", "{out}");
+        assert_eq!(answer["dry_run"], true);
+        let now = &answer["now"];
+        assert_eq!(now["kind"], kind);
+        let files: Vec<&str> = now["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| f["path"].as_str().unwrap())
+            .collect();
+        assert!(files.contains(&"olang.toml"), "{kind}: {files:?}");
+        assert!(files.contains(&"README.md"), "{kind}: {files:?}");
+        let entry = now["entry"].as_str().unwrap();
+        assert!(
+            files.contains(&entry),
+            "{kind}: the entry {entry} is a file"
+        );
+        assert!(
+            !files.iter().any(|f| f.starts_with("src/")),
+            "{kind}: no src/"
+        );
+        assert!(!ws.join(&name).exists(), "{kind}: a dry run writes nothing");
+    }
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+/// An application's entry is main.ol at the package root.
+#[test]
+fn an_application_starts_at_main_ol_beside_its_lib() {
+    let ws = workspace("app");
+    let (out, ok) = otc(&ws, &["new", "ledger"]);
+    assert!(ok, "{out}");
+    let root = ws.join("ledger");
+    assert!(root.join("main.ol").exists());
+    assert!(root.join("lib/commands.ol").exists());
+    assert!(root.join("tests/commands_test.ol").exists());
+    assert!(!root.join("src").exists());
+    assert!(out.contains("olang main.ol --help"), "{out}");
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+/// `--in`, `--with` and the extras: the folder, the shelf libraries the
+/// manifest names, CLAUDE.md, tools/verify.sh (executable), the pin, git.
+#[test]
+fn the_extras_are_written_where_asked() {
+    let ws = workspace("extras");
+    std::fs::create_dir_all(ws.join("apps")).unwrap();
+    let (out, ok) = otc(
+        &ws,
+        &[
+            "new",
+            "ledger",
+            "--kind",
+            "desktop",
+            "--in",
+            "apps",
+            "--with",
+            "textkit,validate",
+            "--claude-md",
+            "--verify",
+            "--pin",
+            "--git",
+        ],
+    );
+    assert!(ok, "{out}");
+    let root = ws.join("apps/ledger");
+    let manifest = std::fs::read_to_string(root.join("olang.toml")).unwrap();
+    for name in ["loom", "textkit", "validate"] {
+        assert!(
+            manifest.contains(&format!("shelf = \"{name}\"")),
+            "{manifest}"
+        );
+    }
+    assert!(manifest.contains("olang = \""), "{manifest}");
+    for rel in [
+        "main.ol",
+        "core/model.ol",
+        "face/app.ol",
+        "CLAUDE.md",
+        "tools/verify.sh",
+    ] {
+        assert!(root.join(rel).exists(), "{rel}");
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(root.join("tools/verify.sh"))
+            .unwrap()
+            .permissions()
+            .mode();
+        assert!(mode & 0o111 != 0, "verify.sh is executable");
+    }
+    assert!(root.join(".git").exists(), "git init ran");
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+/// An empty folder of that name is taken; one with anything in it is not,
+/// and an unknown kind says the kinds.
+#[test]
+fn a_full_folder_and_an_unknown_kind_are_refused() {
+    let ws = workspace("refuse");
+    std::fs::create_dir_all(ws.join("empty")).unwrap();
+    let (out, ok) = otc(&ws, &["new", "empty", "--lib"]);
+    assert!(ok, "an empty folder is taken: {out}");
+    assert!(ws.join("empty/index.ol").exists());
+    let (out, ok) = otc(&ws, &["new", "empty", "--lib"]);
+    assert!(!ok);
+    assert!(out.contains("already exists"), "{out}");
+    let (out, ok) = otc(&ws, &["new", "x", "--kind", "spaceship"]);
+    assert!(!ok);
+    assert!(out.contains("the kinds are library, cli"), "{out}");
+    let (out, ok) = otc(&ws, &["new", "y", "--with", "../geometry"]);
+    assert!(!ok);
+    assert!(out.contains("by name"), "{out}");
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+/// `otc new --kinds --format json` lists what a menu shows.
+#[test]
+fn the_kinds_are_listed_as_data() {
+    let ws = workspace("kinds");
+    let (out, ok) = otc(&ws, &["--format", "json", "new", "--kinds"]);
+    assert!(ok, "{out}");
+    let answer: serde_json::Value = serde_json::from_str(out.trim()).expect(&out);
+    assert_eq!(answer["kind"], "kinds");
+    assert_eq!(answer["kinds"].as_array().unwrap().len(), 11);
+    assert_eq!(answer["kinds"][0]["name"], "library");
+    let _ = std::fs::remove_dir_all(&ws);
+}

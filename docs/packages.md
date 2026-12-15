@@ -25,6 +25,7 @@ writes.
 ## Table of contents
 
 - [Starting a package](#starting-a-package)
+- [The standard layout](#the-standard-layout)
 - [The manifest](#the-manifest)
 - [Commands](#commands)
   - [Which copy a dependency gets, and why](#which-copy-a-dependency-gets-and-why)
@@ -47,14 +48,48 @@ writes.
 
 ## Starting a package
 
-`otc new` scaffolds a project — an application by default, a library with
-`--lib`, a full-stack web app with `--web`:
+`otc new` scaffolds a project in [the standard layout](#the-standard-layout).
+A kind decides its first files and the shelf libraries its manifest names:
 
 ```bash
-otc new myapp             # application: olang.toml + src/main.ol
-otc new geometry --lib    # library: olang.toml + index.ol + lib/
-otc new dashboard --web   # web app: JSON API + sqlite + wasm frontend
+otc new myapp                   # a command-line program: main.ol + lib/commands.ol
+otc new geometry --lib          # a library: olang.toml + index.ol + lib/ (--kind library)
+otc new dashboard --web         # a web app: JSON API + sqlite + wasm frontend (--kind web)
+otc new ledger --kind desktop   # a Loom app: main.ol, core/, face/
+otc new --kinds                 # every kind, with its line
 ```
+
+| Kind | What it makes | Shelf libraries |
+|---|---|---|
+| `library` | `index.ol` (the face), `lib/greet.ol`, `tests/`, `examples/hello.ol` | |
+| `cli` (the default) | `main.ol`, `lib/commands.ol`, `tests/` | |
+| `desktop` | `main.ol`, `core/model.ol`, `face/app.ol`, `tests/` | loom |
+| `terminal` | `main.ol`, `core/model.ol`, `tui/app.ol`, `tests/` | heddle |
+| `web` | `main.ol`, `lib/pages.ol`, `client.ol` | web, validate |
+| `web-bare` | the same app on the raw stdlib | |
+| `service` | `main.ol` (`http.serve`), `lib/api.ol`, `tests/` | |
+| `site` | `main.ol`, `content/`, `pages/`, `static/` | jumpsuit |
+| `notebooks` | `analysis.olmd`, `lib/clean.ol`, `data/`, `tests/` | |
+| `game` | `main.ol`, `core/world.ol`, `tests/` | toad |
+| `extension` | `index.ol` over `rust/native` (`[extensions]`), `tests/` | |
+
+The rest of `otc new`'s flags:
+
+```bash
+otc new ledger --in ~/code       # make ~/code/ledger (default: here); an empty folder of that name is taken
+otc new ledger --with textkit,validate   # shelf libraries the manifest names besides the kind's
+otc new ledger --git --claude-md --verify --pin
+#   git init · CLAUDE.md (the layout's rules, for agents) · tools/verify.sh
+#   (check, test, the bench gate) · olang = "X.Y", the olang it was made for
+otc new ledger --dry-run --format json   # the plan: every file with its text, nothing written
+```
+
+The JSON answer is otc's change (see [otc as data](#otc-as-data)), its
+`now` holding the plan: `name`, `package`, `root`, `kind`, `entry` (the
+file to show first), `run`, `use`, `libraries`, `files` (each `#{ path,
+text }`) and `next` (the commands that come after, `otc install` first
+when the manifest names libraries). An editor shows that plan before it
+creates the project, and what it shows is what is written.
 
 The `--web` shape is one process serving a SQLite-backed JSON API, the
 page, and the frontend's own olang source, which the browser runs
@@ -77,11 +112,11 @@ directory keeps it, and the package is imported by the identifier form
 prints. Outside a git repository the scaffold ends with a one-line
 reminder to `git init`.
 
-All shapes come with a README, a `.gitignore`, and a working `test`
+Every kind comes with a README, a `.gitignore`, and a working `test`
 block, and the generated source is parse-checked before it is written.
-The difference is the entry point. An application's life is
-`olang src/main.ol`; a library's public API lives in `index.ol`, over
-implementation modules in `lib/`:
+The difference is the entry point. A program's life is `olang main.ol`;
+a library's public API lives in `index.ol`, over implementation modules
+in `lib/`:
 
 ```text
 geometry/
@@ -148,6 +183,57 @@ what it promises; `olang check --against <version>` reports each
 `@stable` item a later version removed or changed ([`olang
 doc`](tooling.md#olang-doc), [Stable items across
 versions](tooling.md#stable-items-across-versions)).
+
+## The standard layout
+
+Every kind is one layout, which grows with the project. The resolver
+already fixes the parts that matter (a folder is a module path, the
+package root is a boundary); the layout names the rest, so a person, an
+editor and an agent put a new module in the same place.
+
+```text
+ledger/
+  olang.toml          name, version, olang pin, dependencies, [check], [extensions]
+  olang.lock
+  main.ol             a program's entry: `olang main.ol` runs it
+  index.ol            a library's face: what `use ledger` finds (re-exports and docs)
+  lib/                the code; lib/<feature>/index.ol once a feature has parts
+  tests/              suites: <module>_test.ol; fixtures/; __snapshots__/
+  bench/              otc bench's programs
+  examples/           small runnable programs a reader copies from
+  tools/              the project's own scripts: verify.sh first
+  docs/               guides
+  assets/             what [package] assets ships with a built app
+  rust/               Rust extensions, when [extensions] names them
+  packages/           parts split into packages of their own
+  README.md
+  CLAUDE.md           the layout's rules, for agents
+```
+
+1. **Programs live at the root.** `main.ol` is the program; another
+   program the project runs sits beside it, named for what it is
+   (`server.ol`, `stdio.ol`, `client.ol`). There is no `src/`.
+2. **`index.ol` holds no logic.** It re-exports with `share use lib.x {
+   … }` and carries the package's `//!` doc, so a library's surface reads
+   in one screen.
+3. **The code is under `lib/`,** one module a file, named in lower snake
+   case for what it is about.
+4. **A feature with parts is a folder with a face.** Once several
+   modules belong together they move into `lib/<feature>/` with an
+   `index.ol` re-exporting what the rest may call; code outside the folder
+   imports `lib.<feature>`, never a module inside it.
+5. **Unit tests sit beside the code; suites sit in `tests/`.** A
+   module's own `test` blocks test its private functions; a suite tests a
+   face as a caller would.
+6. **Split, don't nest.** A part another project reuses, or that needs
+   a wall the resolver holds, moves to `packages/<name>/` with its own
+   manifest and is depended on by path.
+
+A program with a window is the one variant: its code is layered instead
+of under `lib/`, `core/` for the model and its rules as pure functions
+(no I/O, nothing from the window) and `face/` (or `tui/`) for the
+window, so `core/`'s tests need none. The `desktop`, `terminal` and
+`game` kinds start that way.
 
 ## The manifest
 

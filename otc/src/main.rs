@@ -95,8 +95,13 @@ enum Commands {
     /// Example: otc new app --lib
     New {
         /// Project name (also the directory to create)
-        name: String,
+        name: Option<String>,
+        /// What to make: library, cli (the default), desktop, terminal,
+        /// web, web-bare, service, site, notebooks, game, extension
+        #[arg(long)]
+        kind: Option<String>,
         /// A library package: index.ol at the root, usable as a dependency
+        /// (the same as --kind library)
         #[arg(long)]
         lib: bool,
         /// A full-stack web app on the web SDK: JSON API + wasm frontend,
@@ -107,6 +112,28 @@ enum Commands {
         /// SDK, to show what the SDK does for you
         #[arg(long = "web-bare")]
         web_bare: bool,
+        /// The folder to make the project's folder in (default: here)
+        #[arg(long = "in", value_name = "FOLDER")]
+        dir: Option<std::path::PathBuf>,
+        /// Shelf libraries the manifest names besides the kind's, by name
+        /// (--with textkit,validate)
+        #[arg(long, value_delimiter = ',', value_name = "NAMES")]
+        with: Vec<String>,
+        /// Run git init in the new folder
+        #[arg(long)]
+        git: bool,
+        /// Write CLAUDE.md: the layout's rules for agents
+        #[arg(long = "claude-md")]
+        claude_md: bool,
+        /// Write tools/verify.sh: check, test and the bench gate
+        #[arg(long)]
+        verify: bool,
+        /// Pin the olang it was made for (`olang = "X.Y"` in olang.toml)
+        #[arg(long)]
+        pin: bool,
+        /// List the kinds and stop
+        #[arg(long = "kinds")]
+        list_kinds: bool,
     },
     /// Add a dependency: a folder (../my-lib), a library on your shelf or
     /// in the registry (geometry, geometry@1.2), or a GitHub repository
@@ -368,10 +395,39 @@ fn main() {
         Commands::Status => commands::status::run(),
         Commands::New {
             name,
+            kind,
             lib,
             web,
             web_bare,
-        } => commands::new::execute(name, lib, web, web_bare, verbose),
+            dir,
+            with,
+            git,
+            claude_md,
+            verify,
+            pin,
+            list_kinds,
+        } => {
+            if list_kinds {
+                commands::new::list_kinds()
+            } else {
+                commands::new::execute(
+                    name.unwrap_or_default(),
+                    commands::new::Options {
+                        kind,
+                        lib,
+                        web,
+                        web_bare,
+                        dir,
+                        with,
+                        git,
+                        claude_md,
+                        verify,
+                        pin,
+                    },
+                    verbose,
+                )
+            }
+        }
         Commands::Add { spec, path, force } => {
             commands::project::add(&spec, path.as_deref(), force)
         }

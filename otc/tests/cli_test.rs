@@ -88,7 +88,7 @@ fn the_local_workflow_end_to_end() {
 
     let r = run_in(&base, &shelf, &["new", "myapp"]);
     assert!(r.ok, "new: {}", r.output);
-    parses(&base.join("myapp/src/main.ol"));
+    parses(&base.join("myapp/main.ol"));
 
     // `--web` is three files on the web SDK; `--web-bare` is the raw shape
     // with every seam written out.
@@ -159,11 +159,11 @@ fn the_local_workflow_end_to_end() {
 
     // The dependency actually runs.
     std::fs::write(
-        app.join("src/main.ol"),
-        "use greetings { hello }\nlet out = hello(\"cli\")\nprintln(out)\n",
+        app.join("main.ol"),
+        "use greetings { greet }\nlet out = greet(\"cli\")\nprintln(out)\n",
     )
     .unwrap();
-    let got = run_olang(&app, "src/main.ol");
+    let got = run_olang(&app, "main.ol");
     assert!(got.contains("Unit") || !got.is_empty(), "ran: {got}");
 
     // A name not on the shelf refuses and lists what is.
@@ -248,13 +248,13 @@ fn the_local_workflow_end_to_end() {
     let r = run_in(&app, &shelf, &["add", "textkit"]);
     assert!(r.ok, "add starter by name: {}", r.output);
     std::fs::write(
-        app.join("src/main.ol"),
+        app.join("main.ol"),
         "use textkit { money }
 println(money(-150))
 ",
     )
     .unwrap();
-    let got = run_olang(&app, "src/main.ol");
+    let got = run_olang(&app, "main.ol");
     assert!(!got.is_empty(), "starter import runs: {got}");
 
     unsafe { std::env::remove_var("OLANG_SHELF") };

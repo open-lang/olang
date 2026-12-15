@@ -2715,7 +2715,7 @@ goes, in this order:
    win over local files, so a dependency can never be shadowed by a
    sibling `.ol` file.
 3. **The importing file's directory** — `use lib.geometry` from
-   `src/main.ol` tries `src/lib/geometry.ol`.
+   `tools/gen.ol` tries `tools/lib/geometry.ol`.
 4. **The project root** — then `lib/geometry.ol` from the root.
 5. **The native stdlib** — `use str` (or `use std.str`) resolves the
    built-in module, though the native modules are in scope without any

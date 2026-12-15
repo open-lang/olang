@@ -48,6 +48,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   handshake and sends no request, for a program that learns a key on
   first contact and authenticates it some other way before pinning it.
   Experimental.
+- `otc new --kind <kind>`: eleven starters in the standard layout
+  (library, cli, desktop, terminal, web, web-bare, service, site,
+  notebooks, game, extension), each with its README, `.gitignore` and a
+  passing test; `otc new --kinds` lists them (`--format json` too).
+- `otc new --in <folder>`, `--with <shelf libraries>`, `--git`,
+  `--claude-md` (the layout's rules for agents), `--verify`
+  (`tools/verify.sh`) and `--pin` (`olang = "X.Y"`). An empty folder of
+  the project's name is taken.
+- `otc new --dry-run --format json` answers the whole plan, every file
+  with its text, and writes nothing: what an editor shows before it
+  creates a project.
+- The book's packages chapter describes the standard layout.
 - **Field shorthand in record literals** (OL-592). `{ holes, depth }`
   is `{ holes: holes, depth: depth }`, as a pattern's and a parameter's
   fields already read. Shorthand fields can sit beside written fields
@@ -85,6 +97,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   crates, the C header and the Zig package with olang. Stability and
   compatibility now has an [Extensions](docs/stability.md#extensions)
   section: extensions are Experimental, and it lists what already holds.
+- `otc new` (an application) writes `main.ol` at the package root, beside
+  `lib/commands.ol`, instead of `src/main.ol`, as `--web` and olang's own
+  applications already did.
 
 ### Fixed
 

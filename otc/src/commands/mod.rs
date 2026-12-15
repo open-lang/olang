@@ -1,6 +1,7 @@
 pub mod bench;
 pub mod clean;
 pub mod doctor;
+pub mod kinds;
 pub mod new;
 pub mod project;
 pub mod registry;
