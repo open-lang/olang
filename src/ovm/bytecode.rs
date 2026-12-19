@@ -298,7 +298,7 @@ pub struct BytecodeVm {
     /// the compiler resolves a `let`'s annotation through them (a record
     /// alias then needs no runtime check and the function compiles), and
     /// the bridge interpreter is seeded with them.
-    type_aliases: HashMap<String, crate::ast::TypeAnnotation>,
+    type_aliases: crate::ast::TypeAliases,
     /// Types redeclared with a *different* field set. Compile-time
     /// validation would go stale for them, so their literals are never
     /// compiled again — the interpreter (whose registry is live) stays the
@@ -447,7 +447,7 @@ pub struct BytecodeCompiler {
     /// Declared unit enum variant names (see BytecodeVm::unit_variant_names).
     unit_variant_names: std::collections::HashSet<String>,
     /// Type aliases (see BytecodeVm::type_aliases).
-    type_aliases: HashMap<String, crate::ast::TypeAnnotation>,
+    type_aliases: crate::ast::TypeAliases,
     /// The finished scope of the module the function being compiled was
     /// declared in: a name its declaration-time closure predates (a
     /// private helper written below it) resolves here, as it does on the
@@ -1880,7 +1880,7 @@ impl BytecodeVm {
             enum_type_names: std::collections::HashSet::new(),
             struct_field_checks: HashMap::new(),
             unit_variant_names: std::collections::HashSet::new(),
-            type_aliases: HashMap::new(),
+            type_aliases: Default::default(),
             bridged_callees: std::collections::HashSet::new(),
             known_function_values: im::HashMap::new(),
             ambiguous_function_names: std::collections::HashSet::new(),
@@ -2180,13 +2180,27 @@ impl BytecodeVm {
         self.bridged_callees.insert(name.to_string());
     }
 
-    pub fn note_type_alias(&mut self, name: String, target: crate::ast::TypeAnnotation) {
-        if self.type_aliases.get(&name) != Some(&target) {
-            self.hof_epoch += 1;
+    pub fn note_type_alias(
+        &mut self,
+        name: String,
+        target: std::sync::Arc<crate::ast::TypeAnnotation>,
+    ) {
+        if crate::ast::note_type_alias(&mut self.type_aliases, name, target) {
+            self.type_aliases_changed();
         }
-        self.type_aliases.insert(name, target);
+    }
+
+    /// A whole table of aliases at once.
+    pub fn set_type_aliases(&mut self, aliases: &crate::ast::TypeAliases) {
+        if crate::ast::note_type_aliases(&mut self.type_aliases, aliases) {
+            self.type_aliases_changed();
+        }
+    }
+
+    fn type_aliases_changed(&mut self) {
+        self.hof_epoch += 1;
         if let Some(bridge) = self.builtin_interpreter.as_mut() {
-            bridge.set_type_aliases(self.type_aliases.clone());
+            bridge.set_type_aliases(&self.type_aliases);
         }
     }
 
@@ -8642,7 +8656,7 @@ impl BytecodeVm {
             // The aliases the program declared: a `let t: Task` in a
             // function the bridge runs checks the aliased annotation, as
             // it does on the main interpreter.
-            interp.set_type_aliases(self.type_aliases.clone());
+            interp.set_type_aliases(&self.type_aliases);
             // Which file is the program, before the tier is enabled (it
             // copies it): the bridge's tier, and every worker it clones
             // for par_map or a task, resolves a program closure's
@@ -12292,7 +12306,7 @@ impl BytecodeCompiler {
             struct_defs: HashMap::new(),
             struct_field_checks: HashMap::new(),
             unit_variant_names: std::collections::HashSet::new(),
-            type_aliases: HashMap::new(),
+            type_aliases: Default::default(),
             bridged_callees: std::collections::HashSet::new(),
             module_scope: None,
             host_root: None,

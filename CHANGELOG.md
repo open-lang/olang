@@ -111,6 +111,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `gui.flatten`, `gui.flat_emit`, `gui.flat_diff` and `gui.flat_index`
   read a node's and a placement's fields in one pass, and `==` on two maps
   or records whose keys are in the same order looks none of them up.
+- Threads share what a program's type aliases stand for, where each worker
+  copied every one: a program with many record types uses less memory and
+  starts its workers sooner.
 
 ### Fixed
 

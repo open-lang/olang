@@ -232,7 +232,7 @@ impl BytecodeCompiler {
         v
     }
 
-    pub(super) fn q_aliases(&self) -> &HashMap<String, crate::ast::TypeAnnotation> {
+    pub(super) fn q_aliases(&self) -> &crate::ast::TypeAliases {
         self.note(T_ALIASES, "", "", || self.aliases_class());
         &self.type_aliases
     }
@@ -348,8 +348,11 @@ impl BytecodeCompiler {
     }
 
     fn aliases_class(&self) -> u64 {
-        let mut rows: Vec<(&String, &crate::ast::TypeAnnotation)> =
-            self.type_aliases.iter().collect();
+        let mut rows: Vec<(&String, &crate::ast::TypeAnnotation)> = self
+            .type_aliases
+            .iter()
+            .map(|(name, target)| (name, &**target))
+            .collect();
         rows.sort_by(|a, b| a.0.cmp(b.0));
         cc::answer(&postcard::to_stdvec(&rows).unwrap_or_default())
     }

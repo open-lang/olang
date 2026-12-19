@@ -409,7 +409,7 @@ pub struct Interpreter {
     struct_defs: HashMap<String, Vec<String>>,
     /// `type Name = <annotation>` aliases, by name; every annotation the
     /// runtime checks is rewritten through this table first.
-    type_aliases: HashMap<String, TypeAnnotation>,
+    type_aliases: crate::ast::TypeAliases,
 
     /// Declared struct field types, for the fields whose annotation the
     /// runtime can enforce: struct name -> (field name -> checkable type).
@@ -527,7 +527,7 @@ impl Interpreter {
             warm_profile: None,
             timeline: None,
             struct_defs: HashMap::new(),
-            type_aliases: HashMap::new(),
+            type_aliases: Default::default(),
             struct_field_checks: HashMap::new(),
             dependency_map: HashMap::new(),
         };
@@ -862,26 +862,27 @@ the function it shadows is the usual cause; `olang check` names the parameter",
     /// loader), so an annotation may name an alias declared below it.
     pub(crate) fn register_type_aliases(&mut self, statements: &[Statement]) {
         for (name, target) in crate::ast::alias_declarations(statements) {
-            self.note_type_alias(name, target);
+            self.note_type_alias(name, Arc::new(target));
         }
     }
 
     /// One alias, into this interpreter's table and its tier (whose
     /// compiler and bridge interpreter check annotations too).
-    fn note_type_alias(&mut self, name: String, target: TypeAnnotation) {
+    pub fn note_type_alias(&mut self, name: String, target: Arc<TypeAnnotation>) {
         if let Some(tier) = self.bytecode_tier.as_mut() {
             tier.note_type_alias(name.clone(), target.clone());
         }
-        self.type_aliases.insert(name, target);
+        crate::ast::note_type_alias(&mut self.type_aliases, name, target);
     }
 
     /// Install a whole alias table — the VM seeds its bridge interpreter
     /// through this, so a function the bridge runs checks `let t: Task`
     /// as the main interpreter would.
-    pub fn set_type_aliases(&mut self, aliases: HashMap<String, TypeAnnotation>) {
-        for (name, target) in aliases {
-            self.note_type_alias(name, target);
+    pub fn set_type_aliases(&mut self, aliases: &crate::ast::TypeAliases) {
+        if let Some(tier) = self.bytecode_tier.as_mut() {
+            tier.set_type_aliases(aliases);
         }
+        crate::ast::note_type_aliases(&mut self.type_aliases, aliases);
     }
 
     /// `ann` with every alias name replaced by what it stands for.
@@ -2841,9 +2842,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         if let Some(trace) = self.caps_trace.clone() {
             tier.set_caps_trace(trace);
         }
-        for (name, target) in &self.type_aliases {
-            tier.note_type_alias(name.clone(), target.clone());
-        }
+        tier.set_type_aliases(&self.type_aliases);
         self.bytecode_tier = Some(Box::new(tier));
         if let Some(profile) = self.warm_profile.clone()
             && let Some(t) = self.bytecode_tier.as_mut()
@@ -4571,9 +4570,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                 for name in &self.unit_variant_names {
                     tier.note_unit_variant(name.clone());
                 }
-                for (name, target) in &self.type_aliases {
-                    tier.note_type_alias(name.clone(), target.clone());
-                }
+                tier.set_type_aliases(&self.type_aliases);
                 for ((type_name, method), func) in &self.trait_impls {
                     tier.note_function(method.clone(), Arc::new(func.clone()));
                     tier.note_trait_impl(type_name.clone(), method.clone(), func.clone());
@@ -4997,7 +4994,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         // language is dynamically typed, so a generic variant constructs for
         // any argument type. The static side is the type checker's concern.
         if let TypeDefinition::Alias { target } = &type_decl.definition {
-            self.note_type_alias(type_decl.name.clone(), target.clone());
+            self.note_type_alias(type_decl.name.clone(), Arc::new(target.clone()));
             return Ok(Value::Unit);
         }
         // A union declaration is an alias of the union annotation: `t: Id`
@@ -5005,9 +5002,9 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         if let TypeDefinition::Union { types } = &type_decl.definition {
             self.note_type_alias(
                 type_decl.name.clone(),
-                TypeAnnotation::Union {
+                Arc::new(TypeAnnotation::Union {
                     types: types.clone(),
-                },
+                }),
             );
             return Ok(Value::Unit);
         }
@@ -7629,6 +7626,37 @@ fn tests_ran_once(module: &str, test: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A worker shares its parent's type aliases, and each then keeps what
+    /// it learns to itself: a later declaration of a name on one thread does
+    /// not change what the name means on another.
+    #[test]
+    fn a_worker_shares_type_aliases_until_either_learns_another() {
+        let mut parent = Interpreter::new();
+        parent.enable_bytecode_tier(1, false);
+        parent.note_type_alias("Id".to_string(), Arc::new(TypeAnnotation::Int));
+        parent.note_type_alias("Name".to_string(), Arc::new(TypeAnnotation::String));
+        let mut worker = parent.thread_safe_clone();
+        assert!(Arc::ptr_eq(&parent.type_aliases, &worker.type_aliases));
+
+        let id = TypeAnnotation::Custom("Id".to_string());
+        parent.note_type_alias("Id".to_string(), Arc::new(TypeAnnotation::Float));
+        assert_eq!(parent.resolve_annotation(&id), TypeAnnotation::Float);
+        assert_eq!(worker.resolve_annotation(&id), TypeAnnotation::Int);
+
+        worker.note_type_alias("Flag".to_string(), Arc::new(TypeAnnotation::Bool));
+        assert!(!parent.type_aliases.contains_key("Flag"));
+        assert!(Arc::ptr_eq(
+            &parent.type_aliases["Name"],
+            &worker.type_aliases["Name"]
+        ));
+
+        // a whole table replaces the names it has, and keeps the others
+        let newer = parent.type_aliases.clone();
+        worker.set_type_aliases(&newer);
+        assert_eq!(worker.resolve_annotation(&id), TypeAnnotation::Float);
+        assert!(worker.type_aliases.contains_key("Flag"));
+    }
 
     #[test]
     fn test_module_cache_creation_and_retrieval() {

@@ -501,8 +501,17 @@ impl BytecodeTier {
 
     /// Mirror a `type Name = <annotation>` alias into the VM (its
     /// compiler and its bridge interpreter).
-    pub fn note_type_alias(&mut self, name: String, target: crate::ast::TypeAnnotation) {
+    pub fn note_type_alias(
+        &mut self,
+        name: String,
+        target: std::sync::Arc<crate::ast::TypeAnnotation>,
+    ) {
         self.vm.note_type_alias(name, target);
+    }
+
+    /// A whole table of aliases at once.
+    pub fn set_type_aliases(&mut self, aliases: &crate::ast::TypeAliases) {
+        self.vm.set_type_aliases(aliases);
     }
 
     /// Mirror a declared enum's type name so the tier recognizes it in an

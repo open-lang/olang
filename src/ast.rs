@@ -2067,12 +2067,50 @@ pub enum TypeDefinition {
     },
 }
 
+/// The `type Name = <annotation>` aliases a program has declared, by name.
+/// The targets never change, so every thread shares them, and a worker
+/// shares its parent's whole table until one of the two learns another
+/// alias: a large program has hundreds of record types, and a copy of them
+/// for each thread adds up.
+pub type TypeAliases = std::sync::Arc<HashMap<String, std::sync::Arc<TypeAnnotation>>>;
+
+/// Add an alias to a table, in place of one of its name. False when the
+/// table already had it, the same.
+pub fn note_type_alias(
+    aliases: &mut TypeAliases,
+    name: String,
+    target: std::sync::Arc<TypeAnnotation>,
+) -> bool {
+    if aliases.get(&name) == Some(&target) {
+        return false;
+    }
+    std::sync::Arc::make_mut(aliases).insert(name, target);
+    true
+}
+
+/// Add every alias of `more` to a table, or share `more` where the table is
+/// empty. False when none was new.
+pub fn note_type_aliases(aliases: &mut TypeAliases, more: &TypeAliases) -> bool {
+    if more.is_empty() || std::sync::Arc::ptr_eq(aliases, more) {
+        return false;
+    }
+    if aliases.is_empty() {
+        *aliases = more.clone();
+        return true;
+    }
+    let mut new = false;
+    for (name, target) in more.iter() {
+        new |= note_type_alias(aliases, name.clone(), target.clone());
+    }
+    new
+}
+
 /// Rewrite every alias name in `ann` to the annotation it stands for,
 /// recursively, so a checker or the runtime meets only concrete
 /// annotations. `depth` bounds a self-referential alias.
-pub fn resolve_type_aliases(
+pub fn resolve_type_aliases<T: std::borrow::Borrow<TypeAnnotation>>(
     ann: &TypeAnnotation,
-    aliases: &HashMap<String, TypeAnnotation>,
+    aliases: &HashMap<String, T>,
     depth: usize,
 ) -> TypeAnnotation {
     if aliases.is_empty() || depth == 0 {
@@ -2081,7 +2119,7 @@ pub fn resolve_type_aliases(
     let go = |a: &TypeAnnotation| resolve_type_aliases(a, aliases, depth - 1);
     match ann {
         TypeAnnotation::Custom(name) => match aliases.get(name) {
-            Some(target) => go(target),
+            Some(target) => go(target.borrow()),
             None => ann.clone(),
         },
         TypeAnnotation::List(t) => TypeAnnotation::List(Box::new(go(t))),
