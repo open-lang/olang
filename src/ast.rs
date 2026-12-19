@@ -712,6 +712,9 @@ thread_local! {
     /// How many frees deep this thread is: `Value`s and `OvmValue`s
     /// both, since each holds the other.
     static FREEING: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+    /// Whether either kind's queue may hold something: set by whoever
+    /// queues, so the outermost free of a shallow value looks at neither.
+    static QUEUED_ANY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static QUEUED_VALUES: std::cell::RefCell<Vec<Value>> =
         const { std::cell::RefCell::new(Vec::new()) };
 }
@@ -734,6 +737,7 @@ pub(crate) fn free_bounded<T>(
         return;
     };
     if depth >= FREE_DEPTH {
+        QUEUED_ANY.set(true);
         let queued = queue.try_with(|q| q.borrow_mut().push(std::mem::replace(value, empty())));
         if queued.is_err() {
             clear_children(value);
@@ -742,7 +746,7 @@ pub(crate) fn free_bounded<T>(
     }
     FREEING.set(depth + 1);
     clear_children(value);
-    if depth == 0 {
+    if depth == 0 && QUEUED_ANY.get() {
         // Both kinds' queues, whichever this value was: each holds the
         // other, so freeing one queues the other's deep parts too. A
         // drain of its own queue alone left the VM's values an
@@ -750,6 +754,7 @@ pub(crate) fn free_bounded<T>(
         // free on this thread — on a worker, perhaps never (an editor's
         // pool threads held hundreds of MB of dead records: STU-137).
         drain_queued();
+        QUEUED_ANY.set(false);
     }
     FREEING.set(depth);
 }

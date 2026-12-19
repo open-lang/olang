@@ -108,6 +108,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - A build with `--no-default-features` (or `default-features = false`,
   or `olang ext build --no-default-features`) that names `native` adds
   `jit` to keep the JIT, which `native` used to bring.
+- `gui.flatten`, `gui.flat_emit`, `gui.flat_diff` and `gui.flat_index`
+  read a node's and a placement's fields in one pass, and `==` on two maps
+  or records whose keys are in the same order looks none of them up.
 
 ### Fixed
 

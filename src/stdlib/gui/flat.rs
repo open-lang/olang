@@ -149,8 +149,78 @@ fn mget_or<'a>(m: Option<&'a crate::ast::ValueMap>, k: &str, d: &'a Value) -> &'
     }
 }
 
+/// What the layout reads of a view node, found in one pass over its few
+/// fields: looking each up by name hashed the name at every node.
+#[derive(Default)]
+struct NodeFields<'a> {
+    role: Option<&'a Value>,
+    key: Option<&'a Value>,
+    props: Option<&'a Value>,
+    children: Option<&'a Value>,
+}
+
+impl<'a> NodeFields<'a> {
+    fn of(node: &'a Value) -> NodeFields<'a> {
+        fields(node).map(NodeFields::of_map).unwrap_or_default()
+    }
+
+    fn of_map(m: &'a crate::ast::ValueMap) -> NodeFields<'a> {
+        let mut f = NodeFields::default();
+        for (k, v) in m {
+            match k.as_str() {
+                "role" => f.role = Some(v),
+                "key" => f.key = Some(v),
+                "props" => f.props = Some(v),
+                "children" => f.children = Some(v),
+                _ => {}
+            }
+        }
+        f
+    }
+
+    fn role(&self) -> &'a str {
+        match self.role {
+            Some(Value::String(s)) => s.as_str(),
+            _ => "",
+        }
+    }
+
+    fn props(&self) -> Option<&'a crate::ast::ValueMap> {
+        self.props.and_then(fields)
+    }
+
+    fn children(&self) -> &'a [Value] {
+        match self.children {
+            Some(Value::List(l)) => l,
+            _ => EMPTY,
+        }
+    }
+}
+
+/// `a == b`, in step while the two have their keys in one order, as a
+/// view's props do from frame to frame.
+fn same_fields(a: &crate::ast::ValueMap, b: &crate::ast::ValueMap) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    for ((k, v), (l, w)) in a.iter().zip(b) {
+        if k != l {
+            return a == b;
+        }
+        if v != w {
+            return false;
+        }
+    }
+    true
+}
+
 fn role_of(node: &Value) -> &str {
-    match fields(node).and_then(|m| m.get("role")) {
+    // a node's role is its first field as the framework builds one
+    let role = fields(node).and_then(|m| match m.get_index(0) {
+        Some((k, v)) if k == "role" => Some(v),
+        _ => m.get("role"),
+    });
+    match role {
         Some(Value::String(s)) => s.as_str(),
         _ => "",
     }
@@ -859,12 +929,13 @@ fn flatten_aligned(
         if i >= last.n {
             return Ok(None);
         }
-        let role: &str = role_of(node);
+        let own = NodeFields::of(node);
+        let role: &str = own.role();
         if role == "memo" {
             return Ok(None);
         }
-        let p = props_of(node);
-        let all = children_of(node);
+        let p = own.props();
+        let all = own.children();
         let kind = kind_of(role, p);
         let lays_out = role == "group" || role == "region" || role == "split";
         let lifts = lifts_any(spec, role, all);
@@ -896,7 +967,7 @@ fn flatten_aligned(
         } else {
             matches!(&pv.glifts[i], Value::List(l) if l.is_empty())
         };
-        if !(lifted_same && own_eq(node, &pv.nodes[i])) {
+        if !(lifted_same && own_eq(node, &own, &pv.nodes[i])) {
             let (ints, floats) = node_entry(
                 spec,
                 ts,
@@ -1029,12 +1100,13 @@ fn flatten_full(
         if slot >= 0 {
             ks[slot as usize] = idx;
         }
-        let role: &str = role_of(&node);
+        let own = NodeFields::of(&node);
+        let role: &str = own.role();
         if role == "memo" {
             return Ok(Value::Unit);
         }
-        let p = props_of(&node);
-        let all = children_of(&node);
+        let p = own.props();
+        let all = own.children();
         let (kids, lifted) = split_kids(spec, role, all, &spell);
         let kind = kind_of(role, p);
         let cnt = kids.len() as i64;
@@ -1050,7 +1122,7 @@ fn flatten_full(
                     aligned = false;
                     false
                 } else {
-                    own_eq(&node, &pv.nodes[i]) && lifted == pv.glifts[i]
+                    own_eq(&node, &own, &pv.nodes[i]) && lifted == pv.glifts[i]
                 }
             }
             _ => false,
@@ -1073,7 +1145,7 @@ fn flatten_full(
                     Some(&j)
                         if pv.st.int(j, I_KIND) == kind
                             && pv.st.int(j, I_COUNT) == cnt
-                            && own_eq(&node, &pv.nodes[j])
+                            && own_eq(&node, &own, &pv.nodes[j])
                             && lifted == pv.glifts[j] =>
                     {
                         Some((j, path))
@@ -1389,34 +1461,28 @@ impl<'a> Prev<'a> {
 
 /// A node's own role, key, and props are those of `b` (its children are
 /// compared at their own indices).
-fn own_eq(a: &Value, b: &Value) -> bool {
-    match (a, b) {
-        (Value::Map(x), Value::Map(y)) => {
-            Arc::ptr_eq(x, y)
-                || (x.get("role") == y.get("role")
-                    && x.get("key") == y.get("key")
-                    && match (x.get("props"), y.get("props")) {
-                        (Some(Value::Map(a)), Some(Value::Map(b))) => Arc::ptr_eq(a, b) || a == b,
-                        (a, b) => a == b,
-                    })
-        }
-        // a node or its props as records: the same by their fields
-        _ => match (fields(a), fields(b)) {
-            (Some(x), Some(y)) => {
-                std::ptr::eq(x, y)
-                    || (x.get("role") == y.get("role")
-                        && x.get("key") == y.get("key")
-                        && match (
-                            x.get("props").and_then(fields),
-                            y.get("props").and_then(fields),
-                        ) {
-                            (Some(a), Some(b)) => std::ptr::eq(a, b) || a == b,
-                            _ => x.get("props") == y.get("props"),
-                        })
-            }
-            _ => a == b,
-        },
+fn own_eq(a: &Value, own: &NodeFields, b: &Value) -> bool {
+    let (Some(x), Some(y)) = (fields(a), fields(b)) else {
+        return a == b;
+    };
+    if std::ptr::eq(x, y) {
+        return true;
     }
+    let maps = matches!((a, b), (Value::Map(_), Value::Map(_)));
+    let last = NodeFields::of_map(y);
+    own.role == last.role
+        && own.key == last.key
+        && match (own.props, last.props) {
+            (Some(Value::Map(p)), Some(Value::Map(q))) if Arc::ptr_eq(p, q) => true,
+            // two map nodes' props, one a map and one a record, differ
+            (Some(p), Some(q)) => match (fields(p), fields(q)) {
+                (Some(m), Some(n)) if !maps || matches!((p, q), (Value::Map(_), Value::Map(_))) => {
+                    std::ptr::eq(m, n) || same_fields(m, n)
+                }
+                _ => p == q,
+            },
+            (p, q) => p == q,
+        }
 }
 
 // ── gui.flat_emit ───────────────────────────────────────────────────
@@ -2830,6 +2896,34 @@ impl<'a> R<'a> {
         }
     }
 
+    /// Each of a map's (or record's) fields, as `get` answers them: for a
+    /// reader of several, one pass in place of a lookup by name for each.
+    fn each(self, mut f: impl FnMut(&'a str, R<'a>)) {
+        let mut ast = |m: &'a crate::ast::ValueMap| {
+            for (k, v) in m {
+                f(k.as_str(), R::A(v));
+            }
+        };
+        match self {
+            R::V(v) => match &v.data {
+                ValueData::Map(m) => {
+                    for (k, v) in m.iter() {
+                        f(k.as_str(), R::V(v));
+                    }
+                }
+                ValueData::AstMap(m) | ValueData::AstStruct(m, _) => ast(m),
+                ValueData::Struct(st) => ast(st.ast_map()),
+                _ => {}
+            },
+            R::A(v) => {
+                if let Some(m) = fields(v) {
+                    ast(m);
+                }
+            }
+            R::U => {}
+        }
+    }
+
     fn is_unit(self) -> bool {
         match self {
             R::V(v) => matches!(v.data, ValueData::Unit),
@@ -3155,9 +3249,13 @@ fn diff<O: Out>(prev: R, nodes: &[R]) -> Res<O> {
     let mut moved: Entries<i64> = Entries::new();
     let mut idx: Entries<bool> = Entries::new();
     for (i, p) in nodes.iter().enumerate() {
-        let op = p.get("gop");
-        let k = p
-            .get("gkey")
+        let (mut op, mut gkey) = (R::U, R::U);
+        p.each(|k, v| match k {
+            "gop" => op = v,
+            "gkey" => gkey = v,
+            _ => {}
+        });
+        let k = gkey
             .text()
             .ok_or("gui.flat_diff: a placement's gkey must be a string")?;
         next.set(k, op);
@@ -3253,18 +3351,32 @@ fn frame_index<'a, O: Out>(nodes: &[R<'a>], wkey: R<'a>) -> Res<O> {
     let mut sregions: Entries<(R, R, R)> = Entries::new();
     let mut scontent: Entries<R> = Entries::new();
     let mut rare: Vec<O> = Vec::new();
-    const ASKS: [&str; 5] = ["on_drop", "on_files", "on_size", "on_scroll", "drop_slot"];
     for p in nodes {
-        let gk = p
-            .get("gkey")
+        let (mut gkey, mut pn, mut parent, mut abs, mut op) = (R::U, R::U, R::U, R::U, R::U);
+        let mut asks = false;
+        p.each(|k, v| match k {
+            "gkey" => gkey = v,
+            "node" => pn = v,
+            "parent" => parent = v,
+            "abs" => abs = v,
+            "op" => op = v,
+            "list" | "range" | "reveal_to" | "follow_to" => asks |= !v.is_unit(),
+            _ => {}
+        });
+        let gk = gkey
             .text()
             .ok_or("gui.flat_index: a placement's gkey must be a string")?;
         index.set(gk, *p);
         if seen.insert(gk.into()) {
             present.push(gk.into());
         }
-        let pn = p.get("node");
-        let vk = pn.get("key");
+        let (mut vk, mut pr, mut role) = (R::U, R::U, R::U);
+        pn.each(|k, v| match k {
+            "key" => vk = v,
+            "props" => pr = v,
+            "role" => role = v,
+            _ => {}
+        });
         // a view key that is not its gkey (another kind is never equal)
         if !vk.is_unit() && vk.text() != Some(gk) {
             let k: std::borrow::Cow<'a, str> = match vk.text() {
@@ -3275,9 +3387,17 @@ fn frame_index<'a, O: Out>(nodes: &[R<'a>], wkey: R<'a>) -> Res<O> {
                 present.push(k);
             }
         }
-        let pr = pn.get("props");
-        let parent = p.get("parent").text();
-        let abs = p.get("abs");
+        let (mut follow, mut on_scroll) = (R::U, R::U);
+        pr.each(|k, v| match k {
+            "follow" => follow = v,
+            "on_scroll" => {
+                on_scroll = v;
+                asks |= !v.is_unit();
+            }
+            "on_drop" | "on_files" | "on_size" | "drop_slot" => asks |= !v.is_unit(),
+            _ => {}
+        });
+        let parent = parent.text();
         if !fregions.is_empty()
             && let Some(pk) = parent
             && fregions.has(pk)
@@ -3285,7 +3405,7 @@ fn frame_index<'a, O: Out>(nodes: &[R<'a>], wkey: R<'a>) -> Res<O> {
         {
             fcontent.set(pk, abs);
         }
-        if pr.get("follow").is_true() && pn.get("role").text() == Some("region") {
+        if follow.is_true() && role.text() == Some("region") {
             fregions.set(gk, abs);
         }
         if !sregions.is_empty()
@@ -3295,20 +3415,10 @@ fn frame_index<'a, O: Out>(nodes: &[R<'a>], wkey: R<'a>) -> Res<O> {
         {
             scontent.set(pk, abs);
         }
-        let op = p.get("op");
-        let asks = !p.get("list").is_unit()
-            || !p.get("range").is_unit()
-            || !p.get("reveal_to").is_unit()
-            || !p.get("follow_to").is_unit()
-            || op.get("scroll").is_true()
-            || (!pr.is_unit() && ASKS.iter().any(|k| !pr.get(k).is_unit()));
-        if asks {
+        let scrolls = op.get("scroll").is_true();
+        if asks || scrolls {
             // a region that asks where it is scrolled, its own placement
-            if !vk.is_unit()
-                && op.get("scroll").is_true()
-                && !pr.get("on_scroll").is_unit()
-                && vk.shown() == gk
-            {
+            if !vk.is_unit() && scrolls && !on_scroll.is_unit() && vk.shown() == gk {
                 sregions.set(gk, (pn, abs, op.get("content")));
             }
             rare.push(O::of(*p));

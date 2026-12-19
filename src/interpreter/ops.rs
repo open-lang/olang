@@ -845,6 +845,17 @@ fn same_collection(a: &Value, b: &Value) -> bool {
     }
 }
 
+/// Two maps' entries under `loose_eq`, whatever order they are in. Two
+/// made by the same code have their keys in one order: each key is then
+/// beside its own, and only one that is not is looked up.
+fn loose_eq_fields(x: &crate::ast::ValueMap, y: &crate::ast::ValueMap) -> bool {
+    x.len() == y.len()
+        && x.iter().zip(y.iter()).all(|((k, v), (l, beside))| {
+            let w = if k == l { Some(beside) } else { y.get(k) };
+            w.is_some_and(|w| loose_eq(v, w))
+        })
+}
+
 pub fn loose_eq(a: &Value, b: &Value) -> bool {
     // Under `==`'s watch, a position holding a function, builtin or range
     // agrees and is recorded (`watch_uncomparable`).
@@ -882,9 +893,7 @@ pub fn loose_eq(a: &Value, b: &Value) -> bool {
         _ => {}
     }
     if let (Some(x), Some(y)) = (map_like(a), map_like(b)) {
-        return x.len() == y.len()
-            && x.iter()
-                .all(|(k, v)| y.get(k).is_some_and(|w| loose_eq(v, w)));
+        return loose_eq_fields(x, y);
     }
     match (a, b) {
         (Value::List(x), Value::List(y)) => {
@@ -912,13 +921,7 @@ pub fn loose_eq(a: &Value, b: &Value) -> bool {
                 crate::ovm::value::OvmValue::new_struct(x.clone())
                     .structural_eq(&crate::ovm::value::OvmValue::new_struct(y.clone()))
             }
-            _ => {
-                tn == tm
-                    && fx.len() == fy.len()
-                    && fx
-                        .iter()
-                        .all(|(k, v)| fy.get(k).is_some_and(|w| loose_eq(v, w)))
-            }
+            _ => tn == tm && loose_eq_fields(fx, fy),
         },
         (Value::Ok(x), Value::Ok(y)) | (Value::Err(x), Value::Err(y)) => loose_eq(x, y),
         (Value::Enum(x), Value::Enum(y)) => {
