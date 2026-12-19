@@ -24,7 +24,7 @@ mod cached;
 /// when the cap itself was 1000. JIT groups are pure, so exhaustion
 /// abandons the native run and re-executes on bytecode: deeper pure
 /// recursion is slower, never wrong.
-#[cfg(feature = "native")]
+#[cfg(feature = "jit")]
 const JIT_NATIVE_DEPTH_BUDGET: u32 = 1000;
 
 /// Back-edges a single frame spends on the VM before its loop is
@@ -32,7 +32,7 @@ const JIT_NATIVE_DEPTH_BUDGET: u32 = 1000;
 /// pay the synthesis + compile cost; against a loop hot enough to
 /// matter (hundreds of thousands of iterations), the ~8k VM iterations
 /// spent warming up are noise.
-#[cfg(feature = "native")]
+#[cfg(feature = "jit")]
 const OSR_BACK_EDGE_THRESHOLD: u64 = 8192;
 
 /// Register-based bytecode virtual machine
@@ -124,7 +124,7 @@ pub struct BytecodeVm {
     /// The baseline JIT: native code for pure-integer hot functions,
     /// entered from execute()/execute_from_regs when the entry guard
     /// (all-Integer arguments) holds. See src/ovm/jit.rs.
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     jit: crate::ovm::jit::JitCache,
     /// On-stack replacement table: per original function, the compiled
     /// hot-loop region (None = analyzed and refused, never retried).
@@ -132,7 +132,7 @@ pub struct BytecodeVm {
     /// back-edge counter crosses OSR_BACK_EDGE_THRESHOLD (and every
     /// multiple after — a function's later loops get their own offers).
     /// `None` records a refusal so a head is judged once.
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     osr_regions: HashMap<(FunctionId, usize), Option<std::sync::Arc<crate::ovm::osr::OsrRegion>>>,
     /// For a head whose region is the inner loop alone: the enclosing
     /// region's head, offered at its back edge once the inner loop has
@@ -1263,7 +1263,7 @@ pub struct ExecutionState {
     top: usize,
 }
 
-#[cfg(feature = "native")]
+#[cfg(feature = "jit")]
 thread_local! {
     /// `--verify-tiers` sampling state: the draw RNG, and whether this
     /// thread is already inside a verification re-run (nested native
@@ -1896,9 +1896,9 @@ impl BytecodeVm {
             // Must match the interpreter's own limit: a program that recurses
             // 900 deep has to behave the same whether or not it was promoted
             max_call_depth: crate::interpreter::DEFAULT_MAX_CALL_DEPTH as u32,
-            #[cfg(feature = "native")]
+            #[cfg(feature = "jit")]
             jit: crate::ovm::jit::JitCache::new(),
-            #[cfg(feature = "native")]
+            #[cfg(feature = "jit")]
             osr_regions: HashMap::new(),
             osr_enclosing: HashMap::new(),
             error_trace_span: None,
@@ -1973,7 +1973,7 @@ impl BytecodeVm {
         self.builtin_names.retain(|name| !known.contains_key(name));
         self.ambiguous_function_names = parent.ambiguous_function_names.clone();
         self.compiler.ambiguous_names = parent.compiler.ambiguous_names.clone();
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         self.jit.seed_shadowed(&parent.jit);
         self.hof_epoch += 1;
         self.bridge_landscape_version += 1;
@@ -2267,7 +2267,7 @@ impl BytecodeVm {
     }
 
     pub fn register_function(&mut self, name: String, func_id: FunctionId) {
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         self.jit.note_shadow(&name);
         self.function_registry.insert(name, func_id);
     }
@@ -2279,7 +2279,7 @@ impl BytecodeVm {
         if self.builtin_names.remove(name) {
             self.hof_epoch += 1;
         }
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         self.jit.note_shadow(name);
     }
 
@@ -2350,13 +2350,12 @@ impl BytecodeVm {
     /// tier promotion and a lambda's dependency resolution. The tier's
     /// own `compiled` map sees only the first, so the tier report reads
     /// this registry instead.
-    #[cfg(feature = "native")]
     pub(crate) fn registered_functions(&self) -> impl Iterator<Item = (&String, &FunctionId)> {
         self.function_registry.iter()
     }
 
     /// Warm start: the JIT view the tier persists (see ovm::warm).
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     pub(crate) fn jit_warm_view(
         &self,
         func_id: FunctionId,
@@ -2366,7 +2365,7 @@ impl BytecodeVm {
 
     /// Warm start: specialize a just-compiled function on the kinds a
     /// previous run recorded, ahead of its first call.
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     pub(crate) fn warm_specialize(&mut self, func_id: FunctionId, kinds: &[crate::ovm::jit::Kind]) {
         let Some(bytecode) = self.get_bytecode(func_id).ok() else {
             return;
@@ -2575,7 +2574,7 @@ impl BytecodeVm {
             return;
         }
         for (name, id) in std::mem::take(&mut self.compiler.lazy_new) {
-            #[cfg(feature = "native")]
+            #[cfg(feature = "jit")]
             self.jit.note_shadow(&name);
             match self.known_function_values.get(&name).cloned() {
                 Some(func) => {
@@ -2772,7 +2771,7 @@ impl BytecodeVm {
     /// code, and an owed one would read as absent and refuse the group.
     /// Only native-eligible code is walked, so this stays the small,
     /// pure group the JIT compiles.
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     fn owe_nothing_native(&mut self, root: FunctionId, root_code: &Arc<CompiledBytecode>) {
         if self.lazy_pending.is_empty() || !self.jit.is_pending(root) {
             return;
@@ -2960,7 +2959,7 @@ impl BytecodeVm {
     fn install_compiled(&mut self, bytecode: Arc<CompiledBytecode>) {
         let id = bytecode.function_id;
         self.mirror_hot(id.index(), &bytecode);
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         if self.hof_track.is_none() {
             self.jit.try_compile(id, &bytecode);
         }
@@ -3208,7 +3207,7 @@ impl BytecodeVm {
         // Native tier: if a JIT body exists (or can be specialized on this
         // call's argument kinds), run it. None means it declined (or
         // deopted) — the bytecode path below is the unchanged fallback.
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         if self.jit.has(func_id) {
             self.owe_nothing_native(func_id, &bytecode);
             // The JIT spends this as frames *beyond* its entry frame, so
@@ -3468,7 +3467,7 @@ impl BytecodeVm {
                 self.max_call_depth
             )));
         }
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         if self.jit.has(func_id) {
             self.owe_nothing_native(func_id, &bytecode);
             // The JIT spends this as frames *beyond* its entry frame, so
@@ -3523,7 +3522,7 @@ impl BytecodeVm {
     /// JIT whitelist's construction, so re-executing a native call on
     /// the VM dispatch is unobservable — which is what makes live
     /// verification sound at all.
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     fn verify_tiers_rate() -> f64 {
         static RATE: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
         *RATE.get_or_init(|| {
@@ -3539,7 +3538,7 @@ impl BytecodeVm {
     /// Should this native result be verified? Samples an xorshift per
     /// call; never inside a verification re-run (the re-run's own inner
     /// calls may go native again, and rechecking them would compound).
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     fn verify_sample() -> bool {
         let rate = Self::verify_tiers_rate();
         if rate == 0.0 || IN_VERIFY.with(|f| f.get()) {
@@ -3560,7 +3559,7 @@ impl BytecodeVm {
 
     /// Mark this thread as inside a verification re-run for the guard's
     /// lifetime (suppresses nested sampling).
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     fn verify_enter() -> impl Drop {
         struct G;
         impl Drop for G {
@@ -3577,7 +3576,7 @@ impl BytecodeVm {
     /// engine bug: report both results and abort — nothing after this
     /// point could be trusted. Skips silently when the re-run cannot
     /// fit (call depth exhausted).
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     fn verify_native_result(
         &mut self,
         what: &str,
@@ -3609,7 +3608,7 @@ impl BytecodeVm {
     /// `verify_native_result` for a native call entered with argument
     /// values (the tree-walker calling a compiled function, a value
     /// called): the same re-run on the VM and the same report.
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     fn verify_native_values(
         &mut self,
         what: &str,
@@ -3633,7 +3632,7 @@ impl BytecodeVm {
 
     /// The VM's re-run against the native result: agreement counted, a
     /// divergence reported and the process ended.
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     fn verify_report(
         &mut self,
         what: &str,
@@ -3696,7 +3695,7 @@ impl BytecodeVm {
     /// offer, and later loops are not shut out by an earlier one), at a
     /// pending enclosing-region head, and at any head already proven in
     /// this frame. Returns the resume pc on a successful native run.
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     #[inline]
     fn osr_offer(
         &mut self,
@@ -3746,7 +3745,7 @@ impl BytecodeVm {
     /// is pure with respect to caller-visible state, so the failed
     /// attempt never happened, and a real runtime error re-raises on the
     /// VM with proper spans.
-    #[cfg(feature = "native")]
+    #[cfg(feature = "jit")]
     fn try_osr(&mut self, bytecode: &CompiledBytecode, head: usize) -> Option<usize> {
         use crate::ovm::jit::Kind as JitKind;
         if env_on!("OLANG_OSR_OFF") {
@@ -4216,7 +4215,7 @@ impl BytecodeVm {
         // Native tier: extract raw bits and kinds straight from the
         // caller's registers (only after the cheap has() check) and run
         // the JIT body. None → the unchanged bytecode path below.
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         if self.jit.has(func_id) && arg_regs.len() <= 16 {
             self.owe_nothing_native(func_id, &bytecode);
             // Same cap gate as execute/execute_prologue: never attempt
@@ -4474,11 +4473,11 @@ impl BytecodeVm {
     /// decline the boundary (see jit::boundary_unprofitable) and must
     /// leave this at zero when only they are called.
     pub fn jit_native_calls(&self) -> u64 {
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         {
             self.jit.native_calls
         }
-        #[cfg(not(feature = "native"))]
+        #[cfg(not(feature = "jit"))]
         {
             0
         }
@@ -6147,14 +6146,14 @@ impl BytecodeVm {
         // head (a nested loop got hot), `osr_wait` holds that head and
         // the next back edge to it re-offers entry there — still one
         // real attempt.
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         let mut back_edges: u64 = 0;
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         let mut osr_wait: Option<usize> = None;
         // Heads that have already run natively in this frame: re-entry
         // is offered on their next back edge (one small-vec scan), not
         // only at threshold multiples.
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         let mut osr_ready: Vec<usize> = Vec::new();
 
         // The large, rarely hot instructions (the in-place writes, the
@@ -6435,7 +6434,7 @@ impl BytecodeVm {
                     if t <= pc && crate::interrupt::pending_step() {
                         return Err(crate::interrupt::vm_error());
                     }
-                    #[cfg(feature = "native")]
+                    #[cfg(feature = "jit")]
                     if t <= pc {
                         back_edges += 1;
                         if let Some(resume) =
@@ -6455,7 +6454,7 @@ impl BytecodeVm {
                         if t <= pc && crate::interrupt::pending_step() {
                             return Err(crate::interrupt::vm_error());
                         }
-                        #[cfg(feature = "native")]
+                        #[cfg(feature = "jit")]
                         if t <= pc {
                             back_edges += 1;
                             if let Some(resume) = self.osr_offer(
@@ -6480,7 +6479,7 @@ impl BytecodeVm {
                         if t <= pc && crate::interrupt::pending_step() {
                             return Err(crate::interrupt::vm_error());
                         }
-                        #[cfg(feature = "native")]
+                        #[cfg(feature = "jit")]
                         if t <= pc {
                             back_edges += 1;
                             if let Some(resume) = self.osr_offer(
@@ -7970,16 +7969,16 @@ impl BytecodeVm {
                 *slot = None;
             }
             self.jit_withheld.remove(id);
-            #[cfg(feature = "native")]
+            #[cfg(feature = "jit")]
             self.jit.forget(*id);
         }
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         let regions = !self.osr_regions.is_empty();
-        #[cfg(not(feature = "native"))]
+        #[cfg(not(feature = "jit"))]
         let regions = false;
         if regions || !self.osr_enclosing.is_empty() {
             let gone: std::collections::HashSet<FunctionId> = ids.iter().copied().collect();
-            #[cfg(feature = "native")]
+            #[cfg(feature = "jit")]
             self.osr_regions.retain(|(f, _), _| !gone.contains(f));
             self.osr_enclosing.retain(|(f, _), _| !gone.contains(f));
         }
@@ -8057,9 +8056,9 @@ impl BytecodeVm {
 
     /// Register a closure compile's ids with the JIT, deferred from the
     /// compile itself (see `hof_track`).
-    #[cfg_attr(not(feature = "native"), allow(unused_variables))]
+    #[cfg_attr(not(feature = "jit"), allow(unused_variables))]
     fn jit_admit(&mut self, ids: &[FunctionId]) {
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         for id in ids {
             let bytecode = self
                 .bytecode_cache
@@ -9475,7 +9474,7 @@ impl BytecodeVm {
                 // the native code declines restarts the whole map on the
                 // general path below (the kernel is pure, so nothing was
                 // observed).
-                #[cfg(feature = "native")]
+                #[cfg(feature = "jit")]
                 if captures.is_empty()
                     && self.jit.has(func_id)
                     && let Ok(bytecode) = self.get_bytecode(func_id)
@@ -9617,11 +9616,11 @@ impl BytecodeVm {
                 let fused_ok = {
                     if let Ok(bytecode) = self.get_bytecode(func_id) {
                         let jit_owned = {
-                            #[cfg(feature = "native")]
+                            #[cfg(feature = "jit")]
                             {
                                 self.jit.has(func_id) || self.jit.is_pending(func_id)
                             }
-                            #[cfg(not(feature = "native"))]
+                            #[cfg(not(feature = "jit"))]
                             {
                                 false
                             }
@@ -9780,11 +9779,11 @@ impl BytecodeVm {
                 let fused_ok = {
                     if let Ok(bytecode) = self.get_bytecode(func_id) {
                         let jit_owned = {
-                            #[cfg(feature = "native")]
+                            #[cfg(feature = "jit")]
                             {
                                 self.jit.has(func_id) || self.jit.is_pending(func_id)
                             }
-                            #[cfg(not(feature = "native"))]
+                            #[cfg(not(feature = "jit"))]
                             {
                                 false
                             }

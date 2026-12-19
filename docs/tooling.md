@@ -2027,7 +2027,7 @@ extensions](extensions.md) is the whole story; these are the commands.
 ```bash
 olang ext build                 # .olang/bin/olang, with every listed extension
 olang ext build --release       # fully optimized (slower to build)
-olang ext build --no-default-features --features native,full   # olang's own features
+olang ext build --no-default-features --features native,jit,full   # olang's own features
 olang ext list                  # the extension modules, functions and capabilities
 ```
 
@@ -2537,7 +2537,7 @@ nothing should depend on them.
 | `OLANG_LAZY_COMPILE` | no | `0`: compile every callee with its caller (the eager route) instead of at its first call, for A/B measurement. |
 | `OLANG_JIT_DEBUG` | no | `1`: JIT compilation decisions: what compiled, what refused, and the instruction or register that refused it. |
 | `OLANG_CRASH_DIR` | no | `<dir>`: a panic or a fatal signal writes a JSON crash report there, as [`runtime.on_crash`](stdlib.md#runtime--what-this-binary-carries) does. |
-| `OLANG_NO_JIT` | no | `1`: no native code; hot functions stay on bytecode, as in a hardened binary signed without `allow-jit`. |
+| `OLANG_NO_JIT` | no | `1`: no native code; hot functions stay on bytecode, as in a hardened binary signed without `allow-jit` or an olang built without the [`jit` feature](installation.md#cargo-features). |
 | `OLANG_OSR_DEBUG`, `OLANG_OSR_OFF` | no | On-stack-replacement decisions; `1` disables on-stack replacement. |
 | `OLANG_BRIDGE_TIER_OFF` | no | `1`: disable the bridge interpreter's bytecode tier. |
 | `OLANG_COLLECTIONS_ON_INTERP` | no | Keep the auto-loaded `collections` on the tree-walker. |

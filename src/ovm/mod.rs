@@ -21,11 +21,11 @@ macro_rules! env_on {
 
 pub mod bytecode; // Register-based bytecode VM
 pub mod gc; // Safepoint coordination flags
-#[cfg(feature = "native")]
+#[cfg(feature = "jit")]
 pub mod jit; // Baseline JIT: pure-integer hot functions to native code
-#[cfg(feature = "native")]
+#[cfg(feature = "jit")]
 pub mod jit_memory; // MAP_JIT executable memory, and whether the JIT may run
-#[cfg(feature = "native")]
+#[cfg(feature = "jit")]
 pub mod osr; // On-stack replacement: hot loop regions to native, mid-frame
 pub mod struct_object; // The VM's struct: one allocation, raw scalar fields (OL-431)
 pub mod tier; // Hot-function promotion to the bytecode tier

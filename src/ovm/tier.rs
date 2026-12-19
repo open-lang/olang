@@ -538,11 +538,11 @@ impl BytecodeTier {
     /// What this run learned, for the next one: every name-compiled
     /// function that served native calls, with its specialization kinds.
     pub fn collect_warm_profile(&self) -> crate::ovm::warm::WarmProfile {
-        #[cfg(not(feature = "native"))]
+        #[cfg(not(feature = "jit"))]
         {
             crate::ovm::warm::WarmProfile::default()
         }
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         {
             use crate::ovm::jit::Kind;
             let mut functions = Vec::new();
@@ -579,11 +579,17 @@ impl BytecodeTier {
     /// interesting row, because it names exactly what the JIT declined.
     /// Sorted by name so runs of the same program diff cleanly.
     pub fn tier_report(&self) -> Vec<(String, u64, Vec<String>)> {
-        #[cfg(not(feature = "native"))]
+        #[cfg(not(feature = "jit"))]
         {
-            Vec::new()
+            let mut rows: Vec<(String, u64, Vec<String>)> = self
+                .vm
+                .registered_functions()
+                .map(|(name, _)| (name.clone(), 0, Vec::new()))
+                .collect();
+            rows.sort();
+            rows
         }
-        #[cfg(feature = "native")]
+        #[cfg(feature = "jit")]
         {
             use crate::ovm::jit::Kind;
             let mut rows: Vec<(String, u64, Vec<String>)> = self
@@ -664,7 +670,7 @@ impl BytecodeTier {
             && let Some(func_id) = precompiled
             && !kind_names.is_empty()
         {
-            #[cfg(feature = "native")]
+            #[cfg(feature = "jit")]
             {
                 let kinds: Vec<crate::ovm::jit::Kind> = kind_names
                     .iter()
@@ -679,7 +685,7 @@ impl BytecodeTier {
                     self.vm.warm_specialize(func_id, &kinds);
                 }
             }
-            #[cfg(not(feature = "native"))]
+            #[cfg(not(feature = "jit"))]
             let _ = func_id;
         }
 

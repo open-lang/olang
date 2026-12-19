@@ -255,6 +255,7 @@ fn only_narrows_and_says_what_it_left_out_and_several_paths_run_once_each() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn verify_tiers_names_a_divergence_and_ends_the_run() {
     // OLANG_VERIFY_SELFTEST makes every verified native call disagree

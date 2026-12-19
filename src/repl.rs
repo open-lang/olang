@@ -3028,7 +3028,7 @@ impl Repl {
         }
 
         println!("\n{}", "=== Bytecode Tier ===".bright_cyan().bold());
-        let native = if cfg!(feature = "native") {
+        let native = if cfg!(feature = "jit") {
             "native JIT available".to_string()
         } else {
             "built without the native JIT".to_string()
@@ -3186,7 +3186,9 @@ impl Repl {
         if let Some((_, native_calls, kinds)) = report.iter().find(|(n, _, _)| n == name) {
             println!("  Tier: {}", "compiled".bright_green());
             println!("  Native (JIT) calls: {}", native_calls);
-            if kinds.is_empty() {
+            if cfg!(not(feature = "jit")) {
+                println!("  Specialization: none, this olang was built without the JIT");
+            } else if kinds.is_empty() {
                 println!(
                     "  Specialization: none yet — it runs on the bytecode VM until a\n  \
                      scalar-typed call (Int/Float/Bool args) lets the JIT specialize"

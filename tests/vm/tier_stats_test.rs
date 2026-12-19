@@ -118,6 +118,7 @@ fn a_pinned_function_the_tier_refuses_fails_the_check() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn ovm_stats_json_says_where_each_function_ran_and_why() {
     let dir = project("run", MAIN, "");
@@ -226,7 +227,12 @@ fn the_repl_answers_its_evaluations_statistics() {
     let s = recv();
     assert_eq!(s["id"], json!(2));
     let fns = &s["stats"]["functions"];
-    assert_eq!(row(fns, "fib")["tier"], json!("native"), "{fns}");
+    let compiled = if cfg!(feature = "jit") {
+        "native"
+    } else {
+        "bytecode"
+    };
+    assert_eq!(row(fns, "fib")["tier"], json!(compiled), "{fns}");
     assert_eq!(row(fns, "width")["tier"], json!("interpreter"));
     // reset: the next answer starts from nothing
     writeln!(stdin, "{}", json!({"op": "stats", "id": 3})).unwrap();

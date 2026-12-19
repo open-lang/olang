@@ -532,7 +532,9 @@ instruction on wasm (it was 3.4) and 2.2 natively with the JIT off
 The third tier (`src/ovm/jit.rs`): hot bytecode compiled to native
 machine code via Cranelift, extending the correctness ladder unchanged.
 "Can't compile identically → stay interpreted" has a second rung:
-"can't compile natively → stay on bytecode".
+"can't compile natively → stay on bytecode". An olang built without the
+[`jit` feature](installation.md#cargo-features) has no third tier, and
+every function stays on that rung.
 
 A function prequalifies at promotion time when every instruction falls
 in a **pure whitelist**: arithmetic, comparisons, logic (`&&` and `||`

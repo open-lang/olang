@@ -20,7 +20,7 @@ members = [".", "otc", "playground", "olang-ods", "olang-ext", "olang-ext-macros
 exclude = ["vendor", "extensions/strdist"]
 
 [features]
-default = ["native", "full", "gui", "toad", "gamepad", "audio"]
+default = ["native", "jit", "full", "gui", "toad", "gamepad", "audio"]
 # The whole stdlib. The browser profile the web SDK ships omits these
 # (`cargo build -p olang-playground` without `--features full`): the
 # regex engine and its Unicode tables, and the RSA suite, are a sixth of
@@ -108,12 +108,20 @@ native = [
     "dep:stacker",
     "dep:lsp-server",
     "dep:lsp-types",
+    "dep:ctrlc",
+    "olang-ods/parallel",
+]
+# `jit`: the baseline JIT (src/ovm/jit.rs) and the Cranelift crates it
+# generates code with. Without it hot functions stay on the bytecode VM:
+# the same results, slower numeric loops, a smaller olang that never asks
+# for executable memory, for a platform that does not allow it. On in the
+# released binaries; a build with `default-features = false` names it.
+jit = [
+    "native",
     "dep:cranelift-codegen",
     "dep:cranelift-frontend",
     "dep:cranelift-jit",
     "dep:cranelift-module",
-    "dep:ctrlc",
-    "olang-ods/parallel",
 ]
 
 [dependencies]
@@ -268,7 +276,7 @@ lsp-server = { version = "0.7", optional = true }
 lsp-types = { version = "0.95", optional = true }
 
 # The baseline JIT (src/ovm/jit.rs): pure-integer hot functions compile to
-# native code. Native-only — the wasm playground never sees these.
+# native code. Behind the `jit` feature; the wasm playground never sees these.
 cranelift-codegen = { version = "0.134.3", optional = true }
 cranelift-frontend = { version = "0.134.3", optional = true }
 cranelift-jit = { version = "0.134.3", optional = true }

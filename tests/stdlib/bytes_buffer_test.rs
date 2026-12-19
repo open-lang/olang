@@ -135,7 +135,10 @@ fn bytes_index_natively_and_deopt_out_of_range() {
         shows(src),
         "[1954130, 183, Err(\"Index 3000 out of bounds for Bytes of length 3000\"), Err(\"Index -1 out of bounds for Bytes of length 3000\")]"
     );
-    // `total` runs native code.
+    // `total` runs native code, where there is a JIT.
+    if !cfg!(feature = "jit") {
+        return;
+    }
     let dir = std::env::temp_dir().join(format!("olang-bytes-native-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("main.ol");

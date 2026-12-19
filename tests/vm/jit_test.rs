@@ -1460,6 +1460,7 @@ map_get(grown(7), "v")
 }
 
 /// Run tiered and return the tier's stats alongside the result.
+#[cfg(feature = "jit")]
 fn eval_with_stats(source: &str) -> (Result<Value, String>, olang::ovm::tier::TierStats) {
     let source = source.to_string();
     with_big_stack(move || {
@@ -1486,6 +1487,7 @@ fn eval_with_stats(source: &str) -> (Result<Value, String>, olang::ovm::tier::Ti
 // The policy under test: trivial allocating bodies decline the boundary
 // and stay on bytecode; bodies with enough compute still take it.
 
+#[cfg(feature = "jit")]
 #[test]
 fn trivial_list_constructor_loops_compile_as_one_native_entry() {
     let (result, stats) = eval_with_stats(
@@ -1510,6 +1512,7 @@ bench(200)
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn trivial_struct_constructor_loops_compile_as_one_native_entry() {
     let (result, stats) = eval_with_stats(
@@ -1533,6 +1536,7 @@ bench(200)
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn compute_heavy_constructor_still_takes_the_native_boundary() {
     // Nine compute ops — above BOUNDARY_MIN_COMPUTE — so the native body
@@ -1585,6 +1589,7 @@ use_it(21)
 // survives an iteration (a carried binding, an accumulating list, a
 // value read after the loop) refuses and stays on bytecode.
 
+#[cfg(feature = "jit")]
 #[test]
 fn allocating_loops_agree_and_run_native() {
     let (result, stats) = eval_with_stats(
@@ -1792,6 +1797,7 @@ fn short_circuits_len_and_abs_are_correct_under_the_jit() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn short_circuits_len_and_abs_run_native() {
     // OL-271: `&&` and `||` (their short-circuit's PatternEq), `len` of a
@@ -1883,6 +1889,7 @@ fn an_integer_shift_count_out_of_range_deopts_to_the_canonical_error() {
     assert!(eval(src, None).is_err_and(|e| e.contains("must be an Int")));
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn integer_operations_run_native() {
     let dir = std::env::temp_dir().join(format!("olang-jit-intops-{}", std::process::id()));
@@ -1954,6 +1961,7 @@ out
 // a mix of kinds clamp raises on, a string to parse — leave native code
 // for the canonical answer.
 
+#[cfg(feature = "jit")]
 #[test]
 fn conversions_and_clamp_compile_and_agree() {
     let kernel = r#"

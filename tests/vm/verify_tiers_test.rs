@@ -36,6 +36,7 @@ fn run(args: &[&str], envs: &[(&str, &str)]) -> (i32, String) {
     (out.status.code().unwrap_or(-1), text)
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn verified_runs_are_byte_identical_at_every_rate() {
     let (code, plain) = run(&[], &[]);
@@ -47,6 +48,7 @@ fn verified_runs_are_byte_identical_at_every_rate() {
     }
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_divergence_aborts_with_the_report() {
     // The self-test hook flags every comparison as diverged, proving
@@ -65,6 +67,7 @@ fn an_out_of_range_rate_is_refused() {
     assert!(text.contains("rate in 0..=1"), "{text}");
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_map_built_on_both_tiers_is_compared_as_a_value() {
     // Two maps built by the two tiers are two allocations: compared by

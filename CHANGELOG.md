@@ -60,6 +60,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   with its text, and writes nothing: what an editor shows before it
   creates a project.
 - The book's packages chapter describes the standard layout.
+- A Cargo feature, `jit`, on by default. An olang built without it
+  leaves out the JIT and Cranelift: it is smaller and needs no executable
+  memory, and hot functions run on the bytecode VM with the same results.
+  `runtime.features().jit` and `runtime.build().features` say which one
+  is running.
 - **Field shorthand in record literals** (OL-592). `{ holes, depth }`
   is `{ holes: holes, depth: depth }`, as a pattern's and a parameter's
   fields already read. Shorthand fields can sit beside written fields
@@ -100,6 +105,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `otc new` (an application) writes `main.ol` at the package root, beside
   `lib/commands.ol`, instead of `src/main.ol`, as `--web` and olang's own
   applications already did.
+- A build with `--no-default-features` (or `default-features = false`,
+  or `olang ext build --no-default-features`) that names `native` adds
+  `jit` to keep the JIT, which `native` used to bring.
 
 ### Fixed
 

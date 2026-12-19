@@ -256,6 +256,29 @@ To work on olang itself, `cargo build --release` leaves the program at
 `target/release/olang`. Run `cargo xtask wasm` once beforehand so it
 includes the browser runtime.
 
+### Cargo features
+
+olang's default Cargo features are what the ready-made downloads for
+macOS have. To leave one out, build with `--no-default-features` and
+name the ones you want:
+
+```bash
+cargo build --release -p olang --no-default-features --features native,full
+```
+
+| Feature | What it adds |
+|---|---|
+| `native` | files, the network, processes, SQLite and the terminal. Every build but the browser's has it |
+| `jit` | the [JIT](ovm.md#the-jit), which compiles hot functions and loops to machine code |
+| `full` | the `re` module and RSA |
+| `gui`, `toad`, `gamepad`, `audio` | windows, the game engine, controllers and sound |
+
+An olang without `jit` is smaller and never asks the system for
+executable memory, so it can run on a platform that does not allow it.
+Programs give the same results. Hot code stays on the bytecode VM, so
+numeric loops are slower. `runtime.features().jit` is `false` there, and
+`runtime.build().features` lists the features of any olang.
+
 ## Platforms
 
 olang 1.0 is built, tested and supported on macOS; the installer also

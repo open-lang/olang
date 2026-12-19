@@ -36,6 +36,7 @@ const WORKOUT: &str = "fn hot(x) = x * 3 + 1\n\
     fn blocked(x) = nb(x) + 1\n\
     println(blocked(4))\n";
 
+#[cfg(feature = "jit")]
 #[test]
 fn the_report_names_compiled_functions_with_their_specialization() {
     let out = repl(&format!("{WORKOUT}:ovm\n"));

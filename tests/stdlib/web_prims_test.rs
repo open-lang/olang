@@ -218,7 +218,7 @@ fn runtime_features_name_each_profile() {
 let n = runtime.features()
 let b = runtime.features("browser")
 let f = runtime.features("full")
-println([n.profile, n.threads, n.fs, n.jit, contains(n.modules, "fs"), contains(n.modules, "re"), contains(n.modules, "md")])
+println([n.profile, n.threads, n.fs, contains(n.modules, "fs"), contains(n.modules, "re"), contains(n.modules, "md")])
 println([b.profile, b.threads, b.fs, b.dom, contains(b.modules, "fs"), contains(b.modules, "re"), contains(b.modules, "md"), contains(b.modules, "gg")])
 println([f.profile, contains(f.modules, "re"), contains(f.modules, "http")])
 println(attempt(() => runtime.features("mars")))
@@ -226,10 +226,22 @@ println(attempt(() => runtime.features("mars")))
     );
     assert_eq!(
         out,
-        "[\"native\", true, true, true, true, true, true]\n\
+        "[\"native\", true, true, true, true, true]\n\
          [\"browser\", false, false, true, false, false, true, true]\n\
          [\"full\", true, false]\n\
          Err(\"runtime.features: profile is \\\"native\\\", \\\"browser\\\" or \\\"full\\\", got \\\"mars\\\"\")\n"
+    );
+}
+
+#[test]
+fn runtime_features_say_whether_the_jit_is_there() {
+    let jit = cfg!(feature = "jit");
+    assert_eq!(
+        agree(
+            "features_jit",
+            "println([runtime.features().jit, contains(runtime.build().features, \"jit\"), runtime.features(\"browser\").jit])",
+        ),
+        format!("[{jit}, {jit}, false]\n")
     );
 }
 

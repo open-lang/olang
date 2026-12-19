@@ -22,6 +22,8 @@ fn olang() -> &'static str {
 
 struct TierReport {
     aggregate: HashMap<String, u64>,
+    /// Read by the native floors, which need the JIT.
+    #[cfg_attr(not(feature = "jit"), allow(dead_code))]
     per_fn: HashMap<String, u64>,
     stdout: String,
 }
@@ -82,6 +84,7 @@ fn run(source: &str) -> TierReport {
     }
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn tail_recursion_runs_native() {
     // Two tail shapes, both directly called. `sum_down` is the plain
@@ -112,6 +115,7 @@ fn tail_recursion_runs_native() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_lambda_calling_a_named_recursive_function_compiles() {
     // The collatz gap: the kernel is a lambda, its callee a named
@@ -137,6 +141,7 @@ fn a_lambda_calling_a_named_recursive_function_compiles() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_map_filter_fold_pipeline_runs_native() {
     // The whole-loop HOF path: each stage's lambda compiles and the
@@ -155,6 +160,7 @@ fn a_map_filter_fold_pipeline_runs_native() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_once_called_big_loop_does_not_live_on_the_vm_dispatch() {
     // The OSR / eager-compile shape: called once, a million
@@ -180,6 +186,7 @@ fn a_once_called_big_loop_does_not_live_on_the_vm_dispatch() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn bool_arguments_do_not_keep_a_function_off_native() {
     // The call boundary never marshaled Boolean arguments, so any
@@ -197,6 +204,7 @@ fn bool_arguments_do_not_keep_a_function_off_native() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_nested_loop_enters_native_through_osr() {
     // The println keeps the whole function off the JIT, so the nest
@@ -229,6 +237,7 @@ fn a_nested_loop_enters_native_through_osr() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_loop_with_wide_live_out_state_enters_native_through_osr() {
     // Six live-ins, five live-outs — past the old 4-slot tuple cap, so
@@ -264,6 +273,7 @@ fn a_loop_with_wide_live_out_state_enters_native_through_osr() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_mixed_kind_call_site_keeps_both_shapes_native() {
     // Polymorphic specialization: the first shape used to be the only
@@ -287,6 +297,7 @@ fn a_mixed_kind_call_site_keeps_both_shapes_native() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_template_string_does_not_poison_its_function() {
     // MakeTemplate was never whitelisted, so one template anywhere kept
@@ -399,6 +410,7 @@ fn a_callee_refused_at_its_first_call_runs_through_its_value() {
     );
 }
 
+#[cfg(feature = "jit")]
 #[test]
 fn a_native_group_compiles_its_owed_callees_before_it_specializes() {
     // `sq` is owed when `sum_sq` compiles; the JIT plans `sum_sq`'s group

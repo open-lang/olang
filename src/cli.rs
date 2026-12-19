@@ -950,6 +950,15 @@ fn run() -> i32 {
         unsafe { std::env::set_var("OLANG_VERIFY_TIERS", format!("{}", rate)) };
     }
 
+    // These report on native code, which a build without the JIT never runs.
+    #[cfg(not(feature = "jit"))]
+    if cli.verify_tiers.is_some_and(|rate| rate > 0.0)
+        || std::env::var_os("OLANG_JIT_DEBUG").is_some()
+        || std::env::var_os("OLANG_OSR_DEBUG").is_some()
+    {
+        eprintln!("[jit] this olang was built without the JIT; bytecode runs instead");
+    }
+
     let logger = init_logger();
 
     let parallelism = cli

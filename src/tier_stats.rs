@@ -428,7 +428,7 @@ pub fn report(reset: bool) -> J {
         });
         // a pinned function falls back when it ran on the tree-walker past
         // its warm-up, or stayed on bytecode because native code would not
-        // take it
+        // take it (or there is none: a build without the JIT)
         let violation = pinned.and_then(|_| {
             if ci > threshold || fact.refused.is_some() || fact.fallbacks > 0 {
                 let why = fact
@@ -442,7 +442,10 @@ pub fn report(reset: bool) -> J {
                     if ci == 1 { "" } else { "s" },
                     why
                 ))
-            } else if cv > 0 && cn == 0 && (fact.native.is_some() || row.declines >= cv) {
+            } else if cv > 0
+                && cn == 0
+                && (cfg!(not(feature = "jit")) || fact.native.is_some() || row.declines >= cv)
+            {
                 let why = fact
                     .native
                     .clone()
@@ -454,7 +457,13 @@ pub fn report(reset: bool) -> J {
                             .filter(|(_, n)| **n > 0)
                             .map(|(i, _)| crate::profile::DECLINE_REASONS[i].to_string())
                     })
-                    .unwrap_or_else(|| "native code did not take it".to_string());
+                    .unwrap_or_else(|| {
+                        if cfg!(feature = "jit") {
+                            "native code did not take it".to_string()
+                        } else {
+                            "this olang was built without the JIT".to_string()
+                        }
+                    });
                 Some(format!(
                     "is pinned native but its {} call{} stayed on bytecode: {}",
                     cv,

@@ -13,9 +13,9 @@ anyhow = "1.0"
 clap = { version = "4.6", features = ["derive"] }
 clap_complete = "4.6"
 libc = "0.2"
-# The engine's default features come through otc's own `gui` feature,
-# so the static musl release (built with --no-default-features) can
-# leave windows out of both programs.
+# The engine's default features come through otc's own `gui` and `jit`
+# features, so a build with --no-default-features (the static musl
+# release leaves windows out) chooses them for both programs.
 olang = { path = "..", default-features = false, features = ["native", "full"] }
 semver = "1.0"
 toml = { version = "0.8", features = ["preserve_order"] }
@@ -29,5 +29,6 @@ aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"]
 base64 = "0.23"
 
 [features]
-default = ["gui"]
+default = ["gui", "jit"]
 gui = ["olang/gui"]
+jit = ["olang/jit"]

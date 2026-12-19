@@ -68,7 +68,9 @@ the result at `.olang/bin/olang`; `.olang/` gets a `.gitignore` so none
 of it is committed. The first build compiles olang itself and takes a few
 minutes; later builds reuse it. `--release` builds with full
 optimization, and `--features` and `--no-default-features` choose
-olang's own features, as they would for `cargo build`.
+olang's own [features](installation.md#cargo-features), as they would
+for `cargo build`. A build that names its features lists `jit` among
+them to keep the JIT.
 
 From then on the `olang` on your PATH, run anywhere in the project,
 hands every command to the project's olang: running, `test`, `check`,

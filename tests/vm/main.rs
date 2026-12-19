@@ -25,6 +25,7 @@ mod loop_promotion_test;
 mod memory_breakdown_test;
 mod native_ergonomics_test;
 mod natives_take_records_test;
+#[cfg(feature = "jit")]
 mod osr_test;
 mod ovm_insights_test;
 mod slot_resolution_test;
@@ -41,5 +42,7 @@ mod typed_list_test;
 mod values_in_place_test;
 mod verify_tiers_test;
 mod vm_carry_test;
+#[cfg(feature = "jit")]
 mod warm_start_test;
+#[cfg(feature = "jit")]
 mod wide_returns_test;

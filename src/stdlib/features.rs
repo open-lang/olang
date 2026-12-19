@@ -137,14 +137,17 @@ pub fn features(profile: Option<&str>) -> Result<Value, String> {
         ("net", native),
         ("processes", native),
         ("db", native),
-        // the released binary has windows; a browser runtime asked of
-        // the native profile answers for that binary
+        // the released binary has windows and the JIT; a browser runtime
+        // asked of the native profile answers for that binary
         (
             "gui",
             native && (cfg!(feature = "gui") || own_profile() != "native"),
         ),
         ("dom", !native),
-        ("jit", native),
+        (
+            "jit",
+            native && (cfg!(feature = "jit") || own_profile() != "native"),
+        ),
     ] {
         m.insert(key.into(), Value::Boolean(on));
     }

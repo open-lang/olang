@@ -6,8 +6,9 @@ publish = false
 description = "A Rust extension (fastmath) and the olang that carries it: what `olang ext build` makes, built by hand, and its tests."
 
 [features]
-default = ["native", "full"]
+default = ["native", "jit", "full"]
 native = ["olang/native"]
+jit = ["olang/jit"]
 full = ["olang/full"]
 # the strdist extension, written in Zig: needs Zig 0.17 (`make test-zig`)
 zig = ["dep:olang-strdist"]

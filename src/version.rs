@@ -41,6 +41,9 @@ pub fn features() -> Vec<&'static str> {
     if cfg!(feature = "native") {
         out.push("native");
     }
+    if cfg!(feature = "jit") {
+        out.push("jit");
+    }
     if cfg!(feature = "full") {
         out.push("full");
     }
