@@ -944,7 +944,7 @@ one and `~/.olang/bin` is on PATH, so that the default runs once it is
 gone. On crates.io the name `olang` belongs to another project, so
 `cargo install olang` installs something else; Cargo installs olang from
 its repository (`cargo install --locked --git
-https://github.com/ooyeku/olang.git olang otc`, as
+https://github.com/open-lang/olang.git olang otc`, as
 [Installing olang](installation.md) says).
 
 Inside a project one more line says what its pin resolves to.

@@ -15,7 +15,7 @@ use anyhow::{Context, Result, bail};
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 
-pub const REPO: &str = "ooyeku/olang";
+pub const REPO: &str = "open-lang/olang";
 
 /// The public half of olang's release signing key, an ECDSA P-256 key
 /// as PEM: the key `install.sh` pins as `SIGNING_KEY` and `install.ps1`
@@ -371,7 +371,7 @@ fn platform() -> Result<&'static str> {
         ("linux", "aarch64") => "linux-arm64",
         ("windows", _) => bail!(
             "otc update does not update a Windows install yet; run the installer again: \
-             irm https://raw.githubusercontent.com/ooyeku/olang/main/install.ps1 | iex"
+             irm https://raw.githubusercontent.com/open-lang/olang/main/install.ps1 | iex"
         ),
         (os, arch) => bail!(
             "no prebuilt release for {}/{}; build from source (see docs/installation.md)",

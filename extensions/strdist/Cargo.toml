@@ -4,7 +4,7 @@ version = "1.1.2"
 edition = "2024"
 description = "String distances and nearest-word search for olang: the first olang extension written in Zig."
 license = "MIT"
-repository = "https://github.com/ooyeku/olang"
+repository = "https://github.com/open-lang/olang"
 readme = "README.md"
 build = "build.rs"
 # the Zig source ships with the crate; building it needs Zig 0.17

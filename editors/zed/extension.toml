@@ -4,13 +4,13 @@ version = "0.3.0"
 schema_version = 1
 authors = ["Ola Yeku <ooyeku@gmail.com>"]
 description = "olang language support: highlighting and the built-in language server (olang lsp)."
-repository = "https://github.com/ooyeku/olang"
+repository = "https://github.com/open-lang/olang"
 
 [language_servers.olang-lsp]
 name = "olang lsp"
 languages = ["olang"]
 
 [grammars.olang]
-repository = "https://github.com/ooyeku/olang"
+repository = "https://github.com/open-lang/olang"
 path = "editors/tree-sitter-olang"
 rev = "bb2095cc04217f3a2550bdabf6d57944668b5616"

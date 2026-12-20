@@ -12,7 +12,7 @@ existing GitHub account. No new accounts, no tokens.
   fields — see this directory's `extension.toml`.
 - The repo carries an accepted license (MIT, at the olang repo root).
 - The grammar reference in `extension.toml` points at a **pushed**
-  commit of `ooyeku/olang` (`[grammars.olang]` pins
+  commit of `open-lang/olang` (`[grammars.olang]` pins
   `editors/tree-sitter-olang` by SHA — Zed clones the repo at that rev
   to build the parser, so the rev must exist on GitHub, never a local-
   only commit). If the grammar changes, push first, then update `rev`.
@@ -30,12 +30,12 @@ existing GitHub account. No new accounts, no tokens.
    ```bash
    git clone https://github.com/ooyeku/extensions
    cd extensions
-   git submodule add https://github.com/ooyeku/olang.git extensions/olang
+   git submodule add https://github.com/open-lang/olang.git extensions/olang
    git add extensions/olang
    ```
 
    The submodule's pinned commit must be reachable on a branch of
-   `ooyeku/olang` (ours is `main`) — not a detached/unpushed commit.
+   `open-lang/olang` (ours is `main`) — not a detached/unpushed commit.
 
 3. Register it in `extensions.toml`. Because the extension lives in a
    subdirectory of the olang repo, the entry carries a `path`:

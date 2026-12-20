@@ -66,7 +66,7 @@ semver_gt() {
     return 1
 }
 
-REPO=ooyeku/olang
+REPO=open-lang/olang
 GITHUB=https://github.com
 RAW=https://raw.githubusercontent.com/$REPO
 

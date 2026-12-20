@@ -60,7 +60,7 @@ t = re.sub(r'^version = "[^"]+"', f'version = "{ver}"', t, count=1, flags=re.M)
 t = re.sub(r'^description = .*$', 'description = "olang\'s copy of im 15.1.0 (immutable collection datatypes by Bodil Stokke) with the tracing its cycle collector needs. Use im itself unless you are building olang."', t, count=1, flags=re.M)
 t = re.sub(r'^homepage = .*$', 'homepage = "https://olang.dev"', t, count=1, flags=re.M)
 t = re.sub(r'^documentation = .*\n', '', t, count=1, flags=re.M)
-t = re.sub(r'^repository = .*$', 'repository = "https://github.com/ooyeku/olang"', t, count=1, flags=re.M)
+t = re.sub(r'^repository = .*$', 'repository = "https://github.com/open-lang/olang"', t, count=1, flags=re.M)
 assert '[lib]\npath = "./src/lib.rs"' in t
 t = t.replace('[lib]\npath = "./src/lib.rs"', '[lib]\nname = "im"\npath = "./src/lib.rs"', 1)
 im.write_text(t)
@@ -79,7 +79,7 @@ assert 'im = { version = "15.1", features = ["serde"] }' in t and 'im = { path =
 t = t.replace('im = { version = "15.1", features = ["serde"] }', f'im = {{ package = "olangc-im", version = "={ver}", path = "vendor/im", features = ["serde"] }}', 1)
 t = t.replace('im = { path = "vendor/im" }\n', '', 1)
 t = re.sub(r'^description = .*$', 'description = "olang is a general-purpose programming language with a large standard library. Installs the `olang` command."', t, count=1, flags=re.M)
-t = t.replace('repository = "https://github.com/ooyeku/olang"', 'repository = "https://github.com/ooyeku/olang"\nhomepage = "https://olang.dev"\ndocumentation = "https://olang.dev/book/"\ninclude = ["src/**/*", "build.rs", "build_target_dir.rs", "grammar.pest", "README.md", "LICENSE", "Cargo.toml"]', 1)
+t = t.replace('repository = "https://github.com/open-lang/olang"', 'repository = "https://github.com/open-lang/olang"\nhomepage = "https://olang.dev"\ndocumentation = "https://olang.dev/book/"\ninclude = ["src/**/*", "build.rs", "build_target_dir.rs", "grammar.pest", "README.md", "LICENSE", "Cargo.toml"]', 1)
 t = t.replace('olang-ods = { path = "olang-ods",', f'olang-ods = {{ package = "olangc-ods", version = "={ver}", path = "olang-ods",', 1)
 assert 'olang-ext = { path = "olang-ext", version = "' in t
 t = re.sub(r'olang-ext = \{ path = "olang-ext", version = "[^"]+" \}', f'olang-ext = {{ version = "={ver}", path = "olang-ext" }}', t, count=1)
