@@ -7,7 +7,7 @@ description = "olang is a general-purpose programming language with a large stan
 license = "MIT"
 readme = "README.md"
 rust-version = "1.97"
-repository = "https://github.com/ooyeku/olang"
+repository = "https://github.com/open-lang/olang"
 keywords = ["language", "repl", "interpreter", "functional"]
 categories = ["development-tools"]
 

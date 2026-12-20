@@ -6,7 +6,7 @@ rust-version = "1.97"
 authors = ["Ola Yeku <ooyeku@gmail.com>"]
 description = "olang toolchain — scaffolding, package management, and code analysis"
 license = "MIT"
-repository = "https://github.com/ooyeku/olang"
+repository = "https://github.com/open-lang/olang"
 
 [dependencies]
 anyhow = "1.0"

@@ -55,7 +55,7 @@ a release is published:
    - `olang-<version>-linux-x64.tar.gz` → `on_linux` / `on_intel`
 
    ```bash
-   curl -LO https://github.com/ooyeku/olang/releases/download/v1.0.0/SHA256SUMS
+   curl -LO https://github.com/open-lang/olang/releases/download/v1.0.0/SHA256SUMS
    cat SHA256SUMS
    ```
 

@@ -19,7 +19,7 @@ else => {
         "## What works\n" +
         "\n" +
         "- **Bold**, *italic*, and `inline code`\n" +
-        "- Links like [the olang book](https://github.com/ooyeku/olang)\n" +
+        "- Links like [the olang book](https://github.com/open-lang/olang)\n" +
         "- Nested spans: **bold with *italic* inside**\n" +
         "\n" +
         "1. Ordered lists\n" +

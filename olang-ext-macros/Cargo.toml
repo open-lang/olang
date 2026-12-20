@@ -4,7 +4,7 @@ version = "1.1.2"
 edition = "2024"
 description = "The attributes olang-ext re-exports: #[olang_ext::module] and #[olang_ext::object]."
 license = "MIT"
-repository = "https://github.com/ooyeku/olang"
+repository = "https://github.com/open-lang/olang"
 
 [lib]
 proc-macro = true

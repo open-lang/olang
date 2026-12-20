@@ -29,7 +29,7 @@ openssl ecparam -name prime256v1 -genkey -noout -out olang-release.key
 openssl ec -in olang-release.key -pubout -out olang-release.pub
 
 # 2. the private half becomes a repository secret
-gh secret set OLANG_SIGNING_KEY --repo ooyeku/olang < olang-release.key
+gh secret set OLANG_SIGNING_KEY --repo open-lang/olang < olang-release.key
 ```
 
 Keep `olang-release.key` somewhere safe and offline (a password manager
@@ -68,8 +68,12 @@ and `olang-release.pub` in one folder and run:
 ```bash
 openssl dgst -sha256 -verify olang-release.pub -signature SHA256SUMS.sig SHA256SUMS
 shasum -a 256 -c SHA256SUMS --ignore-missing
-gh attestation verify olang-1.0.0-macos-arm64.tar.gz --repo ooyeku/olang
+gh attestation verify olang-1.0.0-macos-arm64.tar.gz --owner ooyeku
 ```
+
+Releases up to 1.1.3 were attested before the repository moved to
+`open-lang/olang`, so they need `--owner ooyeku`. For a later release, use
+`--repo open-lang/olang`.
 
 ## Rotating the key
 

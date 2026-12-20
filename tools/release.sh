@@ -35,7 +35,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-REPO=ooyeku/olang
+REPO=open-lang/olang
 CARGO=${OLANG_RELEASE_CARGO:-cargo}
 BRANCH=${OLANG_RELEASE_BRANCH:-main}
 

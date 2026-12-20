@@ -31,20 +31,20 @@ Utilities), paste this line and press Return. The same line works on
 Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ooyeku/olang/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/open-lang/olang/main/install.sh | sh
 ```
 
 A fresh Debian has `wget` and no `curl`. There, and on any Linux
 without `curl`, use this line instead; it runs the same installer:
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/ooyeku/olang/main/install.sh | sh
+wget -qO- https://raw.githubusercontent.com/open-lang/olang/main/install.sh | sh
 ```
 
 On Windows, open PowerShell and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/ooyeku/olang/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/open-lang/olang/main/install.ps1 | iex
 ```
 
 The installer works out what kind of computer you have, downloads the
@@ -67,7 +67,7 @@ That's it. Head to [A tour of olang](tour.md) next.
 
 Running the installer again updates olang to the newest release, and
 does nothing at all when you already have it. The same files are also
-at `https://raw.githubusercontent.com/ooyeku/olang/main/install.sh` (and
+at `https://raw.githubusercontent.com/open-lang/olang/main/install.sh` (and
 `install.ps1`) if you would rather fetch them from GitHub directly.
 
 ### Choosing what it does
@@ -75,7 +75,7 @@ at `https://raw.githubusercontent.com/ooyeku/olang/main/install.sh` (and
 The installer takes a few options. Put them after `sh -s --`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ooyeku/olang/main/install.sh | sh -s -- --version v1.0.0
+curl -fsSL https://raw.githubusercontent.com/open-lang/olang/main/install.sh | sh -s -- --version v1.0.0
 ```
 
 | Option | Environment variable | Effect |
@@ -91,18 +91,18 @@ curl -fsSL https://raw.githubusercontent.com/ooyeku/olang/main/install.sh | sh -
 | `--help` | | list the options |
 
 `TAG` is a release's tag exactly as the [releases
-page](https://github.com/ooyeku/olang/releases) lists it: a `v`, then
+page](https://github.com/open-lang/olang/releases) lists it: a `v`, then
 the version, such as `v1.0.0`. A tag that is not on that page is
 refused with the list's address, so check there for the release you
 want.
 
 On Windows, set the environment variable first, for example
-`$env:OLANG_VERSION = 'v1.0.0'; irm https://raw.githubusercontent.com/ooyeku/olang/main/install.ps1 | iex`.
+`$env:OLANG_VERSION = 'v1.0.0'; irm https://raw.githubusercontent.com/open-lang/olang/main/install.ps1 | iex`.
 
 In CI, a typical line is:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ooyeku/olang/main/install.sh | sh -s -- --quiet --no-modify-path
+curl -fsSL https://raw.githubusercontent.com/open-lang/olang/main/install.sh | sh -s -- --quiet --no-modify-path
 echo "$HOME/.olang/bin" >> "$GITHUB_PATH"
 ```
 
@@ -139,13 +139,13 @@ fixes it.
 ## Uninstalling
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ooyeku/olang/main/install.sh | sh -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/open-lang/olang/main/install.sh | sh -s -- --uninstall
 ```
 
 This removes `olang` and `otc` and the `PATH` line the installer added.
 Your packages, REPL history and toolchains in `~/.olang` stay, unless you
 answer yes when it asks; `rm -rf ~/.olang` removes them later. On
-Windows, run `$env:OLANG_UNINSTALL = '1'; irm https://raw.githubusercontent.com/ooyeku/olang/main/install.ps1 | iex`.
+Windows, run `$env:OLANG_UNINSTALL = '1'; irm https://raw.githubusercontent.com/open-lang/olang/main/install.ps1 | iex`.
 
 For other installs: `brew uninstall olang`, or `cargo uninstall olang otc`
 (`make remove` in a checkout does the same).
@@ -178,11 +178,11 @@ download's checksum, and Homebrew checks it.
 
 ### Downloading a release by hand
 
-Every [release](https://github.com/ooyeku/olang/releases) has a file per
+Every [release](https://github.com/open-lang/olang/releases) has a file per
 platform (see [Platforms](#platforms) for which is which), a
 `SHA256SUMS` file with each file's checksum, and `SHA256SUMS.sig`, the
 release key's signature of that file. The public key is
-[`dist/signing/olang-release.pub`](https://github.com/ooyeku/olang/blob/main/dist/signing/olang-release.pub)
+[`dist/signing/olang-release.pub`](https://github.com/open-lang/olang/blob/main/dist/signing/olang-release.pub)
 in the repository. To check a download before you unpack it, put it,
 `SHA256SUMS`, `SHA256SUMS.sig` and `olang-release.pub` in one folder and
 run:
@@ -195,8 +195,10 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 The first line prints `Verified OK` when the checksums came from olang.
 
 With the GitHub CLI, `gh attestation verify olang-1.0.0-macos-arm64.tar.gz
---repo ooyeku/olang` checks that the file was built by olang's release
-workflow.
+--owner ooyeku` checks that the file was built by olang's release
+workflow. That is for releases up to 1.1.3, built before the repository
+moved from `ooyeku/olang` to `open-lang/olang`. For a later release, use
+`--repo open-lang/olang`.
 
 On a Mac, a file downloaded with a web browser is marked as coming from
 the internet, and Gatekeeper refuses to run the programs inside, because
@@ -219,7 +221,7 @@ one up to date), Cargo can build and install olang straight from the
 repository:
 
 ```bash
-cargo install --locked --git https://github.com/ooyeku/olang.git olang otc
+cargo install --locked --git https://github.com/open-lang/olang.git olang otc
 ```
 
 `--locked` builds with exactly the dependency versions olang was tested
@@ -239,7 +241,7 @@ you also need a C compiler (`sudo apt install build-essential` on Debian
 and Ubuntu).
 
 ```bash
-git clone https://github.com/ooyeku/olang.git
+git clone https://github.com/open-lang/olang.git
 cd olang
 cargo xtask install
 ```
@@ -381,7 +383,7 @@ offers to install it, for example `sudo apt install libgcc-s1`.
 
 **The release's signature does not match.** Don't install that release
 by hand. Report it at
-[github.com/ooyeku/olang/issues](https://github.com/ooyeku/olang/issues),
+[github.com/open-lang/olang/issues](https://github.com/open-lang/olang/issues),
 and install an earlier one with `--version` in the meantime.
 
 **Windows: "running scripts is disabled on this system".** That message
@@ -390,7 +392,7 @@ affected; or run
 `powershell -ExecutionPolicy Bypass -File install.ps1`.
 
 When none of this helps, report it at
-[github.com/ooyeku/olang/issues](https://github.com/ooyeku/olang/issues)
+[github.com/open-lang/olang/issues](https://github.com/open-lang/olang/issues)
 with what the installer printed.
 
 ## Running programs

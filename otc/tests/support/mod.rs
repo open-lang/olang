@@ -12,8 +12,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// A fake GitHub serving the files under `root`: `/api/...` is the API
-/// (`/api/repos/ooyeku/olang/releases` the releases list), everything
-/// else a file (`/ooyeku/olang/releases/download/v1.0.0/...`, and bare git
+/// (`/api/repos/open-lang/olang/releases` the releases list), everything
+/// else a file (`/open-lang/olang/releases/download/v1.0.0/...`, and bare git
 /// repositories at `/<owner>/<repo>.git/`).
 pub struct FakeGitHub {
     pub root: PathBuf,
@@ -129,7 +129,9 @@ pub fn make_executable(path: &Path) {
 pub fn publish_releases(gh: &FakeGitHub, releases: &[(&str, &str, bool)]) {
     let mut list = Vec::new();
     for (v, date, pre) in releases {
-        let dir = gh.root.join(format!("ooyeku/olang/releases/download/v{v}"));
+        let dir = gh
+            .root
+            .join(format!("open-lang/olang/releases/download/v{v}"));
         std::fs::create_dir_all(&dir).unwrap();
         let stage = gh.root.join(format!(".stage-{v}"));
         let inner = stage.join(format!("olang-{v}-{}", platform()));
@@ -159,7 +161,7 @@ pub fn publish_releases(gh: &FakeGitHub, releases: &[(&str, &str, bool)]) {
             "prerelease": pre, "draft": false,
         }));
     }
-    let api = gh.root.join("api/repos/ooyeku/olang");
+    let api = gh.root.join("api/repos/open-lang/olang");
     std::fs::create_dir_all(&api).unwrap();
     std::fs::write(
         api.join("releases.json"),

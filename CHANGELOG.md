@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **olang's repository is `open-lang/olang`.** It moved from
+  `ooyeku/olang`. The installers, `otc` and the documentation use the new
+  address, and GitHub redirects the old one. The Homebrew command is
+  still `brew install ooyeku/olang/olang`. To check the build attestation
+  of a release up to 1.1.3, use `gh attestation verify FILE --owner ooyeku`.
+
 ## [1.1.3] - 2026-12-13
 
 ### Fixed
@@ -11840,30 +11848,30 @@ opt-in bytecode tier (`--ovm-tier`) is now honest, tested, and fast.
 - `crypto.decrypt_aes` accepts the output of `crypto.encrypt_aes` directly
   (the embedded nonce is parsed rather than requiring manual hex slicing).
 
-[Unreleased]: https://github.com/ooyeku/olang/compare/v1.1.3...HEAD
-[1.1.3]: https://github.com/ooyeku/olang/compare/v1.1.2...v1.1.3
-[1.1.2]: https://github.com/ooyeku/olang/compare/v1.1.1...v1.1.2
-[1.1.1]: https://github.com/ooyeku/olang/compare/v1.1.0...v1.1.1
-[1.0.3]: https://github.com/ooyeku/olang/compare/v1.0.2...v1.0.3
-[1.0.2]: https://github.com/ooyeku/olang/compare/v1.0.1...v1.0.2
-[1.0.1]: https://github.com/ooyeku/olang/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/ooyeku/olang/compare/v1.0.0-rc.10...v1.0.0
-[1.0.0-rc.10]: https://github.com/ooyeku/olang/compare/v1.0.0-rc.9...v1.0.0-rc.10
-[0.77.0]: https://github.com/ooyeku/olang/compare/v0.76.0...v0.77.0
-[0.76.0]: https://github.com/ooyeku/olang/compare/v0.75.0...v0.76.0
-[0.75.0]: https://github.com/ooyeku/olang/compare/v0.74.0...v0.75.0
-[0.74.0]: https://github.com/ooyeku/olang/compare/v0.73.0...v0.74.0
-[0.73.0]: https://github.com/ooyeku/olang/compare/v0.72.0...v0.73.0
-[0.72.0]: https://github.com/ooyeku/olang/compare/v0.71.0...v0.72.0
-[0.71.0]: https://github.com/ooyeku/olang/compare/v0.70.0...v0.71.0
-[0.70.0]: https://github.com/ooyeku/olang/compare/v0.67.0...v0.70.0
-[0.67.0]: https://github.com/ooyeku/olang/compare/v0.66.0...v0.67.0
-[0.66.0]: https://github.com/ooyeku/olang/compare/v0.65.0...v0.66.0
-[0.65.0]: https://github.com/ooyeku/olang/compare/v0.64.0...v0.65.0
-[0.64.0]: https://github.com/ooyeku/olang/compare/v0.63.0...v0.64.0
-[0.63.0]: https://github.com/ooyeku/olang/compare/v0.62.0...v0.63.0
-[0.62.0]: https://github.com/ooyeku/olang/compare/v0.61.0...v0.62.0
-[0.61.0]: https://github.com/ooyeku/olang/compare/v0.60.0...v0.61.0
-[0.60.0]: https://github.com/ooyeku/olang/compare/v0.59.0...v0.60.0
-[0.59.0]: https://github.com/ooyeku/olang/compare/v0.58.0...v0.59.0
-[0.23.0]: https://github.com/ooyeku/olang/releases/tag/v0.23.0
+[Unreleased]: https://github.com/open-lang/olang/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/open-lang/olang/compare/v1.1.2...v1.1.3
+[1.1.2]: https://github.com/open-lang/olang/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/open-lang/olang/compare/v1.1.0...v1.1.1
+[1.0.3]: https://github.com/open-lang/olang/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/open-lang/olang/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/open-lang/olang/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/open-lang/olang/compare/v1.0.0-rc.10...v1.0.0
+[1.0.0-rc.10]: https://github.com/open-lang/olang/compare/v1.0.0-rc.9...v1.0.0-rc.10
+[0.77.0]: https://github.com/open-lang/olang/compare/v0.76.0...v0.77.0
+[0.76.0]: https://github.com/open-lang/olang/compare/v0.75.0...v0.76.0
+[0.75.0]: https://github.com/open-lang/olang/compare/v0.74.0...v0.75.0
+[0.74.0]: https://github.com/open-lang/olang/compare/v0.73.0...v0.74.0
+[0.73.0]: https://github.com/open-lang/olang/compare/v0.72.0...v0.73.0
+[0.72.0]: https://github.com/open-lang/olang/compare/v0.71.0...v0.72.0
+[0.71.0]: https://github.com/open-lang/olang/compare/v0.70.0...v0.71.0
+[0.70.0]: https://github.com/open-lang/olang/compare/v0.67.0...v0.70.0
+[0.67.0]: https://github.com/open-lang/olang/compare/v0.66.0...v0.67.0
+[0.66.0]: https://github.com/open-lang/olang/compare/v0.65.0...v0.66.0
+[0.65.0]: https://github.com/open-lang/olang/compare/v0.64.0...v0.65.0
+[0.64.0]: https://github.com/open-lang/olang/compare/v0.63.0...v0.64.0
+[0.63.0]: https://github.com/open-lang/olang/compare/v0.62.0...v0.63.0
+[0.62.0]: https://github.com/open-lang/olang/compare/v0.61.0...v0.62.0
+[0.61.0]: https://github.com/open-lang/olang/compare/v0.60.0...v0.61.0
+[0.60.0]: https://github.com/open-lang/olang/compare/v0.59.0...v0.60.0
+[0.59.0]: https://github.com/open-lang/olang/compare/v0.58.0...v0.59.0
+[0.23.0]: https://github.com/open-lang/olang/releases/tag/v0.23.0

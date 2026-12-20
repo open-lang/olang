@@ -23,8 +23,8 @@ FAILED=0
 
 # ── the pretend GitHub ─────────────────────────────────────────────
 SRV="$T/server"
-REL="$SRV/github.com/ooyeku/olang/releases"
-mkdir -p "$REL/tag" "$REL/download" "$SRV/api.github.com/repos/ooyeku/olang"
+REL="$SRV/github.com/open-lang/olang/releases"
+mkdir -p "$REL/tag" "$REL/download" "$SRV/api.github.com/repos/open-lang/olang"
 
 if command -v sha256sum >/dev/null 2>&1; then sha() { sha256sum "$1" | cut -d' ' -f1; }
 else sha() { shasum -a 256 "$1" | cut -d' ' -f1; }; fi
@@ -75,12 +75,12 @@ release 0.9.0 macos-arm64 macos-x64 linux-x64   # before the static builds
 release 0.8.0                                    # no downloads at all
 rm "$REL/download/v0.8.0/SHA256SUMS"
 release 1.5.0 linux-x64 linux-arm64 macos-arm64  # gnu only, no static build
-echo "https://github.com/ooyeku/olang/releases/tag/v1.1.0" >"$REL/latest.redirect"
+echo "https://github.com/open-lang/olang/releases/tag/v1.1.0" >"$REL/latest.redirect"
 sed 's/^[0-9a-f]*  \(olang-1.4.0-macos-arm64\)/0000000000000000000000000000000000000000000000000000000000000000  \1/' \
     "$REL/download/v1.4.0/SHA256SUMS" >"$T/sums" && mv "$T/sums" "$REL/download/v1.4.0/SHA256SUMS"
 # the API's list of releases (used when "latest" has no tag to show)
 printf '[{"tag_name": "v1.1.0", "prerelease": true}, {"tag_name": "v1.0.0"}]\n' \
-    >"$SRV/api.github.com/repos/ooyeku/olang/releases_q_per_page=10"
+    >"$SRV/api.github.com/repos/open-lang/olang/releases_q_per_page=10"
 
 # Signing: a throwaway key for this run. install-signed.sh is install.sh
 # with its public half embedded, as the release would have it.
@@ -443,7 +443,7 @@ code 0; nofile "$H/.config/fish/conf.d/olang.fish"; nofile "$H/.olang/bin/olang"
 
 # ── other systems ──────────────────────────────────────────────────
 run windows FAKE_OS=MINGW64_NT-10.0-22631 FAKE_ARCH=x86_64 --
-code 1; has "irm https://raw.githubusercontent.com/ooyeku/olang/main/install.ps1 | iex"; has "wsl --install"; unlogged "curl"
+code 1; has "irm https://raw.githubusercontent.com/open-lang/olang/main/install.ps1 | iex"; has "wsl --install"; unlogged "curl"
 
 run freebsd-no-rust FAKE_OS=FreeBSD FAKE_ARCH=amd64 --
 code 1; has "there is no ready-made olang for FreeBSD"; has "Rust is not installed"
@@ -451,13 +451,13 @@ has "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
 
 run freebsd-rustup FAKE_OS=FreeBSD FAKE_ARCH=amd64 OLANG_YES=1 --
 code 0; installed 1.1.0; logged "curl https://sh.rustup.rs"; has "rustup: installed Rust"
-logged "cargo install --locked --git https://github.com/ooyeku/olang.git --tag v1.1.0"; secure
+logged "cargo install --locked --git https://github.com/open-lang/olang.git --tag v1.1.0"; secure
 
 run freebsd-cargo FAKE_OS=FreeBSD FAKE_ARCH=amd64 OLANG_YES=1 WITH_CARGO=1 --
 code 0; installed 1.1.0; unlogged "sh.rustup.rs"
 
 run freebsd-cargo-declined FAKE_OS=FreeBSD FAKE_ARCH=amd64 WITH_CARGO=1 --
-code 1; has "the source build was not started"; has "cargo install --locked --git https://github.com/ooyeku/olang.git --tag v1.1.0 olang otc"
+code 1; has "the source build was not started"; has "cargo install --locked --git https://github.com/open-lang/olang.git --tag v1.1.0 olang otc"
 
 run old-rust FAKE_OS=FreeBSD FAKE_ARCH=amd64 OLANG_YES=1 WITH_CARGO=1 FAKE_RUSTC=1.80.0 --
 code 1; has "this computer has 1.80, which rustup does not manage"
@@ -484,17 +484,17 @@ code 1; has "there is no olang release called v9.9.9"
 run bad-version -- --version banana
 code 1; has "'banana' is not a version number"
 
-echo "https://github.com/ooyeku/olang/releases" >"$REL/latest.redirect"
+echo "https://github.com/open-lang/olang/releases" >"$REL/latest.redirect"
 run all-prereleases --
-code 0; installed 1.1.0; logged "api.github.com/repos/ooyeku/olang/releases?per_page=10"
-mv "$SRV/api.github.com/repos/ooyeku/olang/releases_q_per_page=10" "$T/api"
+code 0; installed 1.1.0; logged "api.github.com/repos/open-lang/olang/releases?per_page=10"
+mv "$SRV/api.github.com/repos/open-lang/olang/releases_q_per_page=10" "$T/api"
 run rate-limited --
 code 1; has "GitHub would not list olang's releases just now"
-mv "$T/api" "$SRV/api.github.com/repos/ooyeku/olang/releases_q_per_page=10"
-echo "https://github.com/ooyeku/olang/releases/tag/v1.1.0" >"$REL/latest.redirect"
+mv "$T/api" "$SRV/api.github.com/repos/open-lang/olang/releases_q_per_page=10"
+echo "https://github.com/open-lang/olang/releases/tag/v1.1.0" >"$REL/latest.redirect"
 
 run wget-busybox NO_CURL=1 FAKE_OS=Linux FAKE_ARCH=aarch64 FAKE_LIBC=musl --
-code 0; installed 1.1.0; logged "wget https://github.com/ooyeku/olang/releases/latest"; unlogged "curl "
+code 0; installed 1.1.0; logged "wget https://github.com/open-lang/olang/releases/latest"; unlogged "curl "
 run wget-gnu NO_CURL=1 FAKE_WGET_GNU=1 FAKE_OS=Linux FAKE_ARCH=x86_64 -- --version v1.0.0
 code 0; installed 1.0.0; secure
 run wget-missing-version NO_CURL=1 -- --version v9.9.9
