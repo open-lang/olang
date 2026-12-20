@@ -4236,12 +4236,11 @@ impl BuiltinFunctions {
     /// end, `a` at or past `b` is empty, a negative bound raises. A bound
     /// left out (`xs[a..]`, `xs[..b]`) is `()`: the start or the end.
     pub(crate) fn slice(args: Vec<Value>) -> Result<Value, InterpreterError> {
-        let [target, from, to, inclusive] = <[Value; 4]>::try_from(args).map_err(|args| {
-            InterpreterError::ArityMismatch {
+        let [target, from, to, inclusive] =
+            <[Value; 4]>::try_from(args).map_err(|args| InterpreterError::ArityMismatch {
                 expected: 4,
                 got: args.len(),
-            }
-        })?;
+            })?;
         let len = match &target {
             Value::List(items) => items.len(),
             Value::String(s) => s.chars().count(),
@@ -4261,16 +4260,11 @@ impl BuiltinFunctions {
             match v {
                 Value::Unit => Ok(default),
                 Value::Integer(n) if *n < 0 => Err(InterpreterError::RuntimeError {
-                    message: format!(
-                        "a slice's {what} {n} is negative: a position counts from 0"
-                    ),
+                    message: format!("a slice's {what} {n} is negative: a position counts from 0"),
                 }),
                 Value::Integer(n) => Ok((*n as u64).min(len as u64) as usize),
                 other => Err(InterpreterError::TypeError {
-                    message: format!(
-                        "a slice's {what} must be an Int, got {}",
-                        other.type_name()
-                    ),
+                    message: format!("a slice's {what} must be an Int, got {}", other.type_name()),
                 }),
             }
         };
@@ -4288,9 +4282,11 @@ impl BuiltinFunctions {
                     Value::List(items[from..to].to_vec().into())
                 }
             }
-            Value::String(s) => {
-                Value::String(crate::stdlib::string::substring(s, from, to).to_string().into())
-            }
+            Value::String(s) => Value::String(
+                crate::stdlib::string::substring(s, from, to)
+                    .to_string()
+                    .into(),
+            ),
             other => crate::stdlib::bytes::slice_view(other, from, to)
                 .expect("a Bytes: its length was read above"),
         })

@@ -269,7 +269,8 @@ impl OvmModule for Adapter {
         let a = Args::new(full, f.params, &values);
         // A panic in the extension is its bug, and it raises here, naming
         // the function, instead of ending the program.
-        let outcome = crate::contain::catch_named(|| format!("{full} panicked"), || (f.call)(&cx, &a))?;
+        let outcome =
+            crate::contain::catch_named(|| format!("{full} panicked"), || (f.call)(&cx, &a))?;
         match outcome {
             Ok(v) => Ok(from_ext(v, m.name)),
             Err(r) if r.is_stopped() || crate::interrupt::should_stop() => {

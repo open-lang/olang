@@ -45,9 +45,9 @@ pub mod meta;
 #[cfg(feature = "native")]
 pub mod os;
 pub mod peg;
+pub mod persistent;
 #[cfg(feature = "native")]
 pub mod pg;
-pub mod persistent;
 #[cfg(feature = "native")]
 pub mod proc;
 #[cfg(feature = "native")]

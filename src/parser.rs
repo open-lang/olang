@@ -2386,9 +2386,12 @@ impl Parser {
                         };
                         pending_args = Vec::new();
                     }
-                    let side = pair.into_inner().next().ok_or_else(|| ParseError::InvalidSyntax {
-                        message: "Missing slice bound".to_string(),
-                    })?;
+                    let side =
+                        pair.into_inner()
+                            .next()
+                            .ok_or_else(|| ParseError::InvalidSyntax {
+                                message: "Missing slice bound".to_string(),
+                            })?;
                     let upto = side.as_rule() == Rule::slice_upto;
                     let mut bound = None;
                     let mut inclusive = false;
@@ -4845,10 +4848,7 @@ impl Parser {
         if let Some(op) = compound {
             if !matches!(
                 index,
-                Expr::Identifier(_)
-                    | Expr::Integer(_)
-                    | Expr::String(_)
-                    | Expr::Boolean(_)
+                Expr::Identifier(_) | Expr::Integer(_) | Expr::String(_) | Expr::Boolean(_)
             ) {
                 index_let = Some(std::mem::replace(
                     &mut index,
@@ -4914,7 +4914,9 @@ impl Parser {
     /// `xs[a..b]` as the call it is built as: `__slice(xs, a, b,
     /// inclusive)`, a bound left out passed as `()`.
     fn slice_call(object: Expr, from: Option<Expr>, to: Option<Expr>, inclusive: bool) -> Expr {
-        let bound = |b: Option<Expr>| Argument::Positional(b.unwrap_or_else(|| Expr::Tuple(Arc::new(Vec::new()))));
+        let bound = |b: Option<Expr>| {
+            Argument::Positional(b.unwrap_or_else(|| Expr::Tuple(Arc::new(Vec::new()))))
+        };
         Expr::Call {
             callee: Box::new(Expr::Identifier(SLICE_BUILTIN.to_string())),
             arguments: vec![

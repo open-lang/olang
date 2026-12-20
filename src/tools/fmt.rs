@@ -153,8 +153,7 @@ fn is_keyword(w: &str) -> bool {
 // `type_angles`.
 const MULTI_OPS: &[&str] = &[
     "...", "|>", "=>", "->", "==", "!=", "<=", ">=", "&&", "||", "??", "..=", "..", "#{", "<<",
-    ">>",
-    // compound assignment (OL-311): one token, or `n += 1` came out `n + = 1`
+    ">>", // compound assignment (OL-311): one token, or `n += 1` came out `n + = 1`
     "+=", "-=", "*=", "/=", "%=",
 ];
 
@@ -1010,10 +1009,19 @@ mod tests {
         let parser = Parser::new();
         for (src, want) in [
             ("let mut n = 1\nn+=2\n", "let mut n = 1\nn += 2\n"),
-            ("let mut n = 1\nn -= 2\nn*=3\n", "let mut n = 1\nn -= 2\nn *= 3\n"),
-            ("let mut xs = [1]\nxs[0] %=  2\n", "let mut xs = [1]\nxs[0] %= 2\n"),
+            (
+                "let mut n = 1\nn -= 2\nn*=3\n",
+                "let mut n = 1\nn -= 2\nn *= 3\n",
+            ),
+            (
+                "let mut xs = [1]\nxs[0] %=  2\n",
+                "let mut xs = [1]\nxs[0] %= 2\n",
+            ),
             ("for i in 1..=4 { i }\n", "for i in 1..=4 { i }\n"),
-            ("let xs = [1]\nlet a = xs[0 ..=1]\nlet b = xs[.. 1]\n", "let xs = [1]\nlet a = xs[0..=1]\nlet b = xs[..1]\n"),
+            (
+                "let xs = [1]\nlet a = xs[0 ..=1]\nlet b = xs[.. 1]\n",
+                "let xs = [1]\nlet a = xs[0..=1]\nlet b = xs[..1]\n",
+            ),
         ] {
             let out = format_source(src);
             assert_eq!(out, want, "from {src:?}");

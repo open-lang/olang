@@ -167,7 +167,10 @@ fn compound_assignment_to_a_field_suggests_the_spread() {
         text.contains("`+=` assigns a name or an element, not a field"),
         "got: {text}"
     );
-    assert!(text.contains("Write `p = { ...p, x: p.x + 1 }`"), "got: {text}");
+    assert!(
+        text.contains("Write `p = { ...p, x: p.x + 1 }`"),
+        "got: {text}"
+    );
     assert!(text.contains("let mut"), "got: {text}");
     assert!(
         !text.contains("only allowed in let declarations"),

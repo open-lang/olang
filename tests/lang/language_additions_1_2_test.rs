@@ -19,10 +19,7 @@ fn olang() -> Command {
 }
 
 fn script(name: &str, source: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!(
-        "olang-language-additions-{}",
-        std::process::id()
-    ));
+    let dir = std::env::temp_dir().join(format!("olang-language-additions-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let path = dir.join(name);
     std::fs::write(&path, source).expect("write");
@@ -144,15 +141,15 @@ let mut i = 0
 while i < 3 { i = i + 1 }
 println(i)
 "#;
-    assert_eq!(
-        stdout("lone_name.ol", src),
-        "5\n6\n7\n5\n[1, 2]\n3\n"
-    );
+    assert_eq!(stdout("lone_name.ol", src), "5\n6\n7\n5\n[1, 2]\n3\n");
 }
 
 #[test]
 fn a_shorthand_field_with_no_binding_is_the_undefined_name() {
-    for err in stderr_of_failure("shorthand_undefined.ol", "let a = 1\nprintln({ a, nope })\n") {
+    for err in stderr_of_failure(
+        "shorthand_undefined.ol",
+        "let a = 1\nprintln({ a, nope })\n",
+    ) {
         assert!(err.contains("nope"), "{err}");
     }
 }
