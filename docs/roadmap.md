@@ -37,34 +37,36 @@ polished on); those rows are kept together under
 ## Releases
 
 olang ships on a calendar: a patch on the first of each month, a minor
-release each quarter and a major release each year. A patch carries bug
-fixes only. A minor adds, and may change an Experimental surface with a
-note in the CHANGELOG. A major is the only release that may change a
-Stable surface ([stability.md](stability.md#versioning)).
+release each quarter and a major release each year. A patch carries
+fixes, faster code and small additions, such as a function in a module
+that is already there. New syntax, new modules and larger work wait for
+a minor, which may also change an Experimental surface with a note in
+the CHANGELOG. A major is the only release that may change a Stable
+surface ([stability.md](stability.md#versioning)).
 
 Work lands on two branches. Fixes go on `patch`, which `main` takes for
 each patch release. Features go on `2.0`, which `main` takes for each
 minor release. Every release is cut from `main`.
 
 The dates are the plan. When an item is not ready, it moves to a later
-release and the date stays. A fix is planned for a monthly patch, or for
-the minor release it belongs with, and ships in the first release it is
-ready for. December 2026 is the one exception to the calendar: 1.1.2 on
-12 December with Rust extensions and its fixes, fixes to it until the
-code freeze on 22 December, then 1.2.0 on 1 January 2027 with a patch a
-week after it.
+release and the date stays. A fix or a small addition is planned for a
+monthly patch, or for the minor release it belongs with, and ships in
+the first release it is ready for. December 2026 is the one exception to
+the calendar: 1.1.2 on 12 December with Rust extensions and its fixes,
+fixes to it until the code freeze on 22 December, then 1.2.0 on 1
+January 2027 with a patch a week after it.
 
 | Release | Planned | What it is for |
 |---|---|---|
 | 1.2.0 | 1 January 2027 | `pg`, a PostgreSQL client; `http` requests pinned by `pin_sha256`. Field shorthand, `+=` and slices. Rust extensions hardened by what 1.1.2 taught, and extensions in Zig and C. Fixes to `olang check`, rename in the language server, `meta.parse` and `olang test` over many files |
 | 1.2.1 | 8 January 2027 | Fixes: a `Result` holding a tuple accepted by its annotation, `olang check` on two-argument `crypto.decrypt_aes`, a build without the JIT free of warnings |
-| 1.2.2 | 1 February 2027 | Fixes to types, modules and tasks: record shapes in unions, trait bounds inside lambdas, structs of one name in two files, `chan.recv_timeout` on time, budgets in the browser runtime |
-| 1.2.3 | 1 March 2027 | Fixes to `gui`: typing in long text, a window's graphics memory, a split's second pane. The tests that fail under load |
-| 1.2.4 | 1 April 2027 | Slow paths and memory: `for` over a range and `zip` in compiled code, `first`, `last` and `reverse`, freed memory given back |
-| 1.3.0 | 15 April 2027 | Language: `let ... else`, `is` and `defer`. Standard library: XML and HTML, archives, semver, plist, file metadata, downloads, hashes, and the new names with the old ones kept as aliases. Tooling: `olang fmt` at a width, `olang fix records`, JSON output. The public registry and its site. A small window under its memory target |
-| 1.3.1 | 1 May 2027 | Fixes: `learn.boost` keeps the `max_leaf_nodes` it is given |
-| 1.3.2 | 1 June 2027 | Copies on the compiled tiers: a list held in a map, a closure over a large local, a loop at a program's top level, a module passed as a value |
-| 1.3.3 | 1 July 2027 | Waiting: a large client's session start, a large file's problems after an edit |
+| 1.2.2 | 1 February 2027 | Fixes to types, modules and tasks: record shapes in unions, trait bounds inside lambdas, structs of one name in two files, `chan.recv_timeout` on time, budgets in the browser runtime. `str.fmt` pads a String, and a program can ask how many cores it has |
+| 1.2.3 | 1 March 2027 | Fixes to `gui`: typing in long text, a window's graphics memory, a split's second pane. The tests that fail under load. `olang doctor` and `olang fix` answer in JSON, `olang test` can leave a path out, and a notebook names its format version |
+| 1.2.4 | 1 April 2027 | Slow paths and memory: `for` over a range and `zip` in compiled code, `first`, `last` and `reverse`, freed memory given back. Why a function stayed off native code in `--ovm-stats=json`, Strings and Bytes counted in `runtime.memory`, and `crypto.sha256_file` |
+| 1.3.0 | 15 April 2027 | Language: `let ... else`, `is` and `defer`. Standard library: XML and HTML, archives, semver, plist, and the new names with the old ones kept as aliases. Tooling: `olang fmt` at a width, `olang fix records`, warnings for names that hide a stdlib module. The public registry and its site. A small window under its memory target |
+| 1.3.1 | 1 May 2027 | Fixes: `learn.boost` keeps the `max_leaf_nodes` it is given. `http.download` to disk, `fs.lock`, zlib and CRC-32 |
+| 1.3.2 | 1 June 2027 | Copies on the compiled tiers: a list held in a map, a closure over a large local, a loop at a program's top level, a module passed as a value. File modes, links and folder copies in `fs`, `is_map`, `is_number` and `stats.median` |
+| 1.3.3 | 1 July 2027 | Waiting: a large client's session start, a large file's problems after an edit. `meta` finds the module a `use` names, and gives spans for patterns and match arms |
 | 1.4.0 | 15 July 2027 | Speed: updates in place, packed arrays, string views, records with a fixed layout. Concurrency: `chan.select`, sockets that do not cost a thread, one program image across workers, cancellation inside long builtins, task scopes. Machine learning in `learn`. A profiler that names lines. Typed modules as Experimental |
 | 1.4.1 | 1 August 2027 | Fixes to drawing and fonts on Linux, and faster nearest neighbours in `learn` |
 | 1.4.2 | 1 September 2027 | Float loops on the bytecode tier, string hashing and joining |
@@ -106,7 +108,7 @@ migrator ships in 1.5 and rewrites what it can.
 
 | Item | Evidence | Done when | Planned |
 |---|---|---|---|
-| `[olang]` The friction additions | `is_map`/`is_number` (9 and 4 definitions, 58 inline `typeof` tests); `stats.median` (copied 12 times); a checker warning for a parameter named like a stdlib module, and for `spawn f` with an uncalled function | each added | 1.3.0 |
+| `[olang]` The friction additions | `is_map`/`is_number` (9 and 4 definitions, 58 inline `typeof` tests); `stats.median` (copied 12 times); a checker warning for a parameter named like a stdlib module, and for `spawn f` with an uncalled function | each added | 1.3.2; the warnings 1.3.0 |
 | `[olang]` `first` and `last` cost twice a guarded index | compiled tiers: 2M calls ~420 ms against ~210 ms for `len(xs) > 0 => xs[0]`; they compile as a generic builtin call | compiled as an index with an empty check | 1.2.4 |
 | `[olang]` A list held in a map is copied on every append on the compiled tiers | `map_set(m, "log", map_get(m, "log") + [line])` copies the list: 10,000 appends 110 ms, 40,000 1,993 ms — quadratic (a terminal UI's log keeps its lines in 256-line chunks to avoid it). `m = map_update(m, "log", (xs) => xs + [line])` (0.88) moves the list out and is linear on the interpreter (`--no-ovm`: 20,000 27 ms, 160,000 202 ms) but not tiered (37 ms, 5,127 ms, re-measured 2026-10-11): the VM hands the lambda its argument by reference (`execute` takes a slice), so `xs + [line]` copies, and the JIT's list concatenation allocates anew | appending to a list held in a map is amortised O(1) on every tier (an owned-argument call for `map_update`'s function, or a `map_take`), pinned by a scaling test | 1.3.2 |
 | `[olang]` A closure over a large local pays per call on the bytecode tier | a capture benchmark: `map` over 20,000 indices with `(i) => xs[i]`, `xs` a local 100k list, costs 23,550 ns an element against 50 for a parameter or global capture; 2,000 calls take 47 ms compiled, 0 ms under `--no-ovm`. Closure *creation* was fixed in W22; this is the call | a captured local is shared, not copied per call; 04's local-capture rows within 2× of the parameter rows | 1.3.2 |
@@ -130,7 +132,7 @@ migrator ships in 1.5 and rewrites what it can.
 
 | Item | Evidence | Done when | Planned |
 |---|---|---|---|
-| `[tooling]` `doctor` and `fix` answer only as text | `olang doctor` and `olang fix` have no `--format json`, though an editor runs both | `--format json` on each, with `format`, `kind` and absolute paths as the other documents (tooling.md) | 1.3.0 |
+| `[tooling]` `doctor` and `fix` answer only as text | `olang doctor` and `olang fix` have no `--format json`, though an editor runs both | `--format json` on each, with `format`, `kind` and absolute paths as the other documents (tooling.md) | 1.2.3 |
 | `[tooling]` `replay --why` | tooling.md promises it at record and replay's boundaries: a replay carrying each value's provenance, to answer "where did this number come from?" with a chain back to the recorded inputs | `olang replay --why <expr>` prints that chain for a value in a recorded run | 1.4.0 |
 | `[tooling]` `olang check` passes a top-level `let` that reads a name declared below it | `let ROUTES = [("git.", on_git)]` above `fn on_git`, and a `match` arm at the top level reading a `let` 36 lines further down, are both called clean; loading the module stops with "Undefined variable". A desktop app's second instance crashed on one, and a game failed to load in a canvas host on another | `olang check` reports a top-level value that reads a name the run has not bound yet, at the place it reads it | 1.2.0 |
 | `[tooling]` `olang check` places an undefined name in a map spread at the end of the file | `#{ ...basee, "z": a }` on line 3 is reported at the line after the file's last; in a 3,000-line file the report is 100 lines from the mistake | the error carries the span of the name in the spread | 1.2.0 |

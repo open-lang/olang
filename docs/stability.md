@@ -333,7 +333,7 @@ have a contract too, tiered as the language is:
 | Command names and documented flags (`olang --help`, tooling.md) | Stable | A command or flag keeps its name and meaning; a renamed one keeps the old spelling as an alias. A new command may take a word an extensionless script used: run such a script as `olang ./name`. |
 | Exit codes ([the table](tooling.md#exit-codes)) | Stable | `0`, `1`, `2`, `3`, `65` and `102` keep their meanings. |
 | The JSON envelopes: `format`, `kind`, the line-delimited event names ([the documents](tooling.md#output-flags-and-json-documents)) | Stable | A document's `format` number changes only when a field changes meaning or goes away. |
-| The JSON documents' fields | Stable, additive | Fields are added in minor releases without a new `format`; a consumer ignores fields it does not know. |
+| The JSON documents' fields | Stable, additive | Fields are added in minor and patch releases without a new `format`; a consumer ignores fields it does not know. |
 | `repl --serve`'s protocol | Stable, additive | Its `protocol` number changes only when a request or reply changes shape; new requests, fields and `features` are added under it. |
 | `olang.toml` and `olang.lock` | Stable | The documented keys keep their meanings. The lock's `version` changes only when its meaning does, and an olang refuses a newer one by name. `[check] promote`'s class names are contract; `all` is every class the running olang knows. |
 | `shelf.toml` | Stable | Its `version` is checked as the lock's is. |
@@ -379,15 +379,20 @@ either is recorded in the CHANGELOG with what to change.
 olang follows [semver](https://semver.org). From 1.0 onward a version
 number means exactly this:
 
-- **Patch** (`1.0.0 → 1.0.1`) — bug fixes only. No new surface, no changed
-  behavior for a program that was relying on documented behavior.
-  1.1.2 is the one exception so far: it added surface (Rust extensions
-  and `olang ext`, `olang test --jobs`, a styled field's `glide`) and
-  changed nothing a 1.1.1 program relied on
-  ([roadmap](roadmap.md#releases)).
-- **Minor** (`1.0 → 1.1`) — additive. New functions, new modules, new
-  syntax that does not change how any existing program parses or runs.
-  Everything in [the commitment](#the-10-commitment) still holds.
+- **Patch** (`1.0.0 → 1.0.1`) — bug fixes, faster code and, from 1.2.1,
+  small additions: a function in a module that is already there, a
+  builtin, an option, a command's flag, a field in a JSON document. A
+  program that relied on documented behavior runs the same. These wait
+  for a minor release: new syntax, a new stdlib module (it would be
+  found before a project's own module of that name), a renamed function,
+  a new class of `olang check` warning, and a change to `olang fmt`'s
+  output. Each addition is in the CHANGELOG under Added. 1.1.2 had
+  additions before this rule: Rust extensions and `olang ext`,
+  `olang test --jobs`, and a styled field's `glide`.
+- **Minor** (`1.0 → 1.1`) — larger additions. New functions, new
+  modules, new syntax that does not change how any existing program
+  parses or runs. Everything in [the commitment](#the-10-commitment)
+  still holds.
 - **Major** (`1.0 → 2.0`) — the only version that may break a documented
   program, and the bar is deliberately high: a change that would break a
   documented example of a Stable surface is a 2.0 change, not a 1.x one,
