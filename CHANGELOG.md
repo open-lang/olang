@@ -48,6 +48,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   handshake and sends no request, for a program that learns a key on
   first contact and authenticates it some other way before pinning it.
   Experimental.
+- **Field shorthand in record literals** (OL-592). `{ holes, depth }`
+  is `{ holes: holes, depth: depth }`, as a pattern's and a parameter's
+  fields already read. Shorthand fields can sit beside written fields
+  and spreads (`{ ...base, name, size: 2 }`), and a declared struct's
+  literal takes them (`Point { x, y }`). A single name in braces, `{ x }`,
+  is still the block that answers `x`. An object of one shorthand field
+  is written `{ x, }`. A loop's body is still a body: `for x in xs { y }`
+  does not read `xs { y }` as a struct literal.
+- **Compound assignment** (OL-311). `n += e` is `n = n + e`, with
+  `-=`, `*=`, `/=` and `%=` beside it, under every rule an assignment
+  has: the binding is `let mut`, and the assignment answers `()`.
+  `xs[i] += e` and `m.k[i] += e` write one element, and the index is
+  evaluated once. `olang fmt` keeps each operator as one token.
+- **Slices** (OL-309). `xs[a..b]`, `xs[a..=b]`, `xs[a..]` and `xs[..b]`
+  take part of a list, of a string (by character) or of a Bytes (a
+  view), by the rule `col.slice`, `str.substring` and `bytes.slice`
+  share: a bound past the end stops at the end, `a` at or past `b` is
+  empty, and a negative bound raises. Before, a range in a subscript
+  raised "Index must be an integer".
 
 ### Changed
 
@@ -66,6 +85,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   crates, the C header and the Zig package with olang. Stability and
   compatibility now has an [Extensions](docs/stability.md#extensions)
   section: extensions are Experimental, and it lists what already holds.
+
+### Fixed
+
+- **`olang fmt` no longer spaces an inclusive range** as `1..= 4`: `..=`
+  is one token and glues to its bounds as `..` does.
 
 ## [1.1.3] - 2026-12-13
 
