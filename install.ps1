@@ -48,6 +48,18 @@ LvVlnGRVnXmoiR0E/OuqLIfeejOe9XvwIJjf+PwFwPWl6p0ghxHXjUBWIg==
 $SignedFrom = 'v1.0.0'
 
 function Say([string]$Text = '') { if (-not $Quiet) { Write-Host $Text } }
+# Ask an olang binary its version from a neutral folder with OLANG_NO_HANDOFF
+# set, so a project's olang.toml where the installer runs (one with Rust
+# extensions built by another olang) is never read: this tests the binary.
+function Get-OlangVersion([string]$Exe) {
+    $was = $env:OLANG_NO_HANDOFF
+    $env:OLANG_NO_HANDOFF = '1'
+    Push-Location ([System.IO.Path]::GetTempPath())
+    try { & $Exe --version } finally {
+        Pop-Location
+        $env:OLANG_NO_HANDOFF = $was
+    }
+}
 function Row([string]$Label, [string]$Value) {
     if (-not $Quiet) { Write-Host ('  {0,-9} ' -f $Label) -NoNewline -ForegroundColor DarkGray; Write-Host $Value }
 }
@@ -235,7 +247,7 @@ function Install-Olang {
     $olangExe = Join-Path $bin 'olang.exe'
     $previous = ''
     if (Test-Path $olangExe) {
-        try { $previous = ((& $olangExe --version 2>$null) -replace '^olang ', '').Trim() } catch { }
+        try { $previous = ((Get-OlangVersion $olangExe 2>$null) -replace '^olang ', '').Trim() } catch { }
     }
     if ($previous -eq $plain -and -not $Force) {
         Done "olang $plain is already installed here, so there is nothing to update"
@@ -301,7 +313,7 @@ function Install-Olang {
                 Copy-Item (Join-Path $src $b) $dest
                 Remove-Item -Force "$dest.old" -ErrorAction SilentlyContinue
             }
-            $check = & $olangExe --version 2>&1
+            $check = Get-OlangVersion $olangExe 2>&1
             if ($LASTEXITCODE -ne 0) {
                 Stop-Install 'the downloaded olang would not start on this computer.' @(
                     "Please report this at $GitHub/$Repo/issues with this message:", "$check")

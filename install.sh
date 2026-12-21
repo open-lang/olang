@@ -66,6 +66,10 @@ setup_output() {
     esac
 }
 say()  { [ -n "$QUIET" ] || printf '%s\n' "$*"; }
+# Ask an olang binary its version. Run from / with OLANG_NO_HANDOFF=1, so a
+# project's olang.toml in the folder the installer runs in (one with Rust
+# extensions built by another olang) is never read: this tests the binary.
+olang_version() { (cd / && OLANG_NO_HANDOFF=1 "$1" --version); }
 # row LABEL VALUE: one line of the summary at the top
 row()  { [ -n "$QUIET" ] || printf '  %s%-9s%s %s\n' "$DIM" "$1" "$RESET" "$2"; }
 # done_ TEXT: a step that finished
@@ -550,7 +554,7 @@ main() {
     say ""
 
     # an install of this same version: nothing to download
-    current=$("$INSTALL_DIR/olang" --version 2>/dev/null | sed -n 's/^olang \([^ ]*\).*/\1/p')
+    current=$(olang_version "$INSTALL_DIR/olang" 2>/dev/null | sed -n 's/^olang \([^ ]*\).*/\1/p')
     if [ "$current" = "${VERSION#v}" ] && [ "${OLANG_FORCE:-}" != 1 ] && [ "${OLANG_FROM_SOURCE:-}" != 1 ]; then
         done_ "olang ${VERSION#v} is already installed here, so there is nothing to update"
         put_on_path
@@ -599,13 +603,13 @@ install_download() {
 
     # Run it before installing it: a Linux too old for the build fails
     # here, with a message, instead of after.
-    if ! out=$("$src/olang" --version 2>&1); then
+    if ! out=$(olang_version "$src/olang" 2>&1); then
         case "$out" in
             *GLIBC*)
                 if [ -n "$FALLBACK" ] && listed "$FALLBACK"; then
                     PLATFORM="$FALLBACK"; GUI_NOTE="old-glibc"
                     download_and_unpack "$PLATFORM"
-                    out=$("$src/olang" --version 2>&1) || fail "the downloaded olang would not start on this computer." \
+                    out=$(olang_version "$src/olang" 2>&1) || fail "the downloaded olang would not start on this computer." \
                         "Please report this at $GITHUB/$REPO/issues with this message:" "$out"
                 else
                     WHY_NO_DOWNLOAD="the ready-made olang needs glibc $MIN_GLIBC or newer, and this Linux has ${GLIBC:-an older one}"
@@ -736,7 +740,7 @@ add_system_libs() {
         run_pm_command ||
             fail "installing$pkgs did not finish." \
                 "Run this yourself, then run the install command again:" "  $cmd"
-        out=$("$1" --version 2>&1) || fail "olang still would not start after installing$pkgs." \
+        out=$(olang_version "$1" 2>&1) || fail "olang still would not start after installing$pkgs." \
             "Please report this at $GITHUB/$REPO/issues with this message:" "$out"
         done_ "Installed$pkgs"
     else
@@ -759,7 +763,7 @@ install_bins() {
         # curl does not set it, but clear it in case a proxy tool did.
         [ "$OS" = Darwin ] && xattr -d com.apple.quarantine "$INSTALL_DIR/$bin" 2>/dev/null
     done
-    "$INSTALL_DIR/olang" --version >/dev/null 2>&1 ||
+    olang_version "$INSTALL_DIR/olang" >/dev/null 2>&1 ||
         fail "olang was copied to $(tilde "$INSTALL_DIR") but does not start from there." \
             "If that folder is on a disk mounted 'noexec', choose another with --dir."
     if [ "${PREVIOUS:-}" = "${VERSION#v}" ]; then

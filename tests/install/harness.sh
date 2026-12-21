@@ -38,6 +38,12 @@ if [ "\${FAKE_FAIL_PLATFORM:-}" = "$2" ]; then
     echo "./$3: /lib/x86_64-linux-gnu/libc.so.6: version \\\`GLIBC_2.39' not found (required by ./$3)" >&2
     exit 1
 fi
+# a real olang in a folder whose olang.toml lists extensions hands off to
+# that project's own build, and fails when another olang built it
+if [ -f olang.toml ] && [ -z "\${OLANG_NO_HANDOFF:-}" ]; then
+    echo "olang: \$(pwd)/olang.toml lists Rust extensions, and its own olang is not current" >&2
+    exit 1
+fi
 if [ -n "\${FAKE_NEED_LIB:-}" ] && [ ! -f "\$FAKE_STATE/lib-installed" ]; then
     echo "./$3: error while loading shared libraries: \$FAKE_NEED_LIB: cannot open shared object file: No such file or directory" >&2
     exit 127
@@ -342,6 +348,11 @@ again mac-arm64-again --
 code 0; has "Checking your olang"; has "olang 1.1.0 is already installed here, so there is nothing to update"; has ".zshrc already adds ~/.olang/bin"
 unlogged "tar.gz"
 [ "$(grep -c 'olang/bin' "$H/.zshrc")" = 1 ] && ok_ || bad "the PATH line was added twice"
+
+# run from inside a project with a stale extension build: the check asks the binary, not the project
+H="$T/home/ext-project"; rm -rf "$H"; mkdir -p "$H"; printf '[extensions]\nmath = "rust"\n' >"$H/olang.toml"
+KEEP=1 run ext-project --
+code 0; installed 1.1.0; has "Installed olang and otc"; lacks "would not start"
 
 run mac-update -- --version v1.0.0
 code 0; installed 1.0.0; lacks "(the newest)"

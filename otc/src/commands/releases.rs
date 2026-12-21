@@ -493,6 +493,9 @@ pub fn install_version(version: &str) -> Result<()> {
     // Smoke-test what was installed before anyone links to it.
     let out = std::process::Command::new(bin.join("olang"))
         .arg("--version")
+        // from a neutral folder without the hand-off: this asks the binary, never a project's extension build
+        .env("OLANG_NO_HANDOFF", "1")
+        .current_dir(std::env::temp_dir())
         .output()
         .context("running the installed olang")?;
     let text = String::from_utf8_lossy(&out.stdout);

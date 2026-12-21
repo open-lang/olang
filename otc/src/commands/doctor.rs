@@ -544,7 +544,13 @@ fn first_hit(name: &str) -> usize {
 }
 
 fn version_of(bin: &Path) -> Option<String> {
-    let out = Command::new(bin).arg("--version").output().ok()?;
+    // From a neutral folder without the hand-off: this asks the binary, never a project's extension build.
+    let out = Command::new(bin)
+        .arg("--version")
+        .env("OLANG_NO_HANDOFF", "1")
+        .current_dir(std::env::temp_dir())
+        .output()
+        .ok()?;
     let text = String::from_utf8_lossy(&out.stdout);
     text.split_whitespace().nth(1).map(|s| s.to_string())
 }

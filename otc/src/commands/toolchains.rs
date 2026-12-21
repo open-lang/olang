@@ -168,6 +168,9 @@ pub(crate) fn linked_info(l: &Linked) -> LinkedInfo {
 fn version_of(bin: &Path) -> Option<String> {
     let mut child = std::process::Command::new(bin)
         .arg("--version")
+        // from a neutral folder without the hand-off: this asks the binary, never a project's extension build
+        .env("OLANG_NO_HANDOFF", "1")
+        .current_dir(std::env::temp_dir())
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
