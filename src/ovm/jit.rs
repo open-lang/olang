@@ -5206,8 +5206,13 @@ impl PlanFn {
                             continue;
                         };
                         // Bytes are read-only here: their concat stays on
-                        // the VM.
-                        if lk != rk || lk == Kind::ListBytes {
+                        // the VM. So does a raw typed list's (`p + p` of a
+                        // parameter the caller passed as raw ints or
+                        // floats): no native concat reads that layout, and
+                        // the arithmetic arm would add the two pointers.
+                        if lk != rk
+                            || matches!(lk, Kind::ListBytes | Kind::ListIntRaw | Kind::ListFloatRaw)
+                        {
                             return None;
                         }
                         narrow!(lhs.0, K_LIST);
@@ -6791,6 +6796,13 @@ fn translate_body(
             | Instruction::Mod { dst, lhs, rhs } => {
                 let lk = r#gen.kind(lhs.0)?;
                 let rk = r#gen.kind(rhs.0)?;
+                // A list kind no arm below reads (raw typed lists, bytes):
+                // never arithmetic on its pointer.
+                if matches!(lk, Kind::ListIntRaw | Kind::ListFloatRaw | Kind::ListBytes)
+                    || matches!(rk, Kind::ListIntRaw | Kind::ListFloatRaw | Kind::ListBytes)
+                {
+                    return None;
+                }
                 if matches!(
                     lk,
                     Kind::ListInt | Kind::ListFloat | Kind::ListStruct(_) | Kind::ListStr

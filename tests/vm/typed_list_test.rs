@@ -355,3 +355,21 @@ fn a_user_defined_map_set_still_shadows_the_fused_form() {
          println(f())",
     );
 }
+
+#[test]
+fn a_raw_typed_list_added_to_itself_stays_on_the_vm() {
+    // A parameter passed as raw ints or floats, concatenated with itself
+    // and then read: the native tier used to add the two pointers and
+    // crash on the read.
+    assert_tiers_agree(
+        "fn first_of_twice(p) = (p + p)[0]\n\
+         fn len_of_twice(p) = len(p + p)\n\
+         fn last_of_twice(p) = (p + p)[1]\n\
+         println(first_of_twice([1]))\n\
+         println(len_of_twice([1, 2, 3]))\n\
+         println(last_of_twice([2.5]))\n\
+         let mut s = 0\n\
+         for i in 0..20000 { s = s + first_of_twice([i]) + len_of_twice([i, i]) }\n\
+         println(s)",
+    );
+}
