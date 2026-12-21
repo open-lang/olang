@@ -13794,6 +13794,13 @@ impl BytecodeCompiler {
 
                 for arm in arms.iter() {
                     let next_arm = self.emitter.create_label();
+                    // An arm scopes the names its pattern binds, as the
+                    // interpreter does: `match n { later => .. }` binds a
+                    // `later` of its own, and the function's `later` is
+                    // itself again after the arm. Every binding takes a
+                    // fresh register, so restoring the name→register map
+                    // is enough (as for a block).
+                    let saved_locals = self.local_variables.clone();
 
                     // Pattern test; jumps to next_arm when it doesn't apply
                     self.compile_pattern_test(&arm.pattern, scrutinee, next_arm)?;
@@ -13807,6 +13814,7 @@ impl BytecodeCompiler {
                     let body_reg = self.compile_expression(&arm.expression)?;
                     self.emitter.emit_move(result_reg, body_reg);
                     self.emitter.emit_jump(end_label);
+                    self.local_variables = saved_locals;
 
                     self.emitter.place_label(next_arm);
                 }

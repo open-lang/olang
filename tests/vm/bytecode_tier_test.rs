@@ -4047,3 +4047,41 @@ acc(100, 0.0)
 "#,
     );
 }
+
+#[test]
+fn a_match_arm_binding_leaves_the_functions_variable_of_that_name_alone() {
+    // `later` in the arm is the arm's own; after the match the function's
+    // `later` is 100 again, as the interpreter has it. The compiled tier
+    // used to leave the name pointing at the arm's register.
+    let source = r#"
+fn f(n) = {
+    let later = 100
+    let twice = match n { later => later * 2 }
+    [twice, later]
+}
+fn g(n) = {
+    let later = 100
+    let r = match Ok(n) { Ok(later) => later, Err(e) => 0 }
+    [r, later]
+}
+fn h(n) = {
+    let mut seen = 0
+    let r = match n { 0 => 0, seen => seen + 1 }
+    seen = seen + 10
+    [r, seen]
+}
+let mut out = []
+for i in 0..5 { out = out + [f(i), g(i), h(i)] }
+out
+"#;
+    assert_tier_transparent(source);
+    assert_eq!(
+        eval(
+            "fn f(n) = {\nlet later = 100\nlet t = match n { later => later * 2 }\n[t, later]\n}\nfor i in 0..5 { f(i) }\nf(2)",
+            Some(2)
+        ),
+        Ok(Value::List(
+            vec![Value::Integer(4), Value::Integer(100)].into()
+        ))
+    );
+}
