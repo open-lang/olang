@@ -124,6 +124,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **`olang fmt` no longer spaces an inclusive range** as `1..= 4`: `..=`
   is one token and glues to its bounds as `..` does.
+- **A name bound by a `match` arm stays in the arm.** In a function that
+  had gone hot, `match n { later => ... }` left the function's own
+  `later` holding the arm's value after the match. It is the function's
+  again, as it always was in a cold function.
+- **`(p + p)[0]` no longer crashes** when `p` is a list of plain numbers
+  passed to a function. Adding such a list to itself now runs on the VM.
+- **The installer works from inside an extension project.** Run in a
+  folder whose `olang.toml` lists Rust extensions built by an older olang,
+  `install.sh` said the downloaded olang "would not start". It now checks
+  the new binary from a neutral folder; `install.ps1` and `otc` do the
+  same.
 
 ## [1.1.3] - 2026-12-13
 
