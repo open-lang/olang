@@ -129,6 +129,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   copied every one: a program with many record types uses less memory and
   starts its workers sooner.
 
+### Removed
+
+- The stability page (`docs/stability.md`) is gone while its policy is being revisited.
+
 ### Fixed
 
 - **A tuple or a literal type inside `Result`.** A function declared
