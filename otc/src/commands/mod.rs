@@ -2,6 +2,7 @@ pub mod bench;
 pub mod clean;
 pub mod doctor;
 pub mod kinds;
+pub mod native;
 pub mod new;
 pub mod project;
 pub mod registry;
@@ -186,6 +187,7 @@ fn past(action: &str) -> &str {
         "write" => "wrote",
         "move" => "moved",
         "keep" => "kept",
+        "set" => "set",
         other => other,
     }
 }

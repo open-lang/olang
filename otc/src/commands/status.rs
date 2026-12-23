@@ -19,6 +19,7 @@ pub fn run() -> Result<()> {
         .unwrap_or_default();
     let shelf = olang::pkg::shelf::Shelf::load();
     let shelf_size = super::doctor::dir_size(&olang::pkg::shelf::Shelf::home());
+    let native = super::native::State::of(&now);
     let mut next: Vec<String> = Vec::new();
 
     // what needs doing, most pressing first
@@ -37,6 +38,9 @@ pub fn run() -> Result<()> {
     }
     if deps.iter().any(|d| d.problem.is_some()) {
         next.push("otc install   (resolves what is missing or drifted)".to_string());
+    }
+    if native.files_problem.is_some() && next.len() < 3 {
+        next.push("otc doctor --fix   (installs the native files again)".to_string());
     }
     if root.is_some() && !deps.is_empty() && next.len() < 3 {
         next.push("otc outdated   (newer versions of the dependencies)".to_string());
@@ -66,6 +70,7 @@ pub fn run() -> Result<()> {
                 "size": shelf_size,
                 "error": shelf.as_ref().err().map(|e| e.to_string()),
             },
+            "native": native.json(),
             "next": next,
         }));
         return Ok(());
@@ -127,6 +132,7 @@ pub fn run() -> Result<()> {
         ),
         Err(e) => println!("shelf: {e}"),
     }
+    println!("{}", native.words());
     println!();
     println!("next:");
     for n in &next {

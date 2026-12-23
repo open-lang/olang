@@ -256,3 +256,220 @@ fn the_real_releases_list() {
     );
     m.cleanup();
 }
+
+/// Put a version's native files on the fake release, as a release has them.
+fn publish_native(gh: &FakeGitHub, version: &str) {
+    use sha2::{Digest, Sha256};
+    let dir = gh
+        .root
+        .join(format!("open-lang/olang/releases/download/v{version}"));
+    let target = olang::native_build::target();
+    let name = format!("olang-native-{version}-{target}");
+    let stage = gh.root.join(format!(".native-{version}"));
+    std::fs::create_dir_all(stage.join(&name)).unwrap();
+    let sum = |bytes: &[u8]| -> String {
+        Sha256::digest(bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    };
+    let mut files = serde_json::Map::new();
+    for file in [
+        olang::native_build::compiler_name(),
+        olang::native_build::RUNTIME,
+    ] {
+        let bytes = format!("{file} of {version}");
+        std::fs::write(stage.join(&name).join(file), &bytes).unwrap();
+        files.insert(
+            file.into(),
+            serde_json::json!({ "size": bytes.len(), "sha256": sum(bytes.as_bytes()) }),
+        );
+    }
+    let manifest =
+        serde_json::json!({ "format": 1, "olang": version, "target": target, "files": files });
+    std::fs::write(stage.join(&name).join("native.json"), manifest.to_string()).unwrap();
+    let tarball = dir.join(format!("{name}.tar.gz"));
+    let made = std::process::Command::new("tar")
+        .arg("-czf")
+        .arg(&tarball)
+        .arg("-C")
+        .arg(&stage)
+        .arg(&name)
+        .status()
+        .unwrap();
+    assert!(made.success(), "tar");
+    let mut sums = std::fs::read_to_string(dir.join("SHA256SUMS")).unwrap();
+    sums += &format!(
+        "{}  {name}.tar.gz\n",
+        sum(&std::fs::read(&tarball).unwrap())
+    );
+    std::fs::write(dir.join("SHA256SUMS"), sums).unwrap();
+}
+
+#[test]
+fn native_files_are_installed_checked_and_repaired() {
+    let scratch = std::env::temp_dir().join(format!("otc_gh_tc_native_{}", std::process::id()));
+    let _ = make_writable_and_remove(&scratch);
+    let gh = FakeGitHub::start(&scratch);
+    releases(&gh);
+    publish_native(&gh, "0.88.0");
+    publish_native(&gh, "1.0.0-rc.8");
+    let m = Machine::new("tc_native", Some(&gh));
+    let native =
+        |m: &Machine| m.otc(&m.dir, &["status", "--format", "json"]).json()["native"].clone();
+    let c_compiler = |exit: &str| {
+        let cc = m.home.join("bin/cc");
+        std::fs::write(&cc, format!("#!/bin/sh\nexit {exit}\n")).unwrap();
+        make_executable(&cc);
+    };
+
+    m.ok(&m.dir, &["use", "stable"]);
+    c_compiler("0");
+    assert_eq!(native(&m)["ready"], false);
+    let out = m.ok(&m.dir, &["toolchain", "native", "--dry-run"]);
+    assert!(
+        out.contains("would install") && native(&m)["folder"].is_null(),
+        "{out}"
+    );
+    m.ok(&m.dir, &["toolchain", "native"]);
+    assert_eq!(
+        native(&m)["targets"],
+        serde_json::json!([olang::native_build::target()])
+    );
+    assert!(m.ok(&m.dir, &["status"]).contains("native builds: ready"));
+
+    // the runtime of another version, and a C compiler that does not work
+    let folder = m.home.join("toolchains/0.88.0/lib/olang/native");
+    let manifest = std::fs::read_to_string(folder.join("native.json")).unwrap();
+    std::fs::write(
+        folder.join("native.json"),
+        manifest.replace("0.88.0", "0.80.0"),
+    )
+    .unwrap();
+    c_compiler("1");
+    let out = m.ok(&m.dir, &["doctor"]);
+    assert!(
+        out.contains("are olang 0.80.0's") && out.contains("cannot compile a small program"),
+        "{out}"
+    );
+    assert_eq!(native(&m)["ready"], false);
+    c_compiler("0");
+    let out = m.ok(&m.dir, &["doctor", "--fix"]);
+    assert!(
+        out.contains("installed the native files of olang 0.88.0 again"),
+        "{out}"
+    );
+    assert_eq!(native(&m)["ready"], true);
+
+    // same size, other bytes: only the checksum tells
+    let runtime = folder.join(olang::native_build::RUNTIME);
+    let mut bytes = std::fs::read(&runtime).unwrap();
+    bytes[0] ^= 1;
+    std::fs::write(&runtime, bytes).unwrap();
+    assert!(
+        m.ok(&m.dir, &["doctor"])
+            .contains("is not the file that was installed")
+    );
+
+    // the next version comes with its own
+    m.ok(&m.dir, &["use", "rc"]);
+    assert_eq!(native(&m)["ready"], true);
+    // and one without any in its release says so, keeping the install
+    let out = m.ok(&m.dir, &["toolchain", "add", "0.80"]);
+    assert!(
+        out.contains("native files of olang 0.80.0 were not installed"),
+        "{out}"
+    );
+
+    // the kept objects go only when asked for
+    let objects = olang_cache(&m);
+    std::fs::create_dir_all(&objects).unwrap();
+    std::fs::write(objects.join("a.o"), "x").unwrap();
+    m.ok(&m.dir, &["clean"]);
+    assert!(objects.exists());
+    m.ok(&m.dir, &["clean", "--native"]);
+    assert!(!objects.exists());
+    m.cleanup();
+    let _ = make_writable_and_remove(&scratch);
+}
+
+fn olang_cache(m: &Machine) -> std::path::PathBuf {
+    m.dir.join(if cfg!(target_os = "macos") {
+        "Library/Caches/olang-aot"
+    } else {
+        ".cache/olang-aot"
+    })
+}
+
+#[test]
+fn a_project_s_native_settings_are_shown_set_and_listed() {
+    let m = Machine::new("native_settings", None);
+    for (name, native) in [
+        ("app", "[dependencies]\nfast = { path = \"../fast\" }\n"),
+        ("fast", "[native]\nrequired = true\n"),
+    ] {
+        let dir = m.dir.join(name);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("olang.toml"),
+            format!("# {name}\n[package]\nname = \"{name}\"\nversion = \"0.1.0\"\n\n{native}"),
+        )
+        .unwrap();
+        std::fs::write(dir.join("index.ol"), "share fn f() = 1\n").unwrap();
+    }
+    let app = m.dir.join("app");
+    let file = app.join("olang.toml");
+    let before = std::fs::read_to_string(&file).unwrap();
+
+    let out = m.ok(&app, &["native", "set", "release.opt=3", "--dry-run"]);
+    assert!(
+        out.contains("would set release.opt: 3, was 2 by default"),
+        "{out}"
+    );
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), before);
+    m.ok(
+        &app,
+        &[
+            "native",
+            "set",
+            "release.opt=3",
+            "capabilities=files_read,time",
+        ],
+    );
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(text.starts_with(&before), "{text}");
+    for (wrong, why) in [
+        ("capabilities=files", "which is not one of"),
+        ("dev.opt=9", "0 to 3"),
+        ("speed=1", "no native setting"),
+    ] {
+        let out = m.fails(&app, &["native", "set", wrong]);
+        assert!(out.contains(why), "{out}");
+    }
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
+
+    // what show writes, set reads
+    let shown = m.otc(&app, &["native", "show", "--format", "json"]);
+    assert_eq!(shown.json()["release"]["opt"], 3);
+    let saved = m.dir.join("native.json");
+    std::fs::write(&saved, &shown.stdout).unwrap();
+    m.ok(&app, &["native", "set", "release.opt=", "capabilities="]);
+    assert_eq!(
+        std::fs::read_to_string(&file).unwrap().trim_end(),
+        before.trim_end()
+    );
+    m.ok(&app, &["native", "set", "--from", saved.to_str().unwrap()]);
+    let again = m.otc(&app, &["native", "show", "--format", "json"]);
+    assert_eq!(again.json(), shown.json());
+
+    m.ok(&app, &["install"]);
+    assert!(
+        m.ok(&app, &["list"])
+            .contains("works only in a native build")
+    );
+    assert_eq!(
+        m.otc(&app, &["list", "--format", "json"]).json()["dependencies"][0]["native_only"],
+        true
+    );
+    m.cleanup();
+}

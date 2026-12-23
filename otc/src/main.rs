@@ -36,6 +36,7 @@ This project:
   add          Add a dependency: a folder, a name, owner/repo   e.g. otc add ooyeku/geometry
   remove       Remove a dependency                             e.g. otc remove geometry
   list         Each dependency, the copy it got and why        e.g. otc list
+  native       How olang build --native builds it              e.g. otc native set release.opt=3
   install      Resolve dependencies and write olang.lock       e.g. otc install --frozen
   outdated     What each dependency has and the newest allowed e.g. otc outdated
   upgrade      Move dependencies to the newest allowed         e.g. otc upgrade --dry-run
@@ -163,6 +164,14 @@ enum Commands {
     ///
     /// Example: otc list --format json
     List,
+    /// This project's settings for `olang build --native`: the [native]
+    /// section of olang.toml (alone: show them).
+    ///
+    /// Example: otc native show
+    Native {
+        #[command(subcommand)]
+        cmd: Option<commands::native::NativeCommand>,
+    },
     /// Resolve the dependencies and write olang.lock.
     ///
     /// Example: otc install --frozen
@@ -321,6 +330,9 @@ enum Commands {
         /// The shelf's copies nothing uses
         #[arg(long)]
         shelf: bool,
+        /// The objects native builds keep to build faster the next time
+        #[arg(long)]
+        native: bool,
         /// Everything prunable
         #[arg(long)]
         all: bool,
@@ -351,6 +363,7 @@ impl Commands {
             Commands::Add { .. } => "add",
             Commands::Remove { .. } => "remove",
             Commands::List => "list",
+            Commands::Native { .. } => "native",
             Commands::Install { .. } => "install",
             Commands::Outdated { .. } => "outdated",
             Commands::Upgrade { .. } => "upgrade",
@@ -433,6 +446,9 @@ fn main() {
         }
         Commands::Remove { name } => commands::project::remove(&name),
         Commands::List => commands::project::list(),
+        Commands::Native { cmd } => cmd
+            .unwrap_or(commands::native::NativeCommand::Show)
+            .execute(),
         Commands::Install { frozen, update } => {
             commands::project::do_install(frozen, update, verbose)
         }
@@ -470,8 +486,9 @@ fn main() {
             cache,
             state,
             shelf,
+            native,
             all,
-        } => commands::clean::run(cache, state, shelf, all),
+        } => commands::clean::run(cache, state, shelf, native, all),
         Commands::Update { check } => commands::update::update(check),
         Commands::Toolchain { cmd } => {
             commands::update::toolchain(cmd.unwrap_or(commands::update::ToolchainCommand::List {

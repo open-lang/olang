@@ -13,7 +13,7 @@
 use crate::say;
 use anyhow::{Context, Result, bail};
 use sha2::{Digest, Sha256};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub const REPO: &str = "open-lang/olang";
 
@@ -381,22 +381,16 @@ fn platform() -> Result<&'static str> {
     })
 }
 
-/// Download, verify and install release `version` (network). An
-/// installed one is left as it is.
-pub fn install_version(version: &str) -> Result<()> {
-    let plat = platform()?;
-    let dest = toolchains_dir()?.join(version);
-    if dest.join("bin").join("olang").is_file() {
-        say!("{} is already installed.", version);
-        return Ok(());
-    }
+/// Download `tarball` of release `version`, check it against the release's
+/// signed checksums, and unpack it into the folder `staging` (network).
+/// Nothing is written before it is checked.
+pub fn unpack(version: &str, tarball: &str, staging: &Path) -> Result<()> {
     let base = format!(
         "{}/{}/releases/download/v{}",
         olang::pkg::github::base(),
         REPO,
         version
     );
-    let tarball = format!("olang-{}-{}.tar.gz", version, plat);
 
     say!("downloading {} ...", tarball);
     let client = client()?;
@@ -451,7 +445,7 @@ pub fn install_version(version: &str) -> Result<()> {
         ),
     }
 
-    let expected = listed_sum(&sums, &tarball)
+    let expected = listed_sum(&sums, tarball)
         .with_context(|| format!("{} is not listed in SHA256SUMS", tarball))?;
     let actual = hex(&Sha256::digest(&bytes));
     if actual != expected {
@@ -464,23 +458,44 @@ pub fn install_version(version: &str) -> Result<()> {
     }
     say!("checksum verified.");
 
-    // Extract into a staging directory, then rename into place so a
-    // half-finished install never looks installed.
-    let staging = toolchains_dir()?.join(format!(".staging-{}", version));
-    let _ = std::fs::remove_dir_all(&staging);
-    std::fs::create_dir_all(&staging)?;
-    let tar_path = staging.join(&tarball);
+    std::fs::create_dir_all(staging)?;
+    let tar_path = staging.join(tarball);
     std::fs::write(&tar_path, &bytes)?;
     let status = std::process::Command::new("tar")
         .arg("-xzf")
         .arg(&tar_path)
         .arg("-C")
-        .arg(&staging)
+        .arg(staging)
         .status()
         .context("running tar")?;
     if !status.success() {
         bail!("tar extraction failed");
     }
+    Ok(())
+}
+
+/// The SHA-256 of a file, read in pieces: a runtime is over a gigabyte.
+pub fn sha256_of(file: &Path) -> std::io::Result<String> {
+    let mut hash = Sha256::new();
+    std::io::copy(&mut std::fs::File::open(file)?, &mut hash)?;
+    Ok(hex(&hash.finalize()))
+}
+
+/// Download, verify and install release `version` (network). An
+/// installed one is left as it is.
+pub fn install_version(version: &str) -> Result<()> {
+    let plat = platform()?;
+    let dest = toolchains_dir()?.join(version);
+    if dest.join("bin").join("olang").is_file() {
+        say!("{} is already installed.", version);
+        return Ok(());
+    }
+    let tarball = format!("olang-{}-{}.tar.gz", version, plat);
+    // Extract into a staging directory, then rename into place so a
+    // half-finished install never looks installed.
+    let staging = toolchains_dir()?.join(format!(".staging-{}", version));
+    let _ = std::fs::remove_dir_all(&staging);
+    unpack(version, &tarball, &staging)?;
     let unpacked = staging.join(format!("olang-{}-{}", version, plat));
     let bin = dest.join("bin");
     std::fs::create_dir_all(&bin)?;

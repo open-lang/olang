@@ -481,6 +481,11 @@ pub fn run(fix: bool) -> Result<()> {
         }
     }
 
+    // ── what native builds need ─────────────────────────────────────
+    let (p, f) = super::native::doctor(&super::update::now_running(), fix);
+    problems += p;
+    fixed += f;
+
     // ── the project here: a lock behind the shelf (information) ─────
     if let Ok(cwd) = std::env::current_dir()
         && let Some(root) = olang::pkg::manifest::Manifest::find_root(&cwd)

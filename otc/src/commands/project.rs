@@ -10,6 +10,7 @@
 use super::shelf::{Spec, capability_lines, read_spec, show_capabilities};
 use super::{Changes, ctx, emit, fail};
 use crate::say;
+use olang::native_build::settings::Settings;
 use olang::pkg::github;
 use olang::pkg::lock::{LockedPackage, LockedSource, Lockfile};
 use olang::pkg::manifest::{Dependency, Manifest, PackageMeta};
@@ -25,7 +26,7 @@ fn find_root() -> Option<PathBuf> {
         .and_then(|cwd| Manifest::find_root(&cwd))
 }
 
-fn require_root() -> anyhow::Result<PathBuf> {
+pub(crate) fn require_root() -> anyhow::Result<PathBuf> {
     find_root().ok_or_else(|| {
         fail(
             format!(
@@ -521,6 +522,8 @@ pub(crate) struct DepReport {
     /// `remote` (or `path`, `git`, `registry`), or `unresolved`.
     pub rule: &'static str,
     pub dependencies: Vec<String>,
+    /// It says it only works compiled (`[native] required`).
+    pub native_only: bool,
     /// A problem to say: drift, a missing copy.
     pub problem: Option<String>,
 }
@@ -571,6 +574,14 @@ pub(crate) fn dep_reports(root: &Path) -> Vec<DepReport> {
                 &opts,
             )
         })
+        .map(|mut report| {
+            let settings = report
+                .dir
+                .as_deref()
+                .and_then(|dir| Settings::load(dir).ok());
+            report.native_only = settings.is_some_and(|s| s.required == Some(true));
+            report
+        })
         .collect()
 }
 
@@ -596,6 +607,7 @@ fn report_one(
         rev: None,
         rule: source,
         dependencies: deps.clone(),
+        native_only: false,
         problem: None,
     };
     if let Some((sname, github, ask)) = shelf_ask(name, dep, opts) {
@@ -683,7 +695,7 @@ fn report_json(d: &DepReport) -> serde_json::Value {
     serde_json::json!({
         "name": d.name, "source": d.source, "spec": d.spec, "version": d.version,
         "dir": d.dir.as_ref().map(|p| p.display().to_string()), "rev": d.rev,
-        "rule": d.rule, "dependencies": d.dependencies, "problem": d.problem,
+        "rule": d.rule, "dependencies": d.dependencies, "native_only": d.native_only, "problem": d.problem,
     })
 }
 
@@ -721,6 +733,9 @@ pub fn list() -> anyhow::Result<()> {
         let branch = if last { "└──" } else { "├──" };
         println!("{} {} {}", branch, d.name, d.words());
         let child_prefix = if last { "    " } else { "│   " };
+        if d.native_only {
+            println!("{child_prefix}works only in a native build (`olang build --native`)");
+        }
         if let Some(p) = &d.problem {
             println!("{child_prefix}! {p}");
         }

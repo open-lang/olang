@@ -57,6 +57,20 @@ pub enum ToolchainCommand {
         /// A version, a prefix, latest, stable or rc
         version: String,
     },
+    /// Install what `olang build --native` needs for a version (the one in
+    /// use when none is named): its compiler and runtime. Each version has
+    /// its own. The C compiler is the system's, and this says when it is
+    /// missing.
+    ///
+    /// Example: otc toolchain native
+    Native {
+        /// An installed version, or the one of an olang otc did not install
+        version: Option<String>,
+        /// Take them from this folder, where cargo built them (a checkout's
+        /// target/release), instead of the release
+        #[arg(long, value_name = "FOLDER")]
+        from: Option<PathBuf>,
+    },
     /// Remove an installed release (never the one in use).
     ///
     /// Example: otc toolchain remove 0.80.0
@@ -118,6 +132,9 @@ pub fn toolchain(cmd: ToolchainCommand) -> Result<()> {
             local,
         } => use_version(&version, project, local),
         ToolchainCommand::Add { version } => add(&version),
+        ToolchainCommand::Native { version, from } => {
+            super::native::toolchain(version.as_deref(), from.as_deref())
+        }
         ToolchainCommand::Remove { version, yes } => remove(&version, yes),
         ToolchainCommand::Prune { yes } => prune(yes),
         ToolchainCommand::Link { path, name } => link(&path, name.as_deref()),
@@ -379,6 +396,7 @@ pub fn use_version(spec: &str, project: bool, local: bool) -> Result<()> {
         if !ctx().dry_run {
             releases::install_version(v)
                 .map_err(|e| fail(format!("{e:#}"), "otc toolchain list --available"))?;
+            super::native::follow(v);
         }
     }
     if project {
@@ -499,6 +517,7 @@ fn add(spec: &str) -> Result<()> {
             if !ctx().dry_run {
                 releases::install_version(v)
                     .map_err(|e| fail(format!("{e:#}"), "otc toolchain list --available"))?;
+                super::native::follow(v);
                 say!("`otc use {v}` switches to it");
             }
         }
