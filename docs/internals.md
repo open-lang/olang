@@ -5,7 +5,7 @@ Part of [the olang book](README.md) · [Language reference](language.md) ·
 [The execution model: OVM and JIT](ovm.md) ·
 [Stability and compatibility](stability.md)
 
-This chapter is a look under the hood. It is written for anyone who
+This chapter describes how olang is built. It is written for anyone who
 wants to work on olang itself, and for anyone curious about how a
 language is built. It covers the path a program takes from text to
 result, the rules every execution tier follows, how values are
@@ -359,7 +359,7 @@ units, and an incremental rebuild after an edit could then link a test
 binary against a renamed internal symbol (`… .llvm.<hash>` undefined)
 until a clean build.
 
-`--workspace` is the load-bearing part. The repository root is both a
+`--workspace` matters. The repository root is both a
 package and the workspace root, so a bare `cargo test` builds and tests
 `olang` alone: the engine crate's property tests under `olang-ods/`, and
 `otc`'s, never run. A change to a kernel could pass every gate and still

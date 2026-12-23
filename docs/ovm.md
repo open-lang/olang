@@ -639,7 +639,7 @@ costs nothing at all: no call, no allocation, just registers. These
 transforms are what let idiomatic small-aggregate code run at
 hand-flattened speed.
 
-Purity is the load-bearing property. A qualifying function has no side
+The function must be pure. A qualifying function has no side
 effects, so every guard failure (argument-kind mismatch at entry,
 integer overflow, division by zero (integer *and* float, since olang
 errors there rather than producing inf), `i64::MIN` edge cases, recursion-depth

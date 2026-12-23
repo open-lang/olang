@@ -835,7 +835,7 @@ println(heap.top_item(h))     // job-b
 h = heap.pop(h)
 ```
 
-The rebind is load-bearing: it lets the runtime pass the handle *by
+The rebind matters: it lets the runtime pass the handle *by
 move* and write in place, so pushes, puts, and unions are O(1)–O(log n)
 <a id="collections-heap-size"></a><a id="collections-table-get"></a>memory operations, not copies. Reads (`heap.size`, `table.get`,
 <a id="collections-dsu-connected"></a>`dsu.connected`, ...) take the handle without rebinding. Holding an
