@@ -137,7 +137,8 @@ olang-ext = { path = "olang-ext", version = "1.1.2" }
 pest = "2.8"
 pest_derive = "2.8"
 serde = { version = "1.0", features = ["derive", "rc"] }
-serde_json = { version = "1.0", features = ["arbitrary_precision", "preserve_order", "unbounded_depth"] }
+# (float_roundtrip: a recording's floats read back exactly as written)
+serde_json = { version = "1.0", features = ["arbitrary_precision", "float_roundtrip", "preserve_order", "unbounded_depth"] }
 # The compact binary form of a parsed program (src/olb.rs): what `serve`
 # hands the browser instead of source, so the wasm runtime skips parsing.
 postcard = { version = "1.1", features = ["use-std"] }

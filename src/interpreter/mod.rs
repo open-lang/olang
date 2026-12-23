@@ -6718,11 +6718,21 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         }
         let fp = crate::timeline::Timeline::fingerprint(args);
         let timeline = self.timeline.as_mut()?;
-        Some(
-            timeline
-                .replay_next(op, &fp)
-                .map_err(|d| format!("timeline: {}", d)),
-        )
+        let answer = timeline.replay_next(op, &fp);
+        // The answer is the log's, but a join also waits: what the task
+        // printed came before it in the recorded run, and a replay that
+        // went on could end with the task still running. A join that timed
+        // out when recorded waited for nothing.
+        let finished = match (op, &answer) {
+            ("task.join", Ok(_)) => true,
+            ("task.join_timeout", Ok(v)) => matches!(v, Value::Ok(_)),
+            _ => false,
+        };
+        if finished && let Some(task) = args.first() {
+            // a task the log revived (it came in a message) can't be waited for
+            let _ = crate::stdlib::task::call_task_function("join", vec![task.clone()]);
+        }
+        Some(answer.map_err(|d| format!("timeline: {}", d)))
     }
 
     /// Record the result of a nondeterministic op after it ran (record

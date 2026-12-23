@@ -486,6 +486,51 @@ fn a_recording_covers_db_reads_channels_and_joins_and_replays_its_workers() {
 }
 
 #[test]
+fn a_recording_keeps_every_random_float() {
+    // One float in ten was read back a last digit off, so it was left out
+    // of the recording and the replay diverged there.
+    let ws = workspace("floats");
+    write(
+        &ws,
+        "f.ol",
+        "let xs = map(0..2000, (i) => random.random())\n\
+         println(show(xs))\n",
+    );
+    let (rec_out, rec_err, rc) = olang(&ws, &["--record", "f.olt", "f.ol"]);
+    assert_eq!(rc, 0, "{rec_err}");
+    assert!(rec_err.contains("recorded 2000 event(s)"), "{rec_err}");
+    let (rep_out, rep_err, rc) = olang(&ws, &["replay", "f.olt"]);
+    assert_eq!(rc, 0, "{rep_err}");
+    assert_eq!(rep_out, rec_out);
+}
+
+#[test]
+fn a_replayed_join_waits_for_the_tasks_output() {
+    let ws = workspace("join_waits");
+    write(
+        &ws,
+        "j.ol",
+        "fn slow(name) = {\n\
+             let mut s = 0\n\
+             for i in 0..300000 { s = s + i % 7 }\n\
+             println(name + \" \" + to_string(s))\n\
+             s\n\
+         }\n\
+         let a = spawn { slow(\"a\") }\n\
+         let joined = unwrap(task.join(a))\n\
+         let b = spawn { slow(\"b\") }\n\
+         let timed = unwrap(task.join_timeout(b, 60000))\n\
+         println(show(timed == Ok(joined)))\n",
+    );
+    let (rec_out, rec_err, rc) = olang(&ws, &["--record", "j.olt", "j.ol"]);
+    assert_eq!(rc, 0, "{rec_err}");
+    assert_eq!(rec_out.lines().count(), 3, "{rec_out}");
+    let (rep_out, rep_err, rc) = olang(&ws, &["replay", "j.olt"]);
+    assert_eq!(rc, 0, "{rep_err}");
+    assert_eq!(rep_out, rec_out, "{rep_err}");
+}
+
+#[test]
 fn an_image_carries_hot_hints_and_a_top_level_range_map_is_native() {
     let ws = workspace("image");
     write(

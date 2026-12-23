@@ -1456,7 +1456,7 @@ fn a_cells_run_profiled_says_its_profile_with_the_cells_lines() {
             .contains(&json!("profile")),
         "{hello}"
     );
-    let code = "fn busy(n) = {\n    let mut s = 0\n    for i in 0..n { s = s + i % 7 }\n    s\n}\nbusy(300000)";
+    let code = "fn busy(n) = {\n    let mut s = 0\n    for i in 0..n { s = s + i % 7 }\n    s\n}\nbusy(60000000)";
     let a = r.ask(json!({ "op": "eval", "cell": "c9", "code": code, "line": 30, "profile": true }));
     assert_eq!(a["ok"], json!(true), "{a}");
     let p = &a["profile"];

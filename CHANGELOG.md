@@ -151,6 +151,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   and the other `bytes.get_` functions.
 - `otc new --web` no longer copies a browser runtime into the project, or
   warns that it has none: `serve` sends the one olang carries.
+- **A recording keeps every float.** `olang --record` left out about one
+  random float in ten, because the number read back a last digit off, and
+  `olang replay` then stopped there as diverged. The same went for a
+  notebook kernel's recordings.
+- **A replayed `task.join` waits for the task.** The replay took the join's
+  answer from the recording and went on, so it could end before the task
+  had printed.
 - **`olang fmt` no longer spaces an inclusive range** as `1..= 4`: `..=`
   is one token and glues to its bounds as `..` does.
 - **A name bound by a `match` arm stays in the arm.** In a function that
