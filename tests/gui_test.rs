@@ -15,7 +15,7 @@ use std::sync::Arc;
 /// The engine has one event channel for the process; every test that
 /// drives a window takes turns, the ones that only send events too, or
 /// one would read another's (a pointer move from a test running beside
-/// it, OL-544).
+/// it).
 static EVENTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn events_turn() -> std::sync::MutexGuard<'static, ()> {
@@ -444,7 +444,7 @@ fn content_lets_a_list_scroll_past_its_laid_out_rows() {
 
 #[test]
 fn group_hover_shows_a_row_s_hidden_control_with_no_program_turn() {
-    // OL-269: a control hidden (`visible: false`) until the pointer is on
+    // A control hidden (`visible: false`) until the pointer is on
     // its row (`group_hover` with `hover: #{ visible: true }`) is neither
     // drawn nor under the pointer before, and both after, with no hover
     // event for the program to answer
@@ -782,10 +782,10 @@ fn canvases_and_images_draw_alike_on_both_renderers() {
     }
 }
 
-/// A field padded more than its box is tall (Studio's Writing: `pad:
+/// A field padded more than its box is tall (a writing page's `pad:
 /// (28, 4, 96, 4)` on an editor laid out shorter than 124) still shows a
-/// whole line and its caret: the bottom padding gives way, then the top
-/// (OL-183). A box with room keeps its padding as it was.
+/// whole line and its caret: the bottom padding gives way, then the top.
+/// A box with room keeps its padding as it was.
 #[test]
 fn a_field_padded_past_its_box_still_shows_its_caret() {
     let _turn = events_turn();
@@ -842,7 +842,7 @@ fn a_test_can_close_command_paste_and_see_the_caret() {
 
 #[test]
 fn a_paste_the_field_cannot_take_goes_on_to_the_program() {
-    // OL-188: with no text on the clipboard (a picture copied), ⌘V in a
+    // With no text on the clipboard (a picture copied), ⌘V in a
     // field — what the Edit menu's Paste sends — was swallowed; it goes
     // on to the program as the key, aimed at the field, which reads the
     // clipboard itself. Text is still the field's.
@@ -1768,7 +1768,7 @@ fn files_dropped_on_a_window_say_where_they_landed() {
 }
 
 /// A canvas text with no room (`max_w` 0 or less) is cut to nothing, as
-/// the documented cut says; it was drawn whole (OL-186).
+/// the documented cut says; it was drawn whole.
 #[test]
 fn a_canvas_text_with_no_room_draws_nothing() {
     use olang::stdlib::gui::canvas::{self, Item};
@@ -2916,7 +2916,7 @@ fn a_standard_edit_item_goes_to_the_focused_field_else_to_the_programs_command()
 
 #[test]
 fn an_image_the_engine_cannot_read_says_why() {
-    // OL-185: an `image` over a path that does not exist applied, drew
+    // An `image` over a path that does not exist applied, drew
     // nothing and said nothing; its node now carries the reason.
     let _turn = events_turn();
     let v = run(r##"

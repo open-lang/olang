@@ -854,7 +854,7 @@ pub fn draw_at(ops: &Value, w: f32, h: f32, _scale: f32, raster: bool) -> Res<Dr
                 let (x, y) = f.pt(n("x")?, n("y")?);
                 let size = get_num(op, "size", &what)?.unwrap_or(12.0);
                 // no room (`max_w` 0 or less): cut to nothing, as the
-                // documented cut says, rather than drawn whole (OL-186)
+                // documented cut says, rather than drawn whole
                 let raw_max_w = get_num(op, "max_w", &what)?;
                 let no_room = raw_max_w.is_some_and(|m| m <= 0.0);
                 let max_w = raw_max_w.filter(|m| *m > 0.0);

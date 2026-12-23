@@ -1,4 +1,4 @@
-//! The interpreter's struct parts (OL-431): an interned type name, and
+//! The interpreter's struct parts: an interned type name, and
 //! fields that are either the interpreter's own map or a struct the VM
 //! built, kept as it is.
 

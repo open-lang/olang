@@ -196,7 +196,7 @@ pub fn parse(history: &[Value]) -> Result<Vec<Op>, String> {
     let mut open: HashMap<String, usize> = HashMap::new();
     let mut failed: HashSet<usize> = HashSet::new();
     for (i, e) in history.iter().enumerate() {
-        // an entry is a map or a record (OL-600)
+        // an entry is a map or a record
         let Some(m) = e.record_fields() else {
             return Err(format!("history entry {i} is not a map or a record"));
         };

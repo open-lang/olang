@@ -1,5 +1,5 @@
 //! A program's import of a builtin's name is the program's, also in a
-//! function the bytecode tier hands to its bridge (OL-419).
+//! function the bytecode tier hands to its bridge.
 //!
 //! A function holding a `spawn` stays interpreted, so a compiled caller
 //! runs it through the VM's bridge interpreter. The bridge's root holds

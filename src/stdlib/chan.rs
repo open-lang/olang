@@ -45,6 +45,7 @@ mod hosted {
         Disconnected,
     }
 
+    #[allow(dead_code)] // crossbeam's variants; this queue never builds `Disconnected`
     pub enum TrySendError<T> {
         Full(T),
         Disconnected(T),
@@ -120,7 +121,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 // - The *parked set*: every unbounded wait (a blocking recv, a bounded
 //   send against a full queue, a `task.join`) registers a park entry
 //   naming its thread and site for as long as it blocks. An entry that
-//   an outside source may end (OL-512) does not count toward the proof:
+//   an outside source may end does not count toward the proof:
 //   its thread has a deadline running (a budget), or its channel is fed
 //   by Rust code on a thread of its own (`ChannelSender`).
 //
@@ -174,7 +175,7 @@ struct ParkSite {
 
 impl ParkSite {
     /// Whether this wait can be ended by something outside the program's
-    /// threads (OL-512): it then proves nothing about a deadlock.
+    /// threads: it then proves nothing about a deadlock.
     fn outside(&self) -> bool {
         self.slot.has_deadline()
             || self
@@ -224,7 +225,7 @@ impl Drop for LiveGuard {
 /// installed `os.on_shutdown` handler, which a signal runs on its own
 /// thread, and which may send. It counts as a live thread that never
 /// parks, for as long as it is held, so a program waiting on its handler
-/// is not a deadlock (OL-363). It touches no thread's census mark: it is
+/// is not a deadlock. It touches no thread's census mark: it is
 /// made on one thread and dropped on another.
 pub struct ExternalWaker(());
 
@@ -476,6 +477,7 @@ struct Chan {
     /// The capacity it was made with: `None` unbounded, `Some(0)` a
     /// rendezvous channel. A simulated world (`sim`) reads it to keep a
     /// channel's semantics while it runs every operation as a try.
+    #[cfg_attr(not(feature = "native"), allow(dead_code))]
     cap: Option<usize>,
     /// How many `ChannelSender`s (Rust code feeding the channel from a
     /// thread of its own) are alive: while any is, a receive waits on an
@@ -593,7 +595,7 @@ pub fn call_chan_function(
 /// A drop guard (`chan.on_drop(c, msg)`): when the last copy of it is
 /// dropped, `msg` is sent on the channel. How a subscription learns its
 /// owner went away (a live query whose view closed) without the owner
-/// remembering to say so (OL-467).
+/// remembering to say so.
 struct GuardObject {
     chan: Arc<Chan>,
     msg: Mutex<Option<Value>>,
@@ -1169,6 +1171,7 @@ fn chan_close(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
 // its own deadlocks.
 
 /// What a non-waiting send did.
+#[cfg(feature = "native")]
 pub(crate) enum SimSend {
     Sent,
     Full(Value),
@@ -1176,6 +1179,7 @@ pub(crate) enum SimSend {
 }
 
 /// What a non-waiting receive found.
+#[cfg(feature = "native")]
 pub(crate) enum SimRecv {
     Got(Value),
     Empty,
@@ -1183,6 +1187,7 @@ pub(crate) enum SimRecv {
 }
 
 /// The channel's process-wide id and the capacity it was made with.
+#[cfg(feature = "native")]
 pub(crate) fn sim_identity(value: &Value) -> Result<(u64, Option<usize>), String> {
     chan_of(value)
         .map(|c| (c.id, c.cap))
@@ -1191,12 +1196,14 @@ pub(crate) fn sim_identity(value: &Value) -> Result<(u64, Option<usize>), String
 
 /// A channel for a world's rendezvous (`chan.bounded(0)`): one slot, and
 /// the world holds the sender until a receiver has taken its message.
+#[cfg(feature = "native")]
 pub(crate) fn sim_rendezvous() -> Value {
     let (tx, rx) = crossbeam_channel::bounded(1);
     register_with_cap(Tx::Bounded(tx), rx, Some(0))
 }
 
 /// Send without waiting. The confinement rule is the caller's to check.
+#[cfg(feature = "native")]
 pub(crate) fn sim_try_send(channel: &Value, value: Value) -> Result<SimSend, String> {
     let chan = chan_of(channel).map_err(|e| e.to_string())?;
     let tx = chan.tx.lock().unwrap_or_else(|e| e.into_inner()).clone();
@@ -1215,6 +1222,7 @@ pub(crate) fn sim_try_send(channel: &Value, value: Value) -> Result<SimSend, Str
 }
 
 /// Receive without waiting.
+#[cfg(feature = "native")]
 pub(crate) fn sim_try_recv(channel: &Value) -> Result<SimRecv, String> {
     let chan = chan_of(channel).map_err(|e| e.to_string())?;
     Ok(match chan.rx.try_recv() {
@@ -1227,7 +1235,7 @@ pub(crate) fn sim_try_recv(channel: &Value) -> Result<SimRecv, String> {
     })
 }
 
-// ── the VM's values, carried as they are (OL-430) ───────────────────
+// ── the VM's values, carried as they are ───────────────────
 
 /// A message a compiled sender put on a channel in the VM's own form: a
 /// typed list, a string, a wrapped interpreter collection, or a boxed one

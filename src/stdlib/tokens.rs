@@ -264,7 +264,7 @@ pub fn tokens_value_of(src: &str, toks: Vec<Tok>) -> Value {
     Value::List(Arc::new(items))
 }
 
-// ── Packed tokens from an offset (OL-454) ───────────────────────────
+// ── Packed tokens from an offset ───────────────────────────
 
 /// The kinds `meta.tokens(src, #{"packed": true})` numbers its tokens by:
 /// a token's kind is its index here.
@@ -508,7 +508,7 @@ mod tests {
 
     #[test]
     fn an_all_caps_name_is_a_constant_where_it_is_bound_too() {
-        // OL-536: the binding was an ident, the use a constant.
+        // The binding was an ident, the use a constant.
         for src in [
             "let RATE = Point\nRATE + 1",
             "let mut RATE = 3\nRATE",

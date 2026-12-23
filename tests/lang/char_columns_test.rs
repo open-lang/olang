@@ -1,5 +1,5 @@
 //! A diagnostic's `file:line:col` header counts characters, as
-//! `olang check --format json` and the language server do (OL-371). It
+//! `olang check --format json` and the language server do. It
 //! counted bytes, so a line with `é` or `🎉` before the error put the header
 //! to the right of it.
 

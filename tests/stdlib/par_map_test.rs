@@ -205,7 +205,7 @@ fn par_map_workers_cannot_reach_a_cell_in_the_calling_thread() {
 
 #[test]
 fn a_callers_cell_is_refused_when_the_items_run_on_the_calling_thread() {
-    // OL-637: with one worker (one item here; also `set_parallel(false)`,
+    // With one worker (one item here; also `set_parallel(false)`,
     // a cap of one thread, a simulated world, the browser build) the body
     // runs on the calling thread, where the cell's owner is the thread
     // asking. The update went through, so the same program was refused or

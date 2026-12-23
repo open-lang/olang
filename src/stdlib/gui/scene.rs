@@ -45,7 +45,7 @@ pub struct Style {
     /// under the pointer (they keep their place). Set in a variant, it
     /// changes with no turn of the program: `visible: false, group_hover:
     /// true, hover: #{ visible: true }` shows a row's controls while the
-    /// pointer is on the row (OL-269).
+    /// pointer is on the row.
     pub visible: bool,
     /// How the node moves when a frame changes it, comes and goes
     /// (motion.rs).

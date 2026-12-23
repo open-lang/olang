@@ -6,7 +6,7 @@ use std::fmt;
 
 /// Color codes for terminal output: each written only where colour
 /// renders (`colored`'s decision, which the REPL sets from the terminal,
-/// `NO_COLOR` and `CLICOLOR_FORCE`: OL-348), else nothing.
+/// `NO_COLOR` and `CLICOLOR_FORCE`), else nothing.
 pub struct Colors;
 
 /// One terminal style's escape, written only while colour is on.
@@ -3223,7 +3223,7 @@ task.watch(service, inbox)   // a dead service is an Err at the next recv, not a
             &[r##"weak.is_alive(w)"##],
         );
 
-        // pmap, pvec, psorted — persistent collections (OL-424)
+        // pmap, pvec, psorted — persistent collections
         self.doc_ex(
             "pmap.new",
             "pmap.new()",
@@ -9107,7 +9107,7 @@ for row in take(map_get(p, "rows"), 5) { println(map_get(row, "function") + " " 
             "runtime.profile_live_start(dir)",
             "Result",
             "runtime",
-            "A live profile of this process from now, as `olang profile --format json --live DIR` makes of a program it runs: every thread's olang stacks sampled by tier (every 1,000 µs), and a snapshot of the profile and the process's vital signs (memory, threads, tasks, cpu) written to DIR/<pid>.json every 500 ms in that same format — cumulative, replaced atomically. runtime.profile_live_start(dir, #{ \"every_ms\": 250, \"interval_us\": 2000, \"label\": \"my app\" }) sets the pace. Ok(()), or Err when a profile already runs. A program that never calls it pays nothing; runtime.profile_live_stop() ends it. What lets an app (olang Studio) draw its own profile while it runs.",
+            "A live profile of this process from now, as `olang profile --format json --live DIR` makes of a program it runs: every thread's olang stacks sampled by tier (every 1,000 µs), and a snapshot of the profile and the process's vital signs (memory, threads, tasks, cpu) written to DIR/<pid>.json every 500 ms in that same format — cumulative, replaced atomically. runtime.profile_live_start(dir, #{ \"every_ms\": 250, \"interval_us\": 2000, \"label\": \"my app\" }) sets the pace. Ok(()), or Err when a profile already runs. A program that never calls it pays nothing; runtime.profile_live_stop() ends it. What lets an app draw its own profile while it runs.",
             &[r##"unwrap(runtime.profile_live_start(fs.join(os.temp_dir(), "me")))"##],
         );
         self.doc_ex(
@@ -9140,7 +9140,7 @@ if boot != () && boot.running != () => println("running layer " + boot.running) 
             "runtime.load_module(path, grant)",
             "Result",
             "runtime",
-            "Load the olang file at `path` into this running program as a module, read afresh (every module cached from its folder forgotten first, so an edited file is read again), its code — everything under the file's folder — held to `grant`: #{ \"name\", \"fs\": false | \"read\" | true, \"fs_roots\": [folders the fs grant holds under], \"proc\": false | true | [programs it may run, by file name or path], \"net\", \"db\", \"env\" }, a key left out denied; and never the host's own builtins (gui, tty, loading modules, the process's profiler). `proc`, or an interpreter in its list (olang, sh, python, git, env), amounts to every capability: the program it starts is outside the gate. List only programs that do one fixed thing. Ok(module) — its shared names as fields — or Err(message), the folder's previous grant kept and the error's frames in runtime.last_error(). How a host (olang Studio) runs plugins in its own VM.",
+            "Load the olang file at `path` into this running program as a module, read afresh (every module cached from its folder forgotten first, so an edited file is read again), its code — everything under the file's folder — held to `grant`: #{ \"name\", \"fs\": false | \"read\" | true, \"fs_roots\": [folders the fs grant holds under], \"proc\": false | true | [programs it may run, by file name or path], \"net\", \"db\", \"env\" }, a key left out denied; and never the host's own builtins (gui, tty, loading modules, the process's profiler). `proc`, or an interpreter in its list (olang, sh, python, git, env), amounts to every capability: the program it starts is outside the gate. List only programs that do one fixed thing. Ok(module) — its shared names as fields — or Err(message), the folder's previous grant kept and the error's frames in runtime.last_error(). How a host (an editor, say) runs plugins in its own VM.",
             &[r##"match runtime.load_module("plugins/hello/plugin.ol", #{ "name": "hello", "fs": "read", "fs_roots": ["."], "proc": ["wc"] }) { Ok(m) => println(m.greet("you")), Err(e) => println(e) }"##],
         );
         self.doc_ex(

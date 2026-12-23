@@ -1,4 +1,4 @@
-//! `meta` for an index (OL-435, OL-436, OL-455, OL-456, OL-457): items
+//! `meta` for an index: items
 //! one at a time, recovery from a syntax error, names resolved and
 //! signatures typed by the language server's own code, fingerprints.
 
@@ -71,7 +71,7 @@ fn a_file_mid_edit_keeps_its_other_items() {
 
 #[test]
 fn a_recovered_errors_message_names_the_files_line() {
-    // OL-535: the message said the line inside its item ("line 2", a
+    // The message said the line inside its item ("line 2", a
     // `2 |` gutter) while its line field said the file's (9).
     let file = "use a.b { c }\n\n/// doc\nshare fn f(x: Int) = {\n    let y = x\n    g(y)\n}\nfn g(z) = z +\nlet k = 3\n";
     let src = format!(

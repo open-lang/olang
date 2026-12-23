@@ -359,7 +359,7 @@ pub enum Kind {
     /// A Bytes argument, read as a list of bytes (Ints 0..=255): a
     /// borrowed pointer to its BytesObject, read by the bytes helpers.
     /// Read-only: indexing, `len` and iteration compile, and anything
-    /// else that meets one refuses (OL-428).
+    /// else that meets one refuses.
     ListBytes,
     /// A string argument or field, passed as a borrowed pointer to the
     /// String behind its Arc. Concat allocates through the scratch
@@ -682,7 +682,7 @@ unsafe extern "C" fn olang_jit_make_struct(
         if ctx.allocs.len() >= 1_000_000 {
             return 0;
         }
-        // The raw bits go straight into the struct's slots (OL-431).
+        // The raw bits go straight into the struct's slots.
         use crate::ovm::struct_object::kind;
         let bits = std::slice::from_raw_parts(fields, n as usize);
         let obj = crate::ovm::value::StructObject::from_scalar_bits((*shape).clone(), bits, |i| {
@@ -1751,7 +1751,7 @@ unsafe extern "C" fn olang_jit_field(
     expect: u64,
     out: *mut i64,
 ) -> i64 {
-    // The field's kind byte and word, read where they are (OL-431): a
+    // The field's kind byte and word, read where they are: a
     // scalar's word is its bits, a string's the `String`'s address.
     use crate::ovm::struct_object::kind;
     unsafe {
@@ -2608,7 +2608,7 @@ impl JitCache {
             }
             // Only the functions the group calls: scanning the whole
             // table made each compile cost with every function compiled
-            // before it (OL-361).
+            // before it.
             for i in called_indices(&plans) {
                 if let Some(Some(Slot::Ready(j))) = self.table.get(i) {
                     sigs.entry(i)
@@ -3284,7 +3284,7 @@ impl JitCache {
         // Which members got a body. A member defined before a later one
         // failed stays in the module, waiting for the next group's
         // finalize, and its calls name the failed one's symbol: that
-        // finalize panicked, "can't resolve symbol" (OL-519).
+        // finalize panicked, "can't resolve symbol".
         let mut defined = vec![false; clif_ids.len()];
         let mut failed = false;
         for (member, ((plan, inf), clif_id)) in
@@ -3689,7 +3689,7 @@ pub(crate) fn whitelist_ok(bytecode: &CompiledBytecode) -> bool {
             "len" | "abs" => args.len() == 1,
             // the scalar conversions and clamp: no allocation, so they
             // compile in loops; a kind the VM would raise on refuses at
-            // inference, an Int-range miss deopts (OL-653)
+            // inference, an Int-range miss deopts
             "to_int" | "to_float" => args.len() == 1,
             "clamp" => args.len() == 3,
             _ => false,
@@ -6286,7 +6286,7 @@ impl PlanFn {
                 }
                 // The allocation is all outside the loop (a result
                 // formatted after it): an iteration allocates nothing,
-                // so a release per back-edge would only cost (OL-653).
+                // so a release per back-edge would only cost.
                 if !region_scalar(&self.bytecode.instructions[h..=e], &reg_kind) {
                     scratch_region = Some((h, e));
                 }
@@ -7060,7 +7060,7 @@ fn translate_body(
                 let (b, bk) = match imm.data {
                     ValueData::Integer(x) => {
                         // An Int past 2^53 orders a Float exactly only as
-                        // an Int (OL-359); below it the f64 is exact.
+                        // an Int; below it the f64 is exact.
                         if lk == Kind::Float && x.unsigned_abs() <= 1 << 53 {
                             // The VM promotes the int immediate to float.
                             (builder.ins().f64const(x as f64), Kind::Float)
@@ -7251,7 +7251,7 @@ fn translate_body(
                     }
                 };
                 // A Float is never inf or NaN: |r| < inf is false for both,
-                // and the deopt re-runs the call where it raises (OL-333).
+                // and the deopt re-runs the call where it raises.
                 let abs = builder.ins().fabs(val);
                 let inf = builder.ins().f64const(f64::INFINITY);
                 let finite = builder.ins().fcmp(FloatCC::LessThan, abs, inf);
@@ -8522,7 +8522,7 @@ fn compare_cc(inst: &Instruction) -> IntCC {
 }
 
 /// `i cc f` for an Int `i` and a Float `f`, exact as the VM's
-/// `ops::int_float_cmp` (OL-359): the Int rounded to f64 orders the pair
+/// `ops::int_float_cmp`: the Int rounded to f64 orders the pair
 /// unless it lands on the Float, which is then an integer and decides
 /// against the Int itself; 2^63, past every Int, is above all of them.
 fn exact_mixed_cmp(

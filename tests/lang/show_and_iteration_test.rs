@@ -60,7 +60,7 @@ typeof(d2) + ":" + show(map_get(d2, "b")) + ":" + show(map_has_key(d, "b"))
 #[test]
 fn map_set_updates_structs_preserving_type_name() {
     // a declared field keeps the struct's type; an undeclared one is an
-    // error, as in a literal (OL-356)
+    // error, as in a literal
     let src = r#"
 type P = struct { x: Int, y: Int }
 let p2 = map_set(P { x: 1, y: 0 }, "y", 2)

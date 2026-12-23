@@ -75,7 +75,7 @@ fn add_and_remove_keep_the_manifests_comments_and_unknown_keys() {
 }
 
 /// `otc add` refuses a folder that is no package, in `olang doctor`'s
-/// words, and a failed add leaves no new olang.toml behind (OL-368).
+/// words, and a failed add leaves no new olang.toml behind.
 #[test]
 fn add_refuses_a_folder_with_no_package_and_a_failed_add_writes_nothing() {
     let home = scratch("refuse-home");

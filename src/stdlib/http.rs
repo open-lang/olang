@@ -318,7 +318,7 @@ async fn unless_stopped<F: std::future::Future>(fut: F) -> Option<F::Output> {
 /// connecting, the headers, each piece of the body — gives way to a stop
 /// (a cancellable call's token, a budget, the REPL's interrupt): a slow
 /// server held a cancelled call until its timeout, or forever without
-/// one (OL-534).
+/// one.
 fn perform(
     method: &str,
     url: &str,
@@ -730,7 +730,7 @@ mod pinned {
     }
 }
 
-/// A client failure as a program sees it (OL-376). A `timeout_ms` that
+/// A client failure as a program sees it. A `timeout_ms` that
 /// ran out, waiting for the answer or reading its body, is the
 /// `"timed out"` sentinel, so a retry can tell a slow server from one
 /// that is down. Any other failure says its cause, not only reqwest's
@@ -867,7 +867,7 @@ fn is_tchar(b: u8) -> bool {
 /// `carry` holds what an earlier read took past the end of the request
 /// before: a client that pipelines (RFC 9112 §9.3) sends the next one in
 /// the same packet. It is read first, and what this read takes past its
-/// own request's end goes back into it (OL-372).
+/// own request's end goes back into it.
 fn read_request(
     stream: &mut std::net::TcpStream,
     limits: &ServeConfig,
@@ -889,7 +889,7 @@ fn read_request(
     // Each read waits at most until the deadline once a request has
     // begun: a read waiting out the whole idle timeout (5 s) before the
     // deadline was looked at let a few half-sent requests hold every
-    // worker for many times `request_timeout_ms` (OL-400). Before the
+    // worker for many times `request_timeout_ms`. Before the
     // first byte the idle timeout alone bounds the wait.
     let idle = std::time::Duration::from_millis(limits.idle_timeout_ms);
     let arm = |stream: &std::net::TcpStream, begun: bool| {
@@ -1031,8 +1031,8 @@ fn read_request(
     }
 
     // A chunked body (RFC 9112 §7.1), which a streaming upload sends:
-    // it was read as no body, and the handler answered 200 over lost data
-    // (OL-362). Chunked and a Content-Length together are refused (one
+    // it was read as no body, and the handler answered 200 over lost data.
+    // Chunked and a Content-Length together are refused (one
     // would be ignored, the shape a request smuggled past a proxy takes),
     // and a coding this server cannot undo is a 501, never a lost body.
     // Every Transfer-Encoding line counts: the first alone was read, so
@@ -1167,8 +1167,7 @@ fn read_request(
     // the kept-alive stream into the next request.
     // Every Content-Length said (twice, or as a list `5, 5`) must agree:
     // differing values are refused (RFC 9112 §6.3), never one picked — a
-    // proxy in front picking the other is how a request is smuggled
-    // (OL-373).
+    // proxy in front picking the other is how a request is smuggled.
     let mut content_length: Option<usize> = None;
     for (_, v) in headers.iter().filter(|(k, _)| k == "content-length") {
         for one in v.split(',') {
@@ -1272,8 +1271,8 @@ pub(crate) fn request_value(
 fn request_to_value(req: &ParsedRequest, remote_addr: &str) -> Value {
     let query_map = multi_map(req.query.iter().cloned());
     // a header sent more than once keeps every value, in order, as a
-    // list: the client's headers and `req.query` say a repeated name so
-    // (OL-378); the last value alone was kept
+    // list: the client's headers and `req.query` say a repeated name so;
+    // the last value alone was kept
     let header_map = multi_map(req.headers.iter().cloned());
 
     let mut fields = crate::ast::ValueMap::default();
@@ -1308,7 +1307,7 @@ fn request_to_value(req: &ParsedRequest, remote_addr: &str) -> Value {
 }
 
 /// A status line's reason phrase (RFC 9110's, and the registry's common
-/// others); a code with none, its class's words (OL-379). The codes come
+/// others); a code with none, its class's words. The codes come
 /// before the classes on purpose.
 #[allow(clippy::match_overlapping_arm)]
 fn reason_phrase(status: i64) -> &'static str {
@@ -1407,7 +1406,7 @@ fn response_raw_bytes(
 /// the server writes itself: a handler's `Content-Length` (one forwarded
 /// from an upstream response) was sent beside the server's, two different
 /// lengths in one response, and its `Transfer-Encoding` or `Connection`
-/// would contradict the body and the connection the server sends (OL-373).
+/// would contradict the body and the connection the server sends.
 fn push_handler_headers(out: &mut String, headers: &[(String, String)]) {
     for (k, v) in headers {
         if ["content-length", "transfer-encoding", "connection"]
@@ -1992,7 +1991,7 @@ fn http_respond(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     };
     // A client that hung up while its answer was awaited: the write
     // below would land in the kernel's buffer and answer Ok(()), as if
-    // delivered (OL-402). A look at the socket first tells: a close it
+    // delivered. A look at the socket first tells: a close it
     // sent reads as 0 bytes, a reset as an error.
     if let Some(why) = peer_gone(&stream) {
         return Ok(Value::Err(Box::new(Value::String(Arc::new(format!(
@@ -2047,7 +2046,7 @@ fn serve_connection(
         config.write_timeout_ms,
     )));
 
-    // bytes read past one request's end: the start of the next (OL-372)
+    // bytes read past one request's end: the start of the next
     let mut carry: Vec<u8> = Vec::new();
     for served in 0..config.max_requests_per_connection {
         // A draining server reads no further request off a kept-alive
@@ -2088,7 +2087,7 @@ fn serve_connection(
                 let fs_grant = interpreter.effective_fs();
                 // random, not counted: `http.respond` takes the ticket as
                 // a plain Int, and a counted one let any code with `net`
-                // answer the host's deferred requests (OL-624)
+                // answer the host's deferred requests
                 let conn_id = crate::caps::unguessable_id(|id| {
                     DEFERRED
                         .lock()
@@ -2177,7 +2176,7 @@ fn serve_connection(
 /// Workers took connections from one shared queue, so even one request
 /// at a time went round all of them, and each compiled the whole
 /// application for itself: eight workers serving one request at a time
-/// held five warm copies (OL-172). A connection now goes to the most
+/// held five warm copies. A connection now goes to the most
 /// recently idle worker, whose code is warm; the others stay cold until
 /// the load needs them. Past the idle workers, connections wait in the
 /// queue (`queue_capacity`) for the first worker to finish.
@@ -2339,7 +2338,7 @@ pub fn serve_blocking(
         }
     };
     // A burst of connections past the kernel's accept queue is reset by
-    // the kernel before this server sees it (OL-401). The standard
+    // the kernel before this server sees it. The standard
     // library listens with a backlog of 128; ask for more (the kernel
     // caps it at its own limit, `somaxconn`).
     #[cfg(unix)]
@@ -2497,7 +2496,7 @@ pub fn serve_blocking(
 /// accept loop. The request is read to the client's close before the
 /// socket is: closed with the request unread, the kernel sent a reset
 /// that threw the 503 away, and every client past the queue saw
-/// "connection reset" instead of the documented 503 (OL-401). Each is
+/// "connection reset" instead of the documented 503. Each is
 /// given two seconds; past 1024 waiting, a connection is closed as is.
 fn spawn_turn_away(write_timeout_ms: u64) -> std::sync::mpsc::SyncSender<std::net::TcpStream> {
     use std::io::{Read, Write};
@@ -2564,7 +2563,7 @@ static SHUTDOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::
 /// Usage: http.response(200, "Hello World") -> HttpResponse
 /// A response builder's body: text, or Bytes (an image, a gzip, a
 /// download), kept as given with `bytes: true` as the client's response
-/// says it (OL-377: Bytes raised "body must be a string").
+/// says it (Bytes raised "body must be a string").
 fn response_body(v: &Value, func: &str) -> Result<(Value, bool), Box<dyn std::error::Error>> {
     match v {
         Value::String(_) => Ok((v.clone(), false)),
@@ -2802,7 +2801,7 @@ mod tests {
 
     #[test]
     fn a_response_builder_takes_a_bytes_body_and_serves_it_raw() {
-        // OL-377: Bytes raised "body must be a string"
+        // Bytes raised "body must be a string"
         let body = crate::stdlib::bytes::to_value(vec![0, 255, 10]);
         let r = http_response(vec![Value::Integer(200), body.clone()]).unwrap();
         let out = render_handler_result(&r, false, crate::caps::FsCap::Full);
@@ -2825,7 +2824,7 @@ mod tests {
 
     #[test]
     fn the_servers_own_answers_carry_their_reason_phrases() {
-        // OL-379: these read "Status" before
+        // These read "Status" before
         for (code, words) in [
             (408, "Request Timeout"),
             (413, "Content Too Large"),
@@ -3329,7 +3328,7 @@ mod tests {
     fn test_http_request_method_handling() {
         // A local server answering 200 to whatever it is sent: each
         // supported method is a request that succeeds, never "Unsupported
-        // HTTP method", and nothing leaves the machine (OL-616: this asked
+        // HTTP method", and nothing leaves the machine (this asked
         // httpbin.org).
         use std::io::{Read, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -3503,7 +3502,7 @@ mod chunked_tests {
     }
 
     /// Pipelined requests (RFC 9112 §9.3) are each read, in order: the
-    /// second was lost with the rest of the first read (OL-372).
+    /// second was lost with the rest of the first read.
     #[test]
     fn pipelined_requests_are_each_read_in_order() {
         let reqs = parse_all(
@@ -3530,7 +3529,7 @@ mod chunked_tests {
     }
 
     /// A chunked request body arrives whole; it was read as no body and
-    /// the handler answered 200 over lost data (OL-362).
+    /// the handler answered 200 over lost data.
     #[test]
     fn a_chunked_body_is_read_whole() {
         let req = parse(
@@ -3564,7 +3563,7 @@ mod chunked_tests {
 
     /// Two Content-Lengths that differ are refused, never one picked
     /// (the shape a smuggled request takes); the same length said twice
-    /// is one length (OL-373).
+    /// is one length.
     #[test]
     fn conflicting_content_lengths_are_refused() {
         let err = |raw| parse(raw).err().map(|e| e.0);
@@ -3692,7 +3691,7 @@ mod chunked_tests {
     }
 
     /// A handler's own Content-Length, Transfer-Encoding and Connection
-    /// are left out: the server's framing is the one sent (OL-373).
+    /// are left out: the server's framing is the one sent.
     #[test]
     fn a_handlers_framing_headers_give_way_to_the_servers() {
         let headers = [

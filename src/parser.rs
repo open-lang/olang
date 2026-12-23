@@ -653,8 +653,8 @@ fn humanize_pest_error(e: pest::error::Error<Rule>, input: &str) -> ParseError {
         .skip(column.saturating_sub(1))
         .take_while(|c| c.is_alphanumeric() || *c == '_')
         .collect();
-    // A name with a letter outside ASCII (`ñ`, `café`): names are ASCII
-    // (OL-389); say so rather than what the parser wanted next.
+    // A name with a letter outside ASCII (`ñ`, `café`): names are ASCII;
+    // say so rather than what the parser wanted next.
     let non_ascii_name = raw_line
         .chars()
         .nth(column.saturating_sub(1))
@@ -1830,7 +1830,7 @@ impl Parser {
     /// as the chain is long, and every later pass (the checker, the
     /// compiler, evaluation, even dropping the tree) recurses down it. A
     /// generated 40,000-term sum overflowed the stack and aborted the
-    /// process (OL-357). Counts the chain into the expression depth
+    /// process. Counts the chain into the expression depth
     /// [`MAX_EXPR_DEPTH`] bounds and answers the depth to restore after.
     fn chain_deeper(&self, links: usize, at: Option<&Pair<Rule>>) -> Result<usize, ParseError> {
         let outer = self.expr_depth.get();
@@ -2366,7 +2366,7 @@ impl Parser {
                     }
                     let index_expr = self.build_expr(pair.into_inner())?;
                     expr = match index_expr {
-                        // `xs[a..b]`, `xs[a..=b]`: a slice (OL-309).
+                        // `xs[a..b]`, `xs[a..=b]`: a slice.
                         Expr::Range {
                             start,
                             end,
@@ -3016,7 +3016,7 @@ impl Parser {
             Rule::function_type => {
                 // `(A, B) -> R`: the grammar gives every parameter's type and
                 // then the return type, all at one level. `() -> R` has no
-                // parameter types (OL-515: the first two were read as one
+                // parameter types (the first two were read as one
                 // parameter and the return type, and `()` as no return type).
                 let mut types = pair
                     .into_inner()
@@ -3946,7 +3946,7 @@ impl Parser {
             }
             Rule::template_string => {
                 // a template's own errors (an unclosed `${`) placed at the
-                // template, as every other parse error is (OL-388)
+                // template, as every other parse error is
                 let at = PositionInfo::from_pair(&pair);
                 self.build_template_string(pair.into_inner())
                     .map_err(|e| match e {
@@ -4505,8 +4505,8 @@ impl Parser {
         let key = pairs.next().ok_or_else(|| ParseError::InvalidSyntax {
             message: "Missing field name".to_string(),
         })?;
-        // `{ holes, depth }`: each field the name of the same spelling
-        // (OL-592), built as `{ holes: holes, depth: depth }`, so every
+        // `{ holes, depth }`: each field the name of the same spelling,
+        // built as `{ holes: holes, depth: depth }`, so every
         // tier and tool reads the long form.
         if key.as_rule() == Rule::field_shorthand {
             let name = key.as_str().trim().to_string();
@@ -4813,7 +4813,7 @@ impl Parser {
         let mut element = self.build_expr(value.into_inner())?;
         let Some(path) = path else {
             // `n += e`: `n = n + e`, so every rule an assignment has holds
-            // as written (OL-311).
+            // as written.
             if let Some(op) = compound {
                 element = Expr::BinaryOp {
                     left: Box::new(Expr::Identifier(target.clone())),
@@ -5343,7 +5343,7 @@ impl Parser {
             }
         }
 
-        // `use a.b as x`: a whole module takes no alias (OL-591), said where
+        // `use a.b as x`: a whole module takes no alias, said where
         // it is written rather than failing on `as` when the program runs
         if let Some(alias) = pairs.next_if(|p| p.as_rule() == Rule::use_module_alias) {
             let (line, column) = alias.line_col();
@@ -5966,7 +5966,7 @@ impl ErrorSuggestionEngine {
         }
 
         // `p.x += 1`: a compound assignment writes a name or an element
-        // (`n += 1`, `xs[i] += 1`, OL-311), not a field (OL-345)
+        // (`n += 1`, `xs[i] += 1`), not a field
         if let Some((name, op, rhs)) = compound_assignment(line_content)
             && let Some((record, field)) = name.rsplit_once('.')
         {

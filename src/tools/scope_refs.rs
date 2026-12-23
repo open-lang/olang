@@ -778,7 +778,7 @@ mod tests {
 
     #[test]
     fn a_shorthand_field_reads_its_name() {
-        // `{ holes, depth }` (OL-592): each field is the name it spells.
+        // `{ holes, depth }`: each field is the name it spells.
         let src = "let holes = 1\nlet depth = 2\nlet r = { holes, depth }\nlet p = P { holes }\n";
         assert_eq!(
             cols(&resolve_at(src, 0, 4).unwrap()),

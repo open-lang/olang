@@ -255,7 +255,7 @@ http.serve(0, handle, #{ "workers": 2, "queue_capacity": 8 })
         spans.push((t[0], t[1]));
     }
     // The handlers' own clocks say whether they overlapped: a wall-clock
-    // bound on both answers failed on a loaded machine (2.09 s, OL-544),
+    // bound on both answers failed on a loaded machine (2.09 s),
     // while one worker after the other never overlaps however fast.
     let (a, b) = (spans[0], spans[1]);
     assert!(

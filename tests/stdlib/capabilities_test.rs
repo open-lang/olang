@@ -1272,7 +1272,7 @@ fn an_attenuated_dependency_cannot_widen_its_grant_through_eval_or_load_module()
     let _ = std::fs::remove_dir_all(&ws);
 }
 
-/// OL-623: a `proc` grant is not an `env` grant. With `env` denied a
+/// A `proc` grant is not an `env` grant. With `env` denied a
 /// child starts with only PATH, HOME, LANG and TMPDIR; the starter's
 /// grant goes to it as OLANG_DENY (an `olang eval` child is held to it);
 /// and a module may not hand a child the dynamic loader's variables.
@@ -1322,7 +1322,7 @@ fn a_child_process_gets_neither_the_environment_nor_more_than_its_starters_grant
     let _ = std::fs::remove_dir_all(&ws);
 }
 
-/// OL-624: builtins outside `fs` that read or write files by path answer
+/// Builtins outside `fs` that read or write files by path answer
 /// to the `fs` grant (`gui.image_info`, `gui.fonts` with a path,
 /// `testing.snapshot`), while fonts given as Bytes need none; and a
 /// database a module held to `fs_roots` opens can attach no other file.
@@ -1395,7 +1395,7 @@ fn file_readers_outside_fs_are_gated_and_a_rooted_database_attaches_nothing() {
     let _ = std::fs::remove_dir_all(&ws);
 }
 
-/// OL-618: a dependency's `use` resolves only in its own package and its
+/// A dependency's `use` resolves only in its own package and its
 /// dependencies, never the app's project root, whose files run with the
 /// app's grant. 3a: `use helpers` reaching the app's helpers.ol; 3b: a
 /// dependency with `fs` write drops a module beside the program and

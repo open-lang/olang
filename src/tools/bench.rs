@@ -164,8 +164,8 @@ pub fn run(args: &[String]) -> i32 {
 
     let mut results: BTreeMap<String, f64> = BTreeMap::new();
     let mut regressed = false;
-    // A file that fails is reported and the run goes on to the others
-    // (OL-366): one broken benchmark never hides the rest of the suite.
+    // A file that fails is reported and the run goes on to the others:
+    // one broken benchmark never hides the rest of the suite.
     let mut failed = 0usize;
     for file in &files {
         let name = display_name(file);
@@ -410,7 +410,7 @@ fn measure(exe: &Path, file: &Path, max_runs: usize, in_task: bool) -> Result<Me
 /// Why a run failed, in the child's own words: the first line of its
 /// stderr that says something, past the report's blank line, colour
 /// codes, `═══ Execution Error ═══` banner and `×` marker, so the
-/// message never ends at `: ` (OL-366).
+/// message never ends at `: `.
 fn failure_message(status: &std::process::ExitStatus, stderr: &[u8]) -> String {
     let err = String::from_utf8_lossy(stderr);
     let reason = err

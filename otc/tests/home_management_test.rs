@@ -187,9 +187,9 @@ fn fake_olang(path: &Path, version: &str) {
 
 /// `otc toolchain list` (and a bare `otc toolchain`) shows every olang on
 /// the machine with the version its binary gives, which one runs, the
-/// shims' default, that cargo's shadows the shims, and the fix (OL-577).
+/// shims' default, that cargo's shadows the shims, and the fix.
 /// Cargo's is the newer here, so the fix brings the default up; it does
-/// not remove the newest olang on the machine (OL-638).
+/// not remove the newest olang on the machine.
 #[test]
 fn toolchain_list_shows_every_olang_which_runs_and_why() {
     let home = fake_home("toolchain_list");
@@ -272,7 +272,7 @@ fn toolchain_list_shows_every_olang_which_runs_and_why() {
 }
 
 /// What `otc toolchain list` advises when another olang shadows the
-/// default (OL-638). `uninstall` appears only when the shadowing olang is
+/// default. `uninstall` appears only when the shadowing olang is
 /// not the newer one and the default would run once it is gone, and then
 /// with how to put a Cargo build back; `cargo install olang` is named
 /// only as what not to run (on crates.io that name is another project's).

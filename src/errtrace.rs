@@ -35,7 +35,7 @@ thread_local! {
 
 /// The line each expression-bodied function is declared on, by its file
 /// and name: such a body has no located statement, so a failure in it
-/// was said at line 0 (OL-180). Noted once per declaration.
+/// was said at line 0. Noted once per declaration.
 type DeclLines = std::sync::Mutex<std::collections::HashMap<(Option<String>, String), u32>>;
 
 fn decl_lines() -> &'static DeclLines {

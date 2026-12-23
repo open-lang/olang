@@ -85,7 +85,7 @@ impl NativeObject for TaskObject {
 /// Wrap a freshly registered task id as an olang value. Called by the
 /// interpreter's `spawn`.
 /// Say on stderr every task failure no `task.join` collected: the
-/// program is ending (OL-387).
+/// program is ending.
 pub fn report_unjoined_failures() {
     crate::interpreter::spawn_registry::report_unjoined_failures();
 }
@@ -152,7 +152,7 @@ pub(crate) fn settle(outcome: Result<Value, String>) -> Value {
     match outcome {
         Ok(v) => Value::Ok(Box::new(v)),
         // the message as `raise` gave it, as `attempt` hands it back
-        // (docs/stability.md; OL-627): not the reporter's "Runtime error: "
+        // (docs/stability.md): not the reporter's "Runtime error: "
         Err(e) => Value::Err(Box::new(Value::String(Arc::new(
             crate::builtin::strip_error_prefixes(&e),
         )))),
@@ -263,7 +263,7 @@ fn task_join(args: Vec<Value>) -> Result<Value, InterpreterError> {
     }
 }
 
-// ── QoS classes (OL-507) ────────────────────────────────────────────
+// ── QoS classes ────────────────────────────────────────────
 /// The macOS quality-of-service classes, by name, with the codes
 /// `pthread_set_qos_class_self_np` takes. The scheduler gives a thread
 /// that does less urgent work a lower class: it then yields the CPU (and

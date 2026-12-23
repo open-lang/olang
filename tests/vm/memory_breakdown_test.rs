@@ -3,7 +3,7 @@
 //! (`code`: functions compiled to bytecode, their machine code, bodies
 //! built on first read, bridge interpreters) and the rest (`values`).
 //!
-//! `values` was the heap minus the program alone (OL-418), so everything
+//! `values` was the heap minus the program alone, so everything
 //! the tiers compiled after load counted as the program's values: about
 //! 130 MB of an editor's "values" was compiled code, which sent two
 //! investigations looking in the wrong place.
@@ -124,13 +124,13 @@ fn without_the_tier_code_is_the_bodies_built_on_first_call() {
     split_holds(&run(&source(), &["--no-ovm"]));
 }
 
-// ── budgets (OL-606) ────────────────────────────────────────────────
+// ── budgets ────────────────────────────────────────────────
 //
 // What a long-running program holds, held to budgets about a quarter
 // above what was measured when each was set (the commits say the
-// numbers): a loaded program against its source (OL-607), footprint
-// against heap (OL-608), idle services and an idle task (OL-510), http
-// workers under a light load (OL-172). Ignored by default; the release
+// numbers): a loaded program against its source, footprint
+// against heap, idle services and an idle task, http
+// workers under a light load. Ignored by default; the release
 // check runs them: `cargo test --test memory_breakdown_test -- --ignored`.
 
 fn workspace(tag: &str) -> PathBuf {
@@ -194,7 +194,7 @@ fn figure(lines: &[String], label: &str) -> i64 {
         .unwrap_or_else(|| panic!("no `{label}` figure in {lines:?}"))
 }
 
-// ── the loaded program (OL-607) ─────────────────────────────────────
+// ── the loaded program ─────────────────────────────────────
 
 /// Twenty modules of a hundred shared functions each, a shared constant
 /// every tenth (which ends a run of declarations): the shape of a
@@ -229,7 +229,7 @@ println(\"ready\")\n\
 time.sleep(60000)\n";
 
 /// The program's bytes for each byte of its source: 25.6 on rc.9 (8.64 MB
-/// for 338 KB), 23.9 when this was set (OL-607).
+/// for 338 KB), 23.9 when this was set.
 const PROGRAM_PER_SOURCE: f64 = 30.0;
 
 #[test]
@@ -250,7 +250,7 @@ fn a_loaded_library_holds_under_its_budget_per_byte_of_source() {
     );
 }
 
-// ── footprint against heap (OL-608, OL-206) ─────────────────────────
+// ── footprint against heap ─────────────────────────
 
 /// The process's physical footprint, as `footprint` and Activity
 /// Monitor count it.
@@ -299,10 +299,10 @@ fn a_process_footprint_follows_its_heap() {
     );
 }
 
-// ── idle services and tasks (OL-510) ────────────────────────────────
+// ── idle services and tasks ────────────────────────────────
 
 /// Ten thousand idle services, each as a service is in a library: a
-/// name, its state, an empty mailbox and its handlers. OL-510's budget:
+/// name, its state, an empty mailbox and its handlers. The budget:
 /// 10,000 in under 20 MB.
 #[test]
 #[ignore = "a memory budget: run with --ignored (the release check)"]
@@ -328,7 +328,7 @@ fn ten_thousand_idle_services_fit_in_twenty_megabytes() {
     let bytes = figure(&lines, "bytes ");
     assert!(
         bytes < 20 << 20,
-        "10,000 idle services hold {bytes} bytes: past OL-510's 20 MB"
+        "10,000 idle services hold {bytes} bytes: past the budget of 20 MB"
     );
 }
 
@@ -368,7 +368,7 @@ fn an_idle_task_holds_under_its_budget() {
     );
 }
 
-// ── http workers (OL-172) ───────────────────────────────────────────
+// ── http workers ───────────────────────────────────────────
 
 /// One request at a time warms one worker, not all of them: a worker
 /// compiles the application for itself, so each warm worker is a copy.

@@ -164,7 +164,7 @@ match 42 { x => x }
     assert_eq!(eval(src), Value::Integer(42));
 }
 
-// ── OL-665: a capitalized name before an empty loop body ────────────
+// ── A capitalized name before an empty loop body ────────────
 #[test]
 fn a_loop_header_ending_in_a_constant_takes_an_empty_body() {
     // The issue's program: `SPIN_MS {}` was read as an empty literal of a

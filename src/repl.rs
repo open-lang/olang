@@ -442,8 +442,6 @@ pub struct Repl {
     editor: Option<Editor<ReplHelper, DefaultHistory>>,
     pub(crate) interpreter: crate::interpreter::Interpreter,
     parser: Parser,
-    #[allow(dead_code)] // consumed at construction; kept for future diagnostics
-    verbose: bool,
     history_file: String,
     /// Meta fn declarations entered this session, kept as source. A meta
     /// fn is stripped from every expanded program, so without this a
@@ -591,7 +589,6 @@ impl Repl {
             editor: Some(editor),
             interpreter,
             parser: Parser::new(),
-            verbose,
             history_file,
             meta_prelude: Vec::new(),
             help_system,
@@ -618,7 +615,6 @@ impl Repl {
             editor: None,
             interpreter,
             parser: Parser::new(),
-            verbose: false,
             history_file: String::new(),
             meta_prelude: Vec::new(),
             help_system: HelpSystem::new(),
@@ -751,7 +747,7 @@ impl Repl {
     pub fn run(&mut self) -> Result<(), ReplError> {
         // styled only where it renders, as everywhere else in olang
         // (os.color_enabled): CLICOLOR_FORCE, or a terminal without NO_COLOR
-        // (OL-348: `:help` piped or with NO_COLOR wrote escapes)
+        // (`:help` piped or with NO_COLOR wrote escapes)
         if !repl_color_on(
             std::env::var_os("CLICOLOR_FORCE").is_some(),
             std::env::var_os("NO_COLOR").is_some(),
@@ -2587,7 +2583,7 @@ impl Repl {
             builtin_names.sort();
 
             // modules (the stdlib's, and any `use`d) are not the person's
-            // bindings: named on a line of their own (OL-407)
+            // bindings: named on a line of their own
             let user = user_vars.values().filter(|v| !Self::is_module(v)).count();
             (builtin_names.len(), builtin_names, user)
         };

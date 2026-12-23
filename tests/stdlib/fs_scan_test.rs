@@ -404,7 +404,7 @@ fn a_case_blind_search_finds_every_file_a_lower_cased_copy_would() {
 }
 
 /// A cancel lands between files once the search is reading them, not
-/// after the last one (OL-533): 400,000 reads take seconds, the stop a
+/// after the last one: 400,000 reads take seconds, the stop a
 /// few milliseconds.
 #[test]
 fn a_cancelled_search_stops_between_files() {
@@ -431,7 +431,7 @@ let took = time.monotonic() - t0
     assert!(got.starts_with("true true"), "cancelled, took: {got}");
 }
 
-/// `fs.walk` and `fs.scan` treat a link alike (OL-403): a link to a file
+/// `fs.walk` and `fs.scan` treat a link alike: a link to a file
 /// is listed, a link to a folder is not followed, a dangling link is not
 /// listed. `fs.walk` listed the dangling one; `fs.scan` left out every
 /// link.

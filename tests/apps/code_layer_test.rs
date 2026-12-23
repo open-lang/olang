@@ -1,4 +1,4 @@
-//! Code layers (OL-445): an application whose Info.plist names a layers
+//! Code layers: an application whose Info.plist names a layers
 //! folder boots the active layer when its Ed25519 signature verifies with
 //! the key in the bundle (as the version its folder names, no older than
 //! the bundle's own) and it was built for this runtime, counts each
@@ -79,8 +79,8 @@ fn put_layer(app: &App, id: &str, program: &[u8], signed_by: &ed25519_dalek::Sig
     let dir = app.layers.join(id);
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("app.olb"), program).unwrap();
-    // the signature covers "olang-layer\0" || version || "\0" || bytes
-    // (OL-621); the layer's folder is its version
+    // the signature covers "olang-layer\0" || version || "\0" || bytes;
+    // the layer's folder is its version
     let mut message = b"olang-layer\0".to_vec();
     message.extend_from_slice(id.as_bytes());
     message.push(0);
@@ -183,7 +183,7 @@ fn a_signed_layer_boots_counts_its_tries_and_falls_back() {
         "{out}"
     );
 
-    // OL-621: a rollback. An older layer its publisher signed is refused
+    // A rollback. An older layer its publisher signed is refused
     // below the bundle's own version, and a signed layer copied into a
     // newer version's folder does not verify as that version.
     put_layer(&app, "1.0.0", &layer, &app.key);

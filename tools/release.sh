@@ -182,10 +182,10 @@ key_file=$( [ -f dist/signing/olang-release.pub ] && tr -d '\r' <dist/signing/ol
 signed_from=$(sed -n 's/^SIGNED_FROM="\(.*\)"$/\1/p' install.sh)
 if [ -z "$key_sh" ]; then
     if [ -n "$PRE" ] && [ $UNSIGNED_OK -eq 1 ]; then
-        warn "no release signing key is pinned (OL-491): this release candidate goes out UNSIGNED, as --allow-unsigned asks"
+        warn "no release signing key is pinned: this release candidate goes out UNSIGNED, as --allow-unsigned asks"
     else
         hint=(); [ -z "$PRE" ] || hint=("A release candidate may go without it: --allow-unsigned.")
-        refuse "no release signing key is pinned in install.sh (OL-491)." \
+        refuse "no release signing key is pinned in install.sh." \
             "Make the key and pin it first: dist/signing/README.md, 'Setting it up (once)'." ${hint[@]+"${hint[@]}"}
     fi
 else

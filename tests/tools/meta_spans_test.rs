@@ -1,4 +1,4 @@
-//! `meta.parse`'s spans (OL-434): every statement and expression node
+//! `meta.parse`'s spans: every statement and expression node
 //! carries `start` and `end`, its byte range in the source, and the
 //! spans parse builds the same tree a plain parse does.
 

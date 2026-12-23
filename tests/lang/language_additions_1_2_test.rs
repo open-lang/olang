@@ -1,6 +1,6 @@
 //! The language additions of 1.2.0 (docs/roadmap.md): field shorthand in
-//! record literals (OL-592), compound assignment (OL-311) and slices
-//! (OL-309). Each is built by the parser as a form every tier already
+//! record literals, compound assignment and slices.
+//! Each is built by the parser as a form every tier already
 //! runs, so each is pinned on the tree-walker, the bytecode tier and the
 //! default tiers, which must print the same.
 
@@ -68,7 +68,7 @@ fn parse_error(src: &str) -> String {
     }
 }
 
-// ── field shorthand (OL-592) ─────────────────────────────────────────
+// ── field shorthand ─────────────────────────────────────────
 
 #[test]
 fn shorthand_fields_read_the_name_they_spell() {
@@ -167,7 +167,7 @@ fn shorthand_builds_the_long_form() {
     );
 }
 
-// ── compound assignment (OL-311) ─────────────────────────────────────
+// ── compound assignment ─────────────────────────────────────
 
 #[test]
 fn compound_assignment_is_the_operator_then_the_assignment() {
@@ -259,7 +259,7 @@ fn compound_assignment_builds_the_long_form() {
     assert!(p.parse("let mut n = 1\nn + = 1").is_err());
 }
 
-// ── slices (OL-309) ──────────────────────────────────────────────────
+// ── slices ──────────────────────────────────────────────────
 
 #[test]
 fn slices_of_lists_strings_and_bytes() {

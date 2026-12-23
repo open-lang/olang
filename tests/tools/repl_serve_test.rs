@@ -500,7 +500,7 @@ fn a_ui_view_renders_headless_to_a_picture() {
 
 #[test]
 fn a_ui_view_written_as_a_record_is_a_view_and_renders() {
-    // OL-602: the UI framework's views are records now; the panel draws them as it drew maps
+    // The UI framework's views are records now; the panel draws them as it drew maps
     let loom = Path::new(env!("CARGO_MANIFEST_DIR")).join("../libraries/loom");
     if !loom.join("lib/test.ol").exists() {
         eprintln!("no sibling UI framework checkout: skipped");

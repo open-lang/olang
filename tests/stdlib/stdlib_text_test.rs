@@ -109,7 +109,7 @@ fn strs(xs: &[&str]) -> Value {
     Value::List(std::sync::Arc::new(xs.iter().map(|x| s(x)).collect()))
 }
 
-// ── OL-432: byte offsets ────────────────────────────────────────────
+// ── Byte offsets ────────────────────────────────────────────
 #[test]
 fn byte_offsets_convert_and_slice() {
     let src = r#"
@@ -189,7 +189,7 @@ main()
     );
 }
 
-// ── OL-433: text that isn't UTF-8 ───────────────────────────────────
+// ── Text that isn't UTF-8 ───────────────────────────────────
 // `bytes` and `fs` stay off the VM's list (their Bytes and handles), so
 // these agree between the interpreter and the tiered run.
 fn tiered_ok(source: &str) -> Value {
@@ -256,7 +256,7 @@ fn read_file_reads_lossy_and_latin1() {
     assert!(err.contains("unknown option \"lossless\""), "{err}");
 }
 
-// ── OL-473: part of a file, a chunk at a time ───────────────────────
+// ── Part of a file, a chunk at a time ───────────────────────
 #[test]
 fn read_range_and_chunks_read_parts_of_a_file() {
     let dir = tempfile::tempdir().unwrap();
@@ -300,7 +300,7 @@ main()
     assert!(err.contains("at least 1"), "{err}");
 }
 
-// ── OL-472: lines with their ends, and line starts ──────────────────
+// ── Lines with their ends, and line starts ──────────────────
 #[test]
 fn lines_keep_their_ends_and_line_starts_index_them() {
     let src = r#"
@@ -339,7 +339,7 @@ main()
     assert!(err.contains("unknown option \"keep\""), "{err}");
 }
 
-// ── OL-452: a text's numbers in one call ────────────────────────────
+// ── A text's numbers in one call ────────────────────────────
 #[test]
 fn stats_agree_with_each_count() {
     for text in [
@@ -370,7 +370,7 @@ main()
     }
 }
 
-// ── OL-470: word bounds, line breaks, bidi, normalization, folding ──
+// ── Word bounds, line breaks, bidi, normalization, folding ──
 #[test]
 fn word_bounds_and_line_breaks_follow_uax29_and_uax14() {
     let src = r#"
@@ -439,7 +439,7 @@ main()
     assert!(err.contains("unknown form"), "{err}");
 }
 
-// ── OL-458: md.parse, a tree with source ranges ─────────────────────
+// ── Md.parse, a tree with source ranges ─────────────────────
 #[test]
 fn md_parse_gives_every_node_its_range() {
     let src = r##"

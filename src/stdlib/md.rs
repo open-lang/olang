@@ -600,7 +600,7 @@ fn find_autolink(s: &str) -> Option<(usize, usize)> {
             }
         }
         // the trim can reach into the prefix (`www.` alone loses its
-        // dot): then there is no host, and no link (OL-636)
+        // dot): then there is no host, and no link
         let host = s.get(at + prefix.len()..end).unwrap_or("");
         let valid = !host.is_empty()
             && host.chars().next().is_some_and(|c| c.is_alphanumeric())
@@ -1364,7 +1364,7 @@ pub fn call_md_function(name: &str, args: Vec<Value>) -> Result<Value, String> {
     }
 }
 
-// ── md.parse: the document as a tree with source ranges (OL-458) ────
+// ── md.parse: the document as a tree with source ranges ────
 
 /// Character offsets of byte offsets in one text, in O(1) after one pass:
 /// the characters before every 64th byte, then a count of at most 64.
@@ -1728,7 +1728,7 @@ mod tests {
         assert!(h.contains("<a href=\"https://x.io/a_(b)\">"), "{h}");
         assert!(!html("`https://x.io`").contains("<a"));
         assert!(!html("[t](https://a.io) https").contains("https</a>"));
-        // a bare prefix with only punctuation after it is text (OL-636)
+        // a bare prefix with only punctuation after it is text
         for s in ["see www. now", "(www.)", "http://.", "https://?"] {
             assert!(!html(s).contains("<a"), "{s}");
         }

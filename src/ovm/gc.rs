@@ -14,7 +14,7 @@
 //! operated on an object model the allocator never actually created (it cast
 //! payload pointers to `ValueHeader`s), so running it would have corrupted
 //! memory. Loops, the one thing reference counting cannot free, are found
-//! by `crate::cycles` (OL-570); `force_collection` runs it.
+//! by `crate::cycles`; `force_collection` runs it.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};

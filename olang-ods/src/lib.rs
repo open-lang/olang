@@ -881,7 +881,7 @@ impl Series {
                 right: other.len(),
             });
         }
-        // a Bool side is 0 and 1 in arithmetic, as in `mean` (OL-182)
+        // a Bool side is 0 and 1 in arithmetic, as in `mean`
         if let Some(a) = self.bool_as_int() {
             return a.arith(op, other, par);
         }
@@ -1276,7 +1276,7 @@ impl Series {
                 let cast: Vec<f64> = values.iter().map(|&x| x as f64).collect();
                 f64_sum_sq_dev(&cast, validity.as_ref(), mean, par)
             }
-            // a Bool is 0 or 1, as in `mean` (OL-182)
+            // a Bool is 0 or 1, as in `mean`
             Series::Bool { values, validity } => {
                 let cast: Vec<f64> = values.iter().map(|&x| x as u8 as f64).collect();
                 f64_sum_sq_dev(&cast, validity.as_ref(), mean, par)

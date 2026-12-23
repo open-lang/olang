@@ -230,7 +230,7 @@ fn client(
                 None,
                 format!("after {timeout} ms"),
             );
-            // the sentinel the real client answers (OL-376); the world's
+            // the sentinel the real client answers; the world's
             // log says after how long
             Ok(err("timed out".to_string()))
         }
@@ -341,7 +341,7 @@ fn serve(
     w.serve_wait(ctx.task, node, port, queue, ctl)?;
     // A drain waits up to `drain_ms` (the world's time) for the handlers
     // in flight, as a real server does: returning at once dropped a
-    // request in flight at a stop that a real machine answers (OL-270).
+    // request in flight at a stop that a real machine answers.
     let until = w.now() + config.drain_ms;
     while let Some(&busy) = tasks.iter().find(|&&t| w.outcome(t).is_none()) {
         if w.now() >= until {

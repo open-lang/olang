@@ -150,7 +150,7 @@ pub struct BytecodeVm {
     entry_file: Option<String>,
     /// The program's packages by name, handed to the bridge: a `use` it
     /// runs (one inside a function) loads a module whose own `use` of a
-    /// dependency resolves there (OL-551).
+    /// dependency resolves there.
     dependency_map: HashMap<String, std::path::PathBuf>,
     error_trace_frames: Vec<String>,
     /// A parameter-check failure keeps exactly one extra frame alive in
@@ -162,7 +162,7 @@ pub struct BytecodeVm {
     /// The call depth whose frame keeps its parameters when it fails
     /// (`keep_params_on_error`), and what it kept: a promoted loop's
     /// remainder hands its live variables back through its parameters
-    /// on an interrupt or an error too (OL-179).
+    /// on an interrupt or an error too.
     keep_params_at: Option<u32>,
     kept_params: Option<Vec<OvmValue>>,
     /// Spare execution frames, pooled so register/local vectors keep their
@@ -228,7 +228,7 @@ pub struct BytecodeVm {
     /// value's own allocation: a call through a function value held in a
     /// record field or a local (`r.f(x)`, `f(x)`) finds its compiled id
     /// with one pointer hash instead of `hof_cache`'s SipHash and
-    /// `hof_shared`'s field-by-field compare (OL-520). The weak reference
+    /// `hof_shared`'s field-by-field compare. The weak reference
     /// keeps the allocation, so its address is never reused while the
     /// entry stands; an entry is good for the epoch it was made in, and
     /// the whole map goes when any compiled code is evicted.
@@ -550,7 +550,6 @@ type PendingLambda = (
 /// against the differential suite before landing. All passes are
 /// associated functions — the struct itself is never instantiated,
 /// which is the only thing the allow acknowledges.
-#[allow(dead_code)]
 pub struct BytecodeOptimizer {}
 
 /// Compiled bytecode representation
@@ -641,7 +640,7 @@ impl PartialEq for FieldCache {
 /// one starts cold, as a cloned one does).
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 // A plain tag byte on wasm, where it made dispatch 3% faster than the
-// niche the compiler picks (OL-653); natively the niche measured faster.
+// niche the compiler picks; natively the niche measured faster.
 #[cfg_attr(target_arch = "wasm32", repr(u8))]
 pub enum Instruction {
     // Load/Store operations
@@ -723,7 +722,7 @@ pub enum Instruction {
         /// pass): it is moved into the map, not cloned. A clone left the
         /// register holding the value until it was overwritten, so a map
         /// stored this way and read back out the next turn was shared
-        /// and copied on its next write (OL-266).
+        /// and copied on its next write.
         #[serde(default)]
         value_dead: bool,
     },
@@ -908,8 +907,7 @@ pub enum Instruction {
         names: Vec<String>,
         /// As `CallValue`'s: the arguments dead after the call, taken from
         /// their registers when the method is a function in a field
-        /// (`r.f(b, x)`), so `b = r.f(b, x)` hands `b` over solely owned
-        /// (OL-523).
+        /// (`r.f(b, x)`), so `b = r.f(b, x)` hands `b` over solely owned.
         #[serde(default)]
         arg_moves: u64,
         /// One-entry cache of the field's index in a struct receiver's
@@ -928,7 +926,7 @@ pub enum Instruction {
         /// The arguments dead after the call, by position (bit i): taken
         /// from their registers rather than cloned, as `CallFn`'s are, so
         /// a value replaced by what the call answers (`l = f(l)`) is not
-        /// kept alive in the caller's frame (OL-549).
+        /// kept alive in the caller's frame.
         #[serde(default)]
         arg_moves: u64,
     },
@@ -1059,7 +1057,7 @@ pub enum Instruction {
         src: Register,
     },
     /// Let go of the values `regs` hold, leaving Unit: nothing reads them
-    /// again (OL-411). The registers a loop's body used, at the loop's
+    /// again. The registers a loop's body used, at the loop's
     /// exit, and a variable written where nothing reads it after (the
     /// write's source too, when it is dead). Without it a dead register
     /// kept its value alive until the function returned: `x = ()` freed
@@ -1197,7 +1195,7 @@ pub enum Instruction {
         /// The object's register is dead after the read (set by the
         /// liveness pass): it is let go at once, so a field read off a
         /// call's answer (`b = f(b, x).box`) is not also held by the
-        /// answer, and the next call takes it solely owned (OL-523).
+        /// answer, and the next call takes it solely owned.
         #[serde(default)]
         object_dead: bool,
     },
@@ -1232,7 +1230,7 @@ pub struct BytecodeDebugInfo {
     pub register_names: HashMap<Register, String>,
     pub function_name: Option<String>,
     /// The line the function is declared on (a lambda's start), its
-    /// frames' line where no statement placed one (OL-392); 0 unknown.
+    /// frames' line where no statement placed one; 0 unknown.
     pub decl_line: u32,
     pub local_variables: HashMap<u32, String>,
     pub line_table: Vec<(usize, u32)>, // (instruction_index, line_number)
@@ -1954,7 +1952,7 @@ impl BytecodeVm {
     /// names two of them share. The function table is persistent, so
     /// this costs the same for ten functions as for ten thousand, where
     /// noting each one again made a `spawn` in a large program cost
-    /// milliseconds (OL-330).
+    /// milliseconds.
     /// The functions this VM knows by value, and the names two of them
     /// share.
     pub(crate) fn function_tables(
@@ -2239,7 +2237,7 @@ impl BytecodeVm {
     }
 
     /// A declared struct a map builtin answered, held to its declaration
-    /// as a literal is (OL-356): no field the declaration does not name,
+    /// as a literal is: no field the declaration does not name,
     /// each value of its field's annotated type. The interpreter's
     /// `check_struct_write`, with the same messages.
     fn check_struct_write(&self, builtin: &str, value: &OvmValue) -> Result<(), BytecodeError> {
@@ -2449,7 +2447,7 @@ impl BytecodeVm {
         def_file: Option<Arc<str>>,
         run: crate::ast::RunRef,
     ) -> Result<(), BytecodeError> {
-        // the runtime's own memory, not the program's values (OL-418)
+        // the runtime's own memory, not the program's values
         let _code = crate::memory::code_scope();
         let start_time = crate::clock::Instant::now();
         // The registries the compiler validates callees against are lent
@@ -2518,7 +2516,7 @@ impl BytecodeVm {
                 let def_file_kept = def_file.clone();
                 // A compile that baked a handle (a drop guard, a channel …)
                 // is not kept for a later run: the record kept it alive,
-                // and its guard with it, for the rest of this one (OL-545),
+                // and its guard with it, for the rest of this one,
                 // and no later run has that handle.
                 let holds_handle = key.is_some() && closure_holds_handle(&closure);
                 let r = self.compile_function_with_closure_lent(
@@ -2532,7 +2530,7 @@ impl BytecodeVm {
                 );
                 // The closure compiled against goes with the compile: kept
                 // here until the next one, it held what that closure
-                // captured, a drop guard among them (OL-545).
+                // captured, a drop guard among them.
                 self.compiler.enclosing_closure = std::sync::Arc::default();
                 if let Some(key) = key {
                     let rec = self.record_stop();
@@ -3393,7 +3391,7 @@ impl BytecodeVm {
     /// its parameters' values at the failure come back with the error
     /// (`None` when it failed before its frame ran, or ran natively
     /// whole). A promoted loop's remainder takes its live variables as
-    /// parameters, so these are the values the loop had (OL-179).
+    /// parameters, so these are the values the loop had.
     pub fn execute_keeping_params(
         &mut self,
         func_id: FunctionId,
@@ -3970,7 +3968,7 @@ impl BytecodeVm {
                     kinds[i] = JitKind::ListIntRaw;
                     any_ref = true;
                 }
-                // Bytes, read natively (OL-428): the register holds the
+                // Bytes, read natively: the register holds the
                 // handle for the whole region.
                 Ok(crate::ovm::value::ValueData::Native(h))
                     if h.0.as_any().is::<crate::stdlib::bytes::BytesObject>() =>
@@ -4696,7 +4694,7 @@ impl BytecodeVm {
         self.error_trace_leak = None;
     }
 
-    /// `dispatch_loop`'s `ListSetAssign`, out of line (OL-653).
+    /// `dispatch_loop`'s `ListSetAssign`, out of line.
     #[inline(never)]
     fn op_list_set_assign(
         &mut self,
@@ -4883,7 +4881,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `ListSwapAssign`, out of line (OL-653).
+    /// `dispatch_loop`'s `ListSwapAssign`, out of line.
     #[inline(never)]
     fn op_list_swap_assign(
         &mut self,
@@ -5022,7 +5020,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `ListAppendAssign`, out of line (OL-653).
+    /// `dispatch_loop`'s `ListAppendAssign`, out of line.
     #[inline(never)]
     fn op_list_append_assign(
         &mut self,
@@ -5152,7 +5150,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `ConcatToString`, out of line (OL-653).
+    /// `dispatch_loop`'s `ConcatToString`, out of line.
     #[inline(never)]
     fn op_concat_to_string(
         &mut self,
@@ -5198,7 +5196,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `MapSetAssign`, out of line (OL-653).
+    /// `dispatch_loop`'s `MapSetAssign`, out of line.
     #[inline(never)]
     fn op_map_set_assign(
         &mut self,
@@ -5374,7 +5372,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `Bitwise`, out of line (OL-653).
+    /// `dispatch_loop`'s `Bitwise`, out of line.
     #[inline(never)]
     fn op_bitwise(
         &mut self,
@@ -5441,7 +5439,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `MakeStruct`, out of line (OL-653).
+    /// `dispatch_loop`'s `MakeStruct`, out of line.
     #[inline(never)]
     fn op_make_struct(
         &mut self,
@@ -5477,7 +5475,7 @@ impl BytecodeVm {
             }
         }
         // Each field written straight into the struct's one
-        // allocation (OL-431): no vector of values between.
+        // allocation: no vector of values between.
         for reg in field_regs {
             self.execution_state.register_ref(*reg)?;
         }
@@ -5493,7 +5491,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `MakeMap`, out of line (OL-653).
+    /// `dispatch_loop`'s `MakeMap`, out of line.
     #[inline(never)]
     fn op_make_map(
         &mut self,
@@ -5526,7 +5524,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `MakeTemplate`, out of line (OL-653).
+    /// `dispatch_loop`'s `MakeTemplate`, out of line.
     #[inline(never)]
     fn op_make_template(
         &mut self,
@@ -5566,7 +5564,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `CallMethod`, out of line (OL-653).
+    /// `dispatch_loop`'s `CallMethod`, out of line.
     #[inline(never)]
     fn op_call_method(
         &mut self,
@@ -5587,7 +5585,7 @@ impl BytecodeVm {
         };
         // A function in a struct's field whose compiled id is
         // known (`r.f(x)`, a contract record's part): the
-        // direct call's own entry, as CallValue (OL-520). A
+        // direct call's own entry, as CallValue. A
         // struct's field wins over a method, so this is the
         // call the general path below would make.
         let known = match &self.execution_state.register_ref(*object)?.data {
@@ -5774,7 +5772,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `PatternTestEnum`, out of line (OL-653).
+    /// `dispatch_loop`'s `PatternTestEnum`, out of line.
     #[inline(never)]
     fn op_pattern_test_enum(
         &mut self,
@@ -5810,7 +5808,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `MakeClosure`, out of line (OL-653).
+    /// `dispatch_loop`'s `MakeClosure`, out of line.
     #[inline(never)]
     fn op_make_closure(
         &mut self,
@@ -5853,7 +5851,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `CallNamed`, out of line (OL-653).
+    /// `dispatch_loop`'s `CallNamed`, out of line.
     #[inline(never)]
     fn op_call_named(
         &mut self,
@@ -5941,7 +5939,7 @@ impl BytecodeVm {
             && let Some(r) = crate::stdlib::chan::vm_call(op, &arg_values)
         {
             // a message between compiled code, carried in the
-            // VM's form: no conversion either way (OL-430)
+            // VM's form: no conversion either way
             r.map_err(BytecodeError::RuntimeError)
         } else if let Some(op) = function_name.strip_prefix("weak.")
             && let Some(r) = crate::stdlib::weak::vm_call(op, &arg_values)
@@ -5979,7 +5977,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `MakeRange`, out of line (OL-653).
+    /// `dispatch_loop`'s `MakeRange`, out of line.
     #[inline(never)]
     fn op_make_range(
         &mut self,
@@ -6027,7 +6025,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `PatternTestList`, out of line (OL-653).
+    /// `dispatch_loop`'s `PatternTestList`, out of line.
     #[inline(never)]
     fn op_pattern_test_list(
         &mut self,
@@ -6080,7 +6078,7 @@ impl BytecodeVm {
         Ok(())
     }
 
-    /// `dispatch_loop`'s `ExtractRest`, out of line (OL-653).
+    /// `dispatch_loop`'s `ExtractRest`, out of line.
     #[inline(never)]
     fn op_extract_rest(
         &mut self,
@@ -6141,7 +6139,7 @@ impl BytecodeVm {
         let mut pc = bytecode.entry_point;
         // The count and the failing pc live in a local the optimizer keeps
         // in registers, written out once when the loop is left by any
-        // path, an error's `?` included (OL-653): written through the
+        // path, an error's `?` included: written through the
         // pointers on every instruction they were two memory writes and
         // a read per dispatch, since a call that may unwind keeps a store
         // from being sunk out of the loop. Not on wasm, which has no
@@ -6175,7 +6173,7 @@ impl BytecodeVm {
         // pattern tests) run in `op_*` methods out of line: inline, their
         // bodies made this function so large that the arithmetic's
         // operands were spilled and reloaded around every instruction
-        // (OL-653: 13% on wasm, 8% natively).
+        // (13% on wasm, 8% natively).
         while pc < bytecode.instructions.len() {
             let instruction = &bytecode.instructions[pc];
             #[cfg(not(target_arch = "wasm32"))]
@@ -6700,7 +6698,7 @@ impl BytecodeVm {
                         });
                     // An answer that is not a finite number takes the module's
                     // path too: a Float is never inf or NaN, and the module
-                    // raises (OL-333).
+                    // raises.
                     let fast = (all_numeric
                         && !Self::float_math_whole(id)
                         && !int_pow
@@ -6738,7 +6736,7 @@ impl BytecodeVm {
                     // A function value whose compiled id is known: the
                     // direct call's own entry, straight from the
                     // registers, with no argument buffer and no copy of
-                    // the callee (OL-520).
+                    // the callee.
                     let known = match &self.execution_state.register_ref(*callee)?.data {
                         crate::ovm::value::ValueData::AstFunction(f) => self
                             .fn_value_ids
@@ -6770,7 +6768,7 @@ impl BytecodeVm {
                     // The arguments go into the callee's frame by move, as
                     // a direct call's do: a value rebound to what the call
                     // answers (`b = f(b, x)`) is held only there, so the
-                    // callee updates it in place (OL-523).
+                    // callee updates it in place.
                     let result = match self
                         .call_function_value_taking(&callee_value, &mut arg_values)
                     {
@@ -7398,7 +7396,7 @@ impl BytecodeVm {
         }
 
         // Tuples and lists order lexicographically, by the interpreter's
-        // one rule (`ops::value_ordering`, OL-487).
+        // one rule (`ops::value_ordering`).
         let is_list = |d: &ValueData| {
             matches!(
                 d,
@@ -7520,8 +7518,8 @@ impl BytecodeVm {
             (ValueData::Float(a), ValueData::Float(b)) => self
                 .execute_float_binary_op(*a, *b, op.clone())
                 .map_err(|e| Self::name_operand_types(e, op, left, right))?,
-            // An Int and a Float order exactly, as `==` compares them
-            // (OL-359): not the Int rounded to f64.
+            // An Int and a Float order exactly, as `==` compares them:
+            // not the Int rounded to f64.
             (ValueData::Integer(a), ValueData::Float(b)) if Self::is_ordering(&op) => {
                 let ord = crate::interpreter::ops::int_float_cmp(*a, *b);
                 OvmValue::new_boolean(ord.is_some_and(|o| Self::ordering_holds(&op, o)))
@@ -8157,8 +8155,8 @@ impl BytecodeVm {
     /// captures hold a handle (a drop guard, a channel, a cell …): the
     /// compiled code holds the captured values, and a dead closure's code
     /// went only when a later compile swept the cache, so a guard it
-    /// captured fired at program exit, not when the closure died
-    /// (OL-545). Called after such a closure ran through the bridge; a
+    /// captured fired at program exit, not when the closure died.
+    /// Called after such a closure ran through the bridge; a
     /// closure called again compiles again.
     pub(crate) fn release_closure_compile(&mut self, func: &crate::ast::Function) {
         let key = (
@@ -8271,7 +8269,7 @@ impl BytecodeVm {
         let shareable = self.hof_shareable(func);
 
         let decl = FunctionDecl {
-            // a lambda's line, for its frames (OL-392)
+            // a lambda's line, for its frames
             name_span: (func.line > 0).then_some((func.line, 1)),
             name: func
                 .name
@@ -8694,11 +8692,11 @@ impl BytecodeVm {
             // The table is persistent and taken whole, as is the tier's:
             // noting each function again made every worker's first
             // builtin call cost about 0.3 µs a function, milliseconds in
-            // a large program (OL-330).
+            // a large program.
             //
             // The VM's table is handed over as it is, the ambiguous names
             // left out by lookup: removing them copied the table's nodes
-            // into every bridge (OL-415).
+            // into every bridge.
             interp.set_bridge_functions(
                 self.known_function_values.clone(),
                 std::sync::Arc::new(self.ambiguous_function_names.clone()),
@@ -8745,7 +8743,7 @@ impl BytecodeVm {
     /// (`str.index_of`, `str.substring`, `str.starts_with`, `ends_with`,
     /// `contains`), answered on the VM's own strings: through the bridge
     /// each converted its arguments and dispatched by name, about 100 ns a
-    /// call (OL-522). The answers are the interpreter's own functions';
+    /// call. The answers are the interpreter's own functions';
     /// anything else (a wrong type, a negative position, another arity)
     /// is `None` and takes the bridge, which raises its exact error.
     fn str_native(op: &str, args: &[OvmValue]) -> Option<Result<OvmValue, BytecodeError>> {
@@ -9396,7 +9394,7 @@ impl BytecodeVm {
                     }
                     // The arithmetic and index errors keep a variant of
                     // their own; one reaching here through a function value
-                    // escaped `attempt` (OL-518). They are runtime errors
+                    // escaped `attempt`. They are runtime errors
                     // like any other, worded as the interpreter words them.
                     Err(
                         e @ (BytecodeError::DivisionByZero
@@ -9907,7 +9905,7 @@ impl BytecodeVm {
                     // A record, a struct, an enum and the rest by their
                     // tag, the names `Value::type_name` gives their
                     // interpreter forms: bridged, the value crossed to be
-                    // named (OL-521). A VM-only function, a builtin's
+                    // named. A VM-only function, a builtin's
                     // stand-in and an error keep the bridge's answer.
                     ValueData::Struct(_)
                     | ValueData::AstStruct(..)
@@ -10120,8 +10118,8 @@ impl BytecodeVm {
             // made of the items themselves: each shared, as `skip` and `+`
             // share them. Bridged, every value reachable from the items
             // was converted to the interpreter's form and back, so the
-            // cost was the size of what the items held, not their count
-            // (OL-525, OL-574). Anything these do not take (a bad bound,
+            // cost was the size of what the items held, not their count.
+            // Anything these do not take (a bad bound,
             // a wrapped or odd argument) goes to the bridge, which raises
             // the interpreter's error.
             "take" | "drop" | "col.take" | "col.drop" | "col.skip" | "col.slice"
@@ -10204,8 +10202,8 @@ impl BytecodeVm {
             // Built in the VM's own form: bridged, the list the builtin
             // answered was converted item by item on its way back (a
             // layout's arrays of floats, 20 µs a call in Loom's bench;
-            // `enumerate` a frame's every list, its items both ways)
-            // (OL-268). A bad length is the bridge's, with its message.
+            // `enumerate` a frame's every list, its items both ways).
+            // A bad length is the bridge's, with its message.
             "col.filled" if args.len() == 2 => {
                 let ValueData::Integer(n) = args[0].data else {
                     return None;
@@ -10416,7 +10414,7 @@ impl BytecodeVm {
                         }
                     },
                     ValueData::Struct(st) => {
-                        // a field it has: the same shape, its slots copied (OL-601)
+                        // a field it has: the same shape, its slots copied
                         if let Some(next) = st.with_fields([(key.as_str(), args[2].clone())]) {
                             return Ok(OvmValue::new_struct(next));
                         }
@@ -10500,7 +10498,7 @@ impl BytecodeVm {
                         }
                     }
                 }
-                // finite, or the interpreter's overflow error (OL-355)
+                // finite, or the interpreter's overflow error
                 if is_float && !float_acc.is_finite() {
                     return Some(Err(BytecodeError::RuntimeError(format!(
                         "sum: {}",
@@ -10568,8 +10566,7 @@ impl BytecodeVm {
                 "same",
                 "hash",
                 "unwrap",
-                // the window builtins and the builders (OL-525, OL-574,
-                // OL-268), and the owned writes (OL-524)
+                // the window builtins and the builders, and the owned writes
                 "take",
                 "drop",
                 "skip",
@@ -10889,7 +10886,7 @@ impl BytecodeVm {
     }
 
     /// `to_int`, `to_float` and `clamp` of numbers, answered here rather
-    /// than through the bridge (OL-653): a loop that converts a counter
+    /// than through the bridge: a loop that converts a counter
     /// or clamps a ratio per element spent most of its time there. The
     /// arithmetic is the builtin's own (`builtin.rs`); `None` for
     /// anything else — a string to parse, a Float outside the Int range,
@@ -10988,7 +10985,7 @@ impl BytecodeVm {
     /// `map_remove` on a map the call owns (`m = map_remove(m, k)`, its
     /// argument moved in): the key leaves in place when nothing else holds
     /// the map, and a map anything else holds is copied — `Arc::make_mut`
-    /// decides, as for `map_set_owned` (OL-524). `None` for anything else
+    /// decides, as for `map_set_owned`. `None` for anything else
     /// (a struct, a bad key): the native arm keeps its checks and messages.
     fn map_remove_owned(args: &mut [OvmValue]) -> Option<Result<OvmValue, BytecodeError>> {
         use crate::ovm::value::ValueData;
@@ -11023,7 +11020,7 @@ impl BytecodeVm {
 
     /// `col.set(xs, i, v)` on a list the call owns (its argument moved in,
     /// nothing else holding it): the slot written in place. A list
-    /// anything else holds is copied, its items shared (OL-525). `None`
+    /// anything else holds is copied, its items shared. `None`
     /// for what the native arm or the bridge decides (a bad index, a
     /// typed or wrapped list).
     fn col_set_owned(args: &mut [OvmValue]) -> Option<Result<OvmValue, BytecodeError>> {
@@ -11165,7 +11162,7 @@ impl BytecodeVm {
                     .unwrap_or_else(OvmValue::new_unit);
                 // handed over, not lent: the function's frame then holds
                 // the old value's only reference, so a table nested in a
-                // map is updated in place (OL-266)
+                // map is updated in place
                 let new = self.call_function_value_taking(&f, &mut vec![old])?;
                 Arc::make_mut(&mut m).insert(key, new);
                 Ok(OvmValue::new_map(m))
@@ -11223,7 +11220,7 @@ impl BytecodeVm {
             ValueData::Map(_) => {}
             ValueData::AstMap(_) if entries.iter().all(|(_, v)| v.to_ast().is_ok()) => {}
             // a record merged with fields it has: the same shape, its
-            // slots copied (OL-601)
+            // slots copied
             ValueData::Struct(st) => {
                 return st
                     .with_fields(entries.iter().map(|(k, v)| (k.as_str(), v.clone())))
@@ -11305,8 +11302,8 @@ impl BytecodeVm {
         Some(Ok(OvmValue::new_map(Arc::new(out))))
     }
 
-    /// A record literal with spreads (`{ ...r, k: v }`) built natively
-    /// (OL-601). When the first part is a record and every later part
+    /// A record literal with spreads (`{ ...r, k: v }`) built natively.
+    /// When the first part is a record and every later part
     /// sets only fields it has, the answer keeps its shape and copies its
     /// slots; otherwise the fields are laid down in order (a later key
     /// winning, in the place it was first set) under the shape they make.
@@ -11884,7 +11881,7 @@ impl BytecodeVm {
         // is indexed by column name, which is the whole point.
         if let ValueData::Native(handle) = &object.data {
             // A byte of Bytes, read in place: through `index` it took a
-            // key converted out and a value converted back (OL-428).
+            // key converted out and a value converted back.
             if let ValueData::Integer(i) = index.data
                 && let Some(r) = crate::stdlib::bytes::byte_at(handle, i)
             {
@@ -12222,7 +12219,7 @@ impl ExecutionState {
 
     /// The register accessors check an index against the window's `top`
     /// and then read the slab without a second check against its length
-    /// (OL-653: two bounds checks an operand were measurable on the
+    /// (two bounds checks an operand were measurable on the
     /// wasm build). Sound because the slab never shrinks and every
     /// `top` is set by a push that first grew the slab to cover it, or
     /// by a pop restoring an earlier push's: `top <= stack.len()`.
@@ -12550,7 +12547,7 @@ impl BytecodeCompiler {
         instructions = BytecodeOptimizer::sweep_unreachable(instructions);
         // What does nothing goes: a computed value written straight into
         // its variable, then the Nops and the jumps to the next
-        // instruction taken out (OL-653: a quarter of a float loop's
+        // instruction taken out (a quarter of a float loop's
         // instructions). The span table and the callee names move with
         // the code.
         instructions = BytecodeOptimizer::fold_temp_moves(instructions);
@@ -12883,7 +12880,7 @@ impl BytecodeCompiler {
                     // Preset the result to the settling value; overwritten on
                     // the right-hand path. It is also what the left side is
                     // tested against (one load, not two), and a left side
-                    // that settles jumps past the right (OL-653: the right
+                    // that settles jumps past the right (the right
                     // path, a loop's usual one, falls through).
                     let dst_reg = self.register_allocator.allocate_register();
                     self.emitter.emit_load_const(dst_reg, settle_const);
@@ -13762,7 +13759,7 @@ impl BytecodeCompiler {
                 // `x |> f(a)` is `f(x, a)`; `x |> f` is `f(x)`. The whole
                 // chain is rewritten at once: rewriting one step at a time
                 // copied the rest of the chain at every step, quadratic in
-                // its length (OL-361).
+                // its length.
                 let desugared = Self::desugar_pipeline(expr);
                 self.compile_expression(&desugared)
             }
@@ -15106,7 +15103,7 @@ impl BytecodeCompiler {
     }
 
     /// The first construct `collect_free_vars` refused, said in a
-    /// lambda's refusal (OL-251: "uses constructs the bytecode tier
+    /// lambda's refusal ("uses constructs the bytecode tier
     /// cannot analyze" named neither the lambda nor the construct).
     fn refuse_free(name: impl FnOnce() -> String) {
         FREE_REFUSED.with(|r| {
@@ -15371,8 +15368,8 @@ impl BytecodeCompiler {
                 || matches!(left.as_ref(),
                     Expr::LocalRef { name, .. } if name == target))
             && Self::assignment_free(right)
-            // a counter's `i = i + 1` is one BinImm written straight back
-            // (OL-653), not a constant load and an AddAssign: a number
+            // a counter's `i = i + 1` is one BinImm written straight back,
+            // not a constant load and an AddAssign: a number
             // added to a string or a list was never extended in place
             && !matches!(right.as_ref(), Expr::Integer(_) | Expr::Float(_))
         {
@@ -15483,7 +15480,7 @@ impl BytecodeCompiler {
         Ok(target_reg)
     }
 
-    /// At a loop's exit: let go of what its registers hold (OL-411). Every
+    /// At a loop's exit: let go of what its registers hold. Every
     /// register allocated since `first` belongs to the loop (its source,
     /// counters and body; registers are never handed out twice, and a
     /// block's names are gone at its end), so nothing after the loop reads
@@ -15512,7 +15509,7 @@ impl BytecodeCompiler {
     /// call's record in `f(b).box`): let go of that value, so the part
     /// read out is held only where it went. Kept until the register was
     /// next written, the inner list stayed shared and the next in-place
-    /// update of it copied it whole (OL-527, OL-529). Only a register
+    /// update of it copied it whole. Only a register
     /// the object's own code allocated and that is no variable's home:
     /// a variable, or anything named outside the expression, is kept.
     /// Not after a field of a field (`r.pos.x`): that chain is the hot
@@ -15791,7 +15788,7 @@ impl BytecodeCompiler {
     fn compile_operands(&mut self, exprs: &[&Expr]) -> Result<Vec<Register>, BytecodeError> {
         // Only an operand before an assigning one needs shielding, so one
         // operand never does: not walking it keeps a deep chain of
-        // one-argument calls linear (OL-361).
+        // one-argument calls linear.
         let last_assigning = if exprs.len() < 2 {
             None
         } else {
@@ -15940,7 +15937,7 @@ impl BytecodeCompiler {
     /// (`dur = LOW`), when the call is compiled in that file: the value
     /// the name holds, baked as a body's read of it is (a `let mut` is
     /// never baked, and a local of the name in the caller refuses). It
-    /// kept the function on the tree-walker, 8.5× slower (OL-320).
+    /// kept the function on the tree-walker, 8.5× slower.
     fn constant_default(
         &mut self,
         func: &crate::ast::Function,
@@ -16698,7 +16695,7 @@ impl BytecodeOptimizer {
     }
 
     /// `X t ← …; TakeMove v ← t` where `t` is read by nothing else and
-    /// nothing jumps between the two: X writes `v` itself (OL-653). This
+    /// nothing jumps between the two: X writes `v` itself. This
     /// is a `let` of a computed value and an assignment of one, inside
     /// every loop body. X is arithmetic, a test or a constant load: each
     /// reads its operands before it writes, so `x = x * 2.0` reads the
@@ -17005,7 +17002,7 @@ impl BytecodeOptimizer {
         }
         // Liveness by basic block, as bitsets: a dense registers-by-
         // instructions table made this pass quadratic in a function's
-        // size, the most of a large function's compile (OL-361). The
+        // size, the most of a large function's compile. The
         // decisions below are made in one backward scan of each block,
         // from what is live after each instruction in the original code.
         let words = nregs.div_ceil(64).max(1);
@@ -17145,7 +17142,7 @@ impl BytecodeOptimizer {
                             // reference it would plant) can go. Its old value
                             // goes too, and the source's when it is dead: a
                             // Nop left both alive until something overwrote
-                            // them, so `x = ()` freed nothing (OL-411).
+                            // them, so `x = ()` freed nothing.
                             let mut regs = vec![*dst];
                             if !live_after(src.0) {
                                 regs.push(*src);
@@ -17167,7 +17164,7 @@ impl BytecodeOptimizer {
                     }
                     // A constant nobody reads — the Unit an `if` statement or
                     // an assignment answers, unused: the register is let go
-                    // as the load would have (OL-653; `trim_releases` makes
+                    // as the load would have (`trim_releases` makes
                     // a numeric one nothing at all).
                     I::LoadConst { dst, .. } if !live(dst.0) => {
                         Some(I::Release { regs: vec![*dst] })

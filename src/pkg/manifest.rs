@@ -68,7 +68,7 @@ pub struct PackageMeta {
     /// `use`, as dotted paths relative to the package (`"shapes.circle"`,
     /// or `"testing.*"` for every module below `testing`). Everything else
     /// in a package is internal to it: from outside, `use pkg.lib.x` is
-    /// refused (OL-448).
+    /// refused.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub public: Vec<String>,
     /// The oldest olang this package runs on, as `rust-version` is Rust's:

@@ -228,7 +228,7 @@ fn a_deep_value_prints_and_serializes() {
 
 #[test]
 fn what_stringify_writes_parse_reads_back_at_any_depth() {
-    // OL-342: the reader stopped at serde_json's 128 levels, so a value
+    // The reader stopped at serde_json's 128 levels, so a value
     // stringify wrote at 130 did not read back. It reads a million deep
     // now, on a small stack, and is_valid agrees with it.
     on_small_stack(|| {
@@ -282,7 +282,7 @@ fn stringify_refuses_a_float_json_cannot_hold() {
 }
 
 /// A chain of structs the VM built, crossed into the interpreter as
-/// itself (OL-431) and read through at every level, so each level holds
+/// itself and read through at every level, so each level holds
 /// its interpreter map as well as its fields.
 #[test]
 fn a_deep_chain_of_vm_structs_read_by_the_interpreter_frees() {

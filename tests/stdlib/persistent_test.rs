@@ -1,4 +1,4 @@
-//! pmap, pvec and psorted (OL-424): persistent collections that behave
+//! pmap, pvec and psorted: persistent collections that behave
 //! like the Map and List they stand for. Each program runs on the
 //! interpreter and on the bytecode tier, which must agree.
 

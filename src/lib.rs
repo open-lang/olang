@@ -31,8 +31,8 @@ pub mod contain; // A panic turned into an error where the process must not end
 pub mod controls; // Controls a host binds: `runtime.bind`, `ui.slider` and its kin
 #[cfg(unix)]
 pub mod crash; // Crash reports: a panic or a fatal signal leaves a JSON file (`runtime.on_crash`)
-pub mod cycles; // Frees the loops reference counting cannot (OL-570)
-pub mod diag_source; // A printed diagnostic's source: columns in characters (OL-371)
+pub mod cycles; // Frees the loops reference counting cannot
+pub mod diag_source; // A printed diagnostic's source: columns in characters
 pub mod effects;
 pub mod errtrace; // Where a caught error went: its frames, file and line each
 pub mod expand;
@@ -87,7 +87,7 @@ pub mod tier_stats; // Where each function ran: `--ovm-stats=json`, pins
 pub mod timeline;
 pub mod tools;
 pub mod value_hash; // hash(v): a structural hash that agrees with ==
-pub mod value_struct; // A struct's interned type name and its fields (OL-431)
+pub mod value_struct; // A struct's interned type name and its fields
 pub mod version;
 pub mod vfs;
 

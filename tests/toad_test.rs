@@ -40,7 +40,7 @@ let WORLD = #{ "home": (0.0, 0.0) }
 fn ok(r) = match r { Ok(v) => v, Err(e) => raise(e) }
 "#;
 
-/// OL-603: a kernel that answers a record, with its fields, world, entity
+/// A kernel that answers a record, with its fields, world, entity
 /// and step all records, compiles and steps as the map one does.
 #[test]
 fn a_kernel_that_answers_a_record_steps_as_the_function_does() {

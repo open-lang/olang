@@ -1,4 +1,4 @@
-//! `pmap`, `pvec`, `psorted` — persistent collections (OL-424).
+//! `pmap`, `pvec`, `psorted` — persistent collections.
 //!
 //! A Map or a List is copied whole the first time it changes while an
 //! older version is still held: an editor keeping its undo history, a

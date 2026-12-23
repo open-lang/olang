@@ -96,7 +96,7 @@ fn cap_bytes() -> u64 {
         .and_then(|v| v.parse::<u64>().ok())
         // a few checkouts of a large program: at 64 one checkout's
         // packs evicted another's, and a program's memory and start
-        // depended on what other checkouts had run (OL-260)
+        // depended on what other checkouts had run
         .unwrap_or(256)
         * 1024
         * 1024
@@ -222,7 +222,7 @@ pub struct LambdaSrc {
     /// attributed by (a plugin's lambda answers to the plugin's grant).
     #[serde(default)]
     pub def_file: Option<String>,
-    /// The line the lambda starts on (OL-392).
+    /// The line the lambda starts on.
     #[serde(default)]
     pub line: u32,
 }
@@ -267,7 +267,7 @@ pub struct Member {
     pub callee_names: Vec<(u32, String)>,
     pub function_name: Option<String>,
     /// The function's declaration line, its frames' line where no
-    /// statement placed it (OL-392).
+    /// statement placed it.
     #[serde(default)]
     pub decl_line: u32,
     pub optimization_level: u8,
@@ -408,7 +408,7 @@ struct Row {
 
 /// A pack's bytes: the file mapped read-only where the system can, so
 /// they are the file's clean pages, which the system may drop and read
-/// again, not the process's heap (OL-607: 3.5 MB of a small Loom
+/// again, not the process's heap (3.5 MB of a small Loom
 /// window's 40 MB). A pack is only ever replaced by renaming a new file
 /// over it, never written in place, so a mapping keeps reading the pack
 /// it opened.
@@ -621,8 +621,8 @@ fn decode(body: &[u8]) -> Option<Entry> {
 
 /// What this process has read of each pack (its bytes, each entry
 /// decoded only when its function compiles: decoded ahead, the entries
-/// of functions a run never called held 67 MB of an editor's start,
-/// OL-408), and the entries it stored, by key (newest first).
+/// of functions a run never called held 67 MB of an editor's start),
+/// and the entries it stored, by key (newest first).
 #[derive(Default)]
 struct Memo {
     packs: HashMap<PathBuf, Arc<Pack>>,

@@ -65,7 +65,7 @@ fn located(args: &[Value], what: &str) -> Result<std::path::PathBuf, String> {
     // Only what the package declares under `assets`, from source as in a
     // built application (which carries nothing else): without this a
     // dependency held to `fs = false` read the app's `olang.toml`, `.env`
-    // or any other package's files (OL-619).
+    // or any other package's files.
     let declared = crate::pkg::manifest::Manifest::load(&root)
         .map(|m| m.package.assets)
         .unwrap_or_default();

@@ -24,11 +24,13 @@ pub mod semantic; // the language server's semantic tokens
 pub mod test_events; // `olang test --format json` — the runner's events for an editor
 pub mod test_plan; // what `olang test` plans a run of several processes by
 pub mod test_progress; // `olang test`'s live line
+// the browser build runs one file's tests in place, with no child processes
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 pub mod test_runner;
 
 use std::path::{Path, PathBuf};
 
-// ── Open buffers (OL-398) ───────────────────────────────────────────
+// ── Open buffers ───────────────────────────────────────────
 //
 // The language server's open documents, by path: what an importer's
 // check, hover and definition read of a module the editor has open, so an

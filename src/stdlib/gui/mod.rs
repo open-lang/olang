@@ -765,7 +765,7 @@ fn gui_measure(args: Vec<Value>) -> Res<Value> {
 
 /// `gui.capture(window, what)`: the window captured as it draws, each
 /// frame it presents written as a PNG by a thread of the capture's own
-/// (the window's drawing never waits on it: OL-587).
+/// (the window's drawing never waits on it).
 ///
 /// - `what` a map begins it: `dir` (a folder: `frames/NNNNNN.png` and
 ///   `index.jsonl`, a line `{"t": ms, "f": n}` a frame), `fps` (at most

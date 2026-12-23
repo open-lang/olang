@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 /// The functions taking the text alone. A second argument is ignored
 /// at run time, and `olang check` warns of it (`str.trim_start(s, "/")`
-/// trimmed only whitespace and nothing said so, OL-257).
+/// trimmed only whitespace and nothing said so).
 pub(crate) const UNARY: &[&str] = &[
     "to_upper",
     "to_lower",
@@ -103,7 +103,7 @@ fn create_builtin_function(name: &str, arity: usize) -> Value {
 /// Dispatcher for `str` functions.
 /// The most arguments each function takes (stdlib.md rule 3: a call
 /// with more raises, rather than dropping them). Kept equal to the
-/// functions' help (`help_and_max_args_agree`, OL-334).
+/// functions' help (`help_and_max_args_agree`).
 pub(crate) const MAX_ARGS: &[(&str, usize)] = &[
     ("to_upper", 1),
     ("to_lower", 1),
@@ -521,7 +521,7 @@ fn str_index_of(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
 }
 
 /// `str.index_of`'s answer: the character position of the first `sub`.
-/// Shared with the bytecode tier's native call (OL-522).
+/// Shared with the bytecode tier's native call.
 pub(crate) fn index_of(s: &str, sub: &str) -> Option<i64> {
     s.find(sub)
         .map(|byte_idx| s[..byte_idx].chars().count() as i64)
@@ -754,7 +754,7 @@ fn str_substring(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> 
 }
 
 /// `str.substring`'s slice for positions already checked non-negative.
-/// Shared with the bytecode tier's native call (OL-522).
+/// Shared with the bytecode tier's native call.
 pub(crate) fn substring(s: &str, a: usize, b: usize) -> &str {
     // Characters to bytes by walking only as far as `end` (an ASCII
     // prefix is a byte a character): a slice of a large text costs the

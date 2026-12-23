@@ -3,7 +3,7 @@
 //!
 //! miette counts that column in bytes, so a line with `é` or `🎉` before the
 //! error put the header columns to the right of it, while `olang check
-//! --format json` and the language server count characters (OL-371).
+//! --format json` and the language server count characters.
 
 use miette::{MietteError, MietteSpanContents, SourceCode, SourceSpan, SpanContents};
 

@@ -99,7 +99,7 @@ pub fn call_meta_function(
                 }
             };
             // `#{from, state, packed, lang}`: packed Int lists in bytes,
-            // from an offset with the lexer's state there (OL-454)
+            // from an offset with the lexer's state there
             if name == "tokens"
                 && let Some(opt) = args.get(1).map(|v| v.as_options())
                 && let Value::Map(opts) = opt.as_ref()
@@ -337,7 +337,7 @@ fn meta_types(_: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     )
 }
 
-// ── Fingerprints (OL-455) ───────────────────────────────────────────
+// ── Fingerprints ───────────────────────────────────────────
 
 /// Fields that say where a node is, not what it is.
 const PLACE_KEYS: &[&str] = &["line", "column", "start", "end", "name_span"];
@@ -641,7 +641,7 @@ fn meta_parse(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     })
 }
 
-// ── Items one at a time, and recovery (OL-435, OL-436) ──────────────
+// ── Items one at a time, and recovery ──────────────
 
 /// The declaration a top-level item opens with, and its name: read from
 /// its first words, without parsing it.
@@ -779,8 +779,8 @@ fn meta_parse_items(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error
 }
 
 /// A parse error's message for `text` that sits `line_shift` lines into
-/// its file: the line it names and its snippet's gutter are the file's
-/// (OL-535). The text is parsed again behind that many blank lines, so
+/// its file: the line it names and its snippet's gutter are the file's.
+/// The text is parsed again behind that many blank lines, so
 /// every line the message mentions moves with it; only a broken item
 /// pays for the second parse. `whole` is the file around the item, with
 /// its first line at `whole_line`: the snippet shows the file's line
@@ -1051,7 +1051,7 @@ fn names(v: &[String]) -> Value {
     list(v.iter().map(|n| s(n)).collect())
 }
 
-// ── Spans (OL-434) ──────────────────────────────────────────────────
+// ── Spans ──────────────────────────────────────────────────
 //
 // `meta.parse` parses with spans (`Parser::parse_with_spans`): every
 // expression comes wrapped in `Expr::At` with its byte range, and each

@@ -223,7 +223,7 @@ fn a_deferred_handler_parks_the_connection_and_respond_answers_it_from_a_task() 
         ),
     );
     // The server is killed if an assertion fails before `/stop`: a
-    // failed run left it serving for hours (OL-544).
+    // failed run left it serving for hours.
     struct Server(Option<std::process::Child>);
     impl Drop for Server {
         fn drop(&mut self) {
@@ -276,7 +276,7 @@ fn a_deferred_handler_parks_the_connection_and_respond_answers_it_from_a_task() 
     // parked connection cost a socket, not the worker. A worker held by
     // the deferred request could answer only after it, 1.4 s on; the
     // order is the check, since a loaded machine slowed the quick answer
-    // past a fixed bound (646 ms, OL-544).
+    // past a fixed bound (646 ms).
     let (quick, quick_took) = get("/quick");
     assert!(quick.contains("quick"), "{quick}");
     assert!(
@@ -511,7 +511,7 @@ fn an_image_carries_hot_hints_and_a_top_level_range_map_is_native() {
 
 #[test]
 fn the_checker_reports_a_circular_import_as_the_run_refuses_it() {
-    // OL-259: `olang check .` said "3 files clean" for a cycle the run
+    // `olang check .` said "3 files clean" for a cycle the run
     // refuses ("Circular dependency detected: lib/a.ol → lib/b.ol → lib/a.ol").
     let dir = workspace("cycle");
     write(

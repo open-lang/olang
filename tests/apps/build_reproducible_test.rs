@@ -1,4 +1,4 @@
-//! `olang build --app` is deterministic (OL-444): the same sources build
+//! `olang build --app` is deterministic: the same sources build
 //! the same bytes under another OLANG_HOME and another checkout place.
 //! The application's files are keyed by package-relative virtual paths,
 //! its maps are sorted, and no tier profile goes in unless `--warm` names

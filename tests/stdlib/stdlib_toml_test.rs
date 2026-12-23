@@ -71,7 +71,7 @@ fn parses_a_real_package_manifest() {
 
 #[test]
 fn inf_and_nan_are_an_err_naming_the_key() {
-    // OL-340: an olang Float is always finite, so TOML's inf/nan used to
+    // An olang Float is always finite, so TOML's inf/nan used to
     // come back as `()`, and `cfg.timeout ?? 30` quietly read it as absent.
     for (text, key) in [
         ("f = inf", "`f`"),

@@ -301,8 +301,8 @@ fn re_patterns_kept_compiled_answer_as_before() {
     assert_eq!(format!("{v}"), "[2000, 600, [true, true, false, true]]");
 }
 
-/// `to_int`/`to_float` and their Result forms read the same text
-/// (OL-382): whitespace around the number is trimmed by both, and what
+/// `to_int`/`to_float` and their Result forms read the same text:
+/// whitespace around the number is trimmed by both, and what
 /// one refuses the other refuses.
 #[test]
 fn to_int_and_parse_int_read_the_same_text() {

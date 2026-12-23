@@ -1,5 +1,5 @@
 //! Allocations made and bytes asked for are counted in every build, on
-//! each thread's own counter (OL-324): `runtime.memory().allocations`
+//! each thread's own counter: `runtime.memory().allocations`
 //! and `allocated`, and a profile's `allocs_n` and `alloc_b`.
 
 use std::process::Command;

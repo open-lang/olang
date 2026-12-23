@@ -561,7 +561,7 @@ impl<'a> Human<'a> {
             self.failures
                 .push((self.order, format!("{}: file error", name)));
             if self.verbose {
-                // the error is this file's: its heading comes first (OL-349)
+                // the error is this file's: its heading comes first
                 if !named {
                     self.heading(file);
                 }
@@ -696,7 +696,7 @@ fn held_text(captured: crate::stdio::Captured) -> String {
 /// one run — an editor's "this file and its tests" — each file once.
 pub fn run_paths(paths: &[PathBuf], coverage: bool, show_missing: bool, options: &Options) -> i32 {
     // An `os.exit` a test reaches raises from here on instead of ending
-    // the run (OL-351). The browser's runtime has no os module.
+    // the run. The browser's runtime has no os module.
     #[cfg(feature = "native")]
     crate::stdlib::os::set_exit_raises(true);
     // A file's own process, started by a parallel run.
@@ -758,7 +758,7 @@ pub fn run_paths(paths: &[PathBuf], coverage: bool, show_missing: bool, options:
     let mut file_errors = 0usize;
     let mut parse_errors = 0usize;
     let mut test_files = 0usize;
-    // the files whose blocks ran (under `--only`, not every file scanned: OL-397)
+    // the files whose blocks ran (under `--only`, not every file scanned)
     let mut files_ran = 0usize;
     let json = options.json;
     // `--coverage` keeps the full listing: its report is the run's point.
@@ -932,7 +932,7 @@ pub fn run_paths(paths: &[PathBuf], coverage: bool, show_missing: bool, options:
         // Under `--only` a file none of whose blocks match is not run at
         // all: its top-level code is not the test asked for, so its setup
         // error can neither fail the filtered run nor print under another
-        // file's heading (OL-349). JSON still says what it left out.
+        // file's heading. JSON still says what it left out.
         if !only_matches(&program, options.only.as_deref()) {
             if json {
                 let name = abs_name(file);
@@ -1103,7 +1103,7 @@ mod processes {
 
     /// Two jobs for every three cores. A test file is seldom one thread
     /// (the runtime's, and what the tests start), so a job a core
-    /// oversubscribes the machine: Studio's suite took about 70 s at 18
+    /// oversubscribes the machine: an application's suite took about 70 s at 18
     /// jobs on 18 cores and about 60 s at 12.
     pub(super) fn default_jobs() -> usize {
         let cores = std::thread::available_parallelism()

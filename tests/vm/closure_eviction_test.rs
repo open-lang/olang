@@ -1,5 +1,5 @@
 //! A lambda the tier compiles per closure is evicted when its closure
-//! dies (OL-146).
+//! dies.
 //!
 //! A closure compiles with its captures baked in as constants, so its
 //! compiled artifact holds whatever it captured. The index of those

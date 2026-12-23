@@ -2011,7 +2011,7 @@ pub struct Target {
     /// copied onto itself): the size of the largest move, not of the
     /// frame, and let go after `SCRATCH_FRAMES` frames drawn without a
     /// move. A full-size one was held for the window's life after its
-    /// first scroll: 28 MB in OlangStudio's window (OL-204).
+    /// first scroll: 28 MB in a large editor's window.
     scratch: Option<(wgpu::Texture, u32, u32)>,
     /// Frames drawn since the last that moved pixels.
     unmoved: u32,
@@ -2511,7 +2511,7 @@ impl Surface {
             // (13.7 MB for an editor's window on a Retina screen), and a
             // frame is the kept frame's damage re-encoded and copied, a
             // couple of milliseconds of GPU work, so a third in flight
-            // bought no frames. Metal's layer keeps latency + 1 (OL-417).
+            // bought no frames. Metal's layer keeps latency + 1.
             desired_maximum_frame_latency: 1,
             alpha_mode: opaque,
             view_formats: vec![],

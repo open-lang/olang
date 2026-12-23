@@ -485,7 +485,7 @@ fn concat(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     Ok(to_value(out))
 }
 
-// ── text in other encodings (OL-433) ────────────────────────────────
+// ── text in other encodings ────────────────────────────────
 //
 // `to_string` is strict UTF-8, which is right for data and wrong for
 // opening any file a person has: one stray byte from an old editor and

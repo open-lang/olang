@@ -1,6 +1,6 @@
 //! `otc toolchain list` (and a bare `otc toolchain`): every olang this
-//! machine has, which one runs and why (OL-577), and with `--available`
-//! every release on GitHub beside them (OL-578).
+//! machine has, which one runs and why, and with `--available`
+//! every release on GitHub beside them.
 //!
 //! An olang is found four ways: a managed release under
 //! `~/.olang/toolchains`, a linked local build (`toolchains.toml`), the
@@ -10,7 +10,7 @@
 //! folder's name. The **active** olang is the first on PATH, the one a
 //! bare `olang` runs; the **default** is the shims'. When they differ,
 //! one line says which shadows which and the command that fixes it (the
-//! newer of the two is never the one to remove, OL-638); in a project,
+//! newer of the two is never the one to remove); in a project,
 //! one more says what its pin resolves to.
 
 use super::doctor::path_dirs;
@@ -309,7 +309,7 @@ fn is_newer(a: Option<&str>, b: Option<&str>) -> bool {
 
 /// The line that says the active olang shadows the default, and the fix.
 ///
-/// The fix never costs the machine its newest olang (OL-638). When the
+/// The fix never costs the machine its newest olang. When the
 /// shadowing one is the newer, the fix brings the default up to it.
 /// Otherwise the fix puts the shims first, and removing the shadowing
 /// one is offered only when the default would then run (the shims are

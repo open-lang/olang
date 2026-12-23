@@ -326,7 +326,7 @@ pub fn note_values(kind: &str, expected: &Value, actual: &Value) {
 /// the library that compares them (a UI framework's `snapshot`). `info` is a map:
 /// `name`, `baseline`, `actual`, `diff` (paths), `differing`, `total`,
 /// `worst`, `sizes`. `info` is a record or a map: Loom passes a record
-/// since the records rewrite, and both read alike (OL-605). A relative path is `beside`'s: the folder of the
+/// since the records rewrite, and both read alike. A relative path is `beside`'s: the folder of the
 /// file under test, not the folder the run stands in (its project's root).
 pub fn note_snapshot(info: &Value, beside: Option<&std::path::Path>) {
     if !enabled() {
@@ -632,7 +632,7 @@ pub fn pretty(v: &Value, indent: usize) -> String {
                 "}",
             )
         }
-        // a record as its literal, as `show` writes it (OL-605)
+        // a record as its literal, as `show` writes it
         Value::Struct { type_name, fields }
             if (type_name == "Object" || type_name == "JsonObject")
                 && fields.keys().all(|k| crate::ast::is_identifier(k)) =>

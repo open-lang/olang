@@ -1800,7 +1800,7 @@ fn short_circuits_len_and_abs_are_correct_under_the_jit() {
 #[cfg(feature = "jit")]
 #[test]
 fn short_circuits_len_and_abs_run_native() {
-    // OL-271: `&&` and `||` (their short-circuit's PatternEq), `len` of a
+    // `&&` and `||` (their short-circuit's PatternEq), `len` of a
     // list and `abs` refused the whole function, so these loops ran on
     // bytecode.
     let dir = std::env::temp_dir().join(format!("olang-jit-native-{}", std::process::id()));
@@ -1826,7 +1826,7 @@ fn short_circuits_len_and_abs_run_native() {
     }
 }
 
-// ── 64-bit integer operations (OL-426) ──────────────────────────────
+// ── 64-bit integer operations ──────────────────────────────
 
 const INT_OPS_KERNEL: &str = r#"
 fn fnv(n) = {
@@ -1919,7 +1919,7 @@ fn integer_operations_run_native() {
     }
 }
 
-// ── same(a, b): identity (OL-471) ───────────────────────────────────
+// ── same(a, b): identity ───────────────────────────────────
 
 #[test]
 fn same_agrees_on_both_tiers() {
@@ -1953,7 +1953,7 @@ out
     );
 }
 
-// ── to_int, to_float and clamp (OL-653) ─────────────────────────────
+// ── to_int, to_float and clamp ─────────────────────────────
 //
 // A float loop that converts and clamps its result after the loop (the
 // site's Julia set) compiles whole; every kind the builtins take agrees

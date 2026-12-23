@@ -1,7 +1,7 @@
 //! A `use` inside a function resolves as a top-level one in its file
-//! would, on every tier: against the package that defines the function
-//! (OL-538), and finding the dependencies the module it loads uses
-//! (OL-551). Before, the first resolved against the root project, and
+//! would, on every tier: against the package that defines the function,
+//! and finding the dependencies the module it loads uses.
+//! Before, the first resolved against the root project, and
 //! the second failed on the bytecode tier ("Module 'dep.thing' not
 //! found") while `--no-ovm` worked.
 

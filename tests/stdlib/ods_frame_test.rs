@@ -2656,7 +2656,7 @@ fn head_and_tail_take_a_series() {
 
 #[test]
 fn read_csv_keeps_an_integer_past_int_as_text() {
-    // OL-386: a 20-digit id read as a Float lost its digits (1e20). Its
+    // A 20-digit id read as a Float lost its digits (1e20). Its
     // column stays text, on the fast path (no quotes), the general path
     // (a quote), the options path and alongside decimals; an integer that
     // fits stays an Int.
@@ -2683,7 +2683,7 @@ fn read_csv_keeps_an_integer_past_int_as_text() {
 
 #[test]
 fn read_csv_skips_blank_lines_and_reads_a_quoted_empty_as_null() {
-    // OL-386, kept and documented: a blank line is no row (as in
+    // Kept and documented: a blank line is no row (as in
     // csv.parse); a one-column null is written `""`, which ods.to_csv
     // writes and read_csv reads back.
     let result = eval(

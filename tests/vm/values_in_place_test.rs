@@ -31,7 +31,7 @@ const TIERS: [&[&str]; 3] = [&[], &["--ovm-tier=1"], &["--no-ovm"]];
 
 #[test]
 fn map_remove_in_the_rebind_form_removes_in_place() {
-    // OL-524: `m = map_remove(m, k)` copied the map each time, as
+    // `m = map_remove(m, k)` copied the map each time, as
     // `map_set` no longer does: 350 µs a call on 21,000 keys. 4,000
     // removals from a map of 60,000 copied 4,000 maps of ~58,000 keys.
     let src = r#"
@@ -76,7 +76,7 @@ fn tree(depth, full) = {
 
 #[test]
 fn a_list_changed_or_cut_shares_its_items_however_much_they_hold() {
-    // OL-525, OL-574: col.set, take, drop, col.slice and col.splice on a
+    // Col.set, take, drop, col.slice and col.splice on a
     // list something else holds converted every value beneath its items,
     // there and back: 300 µs a call over a 4-level tree of tuples, where
     // `ys[i] = v` on a copy is 0.2 µs.
@@ -151,7 +151,7 @@ fn mk(nch) = [0, 0, 0, 0, 0, 0, 0, 0, [map(range(0, nch), (c) => map(range(0, 32
 
 #[test]
 fn a_nested_read_lets_go_of_the_inner_list_at_its_statement() {
-    // OL-527: `let p = b[8][2]` kept `b[8]` in a temporary, so the next
+    // `let p = b[8][2]` kept `b[8]` in a temporary, so the next
     // in-place update of the lane saw it shared and copied its 20,000
     // chunks: 60 µs a turn, against 0.3 through `fn rd(b) = b[8][2]`.
     let src = format!(
@@ -198,7 +198,7 @@ println(kept())
 
 #[test]
 fn a_value_taken_out_of_a_returned_record_is_left_unshared() {
-    // OL-529: `b = w(b).box` kept the record in a temporary, so `b`'s
+    // `b = w(b).box` kept the record in a temporary, so `b`'s
     // lists stayed shared with it and the next update copied the lane's
     // 20,000 chunks.
     let src = format!(
@@ -238,7 +238,7 @@ println(kept())
 
 #[test]
 fn typeof_names_every_value_alike_on_every_tier() {
-    // OL-521: on the bytecode tier a record or struct crossed to the
+    // On the bytecode tier a record or struct crossed to the
     // interpreter to be named; now it is named by its tag. The names
     // must stay the interpreter's.
     let src = r#"
@@ -266,7 +266,7 @@ println(main())
 
 #[test]
 fn a_list_grown_by_what_a_call_answers_grows_in_place_when_interpreted() {
-    // OL-615: a function the tier refused (vector-graphics' path_bounds,
+    // A function the tier refused (vector-graphics' path_bounds,
     // which passes `math.min` as a value) ran on the interpreter, whose
     // `xs = xs + f(x)` copied the list each time: 8,000 appends 670 ms,
     // quadratic. The list a call answers is now extended in place, as a
@@ -299,7 +299,7 @@ println([r, time.monotonic() - t0 < 1500.0])
 
 #[test]
 fn a_list_a_builtin_builds_is_built_in_the_vms_form() {
-    // OL-268: what a bridged builtin answered was converted item by item
+    // What a bridged builtin answered was converted item by item
     // on its way back: col.filled(4000, 1.5) cost 17 µs on the bytecode
     // tier (0.4 µs built in the VM's form), Loom's layout 222 such calls
     // a run of its bench.

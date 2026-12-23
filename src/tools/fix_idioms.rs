@@ -2152,7 +2152,7 @@ impl<'a> Analyzer<'a> {
             return;
         }
         let piece = self.src_piece(is, ie);
-        // each rewrite counted under its own form (OL-394)
+        // each rewrite counted under its own form
         let kind = match ik[1].as_str() {
             "ceil" => "to_int(math.ceil(e))",
             "round" => "to_int(math.round(e))",
@@ -2645,7 +2645,7 @@ pub fn run(target: Target, paths: &[PathBuf], check: bool, dry_run: bool, skip: 
         "olang fix {}: {} {} in {} file{}{}{}",
         target.name(),
         total,
-        // --check and --dry-run write nothing, and say so (OL-421)
+        // --check and --dry-run write nothing, and say so
         if write {
             "rewritten"
         } else {

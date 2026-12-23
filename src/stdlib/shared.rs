@@ -4,7 +4,7 @@
 //! `shared.get(s)` answers the value it holds now, `shared.swap(s, f)`
 //! replaces it with `f` of it, `shared.compare_and_set(s, old, new)`
 //! replaces it only if it is still `old`, and `shared.set(s, v)` replaces
-//! it outright (OL-466).
+//! it outright.
 //!
 //! This keeps the language's rule that no two threads share mutable
 //! data: the value inside never changes. What changes is which value the
@@ -62,7 +62,7 @@ impl NativeObject for SharedObject {
         // A reference that holds itself (`shared.set(s, [s])`) is met
         // again while it is being shown: shown there as `<shared: …>`,
         // the cycle cut as a cell's is. Showing it whole recursed without
-        // end (OL-554).
+        // end.
         thread_local! {
             static SHOWING: std::cell::RefCell<Vec<usize>> =
                 const { std::cell::RefCell::new(Vec::new()) };

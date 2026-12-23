@@ -44,7 +44,7 @@ fn test_http_error_paths() {
     // Should handle invalid URL error
     assert!(result.is_ok() || result.is_err());
 
-    // Every request below stays on this machine (OL-616: these asked a
+    // Every request below stays on this machine (these asked a
     // made-up host's DNS and httpbin.org).
     // A connection nothing answers: a port just freed.
     let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();

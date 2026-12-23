@@ -1,4 +1,4 @@
-//! A built program runs only on the runtime that built it (OL-443): a
+//! A built program runs only on the runtime that built it: a
 //! payload whose record names another olang version, another AST format
 //! or another commit is refused with its own exit code and a message
 //! that says which, and the record's runtime identity is inside the

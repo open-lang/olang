@@ -3,14 +3,12 @@
 //! `#[macro_use]` in `lib.rs` and in `main.rs` (whose `stdio` module is
 //! the library's), they shadow `std`'s in every module of the crate.
 
-#[allow(unused_macros)]
 macro_rules! print {
     ($($arg:tt)*) => {
         $crate::stdio::out(format_args!($($arg)*))
     };
 }
 
-#[allow(unused_macros)]
 macro_rules! println {
     () => {
         $crate::stdio::out(format_args!("\n"))
@@ -20,6 +18,7 @@ macro_rules! println {
     };
 }
 
+// the playground build has no caller of this one
 #[allow(unused_macros)]
 macro_rules! eprint {
     ($($arg:tt)*) => {
@@ -27,7 +26,6 @@ macro_rules! eprint {
     };
 }
 
-#[allow(unused_macros)]
 macro_rules! eprintln {
     () => {
         $crate::stdio::err(format_args!("\n"))

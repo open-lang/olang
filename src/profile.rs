@@ -417,7 +417,7 @@ pub fn peek_frames(out: &mut [u32]) -> usize {
 }
 
 /// A frame pushed until the guard drops, when frames are being recorded:
-/// a module's load (`use studio/face/app`), so what loading allocates
+/// a module's load (`use lib/face/app`), so what loading allocates
 /// and the time it takes name the module.
 pub struct FrameGuard(bool);
 

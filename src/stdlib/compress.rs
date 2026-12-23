@@ -126,7 +126,7 @@ pub fn brotli(input: &[u8], quality: u32) -> Result<Vec<u8>, Box<dyn std::error:
 /// The default limit on what one decode may produce: the smaller of
 /// 1 GiB and 1000 times the input, so a decompression bomb (194 KB of
 /// gzip that is 200 MB of zeros, or a 10 MB request body that is 10 GB)
-/// fails fast instead of taking the process's memory (OL-620).
+/// fails fast instead of taking the process's memory.
 pub const DEFAULT_MAX_BYTES: u64 = 1 << 30;
 
 fn default_cap(input_len: usize) -> u64 {
@@ -231,7 +231,7 @@ mod tests {
         assert!(matches!(bad, Value::Err(_)));
     }
 
-    /// OL-620: a decompression bomb stops at `max_bytes`, and the default
+    /// A decompression bomb stops at `max_bytes`, and the default
     /// cap (1000x the input) holds without one.
     #[test]
     fn a_decode_past_max_bytes_is_an_err() {

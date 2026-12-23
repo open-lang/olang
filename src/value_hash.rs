@@ -1,4 +1,4 @@
-//! `hash(v)`: a 64-bit structural hash that agrees with `==` (OL-425).
+//! `hash(v)`: a 64-bit structural hash that agrees with `==`.
 //!
 //! Two values that are `==` hash the same: a map whatever the order of
 //! its keys, a parsed JSON object as the map with its keys and values, a

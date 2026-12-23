@@ -400,7 +400,7 @@ already binds — an import never replaces a program's own name. Alias the impor
 
                                     // the module imported from, as the `use`
                                     // names it: the importing file is the
-                                    // report's place (OL-267)
+                                    // report's place
                                     let module_path = module_name.to_string();
 
                                     return Err(InterpreterError::FunctionNotFoundInModule {
@@ -601,7 +601,7 @@ already binds — an import never replaces a program's own name. Alias the impor
 
     /// Whether a `use` of `module_path` finds a module, as the run would
     /// look for it from the current file, without loading it: `olang
-    /// check`'s question (OL-354). The error is the run's own first line
+    /// check`'s question. The error is the run's own first line
     /// (`Cannot find module 'lib.nothere'`, or why a declared dependency
     /// did not resolve).
     pub fn resolve_use(&mut self, module_path: &str) -> Result<(), String> {
@@ -1288,7 +1288,7 @@ already binds — an import never replaces a program's own name. Alias the impor
         // found there lives in the app's folder and would run with the
         // app's grant, so a dependency held to `proc = false` (or one with
         // `fs` write that drops a module beside the program) would get
-        // every capability back (OL-618).
+        // every capability back.
         if !self.importing_from_a_dependency()
             && let Ok(path) = self.discover_module_project_root(module_path)
         {
@@ -1817,7 +1817,7 @@ already binds — an import never replaces a program's own name. Alias the impor
         // A `use` in a function body runs when the function is called, by
         // which time the file loading is the caller's: it resolves against
         // the file that defines the function, as a top-level `use` there
-        // would (OL-538).
+        // would.
         let owner = self.defining_file();
         let saved = self.current_module_path.clone();
         if owner.is_some() && owner != saved {

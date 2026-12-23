@@ -1,8 +1,8 @@
 //! The 1.0-freeze number and order rulings: `min`/`max` raise on values
-//! `<` cannot order (OL-338, OL-391), `col.unique` dedupes by `==`
-//! (OL-339), the aggregates raise a Float overflow instead of answering
-//! inf (OL-355), an Int and a Float order exactly, as `==` compares them
-//! (OL-359), and lists order element by element, as tuples do (OL-487).
+//! `<` cannot order, `col.unique` dedupes by `==`,
+//! the aggregates raise a Float overflow instead of answering
+//! inf, an Int and a Float order exactly, as `==` compares them,
+//! and lists order element by element, as tuples do.
 //!
 //! Every case runs three ways and must agree: the interpreter (the
 //! reference), the bytecode VM (each function compiled directly), and
@@ -103,7 +103,7 @@ fn ints(ns: &[i64]) -> Value {
     list(ns.iter().map(|n| Value::Integer(*n)).collect())
 }
 
-// ── OL-338, OL-391: min and max ─────────────────────────────────────
+// ── Min and max ─────────────────────────────────────
 #[test]
 fn min_and_max_raise_on_values_they_cannot_order() {
     for call in [
@@ -145,7 +145,7 @@ main()
     assert_eq!(agree(src), Ok(bools(&[true; 8])));
 }
 
-// ── OL-339: col.unique by `==` ──────────────────────────────────────
+// ── Col.unique by `==` ──────────────────────────────────────
 #[test]
 fn col_unique_dedupes_by_equality() {
     let src = r#"
@@ -161,7 +161,7 @@ main()
     assert_eq!(agree(src), Ok(bools(&[true; 5])));
 }
 
-// ── OL-355: aggregates overflow as `+` does ─────────────────────────
+// ── Aggregates overflow as `+` does ─────────────────────────
 #[test]
 fn float_aggregates_raise_on_overflow() {
     for (call, name) in [
@@ -189,7 +189,7 @@ fn average_of_large_ints_is_their_mean() {
     assert!(err.contains("average:"), "{err}");
 }
 
-// ── OL-359: Int and Float order exactly ─────────────────────────────
+// ── Int and Float order exactly ─────────────────────────────
 #[test]
 fn int_float_ordering_agrees_with_equality_past_2_53() {
     // Through function arguments (registers on the VM and the JIT) and
@@ -249,7 +249,7 @@ fn sort_orders_mixed_numbers_exactly() {
     );
 }
 
-// ── OL-487: lists order lexicographically ───────────────────────────
+// ── Lists order lexicographically ───────────────────────────
 #[test]
 fn lists_order_element_by_element() {
     let src = r#"
@@ -307,7 +307,7 @@ fn an_unequal_list_pair_without_an_order_raises() {
     agree(src).expect_err("a list and a tuple");
 }
 
-// ── OL-654: Dates order in min, max and sort as `<` orders them ─────
+// ── Dates order in min, max and sort as `<` orders them ─────
 #[test]
 fn min_max_and_sort_order_dates_as_less_than_does() {
     let days = "let a = unwrap(dates.date(2026, 1, 2))\n    let b = a + 3\n    let c = a + 40\n";

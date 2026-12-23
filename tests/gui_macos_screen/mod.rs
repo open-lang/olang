@@ -1,5 +1,4 @@
-//! Whether a real window can be seen, for the gui_macos real-window tests
-//! (OL-410).
+//! Whether a real window can be seen, for the gui_macos real-window tests.
 //!
 //! A locked screen, a session that isn't the console's (another user
 //! switched in) or a sleeping display presents no frames, so a window

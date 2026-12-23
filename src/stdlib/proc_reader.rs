@@ -1,4 +1,4 @@
-//! One reader for every child's output pipes (OL-497).
+//! One reader for every child's output pipes.
 //!
 //! A child spawned by `proc.spawn` (or run by `os.exec` with a deadline)
 //! has its stdout and stderr drained as fast as it writes them, so it never
@@ -206,7 +206,6 @@ pub(crate) fn watch(pipe: impl Read + Send + 'static, sink: Sink) {
 }
 
 /// Read `pipe` to its end into `sink`, on this thread.
-#[allow(dead_code)]
 pub(crate) fn drain(mut pipe: impl Read, sink: Sink) {
     let mut feed = Feed::new(sink);
     let mut chunk = vec![0u8; 65536];

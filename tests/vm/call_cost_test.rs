@@ -60,7 +60,7 @@ fn check_with(tag: &str, src: &str, env: &[(&str, &str)]) {
 
 /// A call through a function value, held in a record field or a local,
 /// costs about what a direct call to the same function with the same
-/// arguments does (OL-520): it was 80 to 100 ns more a call, two to three
+/// arguments does: it was 80 to 100 ns more a call, two to three
 /// times the direct call. (The arguments include a record holding a
 /// function.) Both run on the bytecode VM: with machine code on, the
 /// direct loop can go native and a call through a value cannot yet.
@@ -94,7 +94,7 @@ run()
 
 /// `b = f(b, x)` through a function value hands `b` over by move, as a
 /// direct call does, so the callee's append is in place: O(1) a call,
-/// not a copy of the list a call (OL-523).
+/// not a copy of the list a call.
 #[test]
 #[ignore = "slow: `make test-slow` runs it"]
 fn a_call_through_a_function_value_moves_a_rebound_argument() {
@@ -140,7 +140,7 @@ fn run_secs(dir: &Path, src: &str) -> f64 {
 }
 
 /// Compiling a function costs about linearly in its size, however many
-/// lambdas it holds (OL-361): the dead-moves liveness was a registers-by-
+/// lambdas it holds: the dead-moves liveness was a registers-by-
 /// instructions table, the JIT read every compiled function's signature
 /// for each group, and a pipeline step copied the rest of its chain, all
 /// quadratic. Four times the lambdas took 9 to 16 times as long.
@@ -186,7 +186,7 @@ fn compile_time_is_linear_in_the_lambdas_of_a_function() {
 /// `str.index_of`, `str.substring` and `str.starts_with` from compiled
 /// code are answered on the VM's strings, not bridged with a conversion
 /// each way: on rc.7 each cost 100-170 ns, three to six times a map
-/// lookup (OL-522). Their answers, errors included, are the interpreter's.
+/// lookup. Their answers, errors included, are the interpreter's.
 #[test]
 #[ignore = "slow: `make test-slow` runs it"]
 fn string_tests_from_compiled_code_cost_about_a_map_lookup() {
@@ -224,7 +224,7 @@ run()
 
 /// An early return from a large function costs what it does from a small
 /// wrapper around it: on rc.7 a call cost with the size of the whole
-/// body, about 5x (OL-526).
+/// body, about 5x.
 #[test]
 #[ignore = "slow: `make test-slow` runs it"]
 fn an_early_return_costs_the_same_from_a_large_function() {

@@ -272,7 +272,7 @@ impl Analyzer {
             Statement::LetDecl(let_decl) => {
                 // A lambda bound by `let` may call itself by the binding's
                 // name (language.md), so the name is in scope in its body,
-                // in a block as at the top level (OL-352).
+                // in a block as at the top level.
                 let recursive = match (&let_decl.pattern, let_decl.value.as_ref()) {
                     (crate::ast::Pattern::Identifier(name), Some(Expr::Lambda { .. })) => {
                         Some(name.clone())

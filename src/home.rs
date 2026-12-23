@@ -28,7 +28,7 @@ use std::path::PathBuf;
 /// directory can be determined at all.
 pub fn root() -> Option<PathBuf> {
     // Set but empty is unset, as with HOME: an empty root put every
-    // cache under ./state of whatever folder olang ran in (OL-263).
+    // cache under ./state of whatever folder olang ran in.
     if let Ok(p) = std::env::var("OLANG_HOME")
         && !p.is_empty()
     {

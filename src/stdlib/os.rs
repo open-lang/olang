@@ -701,7 +701,7 @@ fn os_exec(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
 /// child is spawned piped and fed on a thread of its own while its output
 /// is collected. Written first, a child that answers as it reads (`cat`,
 /// `sort`, `jq` over a few hundred KB) filled its output pipe and stopped
-/// reading, and both sides waited forever (OL-360). A child that exits
+/// reading, and both sides waited forever. A child that exits
 /// without reading all of it is not an error, as with `timeout_ms`.
 fn exec_unbounded(
     mut command: process::Command,
@@ -756,7 +756,7 @@ fn exec_bounded(
     crate::stdlib::proc::set_own_group(&mut command);
     let mut child = command.spawn()?;
     // Out of the terminal's group, the child misses a Ctrl-C: noted, it
-    // goes when a signal ends olang (OL-375).
+    // goes when a signal ends olang.
     let _live_group = crate::stdlib::proc::LiveGroup::new(child.id());
 
     if let (Some(input), Some(mut pipe)) = (stdin_data, child.stdin.take()) {
@@ -767,7 +767,7 @@ fn exec_bounded(
     }
     // Each stream arrives whole at its end-of-file: when the child (and
     // everything holding the pipe) exits, or when the kill ends them. Both
-    // are read by the reader every child shares (OL-497).
+    // are read by the reader every child shares.
     use crate::stdlib::proc_reader::{Sink, watch};
     let (tx, rx) = std::sync::mpsc::channel::<(bool, Vec<u8>)>();
     match child.stdout.take() {
@@ -979,8 +979,8 @@ fn os_temp_dir(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
 /// Usage: os.exit(0) -> Never returns
 /// Whether `os.exit` raises rather than ends the process: under `olang
 /// test`, where an exit in one block ended the whole run with its status
-/// (0 for `os.exit(0)`), the files after it never ran and CI read green
-/// (OL-351). The block that exits fails, and the run goes on.
+/// (0 for `os.exit(0)`), the files after it never ran and CI read green.
+/// The block that exits fails, and the run goes on.
 static EXIT_RAISES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub fn set_exit_raises(on: bool) {
@@ -1009,7 +1009,7 @@ fn os_exit(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     // anywhere gets its terminal back (atexit covers Unix too; Windows's
     // ExitProcess runs no atexit handlers, so this call is the guarantee).
     crate::stdlib::tty::restore_terminal();
-    // a task that failed and that no join collected is said, once (OL-387)
+    // a task that failed and that no join collected is said, once
     crate::interpreter::spawn_registry::report_unjoined_failures();
     // `olang profile`'s report, a live profile's last snapshot, and the
     // tier statistics a run keeps, are written as it ends, however it ends

@@ -992,7 +992,7 @@ impl RichEditor {
         // A value the program made from an earlier revision, with keys
         // typed since (Enter continuing a list, and a key before the
         // program's answer): its change is made over what was typed, not
-        // in place of it (OL-187).
+        // in place of it.
         if let Some(r) = rev
             && r < self.rev
             && self.rebase(r, value, ts)
@@ -1207,7 +1207,7 @@ impl RichEditor {
         // a paragraph on one line in the field's own font says how wide a
         // character is and how tall a line: a styled one (a heading in a
         // larger size) would make every estimate its size, and the tops
-        // of the paragraphs not laid out jump each time one is (OL-322)
+        // of the paragraphs not laid out jump each time one is
         let plain = p.spans.is_empty();
         if plain && l.len() == 1 && !text.is_empty() && self.char_w.1 < 20_000.0 {
             self.char_w.0 += l.width();
@@ -1289,7 +1289,7 @@ impl RichEditor {
     /// A view scrolled down stays on the paragraph it starts in, as far
     /// into it: the tops above it move whenever an estimate does (every
     /// layout let go with the styles, the line's height learned again),
-    /// and a view kept by its pixels started on another line (OL-647).
+    /// and a view kept by its pixels started on another line.
     /// The paragraph is found by the tops as they were, and laid out
     /// first, so its own height is no guess.
     pub fn refresh(&mut self, ts: &mut TextSystem) {
@@ -2317,7 +2317,7 @@ impl RichEditor {
                 continue;
             }
             // a scope of the text as it was (the program computes them
-            // apart): past the last line now, it is no row (OL-611)
+            // apart): past the last line now, it is no row
             if h >= self.paras.len() || e >= self.paras.len() {
                 continue;
             }
@@ -2482,7 +2482,7 @@ impl RichEditor {
     /// its first paragraph while they are: laying one out may change the
     /// estimates of those not laid out above it, which moves their tops,
     /// and a view left where it was drew past the paragraphs it laid out,
-    /// or nothing (OL-322).
+    /// or nothing.
     fn hold_top(&mut self, h: f32, ts: &mut TextSystem) {
         if !self.placed || h <= 0.0 || self.paras.is_empty() {
             return;
@@ -2928,7 +2928,7 @@ mod rebase_tests {
 
     /// Sticky scopes are the program's, computed for the text as it was:
     /// one whose lines are past a shorter text's end is no row, and no
-    /// panic (OL-611: `line_box` indexed past the paragraphs, and the
+    /// panic (`line_box` indexed past the paragraphs, and the
     /// contained panic left the text system's lock poisoned).
     #[test]
     fn a_sticky_scope_past_the_texts_end_is_no_row() {
@@ -2988,7 +2988,7 @@ mod rebase_tests {
     /// The estimates of the paragraphs not yet laid out came from a heading
     /// (its height taken for every line, its characters' width for every
     /// character), so the band laid out shrank under the view, and after
-    /// a few passes the paragraphs drawn all lay above it (OL-322).
+    /// a few passes the paragraphs drawn all lay above it.
     #[test]
     fn a_styled_text_scrolled_far_draws_its_new_top() {
         use crate::ast::Value;
@@ -3117,7 +3117,7 @@ mod rebase_tests {
     /// line it started on, as far into it. The layouts go with the styles,
     /// the lines above the view are then estimates shorter than a line
     /// measured, and a view kept by its pixels landed further down the
-    /// text at each change (OL-647).
+    /// text at each change.
     #[test]
     fn styles_changed_keep_a_scrolled_view_on_its_line() {
         use crate::ast::Value;
@@ -3186,7 +3186,7 @@ mod rebase_tests {
 
     /// Enter continuing a list, and a key typed before the program's
     /// answer: the program's `- ` is made over the typed key, not in place
-    /// of it, and the caret stays after what was typed (OL-187).
+    /// of it, and the caret stays after what was typed.
     #[test]
     fn a_programs_edit_is_made_over_keys_typed_since() {
         let mut ts = system().lock().unwrap();

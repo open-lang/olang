@@ -506,8 +506,8 @@ fn a_runaway_recursion_fails_with_its_first_and_last_frames() {
 }
 
 /// `testing.snapshot_failed` takes a record as it takes a map: Loom
-/// passes one, and every fact reaches the event, not one line of text
-/// (OL-605). A record's `pretty` form is its literal.
+/// passes one, and every fact reaches the event, not one line of text.
+/// A record's `pretty` form is its literal.
 #[test]
 fn a_snapshot_said_with_a_record_carries_every_field() {
     let dir = project(

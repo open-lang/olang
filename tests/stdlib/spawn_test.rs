@@ -175,7 +175,7 @@ println(show(sort(costs)[100]) + " " + show(sort(waits)[100]))
 
 #[test]
 fn a_spawn_costs_about_the_same_in_a_large_program() {
-    // OL-330: a worker's tier (and the bridge it builds for its first
+    // A worker's tier (and the bridge it builds for its first
     // builtin call) noted every function of the program again, about
     // 0.3 µs each: with 4,000 functions a spawn took 0.69 ms and its
     // task started 1.5 ms after it was asked for, against 0.05 and 0.12

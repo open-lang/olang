@@ -47,7 +47,7 @@ struct Proc {
     bytes: bool,
     pid: u32,
     /// Spawned with `#{ group: true }`: its group is killed if a signal
-    /// ends olang (OL-375).
+    /// ends olang.
     _live_group: Option<LiveGroup>,
     /// Spawned as the leader of its own process group (`#{ group: true }`),
     /// so `kill(p, #{ tree: true })` can end everything it started.
@@ -77,8 +77,8 @@ pub(crate) fn set_own_group(command: &mut Command) {
 /// `os.exec` and a `proc.spawn` with `#{ group: true }`. A group does not
 /// get the terminal's Ctrl-C (it is not the foreground group), so when a
 /// SIGINT, SIGTERM or SIGHUP ends olang itself, the handler below kills
-/// these first, or they would run on with nobody waiting for them
-/// (OL-375). A fixed table of atomics: the handler reads it without a
+/// these first, or they would run on with nobody waiting for them.
+/// A fixed table of atomics: the handler reads it without a
 /// lock or an allocation.
 #[cfg(unix)]
 mod live_groups {
@@ -220,7 +220,7 @@ pub(crate) fn apply_env(
         command.env_remove(k);
     }
     // what restricted code's child gets: no environment past a few
-    // variables when it is denied `env`, and its grant (OL-623)
+    // variables when it is denied `env`, and its grant
     crate::caps::apply_child_policy(command, crate::caps::child_policy(), set);
 }
 
@@ -344,7 +344,7 @@ pub fn call_proc_function(
         "write_frame" => proc_write_frame(args),
         "close_stdin" => proc_close_stdin(args),
         // A thread waiting on a child is parked, as on a channel: the
-        // sampler counts it blocked, not running (OL-329).
+        // sampler counts it blocked, not running.
         "read_line" => {
             let _parked = crate::profile::blocked();
             proc_read_line(args)
@@ -590,7 +590,7 @@ fn proc_spawn(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
 
     // Drain stdout into a line channel: read_line pops from the channel,
     // never from the pipe, so the child can outrun a slow reader. Both
-    // pipes are read by the one reader every child shares (OL-497).
+    // pipes are read by the one reader every child shares.
     use crate::stdlib::proc_reader::{Sink, watch};
     let (tx, rx) = mpsc::channel::<Vec<u8>>();
     if let Some(out) = child.stdout.take() {
@@ -1031,7 +1031,7 @@ pub(crate) fn signal_of(v: &Value, who: &str) -> Result<i32, String> {
 }
 
 /// A tree kill of a child spawned without `group`: an `Err`, as stdlib.md
-/// says, so the program's cleanup after it still runs (OL-380: it raised).
+/// says, so the program's cleanup after it still runs (it raised).
 const NO_GROUP: &str = "proc.kill: a tree kill needs a process spawned with #{ group: true } \
                         (proc.spawn(argv, #{ group: true }))";
 

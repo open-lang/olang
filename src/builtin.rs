@@ -275,7 +275,7 @@ impl BuiltinFunctions {
             },
         );
 
-        // A structural hash that agrees with == (OL-425)
+        // A structural hash that agrees with ==
         functions.insert(
             "hash".to_string(),
             BuiltinFunction {
@@ -284,7 +284,7 @@ impl BuiltinFunctions {
             },
         );
 
-        // Identity: one allocation, not two equal values (OL-471)
+        // Identity: one allocation, not two equal values
         functions.insert(
             "same".to_string(),
             BuiltinFunction {
@@ -704,7 +704,7 @@ impl BuiltinFunctions {
     ) -> Result<Value, InterpreterError> {
         let result = Self::call_internal(builtins, name, arguments, interpreter)?;
         // A declared struct written through a map builtin is held to its
-        // declaration as a literal is (OL-356): no field it does not
+        // declaration as a literal is: no field it does not
         // declare, each value of its field's type.
         if matches!(name, "map_set" | "map_merge" | "map_set_in" | "map_update")
             && let Value::Struct { .. } = &result
@@ -747,7 +747,7 @@ impl BuiltinFunctions {
         // unless profiling is on.
         interpreter.record_caps_use(name);
 
-        // A child process started by restricted code (OL-623): with `env`
+        // A child process started by restricted code: with `env`
         // denied it gets no environment past PATH, HOME, LANG and TMPDIR;
         // its starter's grant goes with it as OLANG_DENY; and a module may
         // not hand it the dynamic loader's variables (DYLD_*, LD_*), which
@@ -772,7 +772,7 @@ impl BuiltinFunctions {
         };
         // A database a module held to `fs_roots` opens is inside them (the
         // gate checked the path), and `ATTACH` would reach any other file:
-        // its connection allows no attached database (OL-624).
+        // its connection allows no attached database.
         let _rooted = (name == "db.open").then(|| {
             crate::caps::rooted_scope(
                 interpreter
@@ -2553,7 +2553,7 @@ impl BuiltinFunctions {
             }
             .map(|c| Value::String(c.to_string().into()))
             .unwrap_or(Value::Unit)),
-            // a byte, as `b[0]` reads it (OL-181)
+            // a byte, as `b[0]` reads it
             other if crate::stdlib::bytes::bytes_of(other).is_ok() => {
                 let b = crate::stdlib::bytes::bytes_of(other).unwrap_or(&[]);
                 Ok(if first { b.first() } else { b.last() }
@@ -2699,7 +2699,7 @@ impl BuiltinFunctions {
                 }
             }
             // Surrounding whitespace is no part of the number, as for
-            // `str.parse_int`, the Result form of this (OL-382).
+            // `str.parse_int`, the Result form of this.
             Value::String(s) => s.trim().parse::<i64>().map(Value::Integer).map_err(|_| {
                 InterpreterError::TypeError {
                     message: format!("Cannot convert string '{}' to integer", s),
@@ -2992,9 +2992,9 @@ impl BuiltinFunctions {
 
         let mut result: Vec<Value> = list.to_vec();
 
-        // Tuples and lists order lexicographically, as `<` orders them
-        // (OL-487); a pair `<` cannot order is its error. Dates order
-        // chronologically by the same rule (OL-654).
+        // Tuples and lists order lexicographically, as `<` orders them;
+        // a pair `<` cannot order is its error. Dates order
+        // chronologically by the same rule.
         if list.first().is_some_and(|v| {
             matches!(
                 class_of(v),
@@ -3028,7 +3028,7 @@ impl BuiltinFunctions {
                 (Value::Integer(x), Value::Integer(y)) => x.cmp(y),
                 (Value::Float(x), Value::Float(y)) => x.total_cmp(y),
                 (Value::String(x), Value::String(y)) => x.cmp(y),
-                // exactly, as `<` orders them (OL-359)
+                // exactly, as `<` orders them
                 (Value::Integer(x), Value::Float(y)) => {
                     crate::interpreter::ops::int_float_cmp(*x, *y)
                         .unwrap_or_else(|| (*x as f64).total_cmp(y))
@@ -4229,7 +4229,7 @@ impl BuiltinFunctions {
     /// `xs = __index_set(xs, i, v)`): `xs` with element `i` replaced; a
     /// negative `i` is out of range, as a read's is. In place when
     /// nothing else holds the list.
-    /// `xs[a..b]` (the parser's `__slice(xs, a, b, inclusive)`, OL-309):
+    /// `xs[a..b]` (the parser's `__slice(xs, a, b, inclusive)`):
     /// the elements of a list, the characters of a string or the bytes of
     /// a Bytes from `a` up to `b`, by the slices' one rule (`col.slice`,
     /// `str.substring`, `bytes.slice`): a bound past the end stops at the
@@ -4539,7 +4539,7 @@ impl BuiltinFunctions {
         // Like map_set, removal works on any struct-like value and returns a
         // new value of the same kind without the key. A map the call holds
         // alone (`m = map_remove(m, k)`, the argument moved in) loses the
-        // key in place, as map_set inserts in place (OL-524); one anything
+        // key in place, as map_set inserts in place; one anything
         // else holds is copied, and the holder keeps the key.
         let mut args = args;
         if let Value::Map(map_ref) = &mut args[0] {
@@ -5137,7 +5137,7 @@ fn testing_snapshot(
         }
         // In CI (`OLANG_SNAPSHOTS=ci`) a snapshot never recorded fails:
         // written and passed, a deleted or uncommitted one kept the run
-        // green (OL-176).
+        // green.
         Err(_)
             if !update
                 && std::env::var("OLANG_SNAPSHOTS").is_ok_and(|v| v.eq_ignore_ascii_case("ci")) =>
@@ -5239,7 +5239,7 @@ pub fn index_key(key: &Value) -> Option<std::borrow::Cow<'_, str>> {
 /// Int and a Float exactly; strings; Dates; tuples and lists element by
 /// element),
 /// Bools among Bools too. Two values `<` cannot order raise, as `sort`
-/// does (OL-338, OL-391): `min([3, "a"])` has no answer, whatever the
+/// does: `min([3, "a"])` has no answer, whatever the
 /// order of the list.
 fn extreme(
     name: &str,
@@ -5264,8 +5264,8 @@ fn extreme(
     Ok(best.clone())
 }
 
-/// A Float sum as `sum` answers it: finite, or the overflow `+` raises
-/// (OL-355). Once past f64 a sum never comes back, so the total tells.
+/// A Float sum as `sum` answers it: finite, or the overflow `+` raises.
+/// Once past f64 a sum never comes back, so the total tells.
 fn sum_float(total: f64) -> Result<Value, InterpreterError> {
     if total.is_finite() {
         Ok(Value::Float(total))

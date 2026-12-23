@@ -2854,7 +2854,7 @@ impl Session {
                 json!({ "k": "range", "t": t, "n": n, "s": v.to_string() })
             }
             _ if crate::ods::gg::is_spec(v) => self.encode_gg(v, None, held),
-            // a UI framework's view written as a record is a view, as a map one is (OL-602)
+            // a UI framework's view written as a record is a view, as a map one is
             Value::Struct { fields, .. } if loom_view_role(fields).is_some() => {
                 let role = loom_view_role(fields).expect("checked");
                 let h = self.hold(v, held);
@@ -3394,7 +3394,7 @@ impl Session {
         let _ = crate::output::take_collected();
         let ms = round3(t0.elapsed().as_secs_f64() * 1000.0);
         match outcome {
-            // The UI framework answers a map or a record (OL-594)
+            // The UI framework answers a map or a record
             Ok(ref v) if v.record_fields().is_some() => {
                 let m = v.record_fields().expect("a map or a record");
                 let png = m

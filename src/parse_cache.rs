@@ -26,7 +26,7 @@
 //! compile cache is: an entry no run has written or read for two weeks
 //! is dropped, and past `OLANG_PARSE_CACHE_MB` (64) the entries least
 //! recently used go first, down to three quarters of it, once a run
-//! that writes one (OL-256: every module version ever parsed stayed,
+//! that writes one (every module version ever parsed stayed,
 //! 233 MB in 23,296 files).
 
 use crate::ast::Program;

@@ -1,4 +1,4 @@
-//! The epic's "Done when" (OL-576), walked: a person new to the machine
+//! The epic's "Done when", walked: a person new to the machine
 //! sees every release and every local olang, switches between them in one
 //! command, adds a library from GitHub and from a folder, keeps two
 //! versions of it, upgrades and removes it — and at each step otc says

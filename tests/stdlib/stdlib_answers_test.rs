@@ -1,6 +1,5 @@
-//! The 1.0 bug hunt's stdlib answers (OL-385, OL-343, OL-341, OL-335,
-//! OL-377, OL-380): what a call answers, as stdlib.md's rules say — input
-//! that can be wrong is a `Result`, misuse raises, a position is never
+//! The 1.0 bug hunt's stdlib answers: what a call answers, as
+//! stdlib.md's rules say. Input that can be wrong is a `Result`, misuse raises, a position is never
 //! said as a wrapped unsigned.
 
 use olang::{Interpreter, Parser};
@@ -13,7 +12,7 @@ fn show(src: &str) -> String {
     v.to_string()
 }
 
-// OL-385: a key of the wrong length or not hex is an Err, not a raise
+// A key of the wrong length or not hex is an Err, not a raise
 #[test]
 fn aes_answers_err_for_a_key_it_cannot_take() {
     let out = show("crypto.encrypt_aes(\"x\", \"short\")");
@@ -32,7 +31,7 @@ fn aes_answers_err_for_a_key_it_cannot_take() {
     assert_eq!(out, "Ok(\"hi\")");
 }
 
-// OL-343: a negative position is said as itself, never as 18446744073709551615
+// A negative position is said as itself, never as 18446744073709551615
 #[test]
 fn a_negative_position_is_said_negative() {
     let out = show("json.array_get(\"[1,2]\", -1)");
@@ -44,7 +43,7 @@ fn a_negative_position_is_said_negative() {
     assert!(out.contains("ods: series length mismatch: 2 vs 3"), "{out}");
 }
 
-// OL-341: `$1_n` names no group: an Err that says to brace it, never a silent ""
+// `$1_n` names no group: an Err that says to brace it, never a silent ""
 #[test]
 fn a_replacement_naming_no_group_is_an_err() {
     let out = show("re.replace(\"(\\\\d+)\", \"a1 b2\", \"$1_n\")");
@@ -65,7 +64,7 @@ fn a_replacement_naming_no_group_is_an_err() {
     assert_eq!(show("re.replace(\"a\", \"a\", \"$$\")"), "Ok(\"$\")");
 }
 
-// OL-335: csv.stringify answers one shape: Ok(text), or Err
+// Csv.stringify answers one shape: Ok(text), or Err
 #[test]
 fn csv_stringify_is_always_a_result() {
     assert_eq!(
@@ -77,7 +76,7 @@ fn csv_stringify_is_always_a_result() {
     assert_eq!(show("unwrap(csv.stringify([[\"x\"]]))"), "\"x\\n\"");
 }
 
-// OL-380: a tree kill of a child spawned without group answers Err, as the docs say
+// A tree kill of a child spawned without group answers Err, as the docs say
 #[test]
 fn a_tree_kill_without_group_is_an_err() {
     let out = show(
@@ -87,7 +86,7 @@ fn a_tree_kill_without_group_is_an_err() {
     assert!(out.contains("group: true"), "{out}");
 }
 
-// OL-334: str, re and col raise for an argument they would have dropped,
+// Str, re and col raise for an argument they would have dropped,
 // as every other module does, on the interpreter and in a function
 // (the bytecode tier)
 #[test]

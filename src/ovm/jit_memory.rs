@@ -1,4 +1,4 @@
-//! The JIT's executable memory (OL-442).
+//! The JIT's executable memory.
 //!
 //! On macOS the hardened runtime lets a process write machine code only
 //! into memory mapped with `MAP_JIT`, and only when the binary carries the

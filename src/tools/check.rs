@@ -1958,7 +1958,7 @@ fn imports_of(program: &Program, dir: &Path) -> Vec<(PathBuf, u32, u32)> {
 
 /// The import graph's cycles, as the run refuses them ("Circular
 /// dependency detected: lib/a.ol → lib/b.ol → lib/a.ol"). `olang check`
-/// called such a program clean (OL-259). The graph's strongly connected
+/// called such a program clean. The graph's strongly connected
 /// components are found once (Tarjan's), as far as the files checked
 /// reach; a cycle is said once, at the `use` that starts it in the first
 /// of its files checked.
@@ -2189,7 +2189,7 @@ fn project_dependencies(root: &Path) -> (HashMap<String, PathBuf>, HashMap<Strin
 
 /// Each `use` a run of the file in `dir` would fail at once: a module that
 /// is not there, a typo'd package, a declared dependency that does not
-/// resolve. Said as the run says it, at the `use` (OL-354).
+/// resolve. Said as the run says it, at the `use`.
 fn unresolvable_uses(program: &Program, dir: &Path) -> Vec<CheckDiagnostic> {
     let uses: Vec<(u32, u32, String, &[crate::ast::UseItem])> = program
         .statements
@@ -3347,7 +3347,7 @@ pub fn check_program_with_context(context: &[&Program], program: &Program) -> Ve
         // api { ws_send as send }`) is that function under a new name, and
         // its signature is not collected under it: a like-named function
         // of another context module (a package root imported for something
-        // else) is not what the file means by it (OL-550).
+        // else) is not what the file means by it.
         for stmt in &p.statements {
             if let Statement::ShareDecl(crate::ast::ShareDecl::Use(u)) = stmt.unwrapped() {
                 for item in &u.items {
@@ -3622,7 +3622,7 @@ fn embedded_exports(module: &str) -> Option<Vec<String>> {
 /// A name the language itself binds everywhere: a builtin function
 /// (`first`, `len`) or a stdlib module. A block's `let mut first` ends
 /// with the block, and `first(xs)` after it is the builtin again, as the
-/// run reads it (OL-177).
+/// run reads it.
 fn global_name(name: &str) -> bool {
     static NAMES: std::sync::OnceLock<std::collections::HashSet<String>> =
         std::sync::OnceLock::new();
@@ -3756,7 +3756,7 @@ impl Checker {
     /// A call of a name nothing in the file binds that is a native stdlib
     /// module without `new`: `cancel("k")` with no `cancel` imported means
     /// some package's function, and the run raises "Cannot call a module
-    /// that has no `new`" (OL-539). A module with `new` is callable
+    /// that has no `new`". A module with `new` is callable
     /// (`cell(0)` is `cell.new(0)`), and a global builtin of the name wins.
     fn check_module_called(&mut self, name: &str, span: (u32, u32)) {
         if self.wildcard_use || self.bound(name) || self.user_bound.contains(name) {
@@ -3856,8 +3856,8 @@ module's functions (`{name}.…`)"
                     );
                 }
                 // A call with more arguments than str's, re's or col's
-                // functions take raises (OL-334); it once dropped them,
-                // `str.trim_start(s, "/")` trimming whitespace (OL-257).
+                // functions take raises; it once dropped them,
+                // `str.trim_start(s, "/")` trimming whitespace.
                 let table = match module.as_str() {
                     "str" => Some(crate::stdlib::string::MAX_ARGS),
                     #[cfg(feature = "regex-module")]
@@ -5657,7 +5657,7 @@ type's name (until 2.0.0) — test the type with a guard, \
             }
             Expr::UnaryOp { op, operand } => {
                 // `!re.is_match(p, s)`: a Result under a Bool operator
-                // raises when it runs (OL-265)
+                // raises when it runs
                 if matches!(op, crate::ast::UnaryOp::Not)
                     && let Expr::Call { callee, .. } = operand.as_ref()
                     && let Expr::FieldAccess { object, field } = callee.as_ref()
@@ -6157,7 +6157,7 @@ pub fn run_tier_as(paths: &[PathBuf], json: bool) -> i32 {
         );
         return 1;
     }
-    // A file not checked is never "every function compiles" (OL-252).
+    // A file not checked is never "every function compiles".
     let not_loaded_note = match not_loaded {
         0 => String::new(),
         1 => "; 1 file not checked (its declarations did not load)".to_string(),
@@ -6269,7 +6269,7 @@ mod tests {
 
     #[test]
     fn a_raise_caught_by_attempt_is_not_a_runtime_failure() {
-        // OL-365: the docs' own `attempt` sample; the raise is the point.
+        // The docs' own `attempt` sample; the raise is the point.
         let d = check(
             "println(show(attempt(() => map_get(5, \"k\"))))\nprintln(show(attempt(() => 41 + 1)))\n",
         );
@@ -6392,7 +6392,7 @@ mod tests {
 
     #[test]
     fn calling_a_stdlib_module_without_new_is_reported() {
-        // OL-539: `cancel` here meant an unimported package function;
+        // `cancel` here meant an unimported package function;
         // the name is the stdlib module, and the run raises.
         let d = check("fn f() = [cancel(\"k\")]\nprintln(show(f()))\n");
         assert_eq!(d.len(), 1, "{d:?}");
@@ -6580,7 +6580,7 @@ mod tests {
 
     #[test]
     fn a_blocks_binding_of_a_builtins_name_ends_with_the_block() {
-        // OL-177: `first(xs)` after a block's `let mut first` is the builtin
+        // `first(xs)` after a block's `let mut first` is the builtin
         let d = check(
             "let xs = [1]\nif true => { let mut first = 1\nfirst = 2 } else => {}\nlet a = first(xs)\n",
         );
@@ -6592,7 +6592,7 @@ mod tests {
 
     #[test]
     fn not_applied_to_a_result_is_refused() {
-        // OL-265: it raises "cannot apply ! to Result" when it runs
+        // It raises "cannot apply ! to Result" when it runs
         let d = check(
             "fn f(r) = !re.is_match(\"^a$\", r)\nfn h(p) = !json.parse(p)\nfn g(x) = !str.contains(x, \"a\")\n",
         );
@@ -6606,8 +6606,8 @@ mod tests {
 
     #[test]
     fn a_text_function_given_more_than_the_text_is_an_error() {
-        // OL-257: `str.trim_start(s, "/")` trimmed whitespace, not the "/";
-        // since OL-334 the call raises, and check says so
+        // `str.trim_start(s, "/")` trimmed whitespace, not the "/";
+        // now the call raises, and check says so
         let d = check("let s = \"/a\"\nlet t = str.trim_start(s, \"/\")\nlet u = str.trim(s)\n");
         assert_eq!(d.len(), 1, "{d:?}");
         assert!(!d[0].warning && d[0].runtime, "{d:?}");
@@ -6860,7 +6860,7 @@ mod tests {
 
     #[test]
     fn a_name_re_exported_under_an_alias_is_not_another_module_s() {
-        // OL-550: `use index { send }`, where index re-exports `ws_send as
+        // `use index { send }`, where index re-exports `ws_send as
         // send`, beside `use loom { run }`, whose root has a `send(msg)`
         // of its own. The file's `send` is index's; that module's signature was
         // checked against it ("Arity mismatch: expected 1, got 3").
@@ -7163,7 +7163,7 @@ mod tests {
 
     #[test]
     fn function_annotations_with_zero_or_several_parameters_check_their_arity() {
-        // OL-515: `(Int, Int) -> Int` was read as one parameter, and
+        // `(Int, Int) -> Int` was read as one parameter, and
         // `() -> Int` did not parse.
         let src = "fn ap(f: (Int, Int) -> Int) = f(1, 2)\nfn ap0(f: () -> Int) = f()\n";
         assert!(check(&format!("{}ap((a, b) => a + b)\nap0(() => 1)\n", src)).is_empty());

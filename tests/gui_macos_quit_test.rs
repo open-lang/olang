@@ -99,7 +99,7 @@ gui.close(w)
     assert_eq!(status.code(), Some(0), "{status:?}");
     // the reply ended it, not the fallback (3 s after the program):
     // timed from the program's finish, since osascript and the quit's
-    // way to the program took 10 s on a loaded machine (OL-544)
+    // way to the program took 10 s on a loaded machine
     assert!(
         took < Duration::from_millis(2500),
         "ended {took:?} after the program finished its quit"

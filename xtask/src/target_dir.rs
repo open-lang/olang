@@ -2,7 +2,7 @@
 // browser runtime there, and for the root crate's build.rs, which embeds
 // it (build.rs includes this file). Each used to say `<repo>/target`,
 // whatever CARGO_TARGET_DIR said: with it set, the build went to one
-// folder and both read a stale runtime from the other (OL-640).
+// folder and both read a stale runtime from the other.
 
 /// The target folder as cargo names it: `CARGO_TARGET_DIR` when it is
 /// set and not empty, else `<root>/target`. A relative one is read from

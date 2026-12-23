@@ -380,7 +380,7 @@ fn check_keeps_a_builtin_a_namespace_import_does_not_name() {
     )
     .unwrap();
     // a shelf library is reached through a dependency the project
-    // declares: without one the run (and so check, OL-354) cannot find it
+    // declares: without one the run (and so check) cannot find it
     std::fs::write(
         dir.join("olang.toml"),
         "[package]\nname = \"p\"\nversion = \"0.1.0\"\n\n[dependencies]\nweb = { shelf = \"web\" }\n",

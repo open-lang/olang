@@ -72,7 +72,7 @@ fn a_missing_path_exits_2_for_every_command() {
     }
 }
 
-// OL-346: `record` used to run, warn and exit 0 with no trace written;
+// `record` used to run, warn and exit 0 with no trace written;
 // `build` and `doc` exited 1, and `build` did not name the path.
 #[test]
 fn an_output_that_cannot_be_written_exits_2_and_names_it() {
@@ -146,7 +146,7 @@ fn fail_if_none_fails_a_run_that_ran_no_test() {
     assert_eq!(code, 1, "{out}");
 }
 
-// OL-397: under --only, the summary counts the files that ran, not every one scanned
+// Under --only, the summary counts the files that ran, not every one scanned
 #[test]
 fn only_counts_the_files_whose_blocks_ran() {
     let ws = workspace("only-count");
@@ -159,7 +159,7 @@ fn only_counts_the_files_whose_blocks_ran() {
     assert!(out.contains("(2 test files,"), "{out}");
 }
 
-// OL-406: an error in `olang eval` is placed at `<eval>`, not a made-up file
+// An error in `olang eval` is placed at `<eval>`, not a made-up file
 #[test]
 fn an_eval_error_is_placed_at_eval() {
     let ws = workspace("eval-place");
@@ -171,7 +171,7 @@ fn an_eval_error_is_placed_at_eval() {
 
 #[test]
 fn an_os_exit_in_a_test_fails_that_block_and_the_run_goes_on() {
-    // OL-351: `os.exit(0)` in a block ended the whole run with exit 0, so
+    // `os.exit(0)` in a block ended the whole run with exit 0, so
     // the blocks and files after it never ran and CI read green.
     let dir = workspace("exit_in_test");
     std::fs::write(

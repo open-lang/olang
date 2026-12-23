@@ -154,7 +154,7 @@ pub fn call_csv_function(
 /// Where a quoted field that is never closed opens, as a 1-based line.
 /// The csv reader takes the rest of the text into that field without a
 /// word, so `a,"bc` read as `[["a", "bc"]]`: `parse` and
-/// `parse_with_headers` refuse it (OL-384). Quotes follow the reader's
+/// `parse_with_headers` refuse it. Quotes follow the reader's
 /// rules: a quote opens a field only at its start, `""` inside one is a
 /// quote, and a quote in the middle of an unquoted field is a character.
 fn unclosed_quote_line(text: &str) -> Option<usize> {
@@ -318,7 +318,7 @@ fn csv_parse_with_headers(args: Vec<Value>) -> Result<Value, Box<dyn std::error:
 
 /// Convert a 2D array to CSV string
 /// Usage: csv.stringify([["name", "age"], ["Alice", "30"], ["Bob", "25"]]) -> Result<String, Error>
-/// (`Ok` of the text always, as `stringify_with_headers` and `csv.parse`: OL-335)
+/// (`Ok` of the text always, as `stringify_with_headers` and `csv.parse`)
 fn csv_stringify(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     if args.len() != 1 {
         return Err(format!("stringify expects 1 argument, got {}", args.len()).into());
@@ -445,7 +445,7 @@ fn csv_stringify_with_headers(args: Vec<Value>) -> Result<Value, Box<dyn std::er
     // Write data rows
     for obj in objects.iter() {
         // A row is a map (what `parse_with_headers` gives), an object or
-        // a JSON object: all read alike (OL-336).
+        // a JSON object: all read alike.
         match obj.record_fields() {
             Some(fields) => {
                 let row_data: Vec<String> = header_strings
@@ -583,7 +583,7 @@ fn csv_read_cell(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> 
     };
 
     let row_index = match &args[1] {
-        // a negative position said as itself, never as a wrapped unsigned (OL-343)
+        // a negative position said as itself, never as a wrapped unsigned
         Value::Integer(i) if *i < 0 => {
             return Err(format!(
                 "csv.read_cell: row position {i} is negative: a position counts from 0"
@@ -599,7 +599,7 @@ fn csv_read_cell(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> 
     };
 
     let col_index = match &args[2] {
-        // a negative position said as itself, never as a wrapped unsigned (OL-343)
+        // a negative position said as itself, never as a wrapped unsigned
         Value::Integer(i) if *i < 0 => {
             return Err(format!(
                 "csv.read_cell: column position {i} is negative: a position counts from 0"
@@ -1473,7 +1473,7 @@ mod tests {
 
     #[test]
     fn an_unclosed_quote_is_an_err() {
-        // OL-384: the reader took the rest of the text into the field.
+        // The reader took the rest of the text into the field.
         for (text, line) in [("a,\"bc", 1), ("a,b\nc,\"d\ne,f", 2), ("\"x\"\"", 1)] {
             for result in [
                 csv_parse(vec![string_val(text)]).unwrap(),
@@ -1505,7 +1505,7 @@ mod tests {
 
     #[test]
     fn a_repeated_header_is_an_err() {
-        // OL-384: a row is a map, so the second `x` column's values were lost.
+        // A row is a map, so the second `x` column's values were lost.
         let result = csv_parse_with_headers(vec![string_val("x,x,y\n1,2,3")]).unwrap();
         let message = err_message(&result);
         assert!(
@@ -1519,7 +1519,7 @@ mod tests {
 
     #[test]
     fn test_csv_stringify() {
-        // Test successful stringification - `Ok` of the text (OL-335)
+        // Test successful stringification - `Ok` of the text
         let data = list_val(vec![
             list_val(vec![string_val("name"), string_val("age")]),
             list_val(vec![string_val("Alice"), string_val("30")]),
@@ -1602,7 +1602,7 @@ mod tests {
 
     #[test]
     fn stringify_with_headers_takes_the_maps_parse_with_headers_gives() {
-        // OL-336: the module round-trips its own rows, and a `#{}` row
+        // The module round-trips its own rows, and a `#{}` row
         // is written as an object's is.
         let rows = csv_parse_with_headers(vec![string_val("a,b\n1,2")]).unwrap();
         let rows = assert_ok(&rows).clone();
@@ -1736,7 +1736,7 @@ mod tests {
 
         // Test stringify function
         let result = call_csv_function("stringify", vec![csv_data.clone()]).unwrap();
-        // stringify answers Ok of the text (OL-335)
+        // stringify answers Ok of the text
         assert!(matches!(&result, Value::Ok(v) if matches!(**v, Value::String(_))));
 
         // Test row_count function

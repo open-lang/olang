@@ -148,12 +148,12 @@ fn is_keyword(w: &str) -> bool {
 }
 
 // `<<` and `>>` are one token each: split, the shifts came out as `1 < < 4`,
-// which no longer parses, and fmt skipped every file that used one (OL-528).
+// which no longer parses, and fmt skipped every file that used one.
 // A type's `>>` (`Map<String, List<Int>>`) closes two brackets in
 // `type_angles`.
 const MULTI_OPS: &[&str] = &[
     "...", "|>", "=>", "->", "==", "!=", "<=", ">=", "&&", "||", "??", "..=", "..", "#{", "<<",
-    ">>", // compound assignment (OL-311): one token, or `n += 1` came out `n + = 1`
+    ">>", // compound assignment: one token, or `n += 1` came out `n + = 1`
     "+=", "-=", "*=", "/=", "%=",
 ];
 
@@ -433,7 +433,7 @@ fn respace(indent: &str, toks: &[Tok], tail: Option<&str>) -> String {
 }
 
 /// Which `<`/`>` tokens are a type's brackets rather than comparisons:
-/// `List<Int>`, `Map<String, List<Int>>`, `fn first<T>` (OL-364). A `<`
+/// `List<Int>`, `Map<String, List<Int>>`, `fn first<T>`. A `<`
 /// opens one after a capitalized name (`List<`) or a name that follows
 /// `fn`/`type` (type parameters), and only when the brackets close on the
 /// line around nothing but type syntax: capitalized names, string literal
@@ -951,7 +951,7 @@ mod tests {
 
     #[test]
     fn a_types_angle_brackets_glue() {
-        // OL-364: these were spaced as comparisons, `List < Int >`.
+        // These were spaced as comparisons, `List < Int >`.
         for line in [
             "fn f(xs: List<Int>) -> Int = len(xs)\n",
             "let ys: List<Int> = [1]\n",
@@ -979,7 +979,7 @@ mod tests {
 
     #[test]
     fn shifts_are_one_operator_and_keep_the_ast() {
-        // OL-528: `<<`/`>>` were split into `< <`, the gate saw a changed
+        // `<<`/`>>` were split into `< <`, the gate saw a changed
         // AST, and every file with a shift was skipped.
         let parser = Parser::new();
         for (src, want) in [

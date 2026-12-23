@@ -1310,7 +1310,7 @@ mod tests {
         assert!(!copy.path().exists(), "a removed copy's folder goes");
         assert!(lib.exists(), "a local folder is never deleted");
 
-        // olang 1.0's layout (OL-660): read as it is, the file untouched
+        // olang 1.0's layout: read as it is, the file untouched
         let home = dir.join("shelf");
         let write_snapshot = |leaf: &str, version: &str| {
             let folder = home.join("pins").join(leaf);

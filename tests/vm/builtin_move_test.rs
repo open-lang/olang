@@ -97,7 +97,7 @@ println(r)
 
 #[test]
 fn a_table_nested_in_a_map_is_updated_in_place_when_compiled() {
-    // OL-266: the fused `d = map_set(d, k, v)` cloned its value register,
+    // The fused `d = map_set(d, k, v)` cloned its value register,
     // which kept the stored table until the register was written again;
     // read back out the next turn it was shared, and its write copied it.
     // `map_update` lent the old value to its function, which copied it

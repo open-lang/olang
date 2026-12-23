@@ -209,7 +209,7 @@ fn a_closure_that_captured_a_cell_crosses_a_send() {
 
 #[test]
 fn a_send_costs_the_same_for_any_size_while_no_cell_is_alive() {
-    // OL-429: every send walked the whole message looking for a cell, so
+    // Every send walked the whole message looking for a cell, so
     // a round trip with a million-entry map cost about 3 ms. With no
     // confined value alive in the process nothing can hold one, and the
     // walk is skipped. Its own process, so no other test's cell counts.

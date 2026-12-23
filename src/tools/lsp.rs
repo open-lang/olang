@@ -370,7 +370,7 @@ fn main_loop(
                         apply_change(&mut text, change);
                     }
                     note_buffer(&uri, Some(&text));
-                    // An importer reads the open buffer (OL-398): the
+                    // An importer reads the open buffer: the
                     // other open documents that may import this one are
                     // checked again with it, once the client is quiet.
                     for u in importers_of(&docs, &uri) {
@@ -2965,7 +2965,7 @@ fn rename_checks(
     // The new name may not be one the language or the standard library
     // gives, nor one the file already uses: every reference that sees it
     // would read the renamed binding, or the program stop parsing
-    // (`let let = 10`, `fn g(y) = y + y`; OL-353).
+    // (`let let = 10`, `fn g(y) = y + y`).
     if KEYWORDS.contains(&new_name) {
         return Err(format!("'{new_name}' is a keyword"));
     }
@@ -3372,7 +3372,7 @@ fn format_edits(text: &str) -> Vec<TextEdit> {
 }
 
 /// A declaration's symbol kind from its detail (`fn f(a)`, `share fn f(a)`,
-/// `type T`, `let x`): the word after `share ` decides (OL-332: every
+/// `type T`, `let x`): the word after `share ` decides (every
 /// `share fn` came back VARIABLE).
 fn symbol_kind(detail: &str) -> lsp_types::SymbolKind {
     let d = detail.strip_prefix("share ").unwrap_or(detail);

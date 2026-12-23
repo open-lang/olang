@@ -22,6 +22,7 @@ VERSION=$1
 NAME=$2
 STAGE="olang-native-$VERSION-$NAME"
 OUT="${CARGO_TARGET_DIR:-target}/release"
+case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
 
 if ! command -v cargo >/dev/null 2>&1; then
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
@@ -54,7 +55,7 @@ runtime() {
     shift
     log="$OUT/native-static-libs.txt"
     CARGO_PROFILE_RELEASE_DEBUG=false cargo rustc --release --locked -p olang-aot-runtime --crate-type staticlib "$@" \
-        -- --print "native-static-libs=$PWD/$log"
+        -- --print "native-static-libs=$log"
     cp "$OUT/libolang_aot_runtime.a" "$STAGE/$file.a"
     cp "$log" "$STAGE/$file.link"
     [ -s "$STAGE/$file.link" ] || { echo "rustc named no libraries for $file" >&2; exit 1; }

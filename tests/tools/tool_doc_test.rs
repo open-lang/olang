@@ -81,7 +81,7 @@ fn a_blank_line_between_doc_and_decl_is_tolerated() {
     assert_eq!(doc.items[0].doc, "doc");
 }
 
-// ── stability markers and a package's public surface (OL-469) ───────
+// ── stability markers and a package's public surface ───────
 
 #[test]
 fn stability_markers_leave_the_doc_and_mark_the_item() {

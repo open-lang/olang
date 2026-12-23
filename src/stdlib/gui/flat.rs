@@ -2650,7 +2650,7 @@ fn vm_flat_emit(args: &[OvmValue]) -> Option<Res<OvmValue>> {
     let keyed = matches!(&args[3].data, ValueData::String(k) if k.as_str() == "keyed");
     if keyed {
         // `prev` as a record (`{ flat, out }`): its fields are the
-        // interpreter's values, read as the tree-walker reads them (OL-596)
+        // interpreter's values, read as the tree-walker reads them
         let pout = match vm_field(&args[4], "out") {
             Some(Fld::Vm(m)) => PrevOut::of_vm(m),
             Some(Fld::Ast(v)) => fields(v).and_then(|m| PrevOut::of_ast(m).ok()),
@@ -2883,8 +2883,8 @@ impl<'a> R<'a> {
                 ValueData::AstMap(m) | ValueData::AstStruct(m, _) => {
                     m.get(k).map(R::A).unwrap_or(R::U)
                 }
-                // A struct's fields are not `OvmValue`s where they are
-                // (OL-431): read through its interpreter map, built once.
+                // A struct's fields are not `OvmValue`s where they are:
+                // read through its interpreter map, built once.
                 ValueData::Struct(st) => st.ast_map().get(k).map(R::A).unwrap_or(R::U),
                 _ => R::U,
             },

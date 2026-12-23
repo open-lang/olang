@@ -1109,8 +1109,8 @@ fn a_renamed_file_moves_its_document_and_rechecks_its_importers() {
     std::fs::create_dir_all(dir.join("lib")).unwrap();
     let dir = dir.canonicalize().unwrap();
     // the importer names the new name, with a call its function refuses:
-    // while the module is not there its one problem is the missing module
-    // (OL-354), and once it is, the call
+    // while the module is not there its one problem is the missing module,
+    // and once it is, the call
     let main_text = "use lib.helpers { twice }\nprintln(twice(2, 3))\n";
     let util_text = "share fn twice(x) = x * 2\n";
     std::fs::write(dir.join("main.ol"), main_text).unwrap();
@@ -1559,7 +1559,7 @@ fn a_shadowed_name_is_its_own_in_references_and_a_rename() {
         8,
         5,
         // a name the standard library does not give (`sum` is a builtin:
-        // a rename to it is refused, OL-353)
+        // a rename to it is refused)
         serde_json::json!({ "newName": "grand" }),
     );
     assert_eq!(
@@ -1835,7 +1835,7 @@ fn a_shared_name_is_renamed_in_every_file_that_imports_it() {
 
 #[test]
 fn an_unsaved_edit_to_a_module_is_what_its_importers_see() {
-    // OL-398: an importer read the module from the disk, so its problems
+    // An importer read the module from the disk, so its problems
     // followed the saved text, not the buffer being edited (a save was
     // what re-checked it).
     let dir = temp_folder(
@@ -1988,7 +1988,7 @@ fn native_methods_and_names_complete() {
 
 #[test]
 fn a_rename_to_a_keyword_a_library_name_or_a_name_in_use_is_refused() {
-    // OL-353: every new name was accepted, `let let = 10` and a parameter
+    // Every new name was accepted, `let let = 10` and a parameter
     // renamed onto a global it then captured (`fn g(y) = y + y`).
     let mut c = Client::start();
     let dir = std::env::temp_dir().join(format!("olang-lsp-rename-to-{}", std::process::id()));

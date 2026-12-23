@@ -40,7 +40,7 @@ fn serve_on_a_port_held_elsewhere_says_so_and_exits_1() {
 
 /// `dispatch` run in process prints its access line at OLANG_ACCESS_LOG's
 /// level, as `serve` does: a stdio child speaking a protocol on stdout
-/// sets `off` (OL-254; the line was printed whatever the level).
+/// sets `off` (the line was printed whatever the level).
 #[test]
 fn dispatch_in_process_honours_the_access_log_level() {
     let web = Path::new(env!("CARGO_MANIFEST_DIR")).join("frameworks/web-sdk");

@@ -424,7 +424,7 @@ pub fn linearize(
     model: &Value,
     max_steps: u64,
 ) -> Result<Verdict, String> {
-    // a model of the program's own is a map or a record (OL-600)
+    // a model of the program's own is a map or a record
     let Some(m) = model.record_fields() else {
         return Err(format!(
             "a model is sim.register(init), sim.kv(), or {{ init, step }}, got {}",

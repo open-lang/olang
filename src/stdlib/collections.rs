@@ -114,7 +114,7 @@ fn create_builtin_function(name: &str, arity: usize) -> Value {
 /// operations can call their function arguments.
 /// The most arguments each function takes (stdlib.md rule 3: a call
 /// with more raises, rather than dropping them). Kept equal to the
-/// functions' help (`help_and_max_args_agree`, OL-334).
+/// functions' help (`help_and_max_args_agree`).
 pub(crate) const MAX_ARGS: &[(&str, usize)] = &[
     ("min_by", 2),
     ("max_by", 2),
@@ -396,7 +396,7 @@ fn compare_keys(a: &Value, b: &Value) -> std::cmp::Ordering {
     match (a, b) {
         (Value::Integer(x), Value::Integer(y)) => x.cmp(y),
         (Value::Float(x), Value::Float(y)) => x.partial_cmp(y).unwrap_or(Ordering::Equal),
-        // exactly, as `<` orders them (OL-359)
+        // exactly, as `<` orders them
         (Value::Integer(x), Value::Float(y)) => int_float_cmp(*x, *y).unwrap_or(Ordering::Equal),
         (Value::Float(x), Value::Integer(y)) => int_float_cmp(*y, *x)
             .map(Ordering::reverse)
@@ -640,7 +640,7 @@ fn sum_by(args: Vec<Value>, interpreter: &mut Interpreter) -> Result<Value, Inte
         }
     }
     if any_float {
-        // finite, or the overflow `+` raises (OL-355)
+        // finite, or the overflow `+` raises
         let total = float_sum + int_sum as f64;
         if !total.is_finite() {
             return Err(InterpreterError::RuntimeError {
@@ -656,7 +656,7 @@ fn sum_by(args: Vec<Value>, interpreter: &mut Interpreter) -> Result<Value, Inte
     }
 }
 
-/// Deduplicate while preserving first-seen order, by `==` (OL-339): `1`
+/// Deduplicate while preserving first-seen order, by `==`: `1`
 /// and `1.0` are one value, `1` and `"1"` two (and `[1]` and `[1.0]` two,
 /// as `==` keeps kinds apart inside a collection). Values are bucketed by
 /// `hash` (which agrees with `==`) and told apart within a bucket by `==`
@@ -747,7 +747,7 @@ fn zip_with(args: Vec<Value>, interpreter: &mut Interpreter) -> Result<Value, In
 }
 
 /// The list's final element, `()` when it is empty: as the global
-/// `last` answers (OL-381: this raised).
+/// `last` answers (this raised).
 fn last(args: Vec<Value>) -> Result<Value, InterpreterError> {
     let list = list_arg(&args, 0, "last")?;
     Ok(list.last().cloned().unwrap_or(Value::Unit))

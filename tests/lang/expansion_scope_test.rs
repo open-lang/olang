@@ -94,7 +94,7 @@ fn a_test_body_statement_carries_its_own_position() {
     let (out, err, _) = olang(&ws, &["check", "t.ol"]);
     let all = out + &err;
     // The shadow warning (said because `fs.exists` later reaches the
-    // binding: OL-530) is placed at the `let`, line 2, not the block's line 1.
+    // binding) is placed at the `let`, line 2, not the block's line 1.
     assert!(all.contains("t.ol:2:"), "{all}");
     let (out, _, rc) = olang(
         &ws,

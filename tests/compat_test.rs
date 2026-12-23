@@ -295,7 +295,7 @@ fn compat_programs_keep_their_output() {
 
 /// The Experimental modules (docs/stability.md): a minor release may
 /// change or remove their members, so the surface leaves them out.
-/// `toad` is in no tier yet (OL-629), so it is not promised here either.
+/// `toad` is in no tier yet, so it is not promised here either.
 const EXPERIMENTAL: &[&str] = &[
     "caps", "dom", "gui", "peg", "pty", "sim", "toad", "tty", "vt",
 ];

@@ -152,7 +152,7 @@ enum VmOwner {
 impl VmOwner {
     fn of(value: &OvmValue) -> Option<(usize, VmOwner)> {
         match &value.data {
-            // Typed lists too (OL-430): a list of a million Ints handed to
+            // Typed lists too: a list of a million Ints handed to
             // the interpreter again and again converts once. Sound as for
             // the rest: the VM writes one in place only through
             // `Arc::get_mut`, which this entry's Weak refuses.
@@ -210,7 +210,7 @@ impl VmOwner {
 }
 
 /// Entries in this thread's `TO_AST_CACHE`, live or not yet swept: what
-/// a test reads to see a conversion kept no copy (OL-416).
+/// a test reads to see a conversion kept no copy.
 #[cfg(test)]
 pub(crate) fn to_ast_cache_entries() -> usize {
     TO_AST_CACHE.with(|c| c.borrow().len())
@@ -275,7 +275,7 @@ fn small_and_flat(map: &crate::ast::ValueMap) -> bool {
 /// at the next insertion: held strongly, the cache kept its last sixteen
 /// lists and their typed copies alive whether or not anything else did,
 /// so a loop over `len(map(range(0, n), f))` held sixteen dead results,
-/// 75 MB at n = 100,000 (OL-412).
+/// 75 MB at n = 100,000.
 const TYPED_CACHE_CAP: usize = 16;
 type TypedCacheEntry = (usize, std::sync::Weak<Vec<Value>>, OvmValue);
 thread_local! {
@@ -1576,7 +1576,7 @@ impl OvmValue {
                 ref fields,
             } => {
                 // A struct the VM built crosses back as the object it
-                // left as, in O(1) (OL-431). Renamed in the interpreter
+                // left as, in O(1). Renamed in the interpreter
                 // (its fields under another type), it takes the new
                 // name's shape.
                 if let crate::ast::StructFields::Vm(obj) = fields {
@@ -2012,7 +2012,7 @@ impl OvmValue {
                 // A VM-only function value has no interpreter form.
                 Ok(Value::Unit)
             }
-            // The object itself, wrapped (OL-431): O(1), no field copied
+            // The object itself, wrapped: O(1), no field copied
             // and no name allocated. Its fields convert when an
             // interpreter reader first needs them as a map, once.
             //
@@ -2177,7 +2177,7 @@ fn holds_vm_code(v: &OvmValue, depth: usize) -> bool {
             items.iter().any(|x| holds_vm_code(x, depth + 1))
         }
         ValueData::Map(m) => m.values().any(|x| holds_vm_code(x, depth + 1)),
-        // asked once per struct: the answer is kept in it (OL-604), so a
+        // asked once per struct: the answer is kept in it, so a
         // model holding many records does not walk them all again each
         // time it crosses to the interpreter
         ValueData::Struct(st) => {
@@ -2208,7 +2208,7 @@ fn holds_vm_code(v: &OvmValue, depth: usize) -> bool {
 mod tests {
     use super::*;
 
-    /// A record that holds no compiled function is walked once (OL-604):
+    /// A record that holds no compiled function is walked once:
     /// the answer is kept in it, and its field count is unchanged.
     #[test]
     fn a_record_without_vm_code_is_walked_once() {

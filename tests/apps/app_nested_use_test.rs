@@ -1,7 +1,7 @@
 //! An application carries the modules a `use` inside a block reaches,
 //! in its entry and in its modules, and runs them from anywhere. Before,
 //! `olang build --app` followed only top-level `use`s; once its files
-//! were keyed by virtual paths (OL-444) a nested `use` found nothing and
+//! were keyed by virtual paths a nested `use` found nothing and
 //! An editor stopped at launch.
 
 use std::fs;

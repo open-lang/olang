@@ -3,7 +3,7 @@
 //! tests/install/harness.sh under each shell here. The oldest Rust it
 //! asks for before a source build is the one Cargo.toml (and otc's)
 //! declare, and install.sh and install.ps1 carry the same signing key.
-//! The test profile's LTO is off, not thin-local (OL-414).
+//! The test profile's LTO is off, not thin-local.
 
 use std::path::Path;
 
@@ -144,7 +144,7 @@ fn installers_agree_on_the_signing_key() {
         from,
         "install.ps1 $SignedFrom vs install.sh"
     );
-    // otc update checks the same signature with the same key (OL-491)
+    // otc update checks the same signature with the same key
     let otc = read("otc/src/commands/releases.rs");
     assert_eq!(
         rust_const(&otc, "RELEASE_SIGNING_KEY"),
@@ -194,7 +194,7 @@ fn ps_value(script: &str, name: &str) -> String {
 /// fasttest is optimized and incremental: its LTO must be `"off"`, since
 /// `false` keeps rustc's thin-local LTO, whose promoted `.llvm.<hash>`
 /// symbols an incremental rebuild could leave a test binary linking
-/// against after an edit (OL-414).
+/// against after an edit.
 #[test]
 fn the_test_profile_turns_lto_off_and_not_just_false() {
     let manifest = read("Cargo.toml");

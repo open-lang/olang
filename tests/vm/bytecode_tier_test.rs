@@ -2628,7 +2628,7 @@ fn native_collection_builtins_agree_across_maps_and_structs() {
 type P = struct { a: Int, b: Int }
 fn go(n) = {
     let m = map_set(#{"x": n, 7: n * 2}, true, n + 1)
-    // a declared struct's own field: an undeclared one is an error (OL-356)
+    // a declared struct's own field: an undeclared one is an error
     let p = map_set(P { a: n, b: 2 }, "b", n * 3)
     let e = entries(m)
     let l = concat([n], skip([1, 2, 3, 4], 2))

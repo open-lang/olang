@@ -143,7 +143,7 @@ fn dispatch_in(routes, req, log, hop, missing) = {
         error_response(404, "not_found", "no route for " + req.method + " " + req.path)
     let ms = time.monotonic_ms() - started
     // no hook: OLANG_ACCESS_LOG's level, in process as when served (a
-    // stdio child's protocol is on stdout, OL-254)
+    // stdio child's protocol is on stdout)
     let level = log ?? access_level()
     // A deferred answer has no status yet: the ticket passes through and
     // the line, when one is wanted, is the responder's to write.
@@ -157,7 +157,7 @@ fn dispatch_in(routes, req, log, hop, missing) = {
 
 /// The handler on a task thread: a raise there is its Err; what the
 /// handler returned is as it is. Its own function, so `dispatch_in`
-/// holds no `spawn` (OL-419: there, an imported `find` would resolve to
+/// holds no `spawn` (there, an imported `find` would resolve to
 /// the builtin).
 fn on_task(h, req, params) = match task.join(spawn { h(req, params) }) { Ok(v) => v, Err(m) => Err(m) }
 

@@ -268,7 +268,7 @@ fn date_string_parsing_is_uniformly_flexible() {
 
 #[test]
 fn format_datetime_gives_a_moments_offset() {
-    // OL-337: a moment was formatted as a naive datetime, so its offset
+    // A moment was formatted as a naive datetime, so its offset
     // fields were "invalid format string".
     let f = |fmt: &str| {
         run(&format!(
@@ -377,7 +377,7 @@ fn listener(reply: &'static [u8]) -> u16 {
     port
 }
 
-/// A client failure says what happened (OL-376): a `timeout_ms` that ran
+/// A client failure says what happened: a `timeout_ms` that ran
 /// out is the `"timed out"` sentinel, waiting for the headers or reading
 /// the body; a refused connection, a body cut short and a URL that does
 /// not parse each say their cause.

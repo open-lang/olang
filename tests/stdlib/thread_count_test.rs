@@ -1,7 +1,7 @@
 //! What a program's threads cost: the parallel pool is made by the first
 //! parallel operation and ended when idle, and `task.set_parallelism`
-//! caps it (OL-552); children's pipes are read by one shared thread, not
-//! two a child (OL-497). Counts the real binary's threads with `ps -M`.
+//! caps it; children's pipes are read by one shared thread, not
+//! two a child. Counts the real binary's threads with `ps -M`.
 #![cfg(target_os = "macos")]
 
 use std::path::{Path, PathBuf};

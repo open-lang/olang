@@ -1292,7 +1292,7 @@ pub fn binary_op(
         return Some(r);
     }
     // A Bool series is 0 and 1 in arithmetic, as in `mean` and `sum`
-    // (OL-182: `12.0 * flags` raised "cannot apply multiplication").
+    // (`12.0 * flags` raised "cannot apply multiplication").
     let widened = |v: &Value| -> Option<Value> {
         if !matches!(
             bop,

@@ -840,8 +840,8 @@ fn linux_x11() -> bool {
 static LINUX_X11: OnceLock<bool> = OnceLock::new();
 
 /// The application id a Linux window says: `OLANG_APP_ID` when set, else
-/// the running program's file name (`OlangStudio` for
-/// `/usr/lib/olangstudio/OlangStudio`), which a launcher names as its
+/// the running program's file name (`Notes` for
+/// `/usr/lib/notes/Notes`), which a launcher names as its
 /// `StartupWMClass`; `olang` when neither can be read.
 #[cfg(target_os = "linux")]
 fn linux_application_id() -> String {
@@ -900,7 +900,7 @@ impl App {
         }
         // Linux: the window's application id (Wayland's app_id), by which
         // a desktop ties the window to its launcher: the dock's icon, the
-        // overview's grouping (OL-663)
+        // overview's grouping
         #[cfg(target_os = "linux")]
         {
             // (Wayland's app_id and X11's WM_CLASS are set by traits of the same
@@ -2296,7 +2296,7 @@ pub fn contained_problem(site: &str, message: &str) {
     windows().clear_poison();
     // the text systems and the picture cache too: a panic that held one
     // left every later lock of it refused, so no text was laid out, typed
-    // or measured until the process ended (OL-611)
+    // or measured until the process ended
     super::text::clear_poison();
     super::picture::clear_poison();
     let ws: Vec<Shared> = windows()

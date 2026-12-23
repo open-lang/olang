@@ -637,7 +637,7 @@ fn crypto_secure_compare(args: Vec<Value>) -> Result<Value, Box<dyn std::error::
 /// Returns hex-encoded ciphertext with nonce prepended
 /// A key, nonce or ciphertext that is not what AES takes: input a program
 /// read (a key from its configuration), so an `Err` it can handle, not a
-/// raise (stdlib.md rule 2; OL-385). A wrong argument count or type still
+/// raise (stdlib.md rule 2). A wrong argument count or type still
 /// raises: that is the call's own mistake.
 fn aes_bad_input(why: &str) -> Value {
     Value::Err(Box::new(Value::String(Arc::new(why.to_string()))))
@@ -1370,7 +1370,7 @@ fn crypto_ed25519_verify(args: Vec<Value>) -> Result<Value, Box<dyn std::error::
     ))))
 }
 
-/// Verify an Ed25519 signature from Rust (the code-layer boot, OL-445):
+/// Verify an Ed25519 signature from Rust (the code-layer boot):
 /// raw public key, signature and message.
 pub fn ed25519_verify_raw(public: &[u8; 32], signature: &[u8; 64], data: &[u8]) -> bool {
     match ed25519_dalek::VerifyingKey::from_bytes(public) {

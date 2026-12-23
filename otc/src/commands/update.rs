@@ -1,6 +1,5 @@
 //! The olang versions on this machine: `otc use`, `otc update` and `otc
-//! toolchain list | add | remove | prune | link | unlink | which`
-//! (OL-579, OL-580).
+//! toolchain list | add | remove | prune | link | unlink | which`.
 //!
 //! Releases install side by side under `~/.olang/toolchains/<version>/`
 //! (`releases.rs` downloads and verifies them); the shims in

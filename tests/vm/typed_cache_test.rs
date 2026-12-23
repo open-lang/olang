@@ -1,5 +1,5 @@
 //! A list the typed-conversion cache saw is let go once nothing else
-//! holds it (OL-412).
+//! holds it.
 //!
 //! An interpreter list of numbers crossing into compiled code converts
 //! to its typed form once, and the cache answers that conversion again

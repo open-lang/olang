@@ -1,4 +1,4 @@
-//! `otc status` (and `otc` alone): one overview (OL-585). The olang in
+//! `otc status` (and `otc` alone): one overview. The olang in
 //! use and why, the project here and its pin, its dependencies with
 //! anything drifted, the shelf's size, and at most three suggested
 //! commands. Reads only: no network.

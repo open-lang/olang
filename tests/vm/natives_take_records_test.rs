@@ -1,4 +1,4 @@
-//! OL-594: a native that takes a map takes a record too. A record
+//! A native that takes a map takes a record too. A record
 //! (`{ k: v }`, an anonymous object, or a parsed JSON object) is what
 //! `map_get` reads as a map, so a native's map argument, and a map inside
 //! its options, read it the same: a UI framework's views, themes and effects may be
@@ -58,7 +58,7 @@ println("records lay out as maps " + show(said(a) == said(b) && said(a) == said(
 println("a record frame keeps the last " + show(gui.flatten(view_r(5), SPEC_R, b).n == 6))
 println(said(b))
 // a frame of another shape kept by key from last frame's, `prev` given
-// as a map and as a record (OL-596)
+// as a map and as a record
 fn boxes(f) = flatten(map(range(0, f.n), (i) => [0.0, to_float(i) * 20.0, 40.0, 16.0]))
 gui.flat_keep(b.id, boxes(b))
 let e1 = gui.flat_emit(b, (), SPEC_R, (), ())
@@ -113,7 +113,7 @@ println("plot " + show(plot.line(s, s, { title: "t" }) == plot.line(s, s, #{ "ti
 println("db.open " + show(is_ok(db.open(":memory:", { readonly: false }))))
 println("meta.tokens " + show(meta.tokens("let a = 1", { packed: true }) == meta.tokens("let a = 1", #{ "packed": true })))
 // a record holding a function, shared by both sides, equals itself as a
-// map does (OL-598)
+// map does
 let f = (x) => x
 let am = #{ "k": 1, "sub": #{ "g": f } }
 let ar = { k: 1, sub: { g: f } }
@@ -148,9 +148,9 @@ fn options_and_maps_inside_them_read_records_on_both_tiers() {
 }
 
 /// Every native that takes an options map, called with a map and with
-/// the same options as a record (OL-600): each answers alike.
+/// the same options as a record: each answers alike.
 const TABLE: &str = r##"// Each native that takes an options map, called with a map and with the
-// same options as a record: both answer alike (OL-600). A case whose
+// same options as a record: both answer alike. A case whose
 // answer holds a value that differs run to run (a pid, a time) compares
 // what is stable: whether it succeeded, and its kind.
 let dir = fs.join(os.temp_dir(), "ol600-" + to_string(os.pid()))

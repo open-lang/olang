@@ -192,7 +192,7 @@ fn the_project_doctor_names_what_is_off() {
     }
 }
 
-// OL-396: with lock = "never" the doctor says only an install writes the lock
+// With lock = "never" the doctor says only an install writes the lock
 #[test]
 fn the_doctor_knows_a_lock_that_is_never_written_by_a_run() {
     let ws = workspace("doctor-never");

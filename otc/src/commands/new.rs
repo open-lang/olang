@@ -10,7 +10,7 @@
 //!
 //! The whole project is planned before anything is written, so
 //! `--dry-run --format json` answers every file and its text: what an
-//! editor shows before it creates (Olang Studio's New Project).
+//! editor shows before it creates a project.
 
 use super::kinds::{self, Kind};
 use super::{Changes, ctx};

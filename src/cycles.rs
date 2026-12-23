@@ -1,4 +1,4 @@
-//! The cycle collector: frees loops that reference counting cannot (OL-570).
+//! The cycle collector: frees loops that reference counting cannot.
 //!
 //! Values are reference-counted and freed the moment the last reference
 //! goes. Values never change and closures copy what they capture, so

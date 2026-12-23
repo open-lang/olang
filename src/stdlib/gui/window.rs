@@ -257,7 +257,7 @@ pub struct WinState {
     pub shown_anims: Vec<AnimShown>,
     /// The `image` nodes whose source could not be read, by key, with
     /// why (`gui.read(w, "node", key)`'s `error`): a missing file drew
-    /// nothing and said nothing (OL-185).
+    /// nothing and said nothing.
     pub unreadable: HashMap<String, String>,
     /// When the next frame of a playing animation in view is due, on
     /// this window's clock (ms): the platform draws again then. `None`
@@ -1579,7 +1579,7 @@ impl WinState {
                 },
                 // a clipboard with no text (a picture) is the program's
                 // to paste: ⌘V, or the Edit menu's Paste, goes on to it as
-                // the key, as undo the field leaves to it does (OL-188)
+                // the key, as undo the field leaves to it does
                 ("v", false) => match clip.get() {
                     Some(t) => ed.insert(&t, &mut ts),
                     None => Outcome::Pass,
@@ -5870,7 +5870,7 @@ pub fn titlebar_value(bar: Option<(f32, f32, f32, bool)>) -> Value {
 /// A field's padding in a box `h` high (logical pixels): as its style
 /// says, unless that leaves less than a line for the text. Then the
 /// bottom padding gives way first, then the top, so the text and its
-/// caret are shown at any padding (OL-183: a pad of 124 in all, on an
+/// caret are shown at any padding (a pad of 124 in all, on an
 /// editor laid out shorter than that, drew neither).
 fn field_pad(st: &scene::Style, h: f32) -> [f32; 4] {
     let mut pad = st.pad;

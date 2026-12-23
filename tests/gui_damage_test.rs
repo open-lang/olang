@@ -744,7 +744,7 @@ fn a_damaged_frame_is_the_whole_frame_on_the_gpu_and_agrees_with_software() {
 
 /// A scroll's pixels move through a scratch texture the size of the move,
 /// let go once frames stop moving: a full-size one was kept for the
-/// window's life after its first scroll, 28 MB in OlangStudio's (OL-204).
+/// window's life after its first scroll, 28 MB in a large editor's.
 #[test]
 fn a_target_lets_its_scroll_scratch_go_once_nothing_moves() {
     let _turn = gpu_turn();

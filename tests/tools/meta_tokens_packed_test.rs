@@ -1,4 +1,4 @@
-//! `meta.tokens` packed and from an offset (OL-454): three Int lists in
+//! `meta.tokens` packed and from an offset: three Int lists in
 //! bytes and the lexer's state, so an editor relexes from a line.
 
 use olang::stdlib::tokens::{LexState, scan_state, tokens, tokens_from};

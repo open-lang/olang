@@ -747,7 +747,7 @@ enum NotebookAction {
         /// on shows through (each appearance's paper stays in `svg.paper`)
         #[arg(long, value_name = "PAPER", value_parser = ["transparent"])]
         paper: Option<String>,
-        /// Draw these outputs (an outputs document: Studio's run) instead of
+        /// Draw these outputs (an outputs document, as an editor's run writes one) instead of
         /// running the notebook
         #[arg(long, value_name = "RUN.json")]
         outputs: Option<PathBuf>,
@@ -1205,7 +1205,7 @@ fn run() -> i32 {
                 .display()
                 .to_string();
             // what each function allocates, by the heap profile's samples
-            // (the functions' `alloc_b`, `allocs_n`: OL-324)
+            // (the functions' `alloc_b`, `allocs_n`)
             if !crate::heap_profile::sampling() {
                 let _ = crate::heap_profile::start(crate::heap_profile::PROFILE_RATE);
             }
@@ -1758,8 +1758,8 @@ fn run_eval(cli: &Cli, source: &str) -> i32 {
         interpreter.set_dependency_map(map);
     }
     // --deny and OLANG_DENY hold `olang eval` as they hold a run: an olang
-    // started by restricted code is handed its grant as OLANG_DENY
-    // (OL-623), and `olang eval` ran with none.
+    // started by restricted code is handed its grant as OLANG_DENY,
+    // and `olang eval` ran with none.
     let mut deny: Option<crate::caps::Caps> = None;
     for (from, list) in [
         ("--deny", cli.deny.clone()),
@@ -1801,7 +1801,7 @@ fn run_eval(cli: &Cli, source: &str) -> i32 {
         Err(e) => {
             let location = interpreter.take_error_location();
             // the code came from the command line: placed at `<eval>:line:col`,
-            // never a file in the working folder (OL-406)
+            // never a file in the working folder
             show_classic_interpreter_error(
                 &e,
                 std::path::Path::new("<eval>"),
@@ -2192,7 +2192,7 @@ fn run_program(
     let timeline = match &record {
         Some(out) => {
             // A trace that could not be written is a misuse (exit 2), found
-            // before the program runs rather than after it (OL-346).
+            // before the program runs rather than after it.
             if let Err(e) = check_output_path(std::path::Path::new(out)) {
                 eprintln!("olang record: cannot write {}: {}", out, e);
                 return 2;
@@ -3140,7 +3140,7 @@ const OLANG_META_FORMAT: u32 = 4;
 
 /// The exit code of a built program whose payload another runtime made
 /// (another olang version, AST format or commit): it is refused, never
-/// guessed at (OL-443).
+/// guessed at.
 const EXIT_PAYLOAD_MISMATCH: i32 = 65;
 
 /// The transparency record a built binary carries alongside its program:
@@ -3257,7 +3257,7 @@ fn collect_app(
     // link (`../../libraries/ui`, the link in a worktree) had some of
     // its files loaded by the link's path and some by the real one, so
     // the latter were carried outside the package and its own `use
-    // lib.x` found nothing in the application (OL-537).
+    // lib.x` found nothing in the application.
     let real = |p: &std::path::Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let deps: HashMap<String, PathBuf> = deps.iter().map(|(n, p)| (n.clone(), real(p))).collect();
     let root = root.map(|r| real(&r));
@@ -3625,7 +3625,7 @@ const PLAIN_RUNTIME_NAME: &str = "olang";
 /// A package installs the runtime once as `olang`, the program as
 /// `<Name>.olb` (`olang build --payload`) and a link `<Name>` to `olang`
 /// in the same folder; started as `<Name>`, olang runs `<Name>.olb`
-/// (OL-664: a package no longer carries the runtime twice). The running
+/// (a package no longer carries the runtime twice). The running
 /// file itself is found through the link (`/proc/self/exe`), so the
 /// folder is the runtime's, not one a caller names. Started as `olang`
 /// it is a plain olang: a stray `.olb` beside it never runs in its place.
@@ -4522,7 +4522,7 @@ fn build_executable(
             .unwrap_or_else(|| "program".to_string()),
     };
     // An output that cannot be written is a misuse (exit 2), reported
-    // before the work is done (OL-346).
+    // before the work is done.
     check_output_path(std::path::Path::new(&output))
         .map_err(|e| OutputError(format!("cannot write {}: {}", output, e)))?;
 
@@ -4557,7 +4557,7 @@ fn build_executable(
     // the source); a plain build, one file.
     // A plain build carries the one file: a program that `use`s its own
     // modules or a dependency would run only beside those sources (from
-    // the folder it was built in), so it is refused, not shipped (OL-369).
+    // the folder it was built in), so it is refused, not shipped.
     if !app {
         let mut interp = crate::Interpreter::new();
         interp.set_current_file(&source_abs);
@@ -4668,7 +4668,7 @@ fn build_executable(
 }
 
 /// An output file a command could not write: exit 2 (misuse), as
-/// docs/tooling.md "Exit codes" says, rather than 1 (OL-346).
+/// docs/tooling.md "Exit codes" says, rather than 1.
 #[derive(Debug)]
 struct OutputError(String);
 

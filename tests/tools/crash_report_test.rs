@@ -1,4 +1,4 @@
-//! Crash reports (OL-446): with `OLANG_CRASH_DIR` or `runtime.on_crash`
+//! Crash reports: with `OLANG_CRASH_DIR` or `runtime.on_crash`
 //! armed, a Rust panic that ends the process and a fatal signal each
 //! leave one JSON report: the message and place, the thread, every
 //! thread's olang frames, the native backtrace with the images' UUIDs

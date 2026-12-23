@@ -1,4 +1,4 @@
-//! Messages between compiled code keep the VM's form (OL-430): a list a
+//! Messages between compiled code keep the VM's form: a list a
 //! compiled function sends arrives at a compiled receiver as the same
 //! value, not converted out and back. Whoever else receives it (the
 //! interpreter, or code the VM could not compile) gets an equal value.

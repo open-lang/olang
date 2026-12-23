@@ -1,4 +1,4 @@
-//! The JIT under the hardened runtime (OL-442): a copy of the runtime
+//! The JIT under the hardened runtime: a copy of the runtime
 //! signed with the hardened runtime and `allow-jit` alone runs hot code
 //! natively (its code pages are MAP_JIT), and a copy signed with no
 //! entitlement at all runs the same program on bytecode instead of being

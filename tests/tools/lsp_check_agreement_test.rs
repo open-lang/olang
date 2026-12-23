@@ -597,7 +597,7 @@ fn allow_comments_silence_the_same_findings_in_both() {
 
 #[test]
 fn a_let_lambda_that_calls_itself_in_a_block_is_defined() {
-    // OL-352: language.md's own `countdown_from` sample, a lambda bound
+    // Language.md's own `countdown_from` sample, a lambda bound
     // by `let` calling itself inside a function or a test block, was
     // reported "Undefined variable" at its binding.
     let dir = project(
@@ -617,7 +617,7 @@ fn a_let_lambda_that_calls_itself_in_a_block_is_defined() {
 
 #[test]
 fn a_use_of_a_module_that_is_not_there_is_an_error() {
-    // OL-354: `use lib.nothere { x }`, a typo'd package and a declared
+    // `use lib.nothere { x }`, a typo'd package and a declared
     // dependency that does not resolve were called clean, and the run
     // failed at once.
     let dir = project(

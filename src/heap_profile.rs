@@ -1,6 +1,6 @@
 //! The sampled heap profile behind `runtime.heap()` and `olang memory`:
 //! what holds live memory, by the site that allocated it, cheap enough to
-//! leave on in a program that runs all day (OL-610, OL-203, OL-324).
+//! leave on in a program that runs all day.
 //!
 //! `runtime.memory()` says how much the heap holds and whose it is
 //! (program, code, values); this says *where it was allocated*. Two
@@ -38,7 +38,7 @@
 //! re-enters it. Everything the allocator path reads is a const
 //! thread-local or a static: nothing here is made lazily inside it.
 //!
-//! **Tasks** (OL-609): a sample is charged to the task that made it (its
+//! **Tasks**: a sample is charged to the task that made it (its
 //! slot and the slot's generation), and taken off again wherever it is
 //! freed, so `runtime.memory().tasks[i].held` is what that task's
 //! allocations still hold, which the net figure cannot say of a thread

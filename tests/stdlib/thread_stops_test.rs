@@ -1,8 +1,8 @@
-//! Stopping one thread's work: budgets per thread (OL-494) and
-//! `task.interrupt` (OL-493); joins and full sends that wake instead of
-//! polling (OL-498); a Rust panic kept to its task or boundary (OL-499);
-//! the stall detector leaving waits on outside sources alone (OL-512);
-//! macOS QoS classes for tasks (OL-507).
+//! Stopping one thread's work: budgets per thread and
+//! `task.interrupt`; joins and full sends that wake instead of
+//! polling; a Rust panic kept to its task or boundary;
+//! the stall detector leaving waits on outside sources alone;
+//! macOS QoS classes for tasks.
 //! Every program
 //! here runs twice, on the default tiers (bytecode VM and native code)
 //! and on the interpreter alone (`--no-ovm`), and must print the same
@@ -280,7 +280,7 @@ fn a_join_and_a_full_send_wake_without_polling() {
     // here are loose, for a loaded machine; quiet, they are 28-45 µs and
     // 5 µs. Polling costs every batch its millisecond a look, so the best
     // of five batches is measured: a whole-run average failed when this
-    // file's CPU-spinning tests ran beside it on a loaded machine (OL-544).
+    // file's CPU-spinning tests ran beside it on a loaded machine.
     let out = run_both(
         "wakeups",
         r#"

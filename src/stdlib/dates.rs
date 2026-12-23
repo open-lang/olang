@@ -808,7 +808,7 @@ fn dates_format_datetime(args: Vec<Value>) -> Result<Value, Box<dyn std::error::
     };
 
     // A moment with an offset keeps it, so `%z`, `%:z`, `%Z` and `%+`
-    // format; a stamp without one has no offset to give (OL-337).
+    // format; a stamp without one has no offset to give.
     if let Ok(moment) = DateTime::parse_from_rfc3339(datetime_str)
         .or_else(|_| DateTime::parse_from_str(datetime_str, "%Y-%m-%d %H:%M:%S%.f%:z"))
     {

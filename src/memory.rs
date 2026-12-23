@@ -22,13 +22,13 @@
 //! outermost load (parsing the entry file, a `use` and everything it
 //! pulls in). `code` is measured the same way, across the runtime's own
 //! work after load: a function compiled to bytecode, its machine code, a
-//! body built on first read, a bridge interpreter built (OL-418). Code
+//! body built on first read, a bridge interpreter built. Code
 //! the tier lets go of again (an evicted closure's) is taken back off.
 //! `values` is the rest of the heap: what the running program holds.
 //!
 //! Each slot also counts the allocations its thread made and the bytes
 //! they asked for, ever: `runtime.memory().allocations` and `allocated`,
-//! and a profile's `allocs_n`/`alloc_b` (OL-324). A load and a store on
+//! and a profile's `allocs_n`/`alloc_b`. A load and a store on
 //! the slot's own line.
 //!
 //! Where an allocation was made is the heap profile's
@@ -48,7 +48,7 @@ const UNSET: usize = usize::MAX;
 
 /// One thread's counters, on a cache line of their own: the bytes it
 /// holds (allocated less freed), and the allocations it has made and
-/// the bytes they asked for, ever (OL-324).
+/// the bytes they asked for, ever.
 #[repr(align(64))]
 struct Slot {
     live: AtomicI64,
@@ -216,7 +216,7 @@ pub fn program_bytes() -> u64 {
 
 /// Allocations made and bytes asked for so far, across every thread
 /// (a realloc counts as one, of its new size). Counted in every build,
-/// on each thread's own slot (OL-324).
+/// on each thread's own slot.
 pub fn allocation_stats() -> (u64, u64) {
     LIVE.iter().fold((0, 0), |(n, b), s| {
         (
@@ -384,7 +384,7 @@ impl Drop for TaskGuard {
 pub struct TaskMemory {
     pub name: String,
     /// What the thread allocated less what it freed itself (`bytes`):
-    /// a value it made and another thread freed stays on it (OL-609).
+    /// a value it made and another thread freed stays on it.
     pub net: u64,
     /// The bytes its allocations asked for, ever, and how many it made.
     pub allocated: u64,

@@ -458,7 +458,7 @@ fn a_chain_past_the_depth_cap_still_computes() {
 
 #[test]
 fn a_bool_series_is_zero_and_one_in_arithmetic_and_reductions() {
-    // OL-182: `.mean()` read a Bool series as 0 and 1, but `2.0 * s`,
+    // `.mean()` read a Bool series as 0 and 1, but `2.0 * s`,
     // `s + 1`, `.std()` and `.var()` raised.
     let result = assert_tier_transparent(
         r#"

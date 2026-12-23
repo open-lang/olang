@@ -168,7 +168,7 @@ fn circular_imports_are_still_refused() {
 
 #[test]
 fn an_import_of_a_private_name_names_the_module_it_is_not_shared_from() {
-    // OL-267: the report named the importing file as the module that
+    // The report named the importing file as the module that
     // lacked the name, everywhere it named a module.
     let ws = workspace("private");
     let app = scaffold_nested(&ws);

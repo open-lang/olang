@@ -97,7 +97,7 @@ fn math_functions_and_parsing_never_produce_inf() {
     }
 }
 
-// OL-383: NaN is said to be not a number, not out of range
+// NaN is said to be not a number, not out of range
 #[test]
 fn nan_text_is_said_not_a_number() {
     let (out, rc) =
@@ -155,7 +155,7 @@ fn series_division_by_zero_still_raises() {
 
 /// A Float is never inf or NaN, on every tier: in a function (the bytecode
 /// tier) math.pow, exp, exp2, sinh and cosh raise as at the top level,
-/// rather than handing back inf or NaN (OL-333).
+/// rather than handing back inf or NaN.
 #[test]
 fn math_overflow_raises_inside_a_function_too() {
     let dir = std::env::temp_dir().join(format!("olang_ol333_{}", std::process::id()));

@@ -470,7 +470,7 @@ pub fn run(paths: &[PathBuf], output: Option<&Path>, markdown: bool) -> i32 {
         };
         if let Err(e) = std::fs::write(output, html) {
             eprintln!("olang doc: cannot write {}: {}", output.display(), e);
-            // an output that cannot be written is a misuse (OL-346)
+            // an output that cannot be written is a misuse
             return 2;
         }
         println!(

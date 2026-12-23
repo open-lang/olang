@@ -442,17 +442,19 @@ pub enum ArgSlot {
 }
 
 impl Interpreter {
-    /// A binding as the running code sees it (its scopes, then the
-    /// program's top level): `toad.kernel` reads a kernel's constants
-    /// through it.
     /// `name` in the finished scope of the module file `file` (where a
     /// top-level function of that file resolves what it does not capture).
+    #[cfg(feature = "toad")]
     pub(crate) fn module_lookup(&self, file: &str, name: &str) -> Option<Value> {
         self.module_scopes
             .get(file)
             .and_then(|s| s.get(name).cloned())
     }
 
+    /// A binding as the running code sees it (its scopes, then the
+    /// program's top level): `toad.kernel` reads a kernel's constants
+    /// through it.
+    #[cfg(feature = "toad")]
     pub(crate) fn lookup(&self, name: &str) -> Option<Value> {
         self.environment.get(name)
     }
@@ -1667,7 +1669,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
     fn eval_function_decl(&mut self, func_decl: FunctionDecl) -> Result<Value, InterpreterError> {
         let name = func_decl.name.clone();
         // An expression body has no located statement to place a failure
-        // by: its declaration's line does (OL-180).
+        // by: its declaration's line does.
         if !matches!(func_decl.body, Expr::Block(_))
             && let Some((line, _)) = func_decl.name_span
         {
@@ -2610,7 +2612,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                         // error in main would — so a channel service's
                         // death is never silent. A `task.join` that
                         // collects the Err handles it, and then nothing
-                        // is printed (OL-387): the registry keeps the
+                        // is printed: the registry keeps the
                         // failure until a join takes it or no join can
                         // come (the last handle dropped, a deadlock, the
                         // program's end).
@@ -2945,7 +2947,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
     /// runtime alone does not hold: one read from a file on disk, or one
     /// that does not resolve here (a dependency). A plain `olang build`
     /// carries a single file, so a program naming any of these would run
-    /// only beside its sources (OL-369).
+    /// only beside its sources.
     pub fn uses_beyond_runtime(&mut self, program: &Program) -> Vec<String> {
         let on_disk = |me: &Self| {
             me.loaded_module_files()
@@ -3110,7 +3112,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
     }
 
     /// A declared struct that `builtin` (map_set, map_merge, …) answered,
-    /// checked as its literal would be (OL-356): a field the declaration
+    /// checked as its literal would be: a field the declaration
     /// does not name, or a value its field's annotation refuses, is a type
     /// error. A record of no declared type (an anonymous object) passes.
     pub fn check_struct_write(&self, builtin: &str, value: &Value) -> Result<(), InterpreterError> {
@@ -3388,7 +3390,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
     /// Fuse `xs = xs + [..]` into an in-place extend when xs holds a
     /// sole-owned list — the interpreter half of finding #1, turning O(n²)
     /// accumulation into O(n). Narrowed to an rhs that is a list literal,
-    /// a call or a name (`xs = xs + f(x)`, `xs = xs + ys`: OL-615, a
+    /// a call or a name (`xs = xs + f(x)`, `xs = xs + ys`: a
     /// function refused by the tier copied its list on each append), so
     /// numeric and string accumulation on other shapes keep their existing
     /// path untouched; an rhs that is no list finishes as a plain `+`. Guarded
@@ -3588,7 +3590,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
 
     /// A call's argument count against its function's parameters, in the
     /// bytecode VM's words: a missing argument names the first absent
-    /// parameter, a surplus reports arity (OL-358: a lambda called short
+    /// parameter, a surplus reports arity (a lambda called short
     /// said "Arity mismatch" here and "Missing required argument" there).
     fn check_call_arity(func: &Function, arguments: &[Value]) -> Result<(), InterpreterError> {
         let required_params = func
@@ -3770,7 +3772,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         {
             // A call with the wrong number of arguments never enters its
             // function: the error is the caller's, and its frame list ends
-            // at the caller on every tier (OL-358).
+            // at the caller on every tier.
             Self::check_call_arity(func, &arguments)?;
             self.spend_step()?;
             if crate::interrupt::pending() {
@@ -4063,7 +4065,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                     (self as *const Self as usize, self.call_depth),
                     crate::errtrace::Frame {
                         file: func.def_file.clone().or_else(|| self.entry_file.clone()),
-                        // a lambda's own line (OL-392); a named
+                        // a lambda's own line; a named
                         // function's declaration line is errtrace's
                         line: func.line,
                         function: func.name.clone(),
@@ -4228,7 +4230,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
             // A bridge's root holds the builtins; the program's own
             // binding of a builtin's name (an import of `find`) is the
             // host's, and the program's code reads it, as it does on the
-            // host (OL-419).
+            // host.
             if matches!(value, Value::Builtin(_))
                 && let Some(host) = self
                     .fallback_globals
@@ -5479,7 +5481,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
     /// `let get = (k) => cell.get(st)` read as a lambda calling itself
     /// and took the name `get`: the tier then knew it by that name, as
     /// another module's `get`, and ran a stale closure from its second
-    /// call on (OL-272).
+    /// call on.
     fn names_identifier(body: &Expr, name: &str) -> bool {
         match serde_json::to_string(body) {
             Ok(text) => {
@@ -5655,7 +5657,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                 result
             }
             Value::Native(_) if crate::stdlib::persistent::items(&iterable_value).is_some() => {
-                // a pvec iterates as a List does (OL-424)
+                // a pvec iterates as a List does
                 let items = crate::stdlib::persistent::items(&iterable_value).unwrap_or_default();
                 let parent_env = std::mem::take(&mut self.environment);
                 self.environment.owner = parent_env.owner.clone();
@@ -5886,7 +5888,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                 // The loop's variables as they were when it stopped — an
                 // interrupt, an error — written back as its end writes
                 // them: its remainder takes them as parameters, after the
-                // range's bounds (OL-179).
+                // range's bounds.
                 if let Some(kept) = kept {
                     let skip = if range.is_some() { 2 } else { 0 };
                     for name in &facts.writes {
@@ -6830,7 +6832,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         // keeps its budget on this thread, where every tier counts its
         // steps and polls its deadline, so it promotes as any run does.
         // The thread keeps the bounds either way, so a timeout is a
-        // deadline the stall detector knows will come (OL-512).
+        // deadline the stall detector knows will come.
         if let Some(tier) = self.bytecode_tier.as_ref() {
             child.enable_bytecode_tier(tier.threshold(), false);
         }
@@ -7068,7 +7070,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         Some((*caps, package.map(|s| s.to_string())))
     }
 
-    /// What a child process the running code starts gets (OL-623): its
+    /// What a child process the running code starts gets: its
     /// grant, and whether it is a module's (a dependency's, or one loaded
     /// at run time). None when nothing is restricted.
     pub fn child_policy(&mut self) -> Option<crate::caps::ChildPolicy> {
@@ -7314,7 +7316,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
             "db.execute" | "db.query" | "db.query_one" | "db.query_rows" | "db.query_frame"
             | "db.cursor" => args.get(1),
             // Builtins that take a file's path or its bytes read the file
-            // only for a path (OL-624): `gui.fonts(["/etc/hosts"])` read
+            // only for a path: `gui.fonts(["/etc/hosts"])` read
             // it with `fs` denied, while Bytes (a font `asset.read` gave)
             // need no grant.
             "gui.fonts" | "toad.sound" | "gui.movie" => {
@@ -7857,7 +7859,7 @@ mod tests {
 /// table, shared as it is, with the names two definitions share left out
 /// by lookup. Removing them built every bridge a private copy of the
 /// table's nodes, 36.8 MB across an editor's bridges, one a spawned
-/// task's VM (OL-415).
+/// task's VM.
 #[derive(Clone)]
 struct BridgeFunctions {
     functions: ImHashMap<String, Arc<Function>>,

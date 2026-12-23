@@ -630,7 +630,7 @@ pub fn compile(
         }
     }
     // the fields' new values, as a record `{ pos: … }` or a map
-    // `#{ "pos": … }` (OL-603)
+    // `#{ "pos": … }`
     let mut answer: Vec<(String, &Expr)> = Vec::new();
     match body {
         Expr::AnonymousObject { fields } => {

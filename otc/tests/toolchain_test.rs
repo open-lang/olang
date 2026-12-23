@@ -1,4 +1,4 @@
-//! olang versions (OL-578, OL-579, OL-580): the releases list and its
+//! olang versions: the releases list and its
 //! cache, `otc use` and what it accepts, remove and prune that name the
 //! projects pinning a version, and linked local builds. Each test is its
 //! own temporary home and its own fake GitHub; none reaches the network

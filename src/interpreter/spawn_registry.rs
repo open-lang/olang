@@ -33,8 +33,8 @@ struct Entry {
     /// sender): what a join waits on.
     done: crossbeam_channel::Receiver<()>,
     /// The error the task ended with, until a join collects it. A failure
-    /// a join handles is the program's to report, not the runtime's
-    /// (OL-387): it is said on stderr only when no join can come any
+    /// a join handles is the program's to report, not the runtime's:
+    /// it is said on stderr only when no join can come any
     /// more — the last handle dropped, a deadlock, the program's end.
     unreported: Option<String>,
 }

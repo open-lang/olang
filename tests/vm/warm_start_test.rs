@@ -128,7 +128,7 @@ fn a_built_binary_carries_and_replays_its_warm_profile() {
     let sidecar_run = run(&script, &warm_dir);
 
     // a build carries a profile only when asked (`--warm FILE`): the
-    // profile the run left is not taken on its own (OL-444)
+    // profile the run left is not taken on its own
     let plain = base.join("plainbin");
     let out = Command::new(olang())
         .arg("build")

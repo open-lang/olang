@@ -46,7 +46,7 @@
 //! The send looks only while some confined value is alive in the process
 //! (`native::any_confined_live`, a count every cell and row reader holds
 //! a place in): with none alive no message can hold one, and a send costs
-//! the same for any message size (OL-429).
+//! the same for any message size.
 //!
 //! ## Re-entrancy
 //!
@@ -135,7 +135,7 @@ thread_local! {
 /// For as long as it lives this thread counts as a worker of its own: a
 /// cell made outside is another thread's, and a cell made inside is not
 /// the caller's afterwards. So a cell is refused or not by where it was
-/// made, never by how many workers the call happened to get (OL-637).
+/// made, never by how many workers the call happened to get.
 pub struct StandInWorker {
     outer: u64,
 }
@@ -349,7 +349,7 @@ fn cell_of(value: &Value) -> Result<&CellObject, String> {
 /// While no confined native is alive in the process (the usual case: no
 /// cell made, or all of them dropped) nothing can hold one, and the
 /// answer is `None` without looking at the value, so a send costs the same
-/// for a ten-entry map and a million-entry one (OL-429).
+/// for a ten-entry map and a million-entry one.
 pub fn confined_within(value: &Value) -> Option<&'static str> {
     if !crate::native::any_confined_live() {
         return None;

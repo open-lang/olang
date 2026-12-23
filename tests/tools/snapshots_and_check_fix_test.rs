@@ -82,7 +82,7 @@ fn snapshots_record_then_compare_then_refresh() {
     assert!(out.status.success());
     assert!(std::fs::read_to_string(&snap).unwrap().contains(">2<"));
     // In CI a snapshot never recorded fails and nothing is written
-    // (OL-176: a deleted or uncommitted one kept the run green).
+    // (a deleted or uncommitted one kept the run green).
     std::fs::remove_file(&snap).unwrap();
     let ci = Command::new(env!("CARGO_BIN_EXE_olang"))
         .args(["test", "s.ol"])
@@ -129,7 +129,7 @@ fn test_watch_is_a_flag_and_check_fix_rewrites_template_escapes() {
 }
 
 /// `olang fix … --check` / `--dry-run` write nothing, and the summary
-/// says what would be rewritten, not what was (OL-421).
+/// says what would be rewritten, not what was.
 #[test]
 fn fix_check_says_would_be_rewritten() {
     let ws = workspace("fix_check");
@@ -230,7 +230,7 @@ fn a_joined_error_is_bare_and_a_compiled_frame_names_its_file() {
     );
     let (out, err, rc) = olang(&ws, &["run", "p.ol"]);
     assert_ne!(rc, 0, "{out}{err}");
-    // The joined task's error is the message as raised: no prefix (OL-627).
+    // The joined task's error is the message as raised: no prefix.
     let first = out.lines().next().unwrap_or("");
     assert_eq!(
         first

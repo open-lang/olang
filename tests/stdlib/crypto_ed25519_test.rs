@@ -1,4 +1,4 @@
-//! Ed25519 in `crypto` (OL-262): key pairs, signing and strict
+//! Ed25519 in `crypto`: key pairs, signing and strict
 //! verification over String or Bytes, the RFC 8032 test vectors, and the
 //! RSA pair taking Bytes too.
 

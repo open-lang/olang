@@ -17,7 +17,7 @@
 //!
 //! The first rewrite is exact on a map, an object and `()`, but not on a
 //! struct or a module, where `.` raises for a name the value lacks and
-//! `map_get` answers `()` (OL-344). A file is read without types, so a
+//! `map_get` answers `()`. A file is read without types, so a
 //! call is rewritten only when its receiver is seen to be a map: a map or
 //! object literal, `()`, or a name the file binds to one and rewrites
 //! only through `map_set`, `map_merge` or `map_remove`. Any other call is
@@ -888,7 +888,7 @@ fn default_is_pure(text: &str) -> bool {
 /// `olang fix maps`: every `.ol` file under `paths`, fixed in place (or,
 /// with `check` or `dry_run`, reported). `skip` names files left
 /// untouched. As the other rewrites: `check` exits 1 when something would
-/// change, `dry_run` only reports (OL-393).
+/// change, `dry_run` only reports.
 pub fn run_maps(paths: &[PathBuf], check: bool, dry_run: bool, skip: &[PathBuf]) -> i32 {
     let report_only = check || dry_run;
     let mut total = Report::default();
@@ -947,7 +947,7 @@ pub fn run_maps(paths: &[PathBuf], check: bool, dry_run: bool, skip: &[PathBuf])
     }
     println!(
         "olang fix maps: {}{} map_get → `.`, {} map_get_or → `??` in {} file{}; {} flagged{}",
-        // --check and --dry-run write nothing, and say so (OL-421)
+        // --check and --dry-run write nothing, and say so
         if report_only { "would rewrite " } else { "" },
         total.gets,
         total.get_ors,
@@ -1064,7 +1064,7 @@ mod tests {
 
     /// On a struct or a module `.` raises for a missing name where
     /// map_get answers (): a call whose receiver is not seen to be a map
-    /// is flagged and left (OL-344).
+    /// is flagged and left.
     #[test]
     fn a_receiver_that_may_be_a_struct_or_a_module_is_flagged() {
         for src in [

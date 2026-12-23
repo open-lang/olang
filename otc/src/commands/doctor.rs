@@ -461,7 +461,7 @@ pub fn run(fix: bool) -> Result<()> {
         );
         fixed += 1;
     } else if old_shelf {
-        // read as it is (OL-660): a home olang 1.0.x shares is not a problem
+        // read as it is: a home olang 1.0.x shares is not a problem
         println!(
             "note: the shelf is in the old layout (pins under shelf/pins/, starters in shelf/<name>/), which this olang reads as it is; --fix moves it to shelf/<name>/<version>/ (olang 1.0.x reads only the old layout)"
         );

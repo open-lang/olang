@@ -3,7 +3,7 @@
 //! `weak.new(v)` refers to `v` without keeping it alive; `weak.get(w)`
 //! answers `v` while something else still holds it, and `()` once it has
 //! been freed. A memo table keyed by weak references forgets entries whose
-//! values nothing uses any more (OL-467).
+//! values nothing uses any more.
 //!
 //! Only a value with an allocation behind it can be freed: a list, a
 //! map, a struct, a tuple, a string, a closure, an enum with a payload,

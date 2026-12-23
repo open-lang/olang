@@ -1,4 +1,4 @@
-//! Libraries from GitHub (OL-582): `owner/repo[@ref]` fetched with the
+//! Libraries from GitHub: `owner/repo[@ref]` fetched with the
 //! person's own `git`, checked to be an olang project, and held on the
 //! shelf as a copy with its commit and checksum.
 //!

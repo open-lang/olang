@@ -133,7 +133,7 @@ fn time_sleep(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     let _parked = crate::profile::blocked();
     // A stop asked of this thread (a REPL's ⌘., a call's time budget,
     // `task.interrupt`) ends the sleep at once: the wait is on the
-    // thread's wake channel, measured against one deadline (OL-331).
+    // thread's wake channel, measured against one deadline.
     #[cfg(not(target_arch = "wasm32"))]
     crate::interrupt::sleep(std::time::Duration::from_millis(ms))?;
     #[cfg(target_arch = "wasm32")]
@@ -186,7 +186,7 @@ mod tests {
     fn sleep_ends_near_its_deadline() {
         // Counted slices each ended late and the lateness added up
         // (500 ms took 610–650); measured against one deadline a sleep
-        // is late by one slice's slack at most (OL-331).
+        // is late by one slice's slack at most.
         let start = std::time::Instant::now();
         time_sleep(vec![Value::Integer(500)]).unwrap();
         let took = start.elapsed().as_millis();

@@ -19,7 +19,7 @@
 //! process), since an idle display stops presenting frames. If the display
 //! sleeps anyway, or the window is covered while a run goes (another app
 //! brought in front, another Space), nothing can be timed, so the test says
-//! it was skipped rather than failing (OL-617).
+//! it was skipped rather than failing.
 
 #[cfg(all(feature = "gui", target_os = "macos"))]
 mod gui_macos_screen;

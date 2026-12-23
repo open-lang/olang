@@ -152,7 +152,7 @@ fn json_parse(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     }
 }
 
-/// JSON text straight into an olang value, as deep as it nests (OL-342).
+/// JSON text straight into an olang value, as deep as it nests.
 ///
 /// Through a `serde_json::Value` the reader stopped at 128 levels (its
 /// recursion limit), so text `json.stringify` wrote — it writes a value
@@ -839,7 +839,7 @@ fn json_array_get(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>>
     };
 
     let index = match &args[1] {
-        // a negative position said as itself, never as a wrapped unsigned (OL-343)
+        // a negative position said as itself, never as a wrapped unsigned
         Value::Integer(i) if *i < 0 => {
             return Ok(Value::Err(Box::new(Value::String(Arc::new(format!(
                 "json.array_get: position {i} is negative: a position counts from 0"

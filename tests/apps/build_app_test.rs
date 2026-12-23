@@ -94,7 +94,7 @@ fn an_application_runs_after_its_sources_are_gone() {
     let _ = fs::remove_dir_all(&ws);
 }
 
-/// OL-537: path dependencies named through a symbolic link (a worktree's
+/// Path dependencies named through a symbolic link (a worktree's
 /// `../../libraries/dep`, the link beside it) lost their own `lib.*`
 /// modules. Some of a dependency's files were loaded by the link's path
 /// and some by the real one, and the latter were carried outside the
@@ -131,7 +131,7 @@ fn a_dependency_reached_through_a_symbolic_link_keeps_its_modules() {
     );
     // apps/<app>/.claude/libraries -> ../../../libraries, and the app in
     // a worktree two folders below it
-    let claude = ws.join("apps/studio/.claude");
+    let claude = ws.join("apps/desk/.claude");
     fs::create_dir_all(claude.join("worktrees/w")).unwrap();
     std::os::unix::fs::symlink("../../../libraries", claude.join("libraries")).unwrap();
     let app = claude.join("worktrees/w");
@@ -170,7 +170,7 @@ fn a_dependency_reached_through_a_symbolic_link_keeps_its_modules() {
 /// `asset.read` reads only inside the package, where the system takes
 /// the path: a package can ship a link (`leak -> ~/.ssh/…`), and the
 /// file it led to outside the package was answered. And only what the
-/// package declares under `assets` (OL-619).
+/// package declares under `assets`.
 #[test]
 #[cfg(unix)]
 fn an_asset_link_out_of_its_package_is_refused() {
@@ -212,7 +212,7 @@ fn an_asset_link_out_of_its_package_is_refused() {
         "{}",
         lines[2]
     );
-    // OL-619: a file the package does not declare under `assets` is
+    // A file the package does not declare under `assets` is
     // refused from source, as a built application would not carry it.
     assert!(
         lines[3].contains("not one of package \"app\"'s assets") && lines[3].contains("[\"data\"]"),

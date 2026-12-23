@@ -1,4 +1,4 @@
-//! OL-375: a child olang started in a process group of its own (a timed
+//! A child olang started in a process group of its own (a timed
 //! `os.exec`, a `proc.spawn` with `#{ group: true }`) is out of the
 //! terminal's foreground group, so the terminal's Ctrl-C never reaches
 //! it. When that Ctrl-C (or a SIGTERM) ends olang, the child goes too.

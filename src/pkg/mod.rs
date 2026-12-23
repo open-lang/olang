@@ -876,7 +876,7 @@ fn replay_lock(
         // An edited path or shelf library is development, not tampering —
         // but an install the user asked for re-pins it (and `--frozen`
         // fails on it), rather than keep a checksum that is no longer
-        // true (OL-367). A run replays it as it stands.
+        // true. A run replays it as it stands.
         if options.explicit && library_edited(locked, &dir) {
             return Ok(None);
         }
@@ -1078,7 +1078,7 @@ fn locked_dir(
 /// Why `dir` cannot be the path dependency `name`, or None when it can:
 /// it holds an `olang.toml`, or a root module `use name` would load
 /// (`index.ol`, `mod.ol`, `<name>.ol`, `src/index.ol`). `otc add` refuses
-/// what `olang doctor` flags, in the same words (OL-368).
+/// what `olang doctor` flags, in the same words.
 pub fn path_dependency_problem(dir: &Path, name: &str) -> Option<String> {
     let roots = [
         dir.join("olang.toml"),

@@ -330,7 +330,7 @@ fn indexing_a_map_reads_and_writing_one_points_at_map_set() {
 }
 
 /// `map_set` and `map_merge` answer a value of the struct's own type, so
-/// they are held to its declaration as a literal is (OL-356): a field it
+/// they are held to its declaration as a literal is: a field it
 /// does not declare, or a value of the wrong type, is an error on every
 /// tier, where it used to land inside a value whose typeof is the struct.
 #[test]

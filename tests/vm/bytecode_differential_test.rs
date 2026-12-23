@@ -1176,7 +1176,7 @@ fn a_small_wrapped_map_written_a_collection_becomes_the_vms_own() {
     }
 }
 
-/// The peephole passes (OL-653): a computed value written straight into
+/// The peephole passes: a computed value written straight into
 /// its variable, a counter's BinImm, a dead constant load gone, the
 /// Nops and the jumps to the next instruction taken out, and `&&`/`||`
 /// testing their left side against the preset result.

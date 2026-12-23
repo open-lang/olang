@@ -388,7 +388,7 @@ println(show(first(runtime.last_error().frames).line))
     let lines: Vec<&str> = out.lines().collect();
     assert_eq!(
         lines[0], "plugin.ol:1 boom",
-        "an expression body: its declaration's line (OL-180)"
+        "an expression body: its declaration's line"
     );
     assert_eq!(lines[1], "plugin.ol:3 deeper");
     assert_eq!(lines[2], "--");
@@ -398,13 +398,10 @@ println(show(first(runtime.last_error().frames).line))
     assert_eq!(lines[6], "host.ol:2 outer");
     assert_eq!(
         lines[7], "host.ol:9 <lambda>",
-        "a lambda: the line it starts on (OL-392)"
+        "a lambda: the line it starts on"
     );
     assert_eq!(lines[8], "{items:[String],n:Int,s:Ok({k:Float})}");
-    assert_eq!(
-        lines[9], "16",
-        "the lambda's own line, not its `let`'s (OL-392)"
-    );
+    assert_eq!(lines[9], "16", "the lambda's own line, not its `let`'s");
 }
 
 /// A module held to a list of programs runs only those, and only the

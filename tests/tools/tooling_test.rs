@@ -266,7 +266,7 @@ fn test_runner_green_suite_exits_zero() {
 }
 
 /// `--only` runs no file without a matching block, and a file error is
-/// printed under its own file's heading (OL-349).
+/// printed under its own file's heading.
 #[test]
 fn test_only_leaves_out_files_without_a_match_and_heads_a_file_error() {
     let dir = fixture_dir("only_setup");
@@ -544,7 +544,7 @@ fn bench_fails_cleanly_on_broken_programs_and_bad_paths() {
 }
 
 /// One failing file is reported with the child's own error and the run
-/// goes on to the rest, ending with `finished` and exit 1 (OL-366).
+/// goes on to the rest, ending with `finished` and exit 1.
 #[test]
 fn bench_reports_a_failing_file_and_times_the_others() {
     let dir = fixture_dir("bench_goes_on");

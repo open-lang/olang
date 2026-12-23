@@ -1,4 +1,4 @@
-//! A register whose value is dead lets it go (OL-411).
+//! A register whose value is dead lets it go.
 //!
 //! On the bytecode tier a variable lives in a register, and so does every
 //! temporary. A write nobody read again was dropped as a dead move, which
@@ -113,7 +113,7 @@ fn a_for_variable_does_not_outlive_its_loop() {
 }
 
 /// A value passed to a call through a function value and dead after it is
-/// let go by the caller, as a direct call's is (OL-549): `l = f(l)` with
+/// let go by the caller, as a direct call's is: `l = f(l)` with
 /// `f` a parameter kept the old `l` in the caller's registers until the
 /// caller returned, and a drop guard inside it did not fire.
 #[test]
@@ -156,7 +156,7 @@ for i in 0..3 {
 /// A lambda a bridged builtin calls (`shared.swap`, `cell.update`,
 /// `group_by`, `find` …) is compiled for its own captures, and the
 /// compiled code held them: a drop guard it captured stayed alive until a
-/// later compile swept the cache, often at exit (OL-545). It goes with
+/// later compile swept the cache, often at exit. It goes with
 /// the function that made it, as on the interpreter.
 #[test]
 fn a_guard_captured_by_a_lambda_a_builtin_calls_goes_with_its_function() {

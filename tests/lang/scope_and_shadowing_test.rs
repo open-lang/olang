@@ -178,7 +178,7 @@ fn a_task_that_raises_reports_itself_on_stderr() {
 }
 
 /// A failure `task.join` collects is handled: no stderr line, even when
-/// the task died before the join (OL-387). One whose handle is dropped
+/// the task died before the join. One whose handle is dropped
 /// unjoined is still said.
 #[test]
 fn a_task_failure_a_join_handles_prints_nothing() {
@@ -256,7 +256,7 @@ fn check_warns_about_a_let_that_takes_a_stdlib_module_name() {
 
 #[test]
 fn a_let_named_like_a_module_and_never_read_as_it_is_not_reported() {
-    // OL-530: modules added later (value, shared, text) made every
+    // Modules added later (value, shared, text) made every
     // `let value = …` a warning, and an error where shadow is promoted.
     let ws = workspace("letquiet");
     write(

@@ -1,4 +1,4 @@
-//! Crash reports (OL-446): when a program asks (`runtime.on_crash(dir)`,
+//! Crash reports: when a program asks (`runtime.on_crash(dir)`,
 //! or `OLANG_CRASH_DIR` at start), a Rust panic that ends the process and
 //! a fatal signal (SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP, SIGABRT) each
 //! leave one JSON file in that folder before the process goes:

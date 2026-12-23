@@ -1,4 +1,4 @@
-//! Bytes as a buffer (OL-428): views, the builder, joins, typed reads,
+//! Bytes as a buffer: views, the builder, joins, typed reads,
 //! pack and unpack, searching, and byte reads in compiled code. Each
 //! program runs on the interpreter and on the bytecode tier (compiled at
 //! the first call, so hot loops go native), which must agree.

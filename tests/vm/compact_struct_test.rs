@@ -1,4 +1,4 @@
-//! Compact structs (OL-431): a struct compiled code builds is one
+//! Compact structs: a struct compiled code builds is one
 //! allocation with its scalar fields raw, and it crosses into the
 //! interpreter as itself, wrapped, instead of expanding into a map of
 //! named fields. Both tiers agree on everything a struct does across that
@@ -182,7 +182,7 @@ fn a_struct_holding_a_closure_is_callable_from_another_task() {
     assert_eq!(v.to_string(), "[Ok(16), Ok(7), 16]");
 }
 
-/// The probe of OL-431: five fields, built in a compiled loop, measured in
+/// The probe of five fields, built in a compiled loop, measured in
 /// real allocator bytes inside compiled code and once returned to the
 /// top level.
 #[test]

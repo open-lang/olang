@@ -141,7 +141,7 @@ pub struct BytecodeTier {
     /// interpreter fetches it right after mapping the error message.
     last_error_trace: (Option<(u32, u32)>, Vec<String>, Option<String>),
     /// `try_call_function_value_keeping` in progress, and the failed
-    /// call's parameters it kept (OL-179).
+    /// call's parameters it kept.
     keep_params: bool,
     kept_params: Option<Vec<Value>>,
     call_counts: HashMap<String, u32>,
@@ -343,7 +343,7 @@ impl BytecodeTier {
     /// A worker's fresh tier starts from its parent's functions: the
     /// table and its ambiguous names as they stand, in O(1) for the
     /// table (it is persistent). Noting each function again cost about
-    /// 0.3 µs a function on the spawning thread (OL-330).
+    /// 0.3 µs a function on the spawning thread.
     pub fn seed_functions_from(&mut self, parent: &BytecodeTier) {
         self.known_functions = parent.known_functions.clone();
         self.ambiguous = parent.ambiguous.clone();
@@ -419,7 +419,7 @@ impl BytecodeTier {
     /// `try_call_function_value`, and when the call fails on the VM, its
     /// parameters' values at the failure: a promoted loop's remainder
     /// takes its live variables as parameters, and they are written back
-    /// on an interrupt or an error as on its end (OL-179).
+    /// on an interrupt or an error as on its end.
     pub fn try_call_function_value_keeping(
         &mut self,
         func: &crate::ast::Function,
@@ -852,7 +852,7 @@ impl BytecodeTier {
         // A function bearing a declared function's name but not its body
         // (a closure named by its binding) is not that function: run it
         // by identity too, so neither its name nor its compiled code is
-        // shared with the declaration's (OL-272).
+        // shared with the declaration's.
         let impostor = self
             .known_functions
             .get(name)
@@ -942,7 +942,7 @@ impl BytecodeTier {
         // `filter`'s answer (or a `map`'s that returns its items) shares
         // them, and while the copy held them too each converted through
         // `TO_AST_CACHE`, whose entry kept an interpreter copy pinned
-        // beside the one returned until it was swept (OL-416). Held by the
+        // beside the one returned until it was swept. Held by the
         // answer alone, they convert as it dies, without an entry.
         drop(args);
         self.vm.release_closure_compile(kernel);
@@ -1008,7 +1008,7 @@ impl BytecodeTier {
         // `filter`'s answer (or a `map`'s that returns its items) shares
         // them, and while the copy held them too each converted through
         // `TO_AST_CACHE`, whose entry kept an interpreter copy pinned
-        // beside the one returned until it was swept (OL-416). Held by the
+        // beside the one returned until it was swept. Held by the
         // answer alone, they convert as it dies, without an entry.
         drop(args);
         self.vm.release_closure_compile(kernel);
@@ -1259,7 +1259,7 @@ impl BytecodeTier {
                         // A callee said compiled once and still unresolved
                         // will be no better the next time: it is bridged
                         // (or the caller refused) now, not retried 4,096
-                        // times, a second of compiling in one call (OL-422).
+                        // times, a second of compiling in one call.
                         if compiled_for_this.insert(callee.clone())
                             && self.compile_dependency(&callee)
                         {
@@ -1507,7 +1507,7 @@ impl BytecodeTier {
             // JSON object (a wrapped struct) handed to a compiled function
             // from a builtin stayed until 512 of them were held, each with
             // everything under it: an editor profiling itself kept a
-            // snapshot a second, 17 GB an hour (OL-575).
+            // snapshot a second, 17 GB an hour.
             if matches!(
                 converted.data,
                 crate::ovm::value::ValueData::AstStruct(..)
@@ -1559,8 +1559,7 @@ static UNAMBIGUOUS: std::sync::Mutex<Option<Unambiguous>> = std::sync::Mutex::ne
 /// `functions` without the `ambiguous` names, made once per table and
 /// shared by every tier seeded from it. A spawned task's VM shares its
 /// parent's table, and each of its bridges removing the names again
-/// copied the table's nodes: 18.9 MB across an editor's bridges
-/// (OL-415).
+/// copied the table's nodes: 18.9 MB across an editor's bridges.
 fn unambiguous(
     functions: &im::HashMap<String, Arc<Function>>,
     ambiguous: &std::collections::HashSet<String>,
@@ -1727,7 +1726,7 @@ let t2 = time.monotonic_ms()
     /// A `filter` run on the tier answers items it was given: once the
     /// VM's copy of them is gone they convert back as the answer dies,
     /// so no interpreter copy of each is left in the conversion cache
-    /// beside the one returned (OL-416: 23 MB held so in Studio).
+    /// beside the one returned (23 MB held so in a large editor).
     #[test]
     fn a_tier_filter_keeps_no_second_copy_of_its_answer() {
         let mut tier = BytecodeTier::new(1);
@@ -1763,8 +1762,8 @@ let t2 = time.monotonic_ms()
     }
 
     /// The table less its ambiguous names is made once per table: a
-    /// second tier seeded from the same table shares the first's nodes
-    /// (OL-415), and a different ambiguous set makes it again.
+    /// second tier seeded from the same table shares the first's nodes,
+    /// and a different ambiguous set makes it again.
     #[test]
     fn the_unambiguous_table_is_shared_per_source() {
         let mut functions: im::HashMap<String, Arc<Function>> = im::HashMap::new();

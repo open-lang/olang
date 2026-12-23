@@ -326,7 +326,7 @@ fn encode(args: &[Value]) -> R {
     })
 }
 
-// ── lines (OL-472) ──────────────────────────────────────────────────
+// ── lines ──────────────────────────────────────────────────
 
 /// `str.lines(s, #{keep_ends})`: the lines of `s`. A line ends at "\n"
 /// or "\r\n". By default the ends are dropped and a final line break
@@ -358,7 +358,7 @@ fn line_starts(args: &[Value]) -> R {
     Ok(Value::List(Arc::new(out)))
 }
 
-// ── one-pass numbers (OL-452) ───────────────────────────────────────
+// ── one-pass numbers ───────────────────────────────────────
 
 /// A text's numbers, each what its own function would answer.
 #[derive(Debug, Default, PartialEq)]
@@ -484,7 +484,7 @@ fn stats_fn(args: &[Value]) -> R {
     Ok(Value::Map(Arc::new(m)))
 }
 
-// ── Unicode text algorithms (OL-470) ────────────────────────────────
+// ── Unicode text algorithms ────────────────────────────────
 
 fn offsets(xs: impl Iterator<Item = usize>) -> Value {
     Value::List(Arc::new(xs.map(|i| Value::Integer(i as i64)).collect()))

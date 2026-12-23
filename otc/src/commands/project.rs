@@ -1,5 +1,5 @@
 //! Project dependency management: `otc add`, `remove`, `list`,
-//! `install`, `outdated`, `upgrade` (OL-582, OL-583, OL-584).
+//! `install`, `outdated`, `upgrade`.
 //!
 //! These edit `olang.toml`, resolve into `olang.lock`, and report the
 //! graph. A dependency is a folder (by path), a library on the shelf (by
@@ -42,7 +42,7 @@ pub(crate) fn require_root() -> anyhow::Result<PathBuf> {
 
 /// A fresh `olang.toml` in `cwd` — `otc add` in a fresh directory
 /// should start the project, not lecture about a missing init step.
-/// Written only once the dependency checked out (OL-368).
+/// Written only once the dependency checked out.
 fn init_manifest(cwd: &Path) -> anyhow::Result<()> {
     let name = cwd
         .file_name()
@@ -143,7 +143,7 @@ fn from_registry(spec: &str) -> anyhow::Result<Option<(String, Dependency)>> {
 /// `--path` forces the folder reading.
 pub fn add(spec: &str, path_flag: Option<&str>, force: bool) -> anyhow::Result<()> {
     // Nothing is written until the dependency checks out: a failed add
-    // leaves the project as it was, with no new olang.toml (OL-368).
+    // leaves the project as it was, with no new olang.toml.
     let found = find_root();
     let root = match &found {
         Some(r) => r.clone(),

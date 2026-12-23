@@ -28,10 +28,10 @@ fn handler(req) = {
         let evil = if map_has_key(req.query, "v") => map_get(req.query, "v") else => "x"
         { status: 200, headers: #{ "x-echo": evil }, body: "ok" }
     } else if req.path == "/repeated" => {
-        // a header sent twice reaches the handler as both values (OL-378)
+        // a header sent twice reaches the handler as both values
         show(map_get(req.headers, "x-a"))
     } else if req.path == "/framing" => {
-        // A handler forwarding an upstream's framing headers (OL-373).
+        // A handler forwarding an upstream's framing headers.
         http.response_with_headers(200, "h", #{ "Content-Length": "999", "Connection": "upgrade" })
     } else => {
         { status: 200, body: `echo ${req.method} ${req.path} ${len(req.body)}` }
@@ -137,7 +137,7 @@ fn the_gauntlet() {
     assert!(status_line(&r).contains("400"), "bad content-length:\n{r}");
 
     // Two Content-Lengths that differ: 400, never one of them picked
-    // (a proxy in front picking the other smuggles a request) (OL-373).
+    // (a proxy in front picking the other smuggles a request).
     let r = raw(
         port,
         b"POST / HTTP/1.1\r\nContent-Length: 3\r\nContent-Length: 10\r\n\r\nabc",
@@ -145,7 +145,7 @@ fn the_gauntlet() {
     assert!(status_line(&r).contains("400"), "two content-lengths:\n{r}");
 
     // A handler's own Content-Length and Connection give way to the
-    // server's: one of each in the response (OL-373).
+    // server's: one of each in the response.
     let r = raw(port, b"GET /framing HTTP/1.1\r\nConnection: close\r\n\r\n");
     let lower = r.to_ascii_lowercase();
     assert_eq!(lower.matches("content-length:").count(), 1, "framing:\n{r}");
@@ -154,7 +154,7 @@ fn the_gauntlet() {
     assert!(r.ends_with("\r\n\r\nh"), "framing body:\n{r}");
 
     // A header sent twice keeps both values, in order, as the client's
-    // headers and req.query do (OL-378).
+    // headers and req.query do.
     let r = raw(
         port,
         b"GET /repeated HTTP/1.1\r\nX-A: 1\r\nx-a: 2\r\nConnection: close\r\n\r\n",
@@ -226,7 +226,7 @@ fn a_dripping_client_is_cut_off_at_the_request_deadline() {
 
 /// Half-sent requests hold a worker only until the request deadline,
 /// not a whole idle timeout per read: four of them against two workers
-/// delayed a request behind them by many deadlines (OL-400).
+/// delayed a request behind them by many deadlines.
 #[test]
 fn half_sent_requests_hold_workers_only_to_the_deadline() {
     let (_guard, port) = spawn_server_with(
@@ -256,7 +256,7 @@ fn half_sent_requests_hold_workers_only_to_the_deadline() {
 }
 
 /// Clients past a full queue are answered 503, not reset: the request
-/// is read before the socket closes (OL-401).
+/// is read before the socket closes.
 #[test]
 fn clients_past_a_full_queue_get_503_not_a_reset() {
     let (_guard, port) = spawn_server_with(
@@ -303,8 +303,7 @@ fn clients_past_a_full_queue_get_503_not_a_reset() {
 }
 
 /// `http.respond` to a client that hung up while it waited answers Err,
-/// not Ok(()) as if delivered; one that waited gets its answer and Ok
-/// (OL-402).
+/// not Ok(()) as if delivered; one that waited gets its answer and Ok.
 #[test]
 fn a_deferred_answer_to_a_client_that_left_is_an_err() {
     let (_guard, port) = spawn_server_with(

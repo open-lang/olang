@@ -57,7 +57,7 @@ fn create_builtin_function(name: &str, arity: usize) -> Value {
 /// Dispatcher for `re` functions.
 /// The most arguments each function takes (stdlib.md rule 3: a call
 /// with more raises, rather than dropping them). Kept equal to the
-/// functions' help (`help_and_max_args_agree`, OL-334).
+/// functions' help (`help_and_max_args_agree`).
 pub(crate) const MAX_ARGS: &[(&str, usize)] = &[
     ("is_valid", 1),
     ("is_match", 2),
@@ -261,8 +261,8 @@ fn re_split(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
 
 /// A `$name` in a replacement that names no group of the pattern: the
 /// regex reads the longest name after `$`, so `$1_n` is a group called
-/// `1_n`, which would put nothing there and lose the text silently
-/// (OL-341). Said, with the braces that mean what was likely meant.
+/// `1_n`, which would put nothing there and lose the text silently.
+/// Said, with the braces that mean what was likely meant.
 fn missing_group(re: &Regex, rep: &str) -> Option<String> {
     let b = rep.as_bytes();
     let mut i = 0;

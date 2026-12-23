@@ -170,7 +170,7 @@ fn a_tree_kill_needs_a_grouped_spawn() {
     assert_all_true(
         r#"
 let p = unwrap(proc.spawn(["sleep", "5"]))
-// an Err, as stdlib.md says, not a raise (OL-380)
+// an Err, as stdlib.md says, not a raise
 let refused = match proc.kill(p, #{ "tree": true }) { Ok(u) => "", Err(e) => e }
 let plain = proc.kill(p)
 let w = proc.wait(p)
@@ -254,7 +254,7 @@ let fend = proc.read_line(f)
 
 /// os.exec feeds a large `stdin` while it reads the output: written first,
 /// a child that answers as it reads filled its output pipe and both sides
-/// waited forever (OL-360).
+/// waited forever.
 #[test]
 fn os_exec_feeds_a_large_stdin_to_a_child_that_writes_as_it_reads() {
     let dir = std::env::temp_dir().join(format!("olang_ol360_{}", std::process::id()));

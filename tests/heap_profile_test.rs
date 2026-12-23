@@ -1,7 +1,7 @@
 //! The sampled heap profile (src/heap_profile.rs): what holds live memory
-//! by the site that allocated it (OL-203), what grew between two
-//! snapshots (OL-610), allocations by function (OL-324), and what a
-//! task's allocations still hold wherever they are freed (OL-609).
+//! by the site that allocated it, what grew between two
+//! snapshots, allocations by function, and what a
+//! task's allocations still hold wherever they are freed.
 //!
 //! The figures are estimates from samples, so each check allows the
 //! sampling error: at one sample per 64 KiB, a site of 8 MB is about 128

@@ -106,7 +106,7 @@ fn runtime_on_crash(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error
     let (dir, opts) = match args.as_slice() {
         [Value::String(d)] => (d.to_string(), None),
         [Value::String(d), Value::Map(o)] => (d.to_string(), Some(o.clone())),
-        // options given as a record (OL-600)
+        // options given as a record
         [Value::String(d), r] if r.record_fields().is_some() => (
             d.to_string(),
             Some(std::sync::Arc::new(
@@ -273,7 +273,7 @@ fn runtime_profile_live_start(args: Vec<Value>) -> Result<Value, Box<dyn std::er
     let (dir, opts) = match args.as_slice() {
         [Value::String(d)] => (d.to_string(), None),
         [Value::String(d), Value::Map(o)] => (d.to_string(), Some(o.clone())),
-        // options given as a record (OL-600)
+        // options given as a record
         [Value::String(d), r] if r.record_fields().is_some() => (
             d.to_string(),
             Some(std::sync::Arc::new(
@@ -402,7 +402,7 @@ fn runtime_build(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> 
 /// allocated and not freed; the share the loaded program holds (the heap's
 /// growth across parsing the entry file and each `use`); the share the
 /// runtime's own code holds (compiles, machine code, bodies built on first
-/// read, bridge interpreters, OL-418); the rest; the browser runtime
+/// read, bridge interpreters); the rest; the browser runtime
 /// the binary's image carries (file-backed, not heap); and each spawned
 /// task and http worker with what it allocated and has not itself freed,
 /// largest first. See `src/memory.rs` for how attribution works.
@@ -501,7 +501,7 @@ fn runtime_heap(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
 fn runtime_heap_start(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     let opts = match args.as_slice() {
         [Value::Map(m)] => Some(m.clone()),
-        // options given as a record (OL-600)
+        // options given as a record
         [r] if r.record_fields().is_some() => {
             Some(Arc::new(r.record_fields().expect("a record").clone()))
         }

@@ -1,4 +1,4 @@
-//! A wrapped value handed to a compiled callback is let go (OL-575).
+//! A wrapped value handed to a compiled callback is let go.
 //!
 //! A compiled function called back from a builtin converts its arguments
 //! at the tier boundary, and the tier keeps a struct's conversion for the

@@ -5,7 +5,7 @@
 //! come from the project's GitHub releases and are verified against the
 //! release's `SHA256SUMS` before anything is installed, and `SHA256SUMS`
 //! against its signature (`SHA256SUMS.sig`) by olang's release key, pinned
-//! here as [`RELEASE_SIGNING_KEY`] (OL-491). Only the commands that plainly
+//! here as [`RELEASE_SIGNING_KEY`]. Only the commands that plainly
 //! ask for a release reach the network. `OLANG_GITHUB_API` and
 //! `OLANG_GITHUB` say where GitHub is (the tests point them at a local
 //! fixture server).

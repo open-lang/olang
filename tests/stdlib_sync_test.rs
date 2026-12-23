@@ -1,5 +1,5 @@
-//! Cancellation tokens (OL-465), drop guards and weak references
-//! (OL-467), and the shared reference (OL-466): what crosses threads
+//! Cancellation tokens, drop guards and weak references,
+//! and the shared reference: what crosses threads
 //! besides a channel's messages. Each runs on the interpreter and on the
 //! bytecode tier (functions compiled at their first call), which must
 //! agree.
@@ -312,7 +312,7 @@ fn a_shared_reference_refuses_a_cell() {
     }
 }
 
-/// A cancel lands while `http.get` waits (OL-534): on a server that
+/// A cancel lands while `http.get` waits: on a server that
 /// takes the connection and never answers, and on one that sends its
 /// headers and a few bytes of the body, then stalls. Both are local
 /// listeners; each call was held until its own timeout. The second

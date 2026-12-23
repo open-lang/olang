@@ -646,7 +646,7 @@ fn a_gui_program_ending_with_os_exit_is_profiled_to_its_end() {
 
 #[test]
 fn a_thread_waiting_on_a_child_s_output_is_blocked_not_running() {
-    // OL-329: a task reading a streamed child with proc.read_line sat in
+    // A task reading a streamed child with proc.read_line sat in
     // it for the child's life and was charged as self time (92–98% of a
     // long-lived app's samples); a wait on a child is parked, as a
     // channel's receive is.

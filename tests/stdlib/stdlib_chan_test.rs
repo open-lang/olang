@@ -254,7 +254,7 @@ total
 /// A program that waits for its `os.on_shutdown` handler to send is not a
 /// deadlock: the handler is a wake from outside, which a signal runs on a
 /// thread of its own. The stall detector aborted it (exit 101) half a
-/// second after it started (OL-363); a channel nothing can send on is
+/// second after it started; a channel nothing can send on is
 /// still reported.
 #[cfg(unix)]
 #[test]
@@ -305,7 +305,7 @@ fn a_program_waiting_on_its_shutdown_handler_is_not_a_deadlock() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("deadlock"));
 }
 
-// OL-374: a sender parked on a full bounded (or rendezvous) channel wakes
+// A sender parked on a full bounded (or rendezvous) channel wakes
 // with the close instead of waiting for a receiver, and its value is not
 // queued behind the close.
 #[test]

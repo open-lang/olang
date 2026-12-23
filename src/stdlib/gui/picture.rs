@@ -35,7 +35,7 @@
 //! recently ([`UNSHOWN_KEPT`], [`UNSHOWN_BYTES`]: a picture that comes
 //! back, a tab shown again, is not decoded again), and its texture with
 //! it. Bytes that change every frame (a live canvas's frames) would
-//! otherwise fill the budget with frames never drawn again (OL-409). A
+//! otherwise fill the budget with frames never drawn again. A
 //! file's picture keeps the budget's rule alone: its path may be drawn
 //! again.
 

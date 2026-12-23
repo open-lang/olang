@@ -587,7 +587,7 @@ w.run(sim.minutes(1))
     );
     assert_eq!(s(&field(&run, "outcome")), "done", "{run}");
     let parts = list(&field(&field(&run, "value"), "c1"));
-    // the sentinel, as the real client answers (OL-376)
+    // the sentinel, as the real client answers
     assert_eq!(parts[0].to_string(), "Err(\"timed out\")", "{}", parts[0]);
     assert_eq!(int(&parts[1]), 5000);
     // the partition holds for the whole run: the refusal never comes back
@@ -715,7 +715,7 @@ sim.world(#{ "seed": 1 }).run_fn(() => {
 
 #[test]
 fn a_servers_drain_waits_for_its_handlers_in_flight_up_to_drain_ms() {
-    // OL-270: in a world `http.serve` returned as a drain began, so the
+    // In a world `http.serve` returned as a drain began, so the
     // request in flight was dropped where a real server answers it.
     let v = eval(
         r#"

@@ -317,7 +317,7 @@ fn walk(root: &Path, w: &Walk) -> (Vec<String>, Vec<String>) {
             }
             // a file, or a link to one (listed as `fs.walk` lists it); a
             // link to a folder is not followed, and a dangling one names
-            // no file (OL-403: every link was left out here)
+            // no file (every link was left out here)
             let is_file = match e.file_type() {
                 Some(t) if t.is_file() => true,
                 Some(t) if t.is_symlink() => e.path().is_file(),
@@ -551,6 +551,7 @@ fn line_matches(line: &str, needle: &Needle, word: bool) -> Vec<(usize, usize)> 
 /// What a match is replaced with: the template as it is for a literal;
 /// a regular expression's groups (`$1`, `${name}`, `$$` a dollar) taken
 /// from the match at `at` in `line`.
+#[cfg_attr(not(feature = "regex-module"), allow(unused_variables))]
 fn replaced_with(line: &str, at: usize, needle: &Needle, template: &str) -> String {
     match needle {
         Needle::Literal { .. } => template.to_string(),
@@ -845,7 +846,7 @@ pub fn search(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     use rayon::prelude::*;
     // A stop asked of the calling thread (a cancelled token, a budget)
     // is seen by the workers before each file: the files not yet read
-    // are skipped and the caller raises (`stopped`) (OL-533).
+    // are skipped and the caller raises (`stopped`).
     let probe = crate::interrupt::StopProbe::here();
     let per: Vec<(usize, Vec<Found>)> = crate::parallel::install(|| {
         files

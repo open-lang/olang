@@ -174,7 +174,7 @@ fn module_scopes_handed_to_an_interpreter_reach_its_tier() {
 
 #[test]
 fn a_local_lambda_is_not_another_modules_function_of_its_name() {
-    // OL-272: `let get = (k) => cell.get(st)` mentions `get` only as a
+    // `let get = (k) => cell.get(st)` mentions `get` only as a
     // field, yet was named `get` as if it called itself; the tier then
     // knew it by the name of the other module's private `fn get` and ran
     // the first call's closure (its cell) from the second call on.

@@ -1329,7 +1329,7 @@ fn open_with(
         Err(e) => return Ok(err(format!("db.open: {}: {}", path, e))),
     };
     // A module held to `fs_roots` opened this one inside them; `ATTACH`
-    // from it would open any file, so it may attach none (OL-624).
+    // from it would open any file, so it may attach none.
     if crate::caps::in_rooted_call() {
         // SAFETY: the connection's own handle, live while `conn` is.
         unsafe {

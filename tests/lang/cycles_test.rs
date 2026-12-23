@@ -1,4 +1,4 @@
-//! The cycle collector (OL-570): a loop through a cell or a shared
+//! The cycle collector: a loop through a cell or a shared
 //! reference is freed once nothing else holds it, and nothing anything
 //! still holds is ever touched.
 //!
@@ -145,7 +145,7 @@ println(cell.get(c)[1] + unwrap(task.join(t)))\n";
 
 #[test]
 fn a_shared_reference_that_holds_itself_is_shown_with_the_cycle_cut() {
-    // OL-554: `show` followed the reference into itself without end; it
+    // `show` followed the reference into itself without end; it
     // is cut where it meets itself, as a cell's is
     let src = "\
 let s = shared.new(0)

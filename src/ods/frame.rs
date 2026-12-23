@@ -1543,7 +1543,7 @@ fn parse_i64_fast(s: &str) -> Option<i64> {
 /// A cell read as a Float. An integer written past the Int range (a
 /// 20-digit id) is not one: its Float reading would lose digits with no
 /// sign of it, as `json.parse` refuses to, so the column it is in stays
-/// text and keeps it exactly (OL-386). An integer in range reads as
+/// text and keeps it exactly. An integer in range reads as
 /// Float in a column that has decimals.
 #[inline]
 fn parse_f64_cell(cell: &str) -> Option<f64> {
@@ -3205,7 +3205,7 @@ fn describe(frame: &Frame) -> Result<Value, String> {
         counts.push(Value::Integer((col.len() - null_count) as i64));
         nulls.push(Value::Integer(null_count as i64));
 
-        // a Bool column is 0 and 1 here, as in its `mean` (OL-182)
+        // a Bool column is 0 and 1 here, as in its `mean`
         let as_int = col.bool_as_int();
         let col = as_int.as_ref().unwrap_or(col);
         let numeric = matches!(col.dtype(), olang_ods::DType::F64 | olang_ods::DType::I64);

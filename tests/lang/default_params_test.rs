@@ -155,7 +155,7 @@ fn argument_errors_match_the_oracle() {
 
 #[test]
 fn a_default_naming_a_top_level_constant_compiles_and_agrees() {
-    // OL-320: `dur = LOW` kept the function on the tree-walker (each
+    // `dur = LOW` kept the function on the tree-walker (each
     // short call went through the bridge), 8.5× slower than `dur = 0`.
     let src = r#"
 let LOW = 3

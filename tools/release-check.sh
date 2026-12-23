@@ -163,8 +163,8 @@ else
 fi
 SIGNED_FROM=$(sed -n 's/^SIGNED_FROM="\(.*\)"$/\1/p' install.sh)
 if [ ! -s "$KEY" ]; then
-    if [ $REQUIRE_SIG -eq 1 ]; then bad "no release key is pinned (OL-491), so nothing can check $TAG's signature"
-    else warn "no release key is pinned yet (OL-491): the signature cannot be checked, so $TAG is checked by checksum only"; fi
+    if [ $REQUIRE_SIG -eq 1 ]; then bad "no release key is pinned, so nothing can check $TAG's signature"
+    else warn "no release key is pinned yet: the signature cannot be checked, so $TAG is checked by checksum only"; fi
 elif [ ! -f "$DL/SHA256SUMS.sig" ]; then
     # older than the first signed release: checksum only, as install.sh does
     if [ -n "$SIGNED_FROM" ] && semver_gt "$SIGNED_FROM" "$TAG" && [ $REQUIRE_SIG -eq 0 ]; then

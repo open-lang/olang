@@ -1,4 +1,4 @@
-//! A package's internals are its own (OL-448): from outside a package
+//! A package's internals are its own: from outside a package
 //! only its root module resolves, plus the modules its olang.toml lists
 //! under `[package] public`. The run refuses any other with the fix, and
 //! `olang check` reports the same thing before the program runs. The

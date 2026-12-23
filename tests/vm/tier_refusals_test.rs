@@ -207,7 +207,7 @@ fn check_tier_lists_refusals_ahead_of_time() {
     assert_eq!(rc, 0, "{out}");
     assert!(out.contains("every function compiles"), "{out}");
     // A file whose declarations need an effect to load is not checked,
-    // and the summary says so, never "every function compiles" (OL-252).
+    // and the summary says so, never "every function compiles".
     write(
         &ws,
         "lib/eff.ol",
@@ -308,7 +308,7 @@ fn a_declared_function_costs_kilobytes_not_tens_of_them() {
             "{flags:?}: {per_function} bytes a function ({program} for 2,000)"
         );
         let heap = field(memory, "heap");
-        // the runtime's own code is counted apart from values (OL-418)
+        // the runtime's own code is counted apart from values
         assert_eq!(
             heap,
             program + field(memory, "code") + field(memory, "values"),
@@ -878,7 +878,7 @@ fn the_checker_means_what_the_file_imported() {
 
 #[test]
 fn a_lambda_with_an_early_return_compiles_and_a_refused_one_names_its_construct() {
-    // OL-251: "Lambda body uses constructs the bytecode tier cannot
+    // "Lambda body uses constructs the bytecode tier cannot
     // analyze" named neither the lambda nor the construct; an early
     // `return` (which a `fn`'s body compiles) was one of them.
     let ws = workspace("lambda_construct");

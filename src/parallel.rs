@@ -118,7 +118,7 @@ pub fn set_parallelism(n: Option<usize>) -> usize {
 /// by the first call, sized by [`ParallelConfig::max_threads`], and
 /// ended once it has been idle for [`pool::IDLE`]: a program that does no
 /// parallel work starts no pool, and one that did, keeps none while it
-/// waits (OL-552). Called from a pool thread, `f` just runs.
+/// waits. Called from a pool thread, `f` just runs.
 #[cfg(feature = "native")]
 pub fn install<R: Send>(f: impl FnOnce() -> R + Send) -> R {
     pool::install(f)

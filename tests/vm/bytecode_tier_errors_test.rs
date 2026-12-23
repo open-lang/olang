@@ -28,7 +28,7 @@ fn both_tiers(src: &str) -> String {
     vm
 }
 
-/// OL-518: an Int division or modulo by zero in a function `attempt`'s
+/// An Int division or modulo by zero in a function `attempt`'s
 /// closure calls through a function value is the `Err`, as every other
 /// runtime error there is; on the bytecode tier it ended the run.
 #[test]
@@ -52,7 +52,7 @@ println(attempt(() => rec.h(3)))
     );
 }
 
-/// OL-519: a group the JIT could not finish left its members' symbols
+/// A group the JIT could not finish left its members' symbols
 /// declared and unbodied, and the next group's finalize panicked ("can't
 /// resolve symbol olang_jit_N_gM") on the members it had defined.
 #[test]
@@ -101,7 +101,7 @@ main()
     assert_eq!(out, "300000\n300000\n300000\n");
 }
 
-/// OL-358: a lambda called with too few arguments said "Missing required
+/// A lambda called with too few arguments said "Missing required
 /// argument: x" on the interpreter and "Arity mismatch: expected 1, got 0"
 /// on the bytecode tier; a surplus argument's call stack ended in the
 /// callee on the interpreter only.

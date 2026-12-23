@@ -180,7 +180,7 @@ fn a_value_too_deep_for_toml_is_an_error_not_a_stack_overflow() {
 
 #[test]
 fn a_long_flat_operator_chain_is_a_parse_error_not_a_stack_overflow() {
-    // OL-357: a generated sum or concatenation, or a run of prefix
+    // A generated sum or concatenation, or a run of prefix
     // operators, builds a tree as deep as the chain is long, and every
     // later pass recursed down it until the process aborted
     for src in [

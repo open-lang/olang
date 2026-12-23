@@ -778,7 +778,7 @@ fn the_reserved_words_are_refused_as_names_and_allowed_as_members() {
     );
 }
 
-// ── Names are ASCII (OL-389) ────────────────────────────────────────
+// ── Names are ASCII ────────────────────────────────────────
 #[test]
 fn a_name_outside_ascii_is_refused_with_a_reason() {
     for (src, name) in [
@@ -799,7 +799,7 @@ fn a_name_outside_ascii_is_refused_with_a_reason() {
     );
 }
 
-// ── Function types with 0 or several parameters (OL-515) ────────────
+// ── Function types with 0 or several parameters ────────────
 #[test]
 fn a_function_type_checks_every_parameter_count() {
     assert_eq!(

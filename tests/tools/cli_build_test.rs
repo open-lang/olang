@@ -149,7 +149,7 @@ fn build_rejects_a_program_that_does_not_parse() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// OL-369: a plain build carries one file. A program that `use`s its own
+/// A plain build carries one file. A program that `use`s its own
 /// modules ran only from the folder it was built in ("Cannot find module"
 /// anywhere else), so the build refuses it and names `--app`; `--app`
 /// builds the same program, and it runs from anywhere.

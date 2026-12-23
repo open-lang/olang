@@ -1,4 +1,4 @@
-//! Libraries and the shelf (OL-581 to OL-584) beyond the end-to-end walk:
+//! Libraries and the shelf beyond the end-to-end walk:
 //! a tag that moves, an install from the lock with GitHub gone, one
 //! project needing two versions of a name, the old home layout moved by
 //! `otc doctor --fix`, and the doctor's checks of the shelf.
@@ -138,7 +138,7 @@ fn doctor_fix_moves_the_old_layout_and_locks_keep_working() {
     )
     .unwrap();
 
-    // read as it is (OL-660): the file stays as 1.0 wrote it
+    // read as it is: the file stays as 1.0 wrote it
     let before = std::fs::read_to_string(home.join("shelf.toml")).unwrap();
     let out = m.ok(&m.dir, &["shelf", "list"]);
     assert!(out.contains("sdk  gives 0.3.0 (default)"), "{out}");

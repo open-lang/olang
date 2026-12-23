@@ -570,8 +570,8 @@ fn map_like(v: &Value) -> Option<&crate::ast::ValueMap> {
 /// kinds: a Result is compared through its payload, so
 /// `assert_eq(json.parse(s), Ok(#{ "a": 1 }))` holds too.
 /// A value as an assertion's failure shows it: olang's notation (`6`,
-/// `[1, 2]`, `#{"k": "v"}`), text quoted so `"1"` and `1` differ (OL-399:
-/// these read `Integer(6) != Integer(7)` before).
+/// `[1, 2]`, `#{"k": "v"}`), text quoted so `"1"` and `1` differ
+/// (these read `Integer(6) != Integer(7)` before).
 pub fn assert_form(v: &Value) -> String {
     match v {
         Value::String(s) => format!("{:?}", s.as_str()),
@@ -638,7 +638,7 @@ pub fn tuple_ordering(a: &[Value], b: &[Value]) -> Result<std::cmp::Ordering, In
     seq_ordering(a, b, "tuple")
 }
 
-/// Two lists' order, by the tuples' rule (OL-487): `[1, 2] < [1, 3]`,
+/// Two lists' order, by the tuples' rule: `[1, 2] < [1, 3]`,
 /// `[1] < [1, 0]`.
 pub fn list_ordering(a: &[Value], b: &[Value]) -> Result<std::cmp::Ordering, InterpreterError> {
     seq_ordering(a, b, "list")
@@ -797,7 +797,7 @@ pub fn search_eq(a: &Value, b: &Value) -> Result<bool, String> {
     }
 }
 
-/// `i` against `f` exactly, as `==` compares them (OL-359): the order of
+/// `i` against `f` exactly, as `==` compares them: the order of
 /// the two numbers themselves, not of `i` rounded to f64. Rounding is
 /// monotone, so the rounded Int orders the pair unless it lands on the
 /// Float; then the Float is an integer and decides against the Int as an
@@ -863,7 +863,7 @@ pub fn loose_eq(a: &Value, b: &Value) -> bool {
         return true;
     }
     // A persistent collection equals the Map or List it stands for, at
-    // any depth (OL-424).
+    // any depth.
     if let Some(eq) = crate::stdlib::persistent::equals(a, b) {
         return eq;
     }
@@ -877,7 +877,6 @@ pub fn loose_eq(a: &Value, b: &Value) -> bool {
         (Value::Map(x), Value::Map(y)) if std::sync::Arc::ptr_eq(x, y) => return true,
         // a record (or struct) is equal to itself without a walk, as a map
         // is, so one holding a function shared by both sides compares
-        // (OL-598)
         (
             Value::Struct {
                 type_name: tn,

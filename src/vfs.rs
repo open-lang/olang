@@ -4,7 +4,7 @@
 //! `/__olang_app__/<package name>/`, as they sit in the package (see
 //! [`virtual_layout`]). Nothing of the build machine (its home, its
 //! checkout's place) is in them, so two builds of the same sources are the
-//! same bytes (OL-444).
+//! same bytes.
 //! Module resolution and `asset.read` look here first and at the disk
 //! second, so an application resolves its `use`s exactly as it did when
 //! it was built, on a machine that has none of its files.

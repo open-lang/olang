@@ -158,8 +158,8 @@ fn brackets_inside_strings_do_not_count_as_openers() {
     assert!(!text.contains("Unclosed"), "false positive: {text}");
 }
 
-// ── OL-345: `p.x += 1` names olang's own form, never "only in let" ───
-// (`total += 1` itself is compound assignment since 1.2.0, OL-311.)
+// ── `p.x += 1` names olang's own form, never "only in let" ───
+// (`total += 1` itself is compound assignment since 1.2.0.)
 #[test]
 fn compound_assignment_to_a_field_suggests_the_spread() {
     let text = suggestion_text("let mut p = { x: 0 }\np.x += 1\n");
@@ -184,7 +184,7 @@ fn a_function_without_a_body_is_not_called_an_assignment() {
     assert!(!text.contains("assignment"), "got: {text}");
 }
 
-// ── OL-399: assertion failures read in olang's notation ─────────────
+// ── Assertion failures read in olang's notation ─────────────
 #[test]
 fn assertion_failures_show_olang_values() {
     let e = err("assert_eq(6, 7)\n");
@@ -199,7 +199,7 @@ fn assertion_failures_show_olang_values() {
     assert!(!e.contains("Integer("), "got: {e}");
 }
 
-// ── OL-388: an unclosed `${` in a template says where ───────────────
+// ── An unclosed `${` in a template says where ───────────────
 #[test]
 fn an_unclosed_interpolation_has_a_place() {
     let e = Parser::new()

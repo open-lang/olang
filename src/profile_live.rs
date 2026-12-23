@@ -65,7 +65,7 @@ struct State {
     prev_calls: Option<(u64, u64)>,
     attaches: u64,
     /// The process's allocations made and bytes asked for when the
-    /// profile began (OL-324).
+    /// profile began.
     alloc_base: (u64, u64),
 }
 

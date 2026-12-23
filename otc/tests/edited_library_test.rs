@@ -1,6 +1,6 @@
 //! An edited path or shelf library re-pins the lock at the next `otc
-//! install`, which says so; `otc install --frozen` fails on the edit
-//! (OL-367). Before, both said "olang.lock unchanged" and the lock kept a
+//! install`, which says so; `otc install --frozen` fails on the edit.
+//! Before, both said "olang.lock unchanged" and the lock kept a
 //! checksum of contents that were no longer there.
 //!
 //! Each test has a home and a shelf of its own under the temp directory.

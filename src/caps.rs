@@ -895,7 +895,7 @@ pub fn grant_from_value(
     v: &crate::ast::Value,
 ) -> Result<ModuleGrant, String> {
     use crate::ast::Value;
-    // a grant given as a record reads as the map of its fields (OL-599)
+    // a grant given as a record reads as the map of its fields
     let opts = v.as_options();
     let v = opts.as_ref();
     let get = |k: &str| -> Option<Value> {
@@ -1206,7 +1206,7 @@ impl Caps {
     }
 }
 
-/// What a child process started by restricted code gets (OL-623): the
+/// What a child process started by restricted code gets: the
 /// grant of the code that starts it, and whether that code is a module
 /// (a dependency, or one loaded with `runtime.load_module`) rather than
 /// the program itself. Set by the builtin gate around a `proc` call, read
@@ -1261,7 +1261,7 @@ pub fn rooted_scope(rooted: bool) -> RootedScope {
 }
 
 /// Whether the builtin call running here was made by a module held to
-/// `fs_roots`: a database it opens gets no `ATTACH` (OL-624).
+/// `fs_roots`: a database it opens gets no `ATTACH`.
 pub fn in_rooted_call() -> bool {
     ROOTED_CALL.with(|c| c.get())
 }
@@ -1313,7 +1313,7 @@ pub fn apply_child_policy(
 /// code can write, and the call on it acts on whatever it names, so a
 /// counted id let a module name the host's own process, connection or
 /// deferred request (`http.respond(1, …)`): only code a handle was given
-/// can name it (OL-624).
+/// can name it.
 pub fn unguessable_id(taken: impl Fn(i64) -> bool) -> i64 {
     loop {
         let id = (rand::random::<u64>() >> 11) as i64;

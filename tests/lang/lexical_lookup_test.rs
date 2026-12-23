@@ -125,7 +125,7 @@ println(secret())
         undefined("secret"),
         undefined("secret"),
         undefined("secret"),
-        // through task.join: the message as raised, no prefix (OL-627)
+        // through task.join: the message as raised, no prefix
         format!("Unwrap failed on error: \"{}\"", undefined("secret")),
         undefined("bump"),
         undefined("secret"),

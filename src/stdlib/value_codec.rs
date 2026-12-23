@@ -1,4 +1,4 @@
-//! `value` — a lossless binary encoding of olang values (OL-427).
+//! `value` — a lossless binary encoding of olang values.
 //!
 //! `value.encode(v)` answers `Bytes`; `value.decode(b)` answers
 //! `Ok(v)` with a value `==` to the one encoded, for every data value:

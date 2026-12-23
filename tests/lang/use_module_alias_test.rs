@@ -1,4 +1,4 @@
-//! `use a.b as x` (OL-591): 1.0 has no alias for a whole module. It is a
+//! `use a.b as x`: 1.0 has no alias for a whole module. It is a
 //! parse error at the alias, naming the two ways that work, instead of
 //! `as` failing as an undefined name when the program runs.
 

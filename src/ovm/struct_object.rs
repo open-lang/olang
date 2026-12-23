@@ -1,5 +1,5 @@
 //! The VM's struct: one allocation holding a header, a word per field and
-//! a kind byte per field (OL-431).
+//! a kind byte per field.
 //!
 //! A struct used to be an `Arc<StructObject>` (a 48-byte allocation: the
 //! counts, the shape, a `Vec`) whose `Vec<OvmValue>` was a second
@@ -69,7 +69,7 @@ pub mod kind {
 pub struct StructHeader {
     rc: AtomicU32,
     /// The field count, and in its top bit whether the struct is known to
-    /// hold no compiled function at any depth (`NO_VM_CODE`, OL-604).
+    /// hold no compiled function at any depth (`NO_VM_CODE`).
     len: AtomicU32,
     pub shape: Arc<StructShape>,
     /// The interpreter's map of the fields (`Arc::into_raw`), or null
@@ -340,7 +340,7 @@ impl StructObject {
         self.header().len.load(Ordering::Relaxed) & NO_VM_CODE != 0
     }
 
-    /// Remember that this struct holds no compiled function (OL-604).
+    /// Remember that this struct holds no compiled function.
     #[inline]
     pub fn mark_without_vm_code(&self) {
         self.header().len.fetch_or(NO_VM_CODE, Ordering::Relaxed);
@@ -420,7 +420,7 @@ impl StructObject {
 
     /// This record with some of its own fields set again, under the same
     /// shape: its value slots copied and those replaced, no field names
-    /// copied and no shape looked up (OL-601). `None` when a key is not
+    /// copied and no shape looked up. `None` when a key is not
     /// one of its fields, which needs another shape.
     pub fn with_fields<'a>(
         &self,

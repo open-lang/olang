@@ -175,7 +175,7 @@ fn promotion_actually_happens() {
 }
 
 /// A promoted loop that stops on an error (or an interrupt) writes its
-/// variables back as one that ends does (OL-179): in a session (a REPL,
+/// variables back as one that ends does: in a session (a REPL,
 /// an editor's panel) the next evaluation reads the values the loop had
 /// when it stopped, not those it had when it was promoted.
 #[test]

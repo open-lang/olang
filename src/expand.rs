@@ -197,7 +197,7 @@ fn expand_impl(source: &str, base_dir: Option<&std::path::Path>) -> Result<Expan
         let program = parser.parse_raw(&text).map_err(|e| {
             // Before any expansion it is the file's own text that does
             // not parse: its error is the parser's, not an expansion's
-            // (OL-178; any file with a matrix product `a @ b` comes here)
+            // (any file with a matrix product `a @ b` comes here)
             if round == 0 {
                 format!("{SOURCE_DOES_NOT_PARSE}\n{e}")
             } else {

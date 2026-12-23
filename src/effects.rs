@@ -110,7 +110,7 @@ pub(crate) fn cap_of(full_name: &str) -> Option<CapUse> {
     ) {
         return Some(CapUse::FsWrite);
     }
-    // Builtins outside `fs` that read or write a file by its path (OL-624):
+    // Builtins outside `fs` that read or write a file by its path:
     // `gui.image_info` read any file (and said whether one exists), and
     // `gui.capture` and `testing.snapshot` wrote, with `fs` denied.
     // `gui.fonts`, `toad.sound` and `gui.movie` take a path or bytes, and

@@ -874,7 +874,7 @@ fn check_tier_loads_a_used_module_without_running_its_effects() {
 
 #[test]
 fn a_syntax_error_in_a_file_with_a_matrix_product_is_the_files_parse_error() {
-    // OL-178: any parse error in a file that uses `@` (a matrix product)
+    // Any parse error in a file that uses `@` (a matrix product)
     // was "macro expansion produced text that does not parse", with no
     // file and none of the usual report.
     let dir = std::env::temp_dir().join(format!("olang_at_parse_{}", std::process::id()));

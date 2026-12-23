@@ -138,7 +138,7 @@ share_decl = { share_kw ~ (use_decl | function_decl | let_decl | type_decl | tra
 // that braces were written, so the bare form can be told from it.
 use_decl = { use_kw ~ use_path ~ use_module_alias? ~ (use_open ~ NL* ~ use_list? ~ NL* ~ "}")? }
 // `use a.b as x`: 1.0 has no alias for a whole module. Parsed only so the
-// parser can say so (OL-591) instead of `as` being read as a name.
+// parser can say so instead of `as` being read as a name.
 use_module_alias = { as_kw ~ identifier }
 use_open = { "{" }
 use_path = { identifier ~ ("." ~ identifier)* }
@@ -302,7 +302,7 @@ coalesce_op   = { "??" }
 unary_expr    = { unary_op* ~ call_expr }
 call_expr   = { primary ~ ( function_call | ("." ~ member_name) | lead_member | ("[" ~ expr ~ "]") | slice_open | postfix_op )* }
 // A slice with a bound left out: `xs[a..]` to the end, `xs[..b]` from the
-// start (OL-309). `xs[a..b]` is the subscript above, its range read as a
+// start. `xs[a..b]` is the subscript above, its range read as a
 // slice by the builder. Tried only after the subscript fails, so a plain
 // `xs[i]` is parsed once.
 slice_open  = { "[" ~ (slice_upto | slice_from) ~ "]" }
@@ -430,7 +430,7 @@ field_value_list = { NL* ~ field_value ~ (NL* ~ "," ~ NL* ~ field_value)* ~ NL* 
 // `map_get`). A declared struct's literal names its fields; the parser
 // refuses a quoted one there.
 field_value = { spread | ((identifier | string) ~ ":" ~ expr) | field_shorthand }
-// `{ holes, depth }` for `{ holes: holes, depth: depth }` (OL-592), as a
+// `{ holes, depth }` for `{ holes: holes, depth: depth }`, as a
 // pattern's and a parameter's field already reads. Not in a loop's
 // header read a second time (`loop_rest`): there `for x in xs { y }`
 // keeps `{ y }` as the body.
@@ -461,7 +461,7 @@ while_loop  = { while_kw ~ loop_rest }
 // A loop's header and body. Read the first way, a header that ends in a
 // capitalized name before an empty body (`while t < SPIN_MS {}`,
 // `for x in ITEMS {}`) takes `SPIN_MS {}` as an empty literal and finds
-// no body (OL-665). Only then is the header read again with empty
+// no body. Only then is the header read again with empty
 // literals off: the name stays a name and `{}` is the body. A program
 // the first reading accepts is read as it always was. The mark is an
 // empty entry on pest's stack, which nothing else in this grammar uses:
@@ -478,6 +478,6 @@ return_expr = { return_kw ~ expr? }
 // `Parser::build_assignment`).
 assignment_expr = { identifier ~ index_target? ~ (compound_op | "=") ~ expr }
 // `n += 1` is `n = n + 1`, and `xs[i] += 1` is `xs[i] = xs[i] + 1` with
-// `i` evaluated once (OL-311). Atomic, so `+ =` is not one.
+// `i` evaluated once. Atomic, so `+ =` is not one.
 compound_op = @{ ("+" | "-" | "*" | "/" | "%") ~ "=" ~ !"=" }
 index_target = { ("." ~ identifier)? ~ "[" ~ expr ~ "]" }

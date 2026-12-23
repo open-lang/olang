@@ -148,7 +148,7 @@ fn migrate_applies_each_version_once_and_names_a_failing_statement() {
     assert!(out.ends_with("\n2\n0\nOk(3)\n"), "{out}");
 }
 
-/// OL-626: a database whose recorded version is past the steps answered
+/// A database whose recorded version is past the steps answered
 /// `Ok(recorded)`, and the caller went on writing into a schema it does
 /// not know.
 #[test]

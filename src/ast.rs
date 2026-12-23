@@ -283,7 +283,7 @@ pub enum Expr {
         body: Box<Expr>,
         return_type: Option<TypeAnnotation>,
         /// The line the lambda starts on, for the frame a failure inside
-        /// it names (OL-392); 0 when built, not parsed. Never part of
+        /// it names; 0 when built, not parsed. Never part of
         /// equality, as a statement's position is not.
         line: SrcLine,
     },
@@ -897,7 +897,7 @@ impl Value {
     /// anonymous object, or a parsed JSON object) as the map of its
     /// fields, anything else as it is. A native that matches
     /// `Value::Map` for its options or a map inside them reads records
-    /// through this, as `map_get` does (OL-594).
+    /// through this, as `map_get` does.
     pub fn as_options(&self) -> std::borrow::Cow<'_, Value> {
         match self {
             Value::Struct { type_name, fields }
@@ -942,7 +942,7 @@ impl Value {
     /// list, map, struct or closure, not two equal ones. A scalar (an
     /// Int, a Float, a Bool, `()`) has no identity, so for one this is
     /// `==`. A `true` always means `a == b`; a `false` says nothing,
-    /// since an equal copy is not the same allocation (OL-471).
+    /// since an equal copy is not the same allocation.
     pub fn same(&self, other: &Value) -> bool {
         use Value as V;
         match (self, other) {
@@ -1049,9 +1049,9 @@ pub struct Function {
     #[serde(default)]
     pub def_file: Option<String>,
     /// The line a lambda starts on: its frame's line when a failure in
-    /// its body (an expression, with no located statement) unwinds it
-    /// (OL-392). 0 for a named function, whose declaration line errtrace
-    /// keeps (OL-180).
+    /// its body (an expression, with no located statement) unwinds it.
+    /// 0 for a named function, whose declaration line errtrace
+    /// keeps.
     #[serde(default)]
     pub line: u32,
     /// The scope this function was declared in: the id of the enclosing
@@ -1074,8 +1074,8 @@ pub struct Function {
 /// the tree the first time anything reads it. The tree is about fifteen
 /// times its source and twenty-five times the encoding, and most of a
 /// large program's functions are never called in a given run: an editor
-/// declared 7,500 functions whose trees held 106 MB before its first frame
-/// (OL-408). Clones share one cell, so the tree is built once and every
+/// declared 7,500 functions whose trees held 106 MB before its first frame.
+/// Clones share one cell, so the tree is built once and every
 /// clone reads the same `Arc`: what identity checks compare (`ptr_eq`).
 #[derive(Clone)]
 pub struct Body(Arc<BodyCell>);
@@ -1122,7 +1122,7 @@ impl Body {
     /// The tree, built now if it has not been.
     pub fn tree(&self) -> &Arc<Expr> {
         self.0.tree.get_or_init(|| {
-            // the runtime's own memory, not the program's values (OL-418)
+            // the runtime's own memory, not the program's values
             let _code = crate::memory::code_scope();
             let pending = self
                 .0
@@ -2592,7 +2592,7 @@ impl Value {
             (Value::Float(a), Value::Float(b)) => a.partial_cmp(b),
             (Value::String(a), Value::String(b)) => Some(a.cmp(b)),
             (Value::Boolean(a), Value::Boolean(b)) => Some(a.cmp(b)),
-            // An Int and a Float exactly, as `<` orders them (OL-359)
+            // An Int and a Float exactly, as `<` orders them
             (Value::Integer(a), Value::Float(b)) => crate::interpreter::ops::int_float_cmp(*a, *b),
             (Value::Float(a), Value::Integer(b)) => {
                 crate::interpreter::ops::int_float_cmp(*b, *a).map(std::cmp::Ordering::reverse)

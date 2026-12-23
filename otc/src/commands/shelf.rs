@@ -1,5 +1,5 @@
 //! The shelf: `otc shelf list | info | add | use | outdated | upgrade |
-//! remove | prune | restore` (OL-581, OL-583, OL-584).
+//! remove | prune | restore`.
 //!
 //! The shelf holds every library this machine has, by name, as many
 //! versions of each as needed (`olang::pkg::shelf`). These commands are

@@ -1,4 +1,4 @@
-//! What help says a function returns is what it returns (OL-420).
+//! What help says a function returns is what it returns.
 //!
 //! `olang check` refuses `!` and arithmetic on a `Result`, and it learns
 //! which functions answer one from help's return types. When the crypto

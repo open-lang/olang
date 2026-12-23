@@ -798,7 +798,7 @@ pub fn tokens(text: &str, is_builtin: &dyn Fn(&str) -> bool, modules: &[&str]) -
                     && (pw == b || pw == "mut" || pw == "(" || pw == "," || pw == "[")
                 {
                     // An ALL-CAPS name is a constant where it is bound as
-                    // where it is read (OL-536): `let RATE = 3`, `RATE + 1`.
+                    // where it is read: `let RATE = 3`, `RATE + 1`.
                     let readonly = if all_caps(w) { M_READONLY } else { 0 };
                     push(T_VARIABLE, M_DECLARATION | readonly);
                     continue;
@@ -907,7 +907,7 @@ mod tests {
         assert!(k.contains(&("\"a".into(), "string", 0)));
         assert!(k.contains(&("b\"".into(), "string", 0)));
         assert!(k.contains(&("share".into(), "keyword", 0)));
-        // an ALL-CAPS binding is readonly, as its uses are (OL-536)
+        // an ALL-CAPS binding is readonly, as its uses are
         assert!(k.contains(&("MAX".into(), "variable", M_DECLARATION | M_READONLY)));
         assert!(k.contains(&("Point".into(), "type", M_DECLARATION)));
         assert!(

@@ -1,4 +1,4 @@
-//! Code layers (OL-445): a macOS application can boot a newer program
+//! Code layers: a macOS application can boot a newer program
 //! than the one sealed inside it, from a folder outside the bundle that
 //! an updater writes, without breaking the bundle's signature and without
 //! running anything its publisher did not sign.
@@ -21,11 +21,11 @@
 //! layer whose version is lower than the bundle's own
 //! (`CFBundleShortVersionString`) is refused, so whoever can write the
 //! folder cannot roll the program back to an older signed one, a
-//! vulnerability since fixed included (OL-621).
+//! vulnerability since fixed included.
 //!
 //! At start the runtime reads the state, and boots the active layer only
 //! when its signature verifies with the bundle's key, its payload was
-//! built for this runtime (OL-443), and it has been tried fewer than
+//! built for this runtime, and it has been tried fewer than
 //! `max_tries` times (default 3). It counts the try in the state file
 //! before the program starts; the program, when it is satisfied the
 //! layer works, sets `tries` back to 0 itself. Anything else, a layer
