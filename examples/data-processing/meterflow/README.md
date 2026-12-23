@@ -29,13 +29,12 @@ stack:
 | cached artifact | `write_frame` · `read_frame` · `frame_info` |
 | output | `plot.line` · `plot.bar` · `write_csv` · `json.stringify` |
 
-## The property that matters
+## Chunks must not change the answer
 
 Streaming turns one pass into many partial aggregates, so the pipeline is
-only correct if the chunk boundaries do not change the answer. They do
-not: over 400,000 readings, the streamed run and a whole-file computation
-agree exactly — 390,033 rows kept and 781,262.26 kWh either way, across
-80 chunk boundaries.
+only correct if the chunk boundaries do not change the answer. Over
+400,000 readings, the streamed run and a whole-file computation agree:
+390,033 rows kept and 781,262.26 kWh either way, with 80 chunks.
 
 `olang test .` checks the same property from the inside: every reading is
 either rejected or counted, with none lost in between.

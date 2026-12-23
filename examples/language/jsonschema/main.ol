@@ -4,9 +4,9 @@
 
 use lib.validate { validate }
 
-fn load(path) = unwrap(json.parse(unwrap(fs.read_file(path))))
+fn load(path: String) -> Map = unwrap(json.parse(unwrap(fs.read_file(path))))
 
-fn report(label, schema, data) = {
+fn report(label: String, schema: Map, data: Map) -> () = {
     let errs = validate(schema, data)
     println("── " + label + " ──")
     if len(errs) == 0 => { println("   ✓ valid") }

@@ -7,7 +7,7 @@
 
 /// A markdown table from a frame's first `n` rows. Column order is the
 //! frame's own; floats render rounded to 2 places.
-share fn table(frame, n) = {
+share fn table(frame: Frame, n: Int) -> String = {
     let names = ods.columns(frame)
     let shown = ods.head(frame, n)
     let mut lines = ["| " + str.join(names, " | ") + " |"]
@@ -19,25 +19,25 @@ share fn table(frame, n) = {
     str.join(lines, "\n")
 }
 
-fn render_cell(v) =
+fn render_cell(v: Any) -> String =
     if v == () => ""
     else if typeof(v) == "Float" => show(math.round(v * 100.0) / 100.0)
     else => show(v)
 
 /// Write `svg` under out/ and return the markdown image reference.
-share fn chart(name, svg) = {
+share fn chart(name: String, svg: String) -> String = {
     unwrap(fs.write_file(fs.join("out", name), svg))
     `![${name}](${name})`
 }
 
 /// Write a frame as a derived CSV under out/.
-share fn derived_csv(name, frame) = {
+share fn derived_csv(name: String, frame: Frame) -> Int = {
     unwrap(ods.write_csv(frame, fs.join("out", name)))
     ods.n_rows(frame)
 }
 
 /// Assemble and write the final report.
-share fn write(blocks) = {
+share fn write(blocks: [String]) -> Int = {
     let text = str.join(blocks, "\n\n") + "\n"
     unwrap(fs.write_file(fs.join("out", "report.md"), text))
     str.length(text)

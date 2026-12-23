@@ -7,13 +7,13 @@
 // is what flows to the next stage, a > redirect, or the terminal.
 // State is threaded functionally: { aliases, history, last }.
 
-share fn is_builtin(name) = str.contains(
+share fn is_builtin(name: String) -> Bool = str.contains(
     " cd pwd ls cat echo env export unset alias unalias history which type " +
     "mkdir rm cp mv touch head tail grep wc sleep help exit true false ",
     " " + name + " "
 )
 
-share fn run(state, argv, input) = {
+share fn run(state: Map, argv: [String], input: String) -> Map = {
     let name = argv[0]
     let args = tail(argv)
     if name == "cd" => bi_cd(state, args)
@@ -46,14 +46,14 @@ share fn run(state, argv, input) = {
     else => fail(state, "oshell: not a builtin: " + name)
 }
 
-fn done(state, out, code) = { state: state, out: out, code: code }
-fn fail(state, msg) = { state: state, out: msg + "\n", code: 1 }
+fn done(state: Map, out: String, code: Int) -> Map = { state: state, out: out, code: code }
+fn fail(state: Map, msg: String) -> Map = { state: state, out: msg + "\n", code: 1 }
 
-fn cwd_or(fallback) = match os.cwd() { Ok(d) => d, Err(e) => fallback }
+fn cwd_or(fallback: String) -> String = match os.cwd() { Ok(d) => d, Err(e) => fallback }
 
 // ── directories ──────────────────────────────────────────────────────
 
-fn bi_cd(state, args) = {
+fn bi_cd(state: Map, args: [String]) -> Map = {
     let target = if len(args) == 0 => home_or("/")
         else => if args[0] == "-" => match os.get_env("OLDPWD") { Ok(d) => d, Err(e) => cwd_or(".") }
         else => args[0]
@@ -67,9 +67,9 @@ fn bi_cd(state, args) = {
     }
 }
 
-fn home_or(fallback) = match os.home_dir() { Ok(h) => h, Err(e) => fallback }
+fn home_or(fallback: String) -> String = match os.home_dir() { Ok(h) => h, Err(e) => fallback }
 
-fn bi_ls(state, args) = {
+fn bi_ls(state: Map, args: [String]) -> Map = {
     let long = contains(args, "-l")
     let all = contains(args, "-a")
     let paths = args |> filter((a) => !str.starts_with(a, "-"))
@@ -103,13 +103,13 @@ fn bi_ls(state, args) = {
     }
 }
 
-fn joined_lines(xs) = if len(xs) == 0 => "" else => str.join(xs, "\n") + "\n"
+fn joined_lines(xs: [String]) -> String = if len(xs) == 0 => "" else => str.join(xs, "\n") + "\n"
 
-fn contains(xs, x) = len(xs |> filter((v) => v == x)) > 0
+fn contains(xs: [String], x: String) -> Bool = len(xs |> filter((v) => v == x)) > 0
 
 // ── text ─────────────────────────────────────────────────────────────
 
-fn bi_cat(state, args, input) = {
+fn bi_cat(state: Map, args: [String], input: String) -> Map = {
     if len(args) == 0 => done(state, input, 0)
     else => {
         let mut out = ""
@@ -127,12 +127,12 @@ fn bi_cat(state, args, input) = {
     }
 }
 
-fn bi_echo(state, args) = {
+fn bi_echo(state: Map, args: [String]) -> Map = {
     if len(args) > 0 && args[0] == "-n" => done(state, str.join(tail(args), " "), 0)
     else => done(state, str.join(args, " ") + "\n", 0)
 }
 
-fn bi_headtail(state, args, input, is_head) = {
+fn bi_headtail(state: Map, args: [String], input: String, is_head: Bool) -> Map = {
     let mut count = 10
     let mut rest = args
     if len(args) >= 2 && args[0] == "-n" => {
@@ -148,7 +148,7 @@ fn bi_headtail(state, args, input, is_head) = {
     done(state, joined_lines(keep), 0)
 }
 
-fn take_n(xs, n) = {
+fn take_n(xs: [String], n: Int) -> [String] = {
     let mut out = []
     let mut i = 0
     while i < len(xs) && i < n {
@@ -158,7 +158,7 @@ fn take_n(xs, n) = {
     out
 }
 
-fn drop_n(xs, n) = {
+fn drop_n(xs: [String], n: Int) -> [String] = {
     let mut out = []
     let mut i = n
     while i < len(xs) {
@@ -168,7 +168,7 @@ fn drop_n(xs, n) = {
     out
 }
 
-fn bi_grep(state, args, input) = {
+fn bi_grep(state: Map, args: [String], input: String) -> Map = {
     if len(args) == 0 => fail(state, "grep: usage: grep pattern [file]")
     else => {
         let pattern = args[0]
@@ -179,7 +179,7 @@ fn bi_grep(state, args, input) = {
     }
 }
 
-fn bi_wc(state, args, input) = {
+fn bi_wc(state: Map, args: [String], input: String) -> Map = {
     let text = if len(args) > 0 => match fs.read_file(args[0]) { Ok(t) => t, Err(e) => "" }
         else => input
     let l = len(str.lines(text))
@@ -190,13 +190,13 @@ fn bi_wc(state, args, input) = {
 
 // ── environment and shell state ──────────────────────────────────────
 
-fn bi_env(state) = {
+fn bi_env(state: Map) -> Map = {
     let pairs = os.list_env()
     let mut lines = sort(map_keys(pairs)) |> map((k) => k + "=" + map_get(pairs, k))
     done(state, joined_lines(lines), 0)
 }
 
-fn bi_export(state, args) = {
+fn bi_export(state: Map, args: [String]) -> Map = {
     if len(args) == 0 => fail(state, "export: usage: export NAME=value")
     else => {
         let mut code = 0
@@ -211,12 +211,12 @@ fn bi_export(state, args) = {
     }
 }
 
-fn bi_unset(state, args) = {
+fn bi_unset(state: Map, args: [String]) -> Map = {
     for name in args { os.remove_env(name) }
     done(state, "", 0)
 }
 
-fn bi_alias(state, args) = {
+fn bi_alias(state: Map, args: [String]) -> Map = {
     if len(args) == 0 => {
         let mut lines = sort(map_keys(state.aliases))
             |> map((k) => "alias " + k + "='" + map_get(state.aliases, k) + "'")
@@ -232,7 +232,7 @@ fn bi_alias(state, args) = {
     }
 }
 
-fn bi_unalias(state, args) = {
+fn bi_unalias(state: Map, args: [String]) -> Map = {
     if len(args) == 0 => fail(state, "unalias: usage: unalias name")
     else => {
         let mut kept = #{}
@@ -245,7 +245,7 @@ fn bi_unalias(state, args) = {
     }
 }
 
-fn bi_history(state) = {
+fn bi_history(state: Map) -> Map = {
     let mut lines = []
     let mut i = 0
     while i < len(state.history) {
@@ -257,7 +257,7 @@ fn bi_history(state) = {
 
 // ── locating commands ────────────────────────────────────────────────
 
-fn bi_which(state, args, verbose) = {
+fn bi_which(state: Map, args: [String], verbose: Bool) -> Map = {
     if len(args) == 0 => fail(state, "which: usage: which command")
     else => {
         let name = args[0]
@@ -273,7 +273,7 @@ fn bi_which(state, args, verbose) = {
     }
 }
 
-share fn path_lookup(name) = {
+share fn path_lookup(name: String) -> Result<String, String> = {
     if str.contains(name, "/") => {
         if fs.exists(name) => Ok(name) else => Err("not found")
     } else => {
@@ -291,7 +291,7 @@ share fn path_lookup(name) = {
 
 // ── files ────────────────────────────────────────────────────────────
 
-fn bi_mkdir(state, args) = {
+fn bi_mkdir(state: Map, args: [String]) -> Map = {
     let real = args |> filter((a) => a != "-p")
     if len(real) == 0 => fail(state, "mkdir: usage: mkdir [-p] dir")
     else => {
@@ -310,7 +310,7 @@ fn bi_mkdir(state, args) = {
     }
 }
 
-fn bi_rm(state, args) = {
+fn bi_rm(state: Map, args: [String]) -> Map = {
     let recursive = contains(args, "-r") || contains(args, "-rf")
     let real = args |> filter((a) => !str.starts_with(a, "-"))
     if len(real) == 0 => fail(state, "rm: usage: rm [-r] path")
@@ -334,7 +334,7 @@ fn bi_rm(state, args) = {
     }
 }
 
-fn bi_two(state, args, name, op) = {
+fn bi_two(state: Map, args: [String], name: String, op: (String, String) -> Result) -> Map = {
     if len(args) != 2 => fail(state, name + ": usage: " + name + " source dest")
     else => match op(args[0], args[1]) {
         Ok(v) => done(state, "", 0),
@@ -342,7 +342,7 @@ fn bi_two(state, args, name, op) = {
     }
 }
 
-fn bi_touch(state, args) = {
+fn bi_touch(state: Map, args: [String]) -> Map = {
     if len(args) == 0 => fail(state, "touch: usage: touch file")
     else => {
         for f in args {
@@ -354,7 +354,7 @@ fn bi_touch(state, args) = {
 
 // ── misc ─────────────────────────────────────────────────────────────
 
-fn bi_sleep(state, args) = {
+fn bi_sleep(state: Map, args: [String]) -> Map = {
     if len(args) == 0 => fail(state, "sleep: usage: sleep seconds")
     else => {
         let secs = unwrap_or(str.parse_float(args[0]), -1.0)
@@ -366,13 +366,13 @@ fn bi_sleep(state, args) = {
     }
 }
 
-fn bi_exit(state, args) = {
+fn bi_exit(state: Map, args: [String]) -> Map = {
     let mut code = if len(args) > 0 => unwrap_or(str.parse_int(args[0]), 0) else => 0
     os.exit(code)
     done(state, "", code)
 }
 
-fn bi_help(state) = {
+fn bi_help(state: Map) -> Map = {
     let text = "oshell — a Unix-like shell written in olang\n" +
         "\n" +
         "builtins:\n" +

@@ -5,7 +5,7 @@
 //! kind of bulk per-cell work the engine promotes and compiles.
 
 /// Months ("01".."12") and hours (0..23) from the full Date column.
-share fn derive_time(dates) = {
+share fn derive_time(dates: [String]) -> Map = {
     let months = map(dates, (d) => str.substring(d, 0, 2))
     let hours = map(dates, (d) => {
         let h = unwrap(str.parse_int(str.substring(d, 11, 13)))
@@ -18,7 +18,7 @@ share fn derive_time(dates) = {
 }
 
 /// The share of `labels` equal to `value` — a readable rate helper.
-share fn label_share(labels, value) = {
+share fn label_share<T>(labels: [T], value: T) -> Float = {
     let mut hits = 0
     for l in labels { if l == value => { hits = hits + 1 } }
     to_float(hits) / to_float(len(labels))
@@ -26,7 +26,7 @@ share fn label_share(labels, value) = {
 
 /// One-hot feature columns: for each category in `cats`, a 0.0/1.0
 /// column marking the rows of `values` that equal it.
-share fn one_hot(values, cats) =
+share fn one_hot(values: [String], cats: [String]) -> [[Float]] =
     map(cats, (c) => map(values, (v) => if v == c => 1.0 else => 0.0))
 
 test "derive_time reads the extract's timestamp format" {

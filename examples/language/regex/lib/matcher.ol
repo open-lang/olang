@@ -13,10 +13,10 @@ use lib.ast {
 }
 
 // Is `ch` inside any [lo, hi] range of a character class?
-fn in_class(ch, ranges) =
+fn in_class(ch: String, ranges: [[String]]) -> Bool =
     ranges |> fold(false, (acc, r) => acc || ((ch >= r[0]) && (ch <= r[1])))
 
-share fn m(re, s, pos, k) = match re {
+share fn m(re: Re, s: String, pos: Int, k: (Int) -> Int) -> Int = match re {
     Empty => k(pos),
     Lit(c) =>
         if (pos < str.length(s)) && (str.char_at(s, pos) == c) => k(pos + 1) else => -1,
@@ -44,7 +44,7 @@ share fn m(re, s, pos, k) = match re {
 // Greedy repetition: consume one `r` (which must advance, guarding against a
 // zero-width loop), recurse for more, and only then let the continuation run;
 // if that whole path fails, match zero copies and hand `pos` to `k`.
-share fn mstar(r, s, pos, k) = {
+share fn mstar(r: Re, s: String, pos: Int, k: (Int) -> Int) -> Int = {
     let more = m(r, s, pos, (p) => if p > pos => mstar(r, s, p, k) else => -1)
     if more >= 0 => more else => k(pos)
 }
@@ -52,7 +52,7 @@ share fn mstar(r, s, pos, k) = {
 // ── search API ─────────────────────────────────────────────────────────
 
 // Leftmost match at or after `from`: { found, start, end, text }.
-fn find_from(re, s, from) = {
+fn find_from(re: Re, s: String, from: Int) -> Map = {
     let n = str.length(s)
     let mut i = from
     let mut res = { found: false, start: 0, end: 0, text: "" }
@@ -65,14 +65,14 @@ fn find_from(re, s, from) = {
 }
 
 // The leftmost match anywhere in `s`.
-share fn find(re, s) = find_from(re, s, 0)
+share fn find(re: Re, s: String) -> Map = find_from(re, s, 0)
 
 // Does `re` match anywhere in `s`?
-share fn matches(re, s) = find(re, s).found
+share fn matches(re: Re, s: String) -> Bool = find(re, s).found
 
 // Every non-overlapping match, left to right. A zero-width match advances one
 // character so the search always makes progress.
-share fn find_all(re, s) = {
+share fn find_all(re: Re, s: String) -> [Map] = {
     let n = str.length(s)
     let mut hits = []
     let mut from = 0

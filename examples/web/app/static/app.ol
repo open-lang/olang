@@ -17,13 +17,13 @@
 
 // ── escaping ───────────────────────────────────────────────────────────
 
-fn esc(s) = show(s)
+fn esc(s: Any) -> String = show(s)
     |> str.replace("&", "&amp;")
     |> str.replace("<", "&lt;")
     |> str.replace(">", "&gt;")
     |> str.replace("\"", "&quot;")
 
-fn json_esc(s) = show(s)
+fn json_esc(s: Any) -> String = show(s)
     |> str.replace("\\", "\\\\")
     |> str.replace("\"", "\\\"")
     |> str.replace("\n", "\\n")
@@ -31,10 +31,10 @@ fn json_esc(s) = show(s)
 
 // ── DOM-resident client state ──────────────────────────────────────────
 
-fn st(name) = dom.value(dom.query("#st-" + name))
-fn set_st(name, v) = dom.set_value(dom.query("#st-" + name), v)
+fn st(name: String) -> String = dom.value(dom.query("#st-" + name))
+fn set_st(name: String, v: String) -> () = dom.set_value(dom.query("#st-" + name), v)
 
-fn issues_url() = {
+fn issues_url() -> String = {
     let q = str.trim(dom.value(dom.query("#search")))
     "/api/issues?limit=200&sort=" + st("sort") + "&order=" + st("order") +
         (if st("status") != "" => "&status=" + st("status") else => "") +
@@ -43,11 +43,11 @@ fn issues_url() = {
 
 // ── rendering: rows ────────────────────────────────────────────────────
 
-fn pill(kind, value, id_prefix, id) =
+fn pill(kind: String, value: String, id_prefix: String, id: String) -> String =
     "<button class=\"pill " + kind + "-" + value + "\" id=\"" + id_prefix + id + "\">" +
         esc(value) + "</button>"
 
-fn row_html(issue) = {
+fn row_html(issue: Map) -> String = {
     let id = show(issue.id)
     let status = issue.status
     let selected = if st("sel") == id => " selected" else => ""
@@ -64,7 +64,7 @@ fn row_html(issue) = {
         "</tr>"
 }
 
-fn update_footer(items, total) = {
+fn update_footer(items: [Map], total: Int) -> () = {
     let by = (s) => len(items |> filter((i) => i.status == s))
     dom.set_text(dom.query("#count"), show(total) + " issues")
     dom.set_text(dom.query("#summary"),
@@ -72,7 +72,7 @@ fn update_footer(items, total) = {
         " in progress · " + show(by("done")) + " done")
 }
 
-fn render_rows(items, total) = {
+fn render_rows(items: [Map], total: Int) -> () = {
     // Reconciled, not replaced: rows carry a data-key, so a re-sort moves
     // the elements and the cell someone is typing in keeps its focus.
     dom.morph(dom.query("#rows"), items |> map(row_html) |> join(""))
@@ -82,16 +82,16 @@ fn render_rows(items, total) = {
 
 // ── rendering: stats (ods computes the median, in the browser) ────────
 
-fn stat_card(n, label, tone) =
+fn stat_card(n: String, label: String, tone: String) -> String =
     "<div class=\"stat " + tone + "\"><div class=\"n\">" + n +
         "</div><div class=\"l\">" + label + "</div></div>"
 
-fn status_count(rows, name) = {
+fn status_count(rows: [Map], name: String) -> Int = {
     let hit = rows |> filter((r) => r.status == name)
     if len(hit) == 0 => 0 else => hit[0].n
 }
 
-fn render_stats() = {
+fn render_stats() -> () = {
     dom.fetch("GET", "/api/stats", "", (resp) => {
         let s = unwrap(json.parse(resp))
         let by = s.by_status
@@ -110,12 +110,12 @@ fn render_stats() = {
 
 // ── rendering: the activity ticker ─────────────────────────────────────
 
-fn event_html(ev) =
+fn event_html(ev: Map) -> String =
     "<span class=\"ev\"><span class=\"k\">" + esc(ev.action) +
         "</span> <b>#" + show(ev.issue_id) + "</b> " +
         esc(ev.detail) + "</span>"
 
-fn render_activity() = {
+fn render_activity() -> () = {
     dom.fetch("GET", "/api/activity?limit=8", "", (resp) => {
         let events = unwrap(json.parse(resp))
         dom.morph(dom.query("#activity"), events |> map(event_html) |> join(""))
@@ -124,11 +124,11 @@ fn render_activity() = {
 
 // ── rendering: the drawer ──────────────────────────────────────────────
 
-fn comment_html(c) =
+fn comment_html(c: Map) -> String =
     "<div class=\"comment\"><div class=\"who\">" + esc(c.author) +
         " · " + esc(c.at) + "</div>" + esc(c.text) + "</div>"
 
-fn render_drawer(issue) = {
+fn render_drawer(issue: Map) -> () = {
     let id = show(issue.id)
     dom.set_text(dom.query("#drawer-id"), "issue #" + id)
     dom.set_value(dom.query("#dtitle"), issue.title)
@@ -145,7 +145,7 @@ fn render_drawer(issue) = {
     dom.set_class(dom.query("#drawer"), "open")
 }
 
-fn open_issue(id) = {
+fn open_issue(id: String) -> () = {
     set_st("sel", id)
     dom.fetch("GET", "/api/issues/" + id, "", (resp) => {
         let parsed = unwrap(json.parse(resp))
@@ -157,7 +157,7 @@ fn open_issue(id) = {
     })
 }
 
-fn close_drawer() = {
+fn close_drawer() -> () = {
     set_st("sel", "")
     dom.set_class(dom.query("#drawer"), "")
     reload_rows()
@@ -165,23 +165,23 @@ fn close_drawer() = {
 
 // ── data flow ──────────────────────────────────────────────────────────
 
-fn reload_rows() = {
+fn reload_rows() -> () = {
     dom.fetch("GET", issues_url(), "", (resp) => {
         let parsed = unwrap(json.parse(resp))
-        if map_has_key(parsed, "error") => flash("error: " + parsed.error)
+        if map_has_key(parsed, "error") => flash("error: " + parsed.error.message)
         else => render_rows(parsed.items, parsed.total)
     })
 }
 
-fn reload() = {
+fn reload() -> () = {
     reload_rows()
     render_stats()
     render_activity()
 }
 
-fn flash(msg) = dom.set_text(dom.query("#backend-note"), msg)
+fn flash(msg: String) -> () = dom.set_text(dom.query("#backend-note"), msg)
 
-fn patch(id, body) =
+fn patch(id: String, body: String) -> () =
     dom.fetch("PATCH", "/api/issues/" + id, body, (resp) => {
         reload()
         if st("sel") == id => open_issue(id)
@@ -189,15 +189,15 @@ fn patch(id, body) =
 
 // ── mutations ──────────────────────────────────────────────────────────
 
-fn next_status(s) = if s == "open" => "in-progress" else => {
+fn next_status(s: String) -> String = if s == "open" => "in-progress" else => {
     if s == "in-progress" => "done" else => "open"
 }
 
-fn next_priority(p) = if p == "low" => "medium" else => {
+fn next_priority(p: String) -> String = if p == "low" => "medium" else => {
     if p == "medium" => "high" else => "low"
 }
 
-fn add_issue() = {
+fn add_issue() -> () = {
     let title = str.trim(dom.value(dom.query("#new-title")))
     if title != "" => {
         let assignee = str.trim(dom.value(dom.query("#new-assignee")))
@@ -216,7 +216,7 @@ fn add_issue() = {
     }
 }
 
-fn add_comment() = {
+fn add_comment() -> () = {
     let text = str.trim(dom.value(dom.query("#new-comment")))
     let id = st("sel")
     if text != "" && id != "" => {
@@ -231,7 +231,7 @@ fn add_comment() = {
 
 // ── filters and sorting ────────────────────────────────────────────────
 
-fn set_filter(value) = {
+fn set_filter(value: String) -> () = {
     set_st("status", value)
     let mark = (id, name) => dom.set_class(dom.query("#" + id),
         if value == name => "active" else => "")
@@ -247,7 +247,7 @@ share let sort_labels = [
     ["sort-priority", "Priority"], ["sort-assignee", "Assignee"], ["sort-points", "Pts"]
 ]
 
-fn set_sort(col) = {
+fn set_sort(col: String) -> () = {
     if st("sort") == col => {
         set_st("order", if st("order") == "asc" => "desc" else => "asc")
     } else => {
@@ -267,7 +267,7 @@ fn set_sort(col) = {
 
 // ── delegated handlers ─────────────────────────────────────────────────
 
-fn on_rows_click(tid) = {
+fn on_rows_click(tid: String) -> () = {
     let id = str.substring(tid, 4, len(tid))
     if starts_with(tid, "open-") => open_issue(str.substring(tid, 5, len(tid)))
     else => { if starts_with(tid, "adv-") => {
@@ -282,7 +282,7 @@ fn on_rows_click(tid) = {
     } } } }
 }
 
-fn on_rows_change(e) = {
+fn on_rows_change(e: Map) -> () = {
     let tid = e.id
     let value = e.value
     let id = str.substring(tid, 4, len(tid))
@@ -293,7 +293,7 @@ fn on_rows_change(e) = {
     } }
 }
 
-fn on_meta_click(tid) = {
+fn on_meta_click(tid: String) -> () = {
     // Status/priority pills inside the drawer cycle too.
     let id = str.substring(tid, 5, len(tid))
     if starts_with(tid, "dadv-") => {
@@ -303,12 +303,12 @@ fn on_meta_click(tid) = {
     } }
 }
 
-fn on_filter_click(tid) = {
+fn on_filter_click(tid: String) -> () = {
     if tid == "flt-all" => set_filter("")
     else => { if starts_with(tid, "flt-") => set_filter(str.substring(tid, 4, len(tid))) }
 }
 
-fn on_sort_click(tid) = {
+fn on_sort_click(tid: String) -> () = {
     if starts_with(tid, "sort-") => set_sort(str.substring(tid, 5, len(tid)))
 }
 

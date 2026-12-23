@@ -3,7 +3,7 @@
 // in) and dom.post (values out). Heavy compute lives on this thread;
 // the page's frame loop never stalls.
 
-fn is_prime(n) = {
+fn is_prime(n: Int) -> Bool = {
     if n < 2 => false
     else => {
         let mut d = 2

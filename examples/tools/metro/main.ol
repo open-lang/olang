@@ -1,5 +1,5 @@
 // metro — a transit planner for the fictional city of Arden, built on
-// the `collections` module. Every submodule has a load-bearing job:
+// the `collections` module. What each submodule does here:
 //
 //   collections.table    station names to ids (and per-zone tallies)
 //   collections.alg      the network as flat CSR graphs; Dijkstra for
@@ -87,7 +87,7 @@ let g_hops = alg.graph(n, hops)
 let union = table.get(ids, "Union")
 let from_union = alg.dijkstra(g_time, union)
 
-fn rpad(s, w) = { let g = w - len(s); if g > 0 => s + str.repeat(" ", g) else => s }
+fn rpad(s: String, w: Int) -> String = { let g = w - len(s); if g > 0 => s + str.repeat(" ", g) else => s }
 
 println("── fastest from Union ──")
 for stop in ["Lighthouse", "Airfield", "Observatory", "Ferry"] {

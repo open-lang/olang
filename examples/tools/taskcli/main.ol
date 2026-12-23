@@ -1,4 +1,4 @@
-// taskcli — a tiny task tracker, and a dogfood of the `cli` package.
+// taskcli — a small task tracker built on the `cli` package.
 // The command surface is a declarative spec; `cli.parse` turns argv into
 // a validated map (or a clean error), and `cli.help` renders the usage.
 // Run with no arguments to see that help.
@@ -21,7 +21,7 @@ let spec = #{
     ]
 }
 
-fn run(a) = {
+fn run(a: Map) -> () = {
     let conn = open_store(":memory:")
     // Seed a little data so the demo shows real output. (A real CLI
     // would take a file path and persist; :memory: keeps it hermetic.)

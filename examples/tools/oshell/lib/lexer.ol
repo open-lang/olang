@@ -12,7 +12,7 @@
 // one token (--name="a b" is one word), and # starts a comment only at
 // the start of a token.
 
-share fn tokenize(line) = {
+share fn tokenize(line: String) -> Result<[Map], String> = {
     let cs = str.chars(line)
     let n = len(cs)
     let mut tokens = []
@@ -106,4 +106,4 @@ share fn tokenize(line) = {
     }
 }
 
-fn is_op_char(c) = c == "|" || c == ";" || c == "<" || c == ">" || c == "&"
+fn is_op_char(c: String) -> Bool = c == "|" || c == ";" || c == "<" || c == ">" || c == "&"

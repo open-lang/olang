@@ -22,7 +22,7 @@ let app = make_server(port, server_workers)
 let base = "http://127.0.0.1:" + show(port)
 
 // ── wait for the listener to come up ──
-fn wait_ready(tries) = if tries <= 0 => false
+fn wait_ready(tries: Int) -> Bool = if tries <= 0 => false
     else => match http.get(base + "/count") {
         Ok(r) => true,
         Err(e) => { time.sleep(25); wait_ready(tries - 1) }
@@ -34,7 +34,7 @@ if !wait_ready(40) => {
 
 // ── one client worker: fire `per_client` requests, most normal, some to the
 // deliberately-failing route, timing each ──
-fn run_client(id) = {
+fn run_client(id: Int) -> Stats = {
     let mut s = empty_stats()
     for i in 0..per_client {
         let expect_error = (i % 10) == 7          // ~10% hit the failing route

@@ -7,7 +7,7 @@
 use lib.inline { escape, render_inline }
 
 // How many leading `#` characters (up to 6), for headings.
-fn heading_level(line) = {
+fn heading_level(line: String) -> Int = {
     let mut level = 0
     while (level < 6) && (str.char_at(line, level) == "#") { level = level + 1 }
     if (level > 0) && (str.char_at(line, level) == " ") => level else => 0
@@ -15,23 +15,23 @@ fn heading_level(line) = {
 
 // Is this line an ordered-list item like `12. text`? Returns the dot index
 // (so the text starts at dot + 2), or Unit.
-fn ordered_prefix(line) = {
+fn ordered_prefix(line: String) -> Int | () = {
     let dot = str.index_of(line, ". ")
     if (dot == ()) || (dot == 0) => ()
     else if is_ok(str.parse_int(str.substring(line, 0, dot))) => dot
     else => ()
 }
 
-fn is_blank(line) = str.length(str.trim(line)) == 0
-fn is_quote(line) = str.starts_with(line, "> ") || (str.trim(line) == ">")
-fn is_bullet(line) = str.starts_with(line, "- ")
-fn is_rule(line) = {
+fn is_blank(line: String) -> Bool = str.length(str.trim(line)) == 0
+fn is_quote(line: String) -> Bool = str.starts_with(line, "> ") || (str.trim(line) == ">")
+fn is_bullet(line: String) -> Bool = str.starts_with(line, "- ")
+fn is_rule(line: String) -> Bool = {
     let t = str.trim(line)
     (t == "---") || (t == "***") || (t == "___")
 }
 
 // Convert a whole markdown document to HTML.
-share fn to_html(md) = {
+share fn to_html(md: String) -> String = {
     let lines = str.lines(md)
     let n = len(lines)
     let mut out = []

@@ -1,8 +1,7 @@
 //! watch — rerun a command on an interval and stream its output, or run a
-//! pipeline, until you press Ctrl-C. The dogfood for olang's process story:
-//! it drives child processes with `proc`, chains them with `proc.pipeline`,
-//! reads exit codes, and shuts down gracefully on SIGINT with `os` — all
-//! wrapped in the `cli` + `term` toolkit.
+//! pipeline, until you press Ctrl-C. It drives child processes with
+//! `proc`, chains them with `proc.pipeline`, reads exit codes, and
+//! handles SIGINT with `os`. `cli` and `term` do the rest.
 //!
 //!   olang examples/tools/watch/main.ol "date +%T"          # stream a command
 //!   olang examples/tools/watch/main.ol --interval 500 "ls" # every 500ms
@@ -33,10 +32,10 @@ let spec = #{
 
 // Split a command line into [program, ...args] on runs of spaces, dropping
 // the empties so "grep   foo" is still two words.
-fn words(s) = filter(str.split(str.trim(s), " "), (w) => w != "")
+fn words(s: String) -> [String] = filter(str.split(str.trim(s), " "), (w) => w != "")
 
 // A dim, right-aligned run counter header, e.g. "── run 3 · every 800ms ──".
-fn header(run, interval) =
+fn header(run: Int, interval: Int) -> String =
     term.dim("── ") + term.bold("run " + show(run)) +
         term.dim(" · every " + show(interval) + "ms · Ctrl-C to stop ──")
 
@@ -45,7 +44,7 @@ fn header(run, interval) =
 // Spawn `argv`, print each stdout line with a dim line number as it
 // arrives, and return the exit code. This is the streaming path: we read
 // the child a line at a time rather than waiting for all of its output.
-fn stream_once(argv) = {
+fn stream_once(argv: [String]) -> Int = {
     match proc.spawn(argv) {
         Err(e) => { println(term.red("watch: ") + e); -1 },
         Ok(p) => {
@@ -69,7 +68,7 @@ fn stream_once(argv) = {
 
 // ── one run of a pipeline: "a | b | c" ──────────────────────────────────
 
-fn run_pipeline(cmd) = {
+fn run_pipeline(cmd: String) -> Int = {
     let stages = map(str.split(cmd, "|"), (part) => words(part))
     match proc.pipeline(stages) {
         Err(e) => { println(term.red("watch: ") + e); -1 },
@@ -90,7 +89,7 @@ fn run_pipeline(cmd) = {
 
 // ── the loop ────────────────────────────────────────────────────────────
 
-fn watch(cmd, is_pipe, interval, count) = {
+fn watch(cmd: String, is_pipe: Bool, interval: Int, count: Int) -> () = {
     unwrap_or(os.on_interrupt(), false)
     // Without a terminal (piped, or under the example runner) there is no
     // one to press Ctrl-C, so a "forever" watch would never end: cap it.

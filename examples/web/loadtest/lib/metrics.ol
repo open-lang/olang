@@ -12,14 +12,14 @@ share type Stats = struct {
     max_ms: Int
 }
 
-share fn empty_stats() = Stats {
+share fn empty_stats() -> Stats = Stats {
     requests: 0, oks: 0, expected_5xx: 0, shed_503: 0,
     failures: 0, total_ms: 0, max_ms: 0
 }
 
 // Record one request's outcome. `expect_error` marks the deliberate-500
 // route, where a 500 is the correct answer.
-share fn record(s, status, ms, expect_error) = {
+share fn record(s: Stats, status: Int, ms: Int, expect_error: Bool) -> Stats = {
     let ok2xx = (status >= 200) && (status < 300)
     Stats {
         requests: s.requests + 1,
@@ -32,7 +32,7 @@ share fn record(s, status, ms, expect_error) = {
     }
 }
 
-share fn merge(a, b) = Stats {
+share fn merge(a: Stats, b: Stats) -> Stats = Stats {
     requests: a.requests + b.requests,
     oks: a.oks + b.oks,
     expected_5xx: a.expected_5xx + b.expected_5xx,

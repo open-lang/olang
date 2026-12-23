@@ -18,13 +18,13 @@ use viz
 
 // ── escaping ───────────────────────────────────────────────────────────
 
-fn esc(s) = show(s)
+fn esc(s: Any) -> String = show(s)
     |> str.replace("&", "&amp;")
     |> str.replace("<", "&lt;")
     |> str.replace(">", "&gt;")
     |> str.replace("\"", "&quot;")
 
-fn json_esc(s) = show(s)
+fn json_esc(s: Any) -> String = show(s)
     |> str.replace("\\", "\\\\")
     |> str.replace("\"", "\\\"")
     |> str.replace("\n", "\\n")
@@ -32,7 +32,7 @@ fn json_esc(s) = show(s)
 
 // ── money (mirrors lib/format.ol) ──────────────────────────────────────
 
-fn thousands(n) = {
+fn thousands(n: Int) -> String = {
     let s = to_string(n)
     let ln = str.length(s)
     if ln <= 3 => s
@@ -48,7 +48,7 @@ fn thousands(n) = {
     }
 }
 
-fn money(cents) = {
+fn money(cents: Int) -> String = {
     let sign = if cents < 0 => "-" else => ""
     let a = if cents < 0 => 0 - cents else => cents
     let frac = a % 100
@@ -57,7 +57,7 @@ fn money(cents) = {
 }
 
 // Signed dollars for an editable field: "-12.50".
-fn dollars(cents) = {
+fn dollars(cents: Int) -> String = {
     let sign = if cents < 0 => "-" else => ""
     let a = if cents < 0 => 0 - cents else => cents
     let frac = a % 100
@@ -65,7 +65,7 @@ fn dollars(cents) = {
     `${sign}${a / 100}.${frac_s}`
 }
 
-fn to_cents(s) = {
+fn to_cents(s: String) -> Result<Int, String> = {
     let t = str.trim(s)
     let neg = str.starts_with(t, "-")
     let body = if neg => str.substring(t, 1, str.length(t)) else => t
@@ -97,31 +97,31 @@ fn to_cents(s) = {
 
 // ── months and URL state ───────────────────────────────────────────────
 
-fn this_month() = unwrap(dates.format_date(dates.today(), "%Y-%m"))
-fn month_of(date) = unwrap(dates.format_date(date, "%Y-%m"))
-fn month_add(month, delta) =
+fn this_month() -> String = unwrap(dates.format_date(dates.today(), "%Y-%m"))
+fn month_of(date: String) -> String = unwrap(dates.format_date(date, "%Y-%m"))
+fn month_add(month: String, delta: Int) -> String =
     unwrap(dates.format_date(unwrap(dates.add_months(month + "-01", delta)), "%Y-%m"))
 
-fn cur_month() = {
+fn cur_month() -> String = {
     let q = dom.location().query
     if map_has_key(q, "month") => q.month else => this_month()
 }
 
-fn goto_month(m) = {
+fn goto_month(m: String) -> () = {
     dom.push_state(if m == this_month() => "/" else => "/?month=" + m)
     reload()
 }
 
 // Session-state accessors: the fetched window and the category list.
-fn txs() = { let v = dom.state_get("txs"); if typeof(v) == "Unit" => [] else => v }
-fn budgets() = { let v = dom.state_get("budgets"); if typeof(v) == "Unit" => [] else => v }
-fn cats() = { let v = dom.state_get("cats"); if typeof(v) == "Unit" => [] else => v }
+fn txs() -> [Map] = { let v = dom.state_get("txs"); if typeof(v) == "Unit" => [] else => v }
+fn budgets() -> [Map] = { let v = dom.state_get("budgets"); if typeof(v) == "Unit" => [] else => v }
+fn cats() -> [Map] = { let v = dom.state_get("cats"); if typeof(v) == "Unit" => [] else => v }
 
 // ── toasts ─────────────────────────────────────────────────────────────
 // A fresh element each time restarts the CSS fade; tone picks the accent:
 // "ok" (mint), "err" (red), "hint" (quiet, longer-lived).
 
-fn toast(msg, tone) =
+fn toast(msg: String, tone: String) -> () =
     dom.set_html(dom.query("#flash"),
         if msg == "" => ""
         else => "<div class=\"toast " + tone + "\">" + esc(msg) + "</div>")
@@ -130,7 +130,7 @@ fn toast(msg, tone) =
 // details ("date: must be YYYY-MM-DD"), fall back to the message. Parsed
 // JSON objects arrive as JsonObject structs, not Maps; a bare string here
 // is the shim's network-failure report.
-fn err_text(envelope) = {
+fn err_text(envelope: Any) -> String = {
     if typeof(envelope) != "Map" && typeof(envelope) != "JsonObject" => "server unreachable"
     else => {
         if map_has_key(envelope, "details") => {
@@ -145,16 +145,16 @@ fn err_text(envelope) = {
     }
 }
 
-fn toast_error(prefix, resp) =
+fn toast_error(prefix: String, resp: Any) -> () =
     toast(prefix + ": " + err_text(if map_has_key(resp, "error") => resp.error else => resp), "err")
 
 // ── rendering: transactions ────────────────────────────────────────────
 
 // The id of a row whose delete button is one click from firing; delete is
 // two-click ("×" then "sure?") so a stray tap never destroys data.
-fn armed() = { let v = dom.state_get("armed"); if typeof(v) == "Unit" => "" else => v }
+fn armed() -> String = { let v = dom.state_get("armed"); if typeof(v) == "Unit" => "" else => v }
 
-fn row_html(t) = {
+fn row_html(t: Map) -> String = {
     let id = show(t.id)
     let cents = t.amount_cents
     let tone = if cents < 0 => "neg" else => "pos"
@@ -171,9 +171,9 @@ fn row_html(t) = {
         "</tr>"
 }
 
-fn month_rows() = txs() |> filter((t) => month_of(t.date) == cur_month())
+fn month_rows() -> [Map] = txs() |> filter((t) => month_of(t.date) == cur_month())
 
-fn render_rows() = {
+fn render_rows() -> () = {
     let rows = month_rows()
     // Reconciled by data-key: the note or amount someone is editing keeps
     // its focus across the repaints every save triggers.
@@ -195,8 +195,8 @@ fn render_rows() = {
 // ── rendering: budgets ─────────────────────────────────────────────────
 
 // Spent this month per category id (expenses as positive cents).
-fn spent_by_category() = {
-    let mut acc = #{}
+fn spent_by_category() -> Map = {
+    let mut acc: Map = #{}
     for t in month_rows() {
         let cents = t.amount_cents
         if cents < 0 => {
@@ -208,14 +208,14 @@ fn spent_by_category() = {
     acc
 }
 
-fn budget_for(cid) = {
+fn budget_for(cid: Int) -> Int = {
     let month = cur_month()
     let hit = budgets() |> filter((b) =>
         b.category_id == cid && b.month == month)
     if len(hit) == 0 => 0 else => hit[0].amount_cents
 }
 
-fn budget_row_html(c, spent_map) = {
+fn budget_row_html(c: Map, spent_map: Map) -> String = {
     let cid = c.id
     let planned = budget_for(cid)
     let key = show(cid)
@@ -240,7 +240,7 @@ fn budget_row_html(c, spent_map) = {
         "</div>"
 }
 
-fn render_budgets() = {
+fn render_budgets() -> () = {
     let expense_cats = cats() |> filter((c) => c.kind == "expense")
     let spent_map = spent_by_category()
     dom.morph(dom.query("#budgets"),
@@ -253,9 +253,9 @@ fn render_budgets() = {
 // two-click arm as transactions; the server's 409 keeps a category with
 // transactions alive, and its message lands in the toast.
 
-fn armed_cat() = { let v = dom.state_get("armed_cat"); if typeof(v) == "Unit" => "" else => v }
+fn armed_cat() -> String = { let v = dom.state_get("armed_cat"); if typeof(v) == "Unit" => "" else => v }
 
-fn cat_row_html(c) = {
+fn cat_row_html(c: Map) -> String = {
     let id = show(c.id)
     let kind = c.kind
     let n = if map_has_key(c, "tx_count") => c.tx_count else => 0
@@ -270,19 +270,19 @@ fn cat_row_html(c) = {
         "</div>"
 }
 
-fn render_cats_manager() =
+fn render_cats_manager() -> () =
     dom.morph(dom.query("#cats"),
         if len(cats()) == 0 => "<div class=\"empty\">no categories</div>"
         else => cats() |> map(cat_row_html) |> join(""))
 
 // ── rendering: charts (ods + viz, in the browser) ──────────────────────
 
-fn themed(s, w, h) =
+fn themed(s: Map, w: Int, h: Int) -> Map =
     map_set(map_set(map_set(map_set(map_set(s,
         "theme", "dark"), "responsive", true), "interactive", true),
         "width", w), "height", h)
 
-fn cents_to_f(cents) = to_float(cents) / 100.0
+fn cents_to_f(cents: Int) -> Float = to_float(cents) / 100.0
 
 // One palette across all three charts: mint = money in / on plan,
 // blue = plan, red = money out.
@@ -291,7 +291,7 @@ let PAL_PLAN = "#5aa9e6"
 let PAL_OUT = "#ef6b73"
 
 // This month's expenses by category, summed on an ods Frame.
-fn render_cats_chart() = {
+fn render_cats_chart() -> () = {
     let mut recs = month_rows()
         |> filter((t) => t.amount_cents < 0)
         |> map((t) => #{ "category": t.category,
@@ -310,10 +310,10 @@ fn render_cats_chart() = {
 }
 
 // Budget vs actual for the viewed month, grouped bars per category.
-fn render_budget_chart() = {
+fn render_budget_chart() -> () = {
     let month = cur_month()
     let spent_map = spent_by_category()
-    let mut recs = []
+    let mut recs: [Map] = []
     for c in cats() {
         if c.kind == "expense" => {
             let key = show(c.id)
@@ -336,7 +336,7 @@ fn render_budget_chart() = {
 }
 
 // Six-month in/out trend over the whole fetched window.
-fn render_trend_chart() = {
+fn render_trend_chart() -> () = {
     let mut recs = txs() |> map((t) => {
         let cents = t.amount_cents
         #{ "month": month_of(t.date),
@@ -365,7 +365,7 @@ fn render_trend_chart() = {
 
 // ── render everything from state ───────────────────────────────────────
 
-fn render_all() = {
+fn render_all() -> () = {
     let month = cur_month()
     dom.set_text(dom.query("#month-label"), month)
     dom.set_text(dom.query("#tx-month"), month)
@@ -379,7 +379,7 @@ fn render_all() = {
     render_trend_chart()
 }
 
-fn render_category_select() = {
+fn render_category_select() -> () = {
     let options = cats() |> map((c) =>
         "<option value=\"" + show(c.id) + "\">" +
         esc(c.name) + "</option>") |> join("")
@@ -390,13 +390,13 @@ fn render_category_select() = {
     update_kind_tag()
 }
 
-fn selected_kind() = {
+fn selected_kind() -> String = {
     let cid = unwrap_or(str.parse_int(dom.value(dom.query("#new-category"))), 0)
     let hit = cats() |> filter((c) => c.id == cid)
     if len(hit) == 0 => "expense" else => hit[0].kind
 }
 
-fn update_kind_tag() = {
+fn update_kind_tag() -> () = {
     let kind = selected_kind()
     let el = dom.query("#kind-tag")
     dom.set_text(el, kind)
@@ -408,13 +408,13 @@ fn update_kind_tag() = {
 // paints once instead of twice. A failed fetch (network down, server
 // gone) surfaces in the toast instead of dying silently.
 
-fn arrived() = {
+fn arrived() -> () = {
     let left = dom.state_get("pending") - 1
     dom.state_set("pending", left)
     if left <= 0 => render_all()
 }
 
-fn reload() = {
+fn reload() -> () = {
     dom.state_set("armed", "")
     dom.state_set("armed_cat", "")
     dom.state_set("pending", 2)
@@ -432,7 +432,7 @@ fn reload() = {
     })
 }
 
-fn load_categories() =
+fn load_categories() -> () =
     dom.fetch_json("GET", "/api/categories", "", (resp) => {
         // The endpoint returns a bare JSON array; anything map-shaped here
         // is the error envelope.
@@ -445,7 +445,7 @@ fn load_categories() =
 
 // ── mutations: transactions ────────────────────────────────────────────
 
-fn add_transaction() = {
+fn add_transaction() -> () = {
     let date = dom.value(dom.query("#new-date"))
     let raw = str.trim(dom.value(dom.query("#new-amount")))
     if date == "" => toast("pick a date first", "err")
@@ -479,13 +479,13 @@ fn add_transaction() = {
     } }
 }
 
-fn patch_tx(id, body) =
+fn patch_tx(id: String, body: String) -> () =
     dom.fetch_json("PATCH", "/api/transactions/" + id, body, (resp) => {
         if map_has_key(resp, "error") => toast_error("edit failed", resp)
         else => { toast("saved", "ok") reload() }
     })
 
-fn on_rows_click(tid) = {
+fn on_rows_click(tid: String) -> () = {
     if starts_with(tid, "del-") => {
         let id = str.substring(tid, 4, len(tid))
         if armed() == id => {
@@ -499,7 +499,7 @@ fn on_rows_click(tid) = {
     }
 }
 
-fn on_rows_change(e) = {
+fn on_rows_change(e: Map) -> () = {
     let tid = e.id
     let value = e.value
     if starts_with(tid, "amt-") => {
@@ -518,7 +518,7 @@ fn on_rows_change(e) = {
 
 // ── mutations: budgets ─────────────────────────────────────────────────
 
-fn on_budget_change(e) = {
+fn on_budget_change(e: Map) -> () = {
     let tid = e.id
     if starts_with(tid, "bud-") => {
         let cid = unwrap_or(str.parse_int(str.substring(tid, 4, len(tid))), 0)
@@ -542,7 +542,7 @@ fn on_budget_change(e) = {
 
 // ── mutations: categories ──────────────────────────────────────────────
 
-fn add_category() = {
+fn add_category() -> () = {
     let name = str.trim(dom.value(dom.query("#cat-name")))
     if name == "" => toast("category: name it first", "err")
     else => {
@@ -559,7 +559,7 @@ fn add_category() = {
     }
 }
 
-fn on_cats_click(tid) = {
+fn on_cats_click(tid: String) -> () = {
     if starts_with(tid, "cdel-") => {
         let id = str.substring(tid, 5, len(tid))
         if armed_cat() == id => {
@@ -573,7 +573,7 @@ fn on_cats_click(tid) = {
     }
 }
 
-fn on_cats_change(e) = {
+fn on_cats_change(e: Map) -> () = {
     let tid = e.id
     if starts_with(tid, "cname-") => {
         let id = str.substring(tid, 6, len(tid))

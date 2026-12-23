@@ -2,22 +2,23 @@
 // a middleware pipeline (request id → auth → handler → access log),
 // and one JSON error envelope used everywhere.
 //
-// A handler is (req, params) -> response. Handlers may also *return*
-// Err("...") — dispatch converts that into a clean 500 envelope, so a
-// data-layer failure surfaces as JSON, not a dropped connection.
+// A handler takes the request and the path parameters. It returns a
+// response, or Err("..."), which dispatch turns into a 500 envelope.
 
-share fn route(method, pattern, handler) = {
+type Handler = (HttpRequest, Map) -> HttpResponse | Result<HttpResponse, String>
+
+share fn route(method: String, pattern: String, handler: Handler) -> Map = {
     method: method, pattern: pattern, handler: handler
 }
 
-fn segments(path) = str.split(path, "/") |> filter((s) => str.length(s) > 0)
+fn segments(path: String) -> [String] = str.split(path, "/") |> filter((s) => str.length(s) > 0)
 
-share fn match_path(pattern, path) = {
+share fn match_path(pattern: String, path: String) -> Map = {
     let want = segments(pattern)
     let got = segments(path)
     if len(want) != len(got) => { ok: false, params: #{} }
     else => {
-        let mut params = #{}
+        let mut params: Map = #{}
         let mut ok = true
         let mut i = 0
         while ok && (i < len(want)) {
@@ -34,24 +35,24 @@ share fn match_path(pattern, path) = {
 
 // ── responses ────────────────────────────────────────────────────────
 
-share fn json_response(status, value) =
+share fn json_response(status: Int, value: Any) -> HttpResponse =
     http.response_with_headers(status, unwrap(json.stringify(value)),
         #{ "Content-Type": "application/json" })
 
 // The one error shape every failure wears:
 //   { error: { code, message, details? } }
-share fn error_response(status, code, message) =
+share fn error_response(status: Int, code: String, message: String) -> HttpResponse =
     json_response(status, #{ "error": #{ "code": code, "message": message } })
 
-share fn error_with_details(status, code, message, details) =
+share fn error_with_details(status: Int, code: String, message: String, details: [Map]) -> HttpResponse =
     json_response(status, #{ "error": #{ "code": code, "message": message, "details": details } })
 
 // ── query-string helpers (req.query is a parsed map) ─────────────────
 
-share fn q_str(req, key, fallback) =
+share fn q_str(req: HttpRequest, key: String, fallback: String) -> String =
     if map_has_key(req.query, key) => map_get(req.query, key) else => fallback
 
-share fn q_int(req, key, fallback, lo, hi) = {
+share fn q_int(req: HttpRequest, key: String, fallback: Int, lo: Int, hi: Int) -> Int = {
     if !map_has_key(req.query, key) => fallback
     else => match str.parse_int(map_get(req.query, key)) {
         Ok(n) => clamp(n, lo, hi),
@@ -61,7 +62,7 @@ share fn q_int(req, key, fallback, lo, hi) = {
 
 // One of an allowed set, else the fallback — for sort columns and
 // directions, so nothing from the wire reaches SQL as an identifier.
-share fn q_enum(req, key, allowed, fallback) = {
+share fn q_enum(req: HttpRequest, key: String, allowed: [String], fallback: String) -> String = {
     let v = q_str(req, key, fallback)
     if contains(allowed, v) => v else => fallback
 }
@@ -70,7 +71,7 @@ share fn q_enum(req, key, allowed, fallback) = {
 // When TRACKER_TOKEN is set in the environment, mutating requests must
 // carry `Authorization: Bearer <token>`. Reads stay open.
 
-fn bearer_token(req) = {
+fn bearer_token(req: HttpRequest) -> String = {
     let mut found = ""
     for k in map_keys(req.headers) {
         if str.to_lower(k) == "authorization" => { found = map_get(req.headers, k) }
@@ -79,21 +80,22 @@ fn bearer_token(req) = {
     else => ""
 }
 
-share fn authorized(req) = match os.get_env("TRACKER_TOKEN") {
+share fn authorized(req: HttpRequest) -> Bool = match os.get_env("TRACKER_TOKEN") {
     Err(e) => true,                       // no token configured: open
     Ok(want) => bearer_token(req) == want
 }
 
-fn is_mutation(method) = method == "POST" || method == "PATCH" || method == "PUT" || method == "DELETE"
+fn is_mutation(method: String) -> Bool =
+    method == "POST" || method == "PATCH" || method == "PUT" || method == "DELETE"
 
 // ── dispatch with middleware ─────────────────────────────────────────
 
-fn find_match(routes, req) = {
+fn find_match(routes: [Map], req: HttpRequest) -> Map = {
     // HEAD rides GET routes — probes and load balancers send it, and a
     // 405 there reads as "down".
     let method = if req.method == "HEAD" => "GET" else => req.method
     let mut hit = { found: false, handler: 0, params: #{} }
-    let mut allowed = []
+    let mut allowed: [String] = []
     for r in routes {
         let m = match_path(r.pattern, req.path)
         if m.ok => {
@@ -106,7 +108,7 @@ fn find_match(routes, req) = {
     { hit: hit, allowed: allowed }
 }
 
-share fn dispatch(routes, req) = {
+share fn dispatch(routes: [Map], req: HttpRequest) -> HttpResponse = {
     let req_id = crypto.random_hex(6)
     let started = time.monotonic_ms()
 

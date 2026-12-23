@@ -9,7 +9,7 @@
 // runs once, in order, inside a transaction. Adding capability later
 // means appending a migration, never editing one.
 
-share fn open_store(path) = {
+share fn open_store(path: String) -> Connection = {
     let conn = unwrap(db.open(path))
     // SQLite does not enforce REFERENCES without this pragma; it is
     // per-connection, so it lives here rather than in a migration.
@@ -20,7 +20,7 @@ share fn open_store(path) = {
 
 // `db.migrate` runs each version once, in its own transaction, and
 // records the applied version in schema_version.
-fn migrate(conn) = {
+fn migrate(conn: Connection) -> Int = {
     let migrations = [
         // v1 — categories, transactions, budgets
         ["CREATE TABLE categories (
@@ -51,7 +51,7 @@ fn migrate(conn) = {
 }
 
 // First run seeds a starter category set only — never transactions.
-share fn seed_if_empty(conn) = {
+share fn seed_if_empty(conn: Connection) -> () = {
     let n = unwrap(db.query_one(conn, "SELECT COUNT(*) AS n FROM categories")).n
     if n == 0 => {
         let starters = [
@@ -74,7 +74,8 @@ share let tx_cols = "t.id, t.date, t.amount_cents, t.category_id, t.note,
 
 // All rows whose month key falls in [from_month, to_month], newest first.
 // Month keys are "YYYY-MM", so lexicographic comparison is date order.
-share fn list_transactions(conn, from_month, to_month) = unwrap(db.query(conn,
+share fn list_transactions(conn: Connection, from_month: String, to_month: String) -> [Map] =
+    unwrap(db.query(conn,
     "SELECT " + tx_cols + " FROM transactions t
      JOIN categories c ON c.id = t.category_id
      WHERE substr(t.date, 1, 7) >= ? AND substr(t.date, 1, 7) <= ?
@@ -83,14 +84,15 @@ share fn list_transactions(conn, from_month, to_month) = unwrap(db.query(conn,
 
 // query_one yields Ok(Unit) when no row matches — normalize both that
 // and driver errors to Err, so callers see one "not found" shape.
-share fn get_transaction(conn, id) = match db.query_one(conn,
+share fn get_transaction(conn: Connection, id: Int) -> Result<Map, String> =
+    match db.query_one(conn,
     "SELECT " + tx_cols + " FROM transactions t
      JOIN categories c ON c.id = t.category_id WHERE t.id = ?", [id]) {
     Err(e) => Err("not found"),
     Ok(row) => if typeof(row) == "Unit" => Err("not found") else => Ok(row)
 }
 
-share fn create_transaction(conn, fields) = {
+share fn create_transaction(conn: Connection, fields: Map) -> Map = {
     let now = dates.utc_now()
     let made = unwrap(db.query_one(conn,
         "INSERT INTO transactions (date, amount_cents, category_id, note, created_at, updated_at)
@@ -101,9 +103,9 @@ share fn create_transaction(conn, fields) = {
 }
 
 // Partial update from a validated field map; Err when the id is unknown.
-share fn update_transaction(conn, id, fields) = {
-    let mut sets = []
-    let mut vals = []
+share fn update_transaction(conn: Connection, id: Int, fields: Map) -> Result<Map, String> = {
+    let mut sets: [String] = []
+    let mut vals: [Any] = []
     for col in ["date", "amount_cents", "category_id", "note"] {
         if map_has_key(fields, col) => {
             sets = concat(sets, [col + " = ?"])
@@ -116,7 +118,7 @@ share fn update_transaction(conn, id, fields) = {
     if n == 0 => Err("not found") else => get_transaction(conn, id)
 }
 
-share fn delete_transaction(conn, id) = {
+share fn delete_transaction(conn: Connection, id: Int) -> Result<Map, String> = {
     match get_transaction(conn, id) {
         Err(e) => Err("not found"),
         Ok(row) => {
@@ -130,14 +132,15 @@ share fn delete_transaction(conn, id) = {
 
 // Each category carries its live transaction count, so the UI can show
 // which are deletable without extra requests.
-share fn list_categories(conn) = unwrap(db.query(conn,
+share fn list_categories(conn: Connection) -> [Map] = unwrap(db.query(conn,
     "SELECT c.id, c.name, c.kind, c.created_at,
             (SELECT COUNT(*) FROM transactions t WHERE t.category_id = c.id) AS tx_count
      FROM categories c ORDER BY c.kind, c.name"))
 
 // UNIQUE(name) violations surface as Err from the driver; the handler
 // maps that onto a 422.
-share fn create_category(conn, name, kind) = match db.query_one(conn,
+share fn create_category(conn: Connection, name: String, kind: String) -> Result<Map, String> =
+    match db.query_one(conn,
     "INSERT INTO categories (name, kind, created_at) VALUES (?, ?, ?)
      RETURNING id, name, kind, created_at, 0 AS tx_count",
     [name, kind, dates.utc_now()]) {
@@ -145,7 +148,8 @@ share fn create_category(conn, name, kind) = match db.query_one(conn,
     Ok(row) => Ok(row)
 }
 
-share fn rename_category(conn, id, name) = match db.query_one(conn,
+share fn rename_category(conn: Connection, id: Int, name: String) -> Result<Map, String> =
+    match db.query_one(conn,
     "UPDATE categories SET name = ? WHERE id = ?
      RETURNING id, name, kind, created_at,
        (SELECT COUNT(*) FROM transactions t WHERE t.category_id = categories.id) AS tx_count",
@@ -157,7 +161,7 @@ share fn rename_category(conn, id, name) = match db.query_one(conn,
 // A category with transactions (or budgets) cannot be deleted — the
 // caller turns "in use" into a 409. Budget rows for an unused category
 // are removed in the same transaction as the category itself.
-share fn delete_category(conn, id) = {
+share fn delete_category(conn: Connection, id: Int) -> Result<Int, String> = {
     let used = unwrap(db.query_one(conn,
         "SELECT COUNT(*) AS n FROM transactions WHERE category_id = ?", [id])).n
     if used > 0 => Err("in use")
@@ -172,7 +176,8 @@ share fn delete_category(conn, id) = {
 
 // ── budgets ──────────────────────────────────────────────────────────
 
-share fn list_budgets(conn, from_month, to_month) = unwrap(db.query(conn,
+share fn list_budgets(conn: Connection, from_month: String, to_month: String) -> [Map] =
+    unwrap(db.query(conn,
     "SELECT b.category_id, b.month, b.amount_cents, c.name AS category
      FROM budgets b JOIN categories c ON c.id = b.category_id
      WHERE b.month >= ? AND b.month <= ?
@@ -180,7 +185,7 @@ share fn list_budgets(conn, from_month, to_month) = unwrap(db.query(conn,
     [from_month, to_month]))
 
 // Upsert: one budget row per (category, month). A zero amount clears it.
-share fn put_budget(conn, category_id, month, amount_cents) = {
+share fn put_budget(conn: Connection, category_id: Int, month: String, amount_cents: Int) -> Result<Map, String> = {
     if amount_cents == 0 => {
         unwrap(db.execute(conn,
             "DELETE FROM budgets WHERE category_id = ? AND month = ?", [category_id, month]))

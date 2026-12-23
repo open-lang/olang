@@ -27,12 +27,12 @@ if !str.contains(fs.basename(olang), "olang") => {
 
 let root = unwrap(os.cwd())
 
-fn run_variant(name) = {
+fn run_variant(name: String) -> Map = {
     let dir = root + "/" + name
     unwrap(os.exec([olang, "main.ol"], #{ "cwd": dir }))
 }
 
-fn rule(title) = {
+fn rule(title: String) -> () = {
     println("")
     println("──────────────────────────────────────────────────────────")
     println("  " + title)

@@ -2,30 +2,30 @@
 // `share` marks the public API; anything unshared stays private to the package.
 
 // ── 2D points ───────────────────────────────────────────────────────
-share fn point(x, y) = { x: x, y: y }
+share fn point(x: Float, y: Float) -> Map = { x: x, y: y }
 
-share fn distance(a, b) = {
+share fn distance(a: Map, b: Map) -> Float = {
     let dx = a.x - b.x
     let dy = a.y - b.y
     sqrt_approx(dx * dx + dy * dy)
 }
 
 // ── Shape areas (tagged structs, dispatched on a "kind" field) ──────
-share fn circle(r) = { kind: "circle", r: r }
-share fn rectangle(w, h) = { kind: "rectangle", w: w, h: h }
-share fn triangle(base, height) = { kind: "triangle", base: base, height: height }
+share fn circle(r: Float) -> Map = { kind: "circle", r: r }
+share fn rectangle(w: Float, h: Float) -> Map = { kind: "rectangle", w: w, h: h }
+share fn triangle(base: Float, height: Float) -> Map = { kind: "triangle", base: base, height: height }
 
-share fn area(shape) = match shape {
+share fn area(shape: Map) -> Float = match shape {
     { kind: "circle", r: r } => 3.14159265 * r * r,
     { kind: "rectangle", w: w, h: h } => w * h,
     { kind: "triangle", base: b, height: h } => b * h / 2.0,
     _ => 0.0
 }
 
-share fn describe(shape) = `${shape.kind} with area ${area(shape)}`
+share fn describe(shape: Map) -> String = `${shape.kind} with area ${area(shape)}`
 
 // ── A private helper (not shared) — Newton's method for sqrt ────────
-fn sqrt_approx(n) = {
+fn sqrt_approx(n: Float) -> Float = {
     let mut guess = n / 2.0 + 1.0
     let mut i = 0
     while i < 20 {

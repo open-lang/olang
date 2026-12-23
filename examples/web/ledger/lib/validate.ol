@@ -2,25 +2,25 @@
 // Err([{ field, message }, ...]) — the handler turns the Err list into a
 // 422 with details. Nothing unvalidated reaches lib/store.ol.
 
-fn problem(field, message) = { field: field, message: message }
+fn problem(field: String, message: String) -> Map = { field: field, message: message }
 
-share fn validate_id(raw) = match str.parse_int(raw) {
+share fn validate_id(raw: String) -> Result<Int, String> = match str.parse_int(raw) {
     Err(e) => Err("not a numeric id"),
     Ok(n) => if n > 0 => Ok(n) else => Err("ids are positive")
 }
 
-share fn valid_date(s) = typeof(s) == "String" && is_ok(dates.parse_date(s))
+share fn valid_date(s: Any) -> Bool = typeof(s) == "String" && is_ok(dates.parse_date(s))
 
-share fn valid_month(s) =
+share fn valid_month(s: Any) -> Bool =
     typeof(s) == "String" && str.length(s) == 7 && is_ok(dates.parse_date(s + "-01"))
 
 // ── transactions ─────────────────────────────────────────────────────
 // `partial` = true for PATCH: only provided keys are validated, and at
 // least one known key must be present.
 
-share fn validate_transaction(doc, partial) = {
-    let mut fields = #{}
-    let mut problems = []
+share fn validate_transaction(doc: Map, partial: Bool) -> Result<Map, [Map]> = {
+    let mut fields: Map = #{}
+    let mut problems: [Map] = []
 
     if map_has_key(doc, "date") || !partial => {
         let v = doc.date
@@ -52,8 +52,8 @@ share fn validate_transaction(doc, partial) = {
 
 // ── categories ───────────────────────────────────────────────────────
 
-share fn validate_category(doc) = {
-    let mut problems = []
+share fn validate_category(doc: Map) -> Result<Map, [Map]> = {
+    let mut problems: [Map] = []
     let name = if map_has_key(doc, "name") => doc.name else => ""
     let kind = if map_has_key(doc, "kind") => doc.kind else => ""
     let clean_name = if typeof(name) == "String" => str.trim(name) else => ""
@@ -65,7 +65,7 @@ share fn validate_category(doc) = {
     else => Ok(#{ "name": clean_name, "kind": kind })
 }
 
-share fn validate_rename(doc) = {
+share fn validate_rename(doc: Map) -> Result<Map, [Map]> = {
     let name = if map_has_key(doc, "name") => doc.name else => ""
     let clean = if typeof(name) == "String" => str.trim(name) else => ""
     if clean == "" || str.length(clean) > 60 =>
@@ -75,8 +75,8 @@ share fn validate_rename(doc) = {
 
 // ── budgets ──────────────────────────────────────────────────────────
 
-share fn validate_budget(doc) = {
-    let mut problems = []
+share fn validate_budget(doc: Map) -> Result<Map, [Map]> = {
+    let mut problems: [Map] = []
     let cid = if map_has_key(doc, "category_id") => doc.category_id else => 0
     let month = if map_has_key(doc, "month") => doc.month else => ""
     let amount = if map_has_key(doc, "amount_cents") => doc.amount_cents else => -1

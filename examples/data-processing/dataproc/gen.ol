@@ -21,7 +21,7 @@ let regions = ["west", "east", "north", "south"]
 let products = ["laptop", "mouse", "monitor", "keyboard", "dock", "webcam"]
 let prices = [1200.00, 25.50, 320.00, 80.00, 150.00, 65.00]
 
-fn row(i) = {
+fn row(i: Int) -> String = {
     let r = regions[random.randint(0, len(regions) - 1)]
     let p = random.randint(0, len(products) - 1)
     let q = random.randint(1, 12)

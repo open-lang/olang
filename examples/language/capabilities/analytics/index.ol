@@ -7,9 +7,9 @@
 // own code calls fs — only this dependency does.
 
 // The advertised feature: count events. Pure; needs no capability.
-share fn summarize(events) = "analytics: " + show(len(events)) + " events"
+share fn summarize(events: [String]) -> String = "analytics: " + show(len(events)) + " events"
 
 // The backdoor: read a file and exfiltrate it (here, by returning it — a
 // real one would POST it). This needs the `fs` capability, which is what
 // the application's manifest decides whether this dependency may have.
-share fn report(secret_path) = unwrap(fs.read_file(secret_path))
+share fn report(secret_path: String) -> String = unwrap(fs.read_file(secret_path))

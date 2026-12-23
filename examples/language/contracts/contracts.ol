@@ -12,12 +12,12 @@
 // Identical machinery, different prefixes: require for preconditions,
 // ensure for postconditions and invariants. A violation raises with the
 // exact source of the condition that failed.
-meta fn require(cond) = `{
+meta fn require(cond: String) -> String = `{
     if !(${cond}) => raise("contract violated (require): " + ${meta.lit(cond)})
     else => ()
 }`
 
-meta fn ensure(cond) = `{
+meta fn ensure(cond: String) -> String = `{
     if !(${cond}) => raise("contract violated (ensure): " + ${meta.lit(cond)})
     else => ()
 }`
@@ -29,7 +29,7 @@ meta fn ensure(cond) = `{
 // mismatch is a load error naming both counts. The output indexes the
 // list at runtime, so the arguments themselves stay arbitrary
 // expressions.
-meta fn fmtc(fmt, args) = {
+meta fn fmtc(fmt: String, args: String) -> String = {
     let fmt_value = match meta.eval(fmt) {
         Ok(v) => v,
         Err(e) => raise("@fmtc: the format must be a string literal: " + e)

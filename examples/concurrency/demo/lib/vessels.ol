@@ -25,7 +25,7 @@ share trait Hailing {
 }
 
 impl Hailing for Vessel {
-    fn hail(self) = `${self.name} [${self.callsign}] draft ${self.draft}m`
+    fn hail(self) -> String = `${self.name} [${self.callsign}] draft ${self.draft}m`
 }
 
 share fn hail_vessel(v: Vessel) -> String = v.hail()

@@ -1,4 +1,4 @@
-//! crimes — the ultimate workstream: 8.6 million rows, end to end.
+//! crimes — 8.6 million rows, end to end.
 //!
 //! The full City of Chicago crime record (2001—present, ~2 GB of live
 //! CSV) downloaded as part of the run, profiled, mined, and modeled —
@@ -29,8 +29,8 @@ let t0 = time.monotonic_ms()
 let t = cell(time.monotonic_ms())
 let stage_rows = cell([])
 let stage_i = cell(0)
-fn wipe() = if live => { print("\r" + str.pad_start("", 72, " ") + "\r") } else => ()
-fn stage(name, note) = {
+fn wipe() -> () = if live => { print("\r" + str.pad_start("", 72, " ") + "\r") } else => ()
+fn stage(name: String, note: String) -> () = {
     let now = time.monotonic_ms()
     let ms = now - cell.get(t)
     cell.set(stage_i, cell.get(stage_i) + 1)
@@ -42,16 +42,16 @@ fn stage(name, note) = {
     cell.set(t, now)
 }
 /// Print a small aligned preview table, indented under its stage line.
-fn preview(headers, rows) =
+fn preview(headers: [String], rows: [[String]]) -> () =
     println(str.join(map(str.lines(term.table(headers, rows)), (l) => "      " + l), "\n"))
 /// One in-place progress bar frame for a long computation.
-fn progress(label, done, total, extra) =
+fn progress(label: String, done: Int, total: Int, extra: String) -> () =
     if live => {
         print("\r" + `  ${term.bar(to_float(done) / to_float(total), 26)} ${term.dim(label)} ${done}/${total}${extra}`)
         os.flush()
     } else => ()
 /// A one-line unicode sparkline (min-to-max scaled).
-fn spark(vals) = {
+fn spark(vals: [Float]) -> String = {
     let lo = fold(vals, vals[0], (a, v) => if v < a => v else => a)
     let hi = fold(vals, vals[0], (a, v) => if v > a => v else => a)
     let ticks = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
@@ -64,7 +64,7 @@ println(term.bold("  Chicago crime, 2001—present") + term.dim(" — the full-r
 println(term.dim("  8.6M rows · trend, seasonality, χ², PCA, k-means, and three arrest models — all in olang"))
 println(term.dim(term.rule(72)))
 let blocks = cell([])
-fn section(title, body) =
+fn section(title: String, body: String) -> () =
     cell.set(blocks, concat(cell.get(blocks), ["## " + title, body]))
 
 // ── 1. fetch: the full record ────────────────────────────────────────
@@ -251,7 +251,7 @@ let features = concat([
 let split = train_test_indices(n_ml, 5)
 let train_idx = split.train
 let test_idx = split.test
-fn gather(vals, idx) = map(idx, (i) => vals[i])
+fn gather(vals: [Float], idx: [Int]) -> [Float] = map(idx, (i) => vals[i])
 let train_cols = map(features, (colv) => gather(colv, train_idx))
 let test_cols = map(features, (colv) => gather(colv, test_idx))
 let train_y = gather(labels_all, train_idx)
@@ -302,7 +302,7 @@ stage("models", `logistic ${t_log} ms, naive bayes ${t_gnb} ms, tree ${t_tree} m
 // ── 12. evaluation: AUC with intervals, F1-optimal operating points ──
 let n_pos = math.round(ods.mean(ods.series(test_y)) * to_float(len(test_y)))
 let n_neg = len(test_y) - n_pos
-fn eval_model(ps, ys) = {
+fn eval_model(ps: [Float], ys: [Float]) -> Map = {
     let a = auc(ps, ys)
     let ci = auc_ci(a, n_pos, n_neg)
     let sw = threshold_sweep(ps, ys)
@@ -311,9 +311,9 @@ fn eval_model(ps, ys) = {
 let ev_log = eval_model(preds, test_y)
 let ev_nb = eval_model(nb_preds, test_y)
 let ev_tree = eval_model(tree_preds, test_y)
-fn r3(x) = math.round(x * 1000.0) / 1000.0
-fn pct(x) = math.round(x * 1000.0) / 10.0
-fn model_row(name, ev, ms) = {
+fn r3(x: Float) -> Float = math.round(x * 1000.0) / 1000.0
+fn pct(x: Float) -> Float = math.round(x * 1000.0) / 10.0
+fn model_row(name: String, ev: Map, ms: Int) -> Map = {
     let b = ev.best
     #{ "model": name, "AUC": r3(ev.auc),
        "95% CI": `${r3(ev.lo)}—${r3(ev.hi)}`,

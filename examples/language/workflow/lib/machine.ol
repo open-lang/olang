@@ -9,21 +9,21 @@
 // in the transition record, so the engine stays generic over any workflow.
 
 // Build one transition. `guard(ctx, event) -> Bool`, `action(ctx, event) -> ctx`.
-share fn transition(from, on, to, guard, action) = {
+share fn transition(from: String, on: String, to: String, guard: (Map, Map) -> Bool, action: (Map, Map) -> Map) -> Map = {
     from: from, on: on, to: to, guard: guard, action: action
 }
 
 // A guard that always fires, and an action that leaves the context untouched —
 // the common case where a transition is unconditional and carries no data.
-share fn always(ctx, event) = true
-share fn keep(ctx, event) = ctx
+share fn always(ctx: Map, event: Map) -> Bool = true
+share fn keep(ctx: Map, event: Map) -> Map = ctx
 
 // Take a single step. Returns a record describing the outcome:
 //   { ok, state, ctx, note }
 // The first transition that leaves `state`, matches the event name, and whose
 // guard holds is taken; its action produces the next context. With no match,
 // the machine holds its state and reports why.
-share fn step(transitions, state, ctx, event) = {
+share fn step(transitions: [Map], state: String, ctx: Map, event: Map) -> Map = {
     let candidates = transitions |> filter((t) =>
         (t.from == state) && (t.on == event.name) && t.guard(ctx, event))
     if len(candidates) == 0 => {
@@ -45,7 +45,7 @@ share fn step(transitions, state, ctx, event) = {
 
 // Drive a whole event sequence, threading state + context and recording an
 // audit trail. Returns { state, ctx, log } where `log` is the list of notes.
-share fn run(transitions, initial, ctx, events) = {
+share fn run(transitions: [Map], initial: String, ctx: Map, events: [Map]) -> Map = {
     let start = { state: initial, ctx: ctx, log: [] }
     events |> fold(start, (world, event) => {
         let r = step(transitions, world.state, world.ctx, event)

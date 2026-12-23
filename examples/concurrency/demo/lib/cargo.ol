@@ -1,9 +1,9 @@
 // cargo — the harbor's domain types: cargo as a sum type, tariffs as a
 // recursive expression tree, and the pattern-matching that prices them.
 //
-// This module is the demo's ADT showcase: payload variants, structural
+// This module is where the demo uses ADTs most: payload variants, structural
 // recursion over a tree, guards, and discriminated-union records — the
-// shapes a robust olang system uses to make illegal states unrepresentable.
+// shapes an olang program uses to make illegal states unrepresentable.
 
 use prelude { round1 }
 

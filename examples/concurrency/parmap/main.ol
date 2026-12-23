@@ -2,9 +2,9 @@
 //
 // `par_map` is `map` fanned out across worker threads: one interpreter
 // clone per worker (each with its own bytecode tier), contiguous chunks,
-// order preserved. olang has no GIL — immutable values and capture-by-value
-// closures make this safe in a way CPython structurally cannot offer.
-// `par for` (0.43) is the loop-construct twin: the same fan-out, for
+// order preserved. olang has no global interpreter lock: values are immutable
+// and closures capture by value, so threads share nothing they can change.
+// `par for` is the loop-construct twin: the same fan-out, for
 // per-iteration effects rather than values, with an implicit barrier.
 //
 // The one semantic difference from `map`, by design: the function runs
@@ -13,7 +13,7 @@
 //
 // This program counts primes in 48 blocks of 20,000 numbers, both ways,
 // checks the answers agree exactly, and reports the speedup. (The block
-// size is chosen so there is real work per element: as of 0.43 the JIT
+// size is chosen so there is real work per element: the JIT
 // compiles count_primes to native code, so small blocks finish before
 // the fan-out can pay for itself.)
 

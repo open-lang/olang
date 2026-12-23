@@ -304,7 +304,7 @@ fn expect(label: String, cond: Bool) -> Bool = {
     cond
 }
 
-fn check_invariants(w: Map) -> () = {
+fn check_invariants(w: Map) -> Bool = {
     let totals = ledger_totals(w.conn)
     let departures = totals.departures + w.archived.departures
     expect(`departures ledger=${departures} world=${w.served}`, departures == w.served)

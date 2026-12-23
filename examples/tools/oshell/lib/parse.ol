@@ -11,7 +11,7 @@
 // word contains * or ? (a pattern with no matches stays literal, like
 // bash without nullglob). Raw tokens (single-quoted) skip all three.
 
-share fn parse_chains(tokens, last_code) = {
+share fn parse_chains(tokens: [Map], last_code: Int) -> Result<[Map], String> = {
     let mut chains = []
     let mut stage = []          // token list for the stage being built
     let mut stages = []         // completed stages of the current pipeline
@@ -85,7 +85,7 @@ share fn parse_chains(tokens, last_code) = {
 }
 
 // Expand one token to a list of argv words (globs can splice several).
-share fn expand_token(tok, last_code) = {
+share fn expand_token(tok: Map, last_code: Int) -> [String] = {
     if tok.q == "r" => [tok.t]
     else => {
         let word = expand_one(tok, last_code)
@@ -99,7 +99,7 @@ share fn expand_token(tok, last_code) = {
 }
 
 // Variable and tilde expansion for a single token (no globbing).
-share fn expand_one(tok, last_code) = {
+share fn expand_one(tok: Map, last_code: Int) -> String = {
     if tok.q == "r" => tok.t
     else => {
         let expanded = expand_vars(tok.t, last_code)
@@ -113,7 +113,7 @@ share fn expand_one(tok, last_code) = {
     }
 }
 
-fn expand_vars(text, last_code) = {
+fn expand_vars(text: String, last_code: Int) -> String = {
     let cs = str.chars(text)
     let n = len(cs)
     let mut out = ""
@@ -158,9 +158,9 @@ fn expand_vars(text, last_code) = {
     out
 }
 
-fn env_or_empty(name) = match os.get_env(name) {
+fn env_or_empty(name: String) -> String = match os.get_env(name) {
     Ok(v) => v,
     Err(e) => ""
 }
 
-fn is_name_char(c) = str.contains("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_", c)
+fn is_name_char(c: String) -> Bool = str.contains("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_", c)

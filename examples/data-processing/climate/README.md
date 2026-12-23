@@ -1,18 +1,15 @@
-# climate — a real data-science workstream
+# climate — CO2 emissions and the energy transition
 
-An end-to-end analysis of global CO2 emissions and the energy
-transition, on real data downloaded as part of the run. Nothing is
-bundled: the first stage fetches Our World in Data's maintained
-datasets (plain CSV, ~24 MB total), caches them under `data/`, and
-every later stage works from that local copy.
+An analysis of global CO2 emissions and energy use. The first stage
+downloads Our World in Data's datasets (CSV, about 24 MB in total) and
+caches them under `data/`, and every later stage works from that copy.
 
     olang run main.ol
 
-The run is self-contained and re-runnable: downloads are cached (and
-re-fetched if a partial file is detected), all outputs regenerate into
-`out/`, and neither directory is tracked by git.
+You can run it again at any time: a partial download is fetched again,
+and the outputs in `out/` are rewritten. Git ignores both directories.
 
-## The workstream
+## The stages
 
 1. **fetch** — both datasets, with retries, size sanity checks, and
    atomic writes (a partial download can never be mistaken for a

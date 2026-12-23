@@ -11,26 +11,26 @@
 //   olang expand main.ol     see the program the runtime actually gets
 
 // ── control flow the language "doesn't have" ────────────────────────
-meta fn unless(cond, body) = `if !(${cond}) => ${body} else => ()`
+meta fn unless(cond: String, body: String) -> String = `if !(${cond}) => ${body} else => ()`
 
 // ── comptime: evaluate at expansion, ship a literal ─────────────────
 // The whole of Zig-style comptime in one line: run the expression in
 // the pure expansion sandbox, splice its result as source.
-meta fn bake(expr) = meta.lit(unwrap(meta.eval(expr)))
+meta fn bake(expr: String) -> String = meta.lit(unwrap(meta.eval(expr)))
 
 // ── zero-cost debugging: print source and value, pass it through ────
-meta fn dbg(expr) = `{ let v = ${expr}; println("${expr} = " + show(v)); v }`
+meta fn dbg(expr: String) -> String = `{ let v = ${expr}; println("${expr} = " + show(v)); v }`
 
 // ── a derive: serialization from a type's own field list ────────────
 // The macro parses the declaration it decorates (the Open AST), reads
 // the field names, and emits the declaration plus a to_json function.
-meta fn json(decl) = {
+meta fn json(decl: String) -> String = {
     let t = head(unwrap(meta.parse(decl)))
     let tname = str.to_lower(t.name)
     let fields = t.fields |> map((f) => f.name)
     let pairs = fields |> map((f) => `"${f}": v.${f}`) |> join(", ")
     `${decl}
-fn ${tname}_to_json(v) = unwrap(json.stringify(#{ ${pairs} }))`
+fn ${tname}_to_json(v: ${t.name}) -> String = unwrap(json.stringify(#{ ${pairs} }))`
 }
 
 // ── the program ─────────────────────────────────────────────────────

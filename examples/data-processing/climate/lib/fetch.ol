@@ -10,7 +10,7 @@
 /// `min_bytes` is the sanity floor — these datasets are megabytes, so
 /// anything smaller is a partial file or an error page, not data.
 /// Returns Ok(#{ "path", "bytes", "cached" }) or Err(message).
-share fn fetch(url, dest, min_bytes) = {
+share fn fetch(url: String, dest: String, min_bytes: Int) -> Result<Map, String> = {
     unwrap(fs.create_dir_all(fs.dirname(dest)))
     if fs.exists(dest) => {
         let size = unwrap(fs.file_size(dest))
@@ -37,7 +37,7 @@ share fn fetch(url, dest, min_bytes) = {
     Err(`download failed after 3 attempts: ${last_error}`)
 }
 
-fn try_fetch(url, dest, min_bytes) = {
+fn try_fetch(url: String, dest: String, min_bytes: Int) -> Result<Int, String> = {
     let response = http.get(url, #{ "timeout_ms": 120000 })?
     let status = response.status
     if status != 200 => return Err(`HTTP ${status} from ${url}`)

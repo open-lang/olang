@@ -14,7 +14,7 @@ use lib.report { table, chart, derived_csv, write }
 
 let t0 = time.monotonic_ms()
 let t = cell(time.monotonic_ms())
-fn stage(name, note) = {
+fn stage(name: String, note: String) -> () = {
     let now = time.monotonic_ms()
     println(`[${name}] ${now - cell.get(t)} ms — ${note}`)
     cell.set(t, now)
@@ -22,7 +22,7 @@ fn stage(name, note) = {
 
 let blocks = cell(["# Climate and energy — the workstream report",
     `Generated ${dates.today()} by examples/data-processing/climate/main.ol.`])
-fn section(title, body) =
+fn section(title: String, body: String) -> () =
     cell.set(blocks, concat(cell.get(blocks), ["## " + title, body]))
 
 // ── 1. fetch ─────────────────────────────────────────────────────────

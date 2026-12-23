@@ -12,20 +12,20 @@ use dash
 
 let mount = dom.query("#board")
 
-fn themed(s, title) =
+fn themed(s: Map, title: String) -> Map =
     map_set(map_set(map_set(map_set(map_set(map_set(s, "title", title),
         "theme", "dark"), "responsive", true), "interactive", true),
         "width", 560), "height", 340)
 
-fn sel_status() = {
+fn sel_status() -> String = {
     let q = dom.location().query
     if map_has_key(q, "status") => q.status else => ""
 }
 
-fn pct(a, b) = if b == 0 => "0%"
+fn pct(a: Int, b: Int) -> String = if b == 0 => "0%"
     else => show(math.round(to_float(a) * 100.0 / to_float(b))) + "%"
 
-fn render(items) = {
+fn render(items: [Map]) -> () = {
     let sel = sel_status()
     let picked = if sel == "" => items
         else => filter(items, (i) => i.status == sel)
@@ -63,7 +63,7 @@ fn render(items) = {
             "mark": "hist", "y": "points", "bins": 8, "colors": ["#5aa9e6"] }, "")))
         let mut total = 0
         let mut n = 1
-        let mut cum = []
+        let mut cum: [Map] = []
         for i in picked {
             total = total + i.points
             cum = cum + [#{ "n": n, "total": total }]
@@ -77,7 +77,7 @@ fn render(items) = {
     }
 }
 
-fn refresh() = dom.fetch_json("GET", "/api/issues?limit=500", "", (resp) => {
+fn refresh() -> () = dom.fetch_json("GET", "/api/issues?limit=500", "", (resp) => {
     // A fetch failure delivers #{ "error": ... } — keep the last render.
     if map_has_key(resp, "items") => render(resp.items)
 })

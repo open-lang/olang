@@ -5,7 +5,7 @@
 // behavior for both.
 
 // "1234567" -> "1,234,567"
-share fn thousands(n: Int) = {
+share fn thousands(n: Int) -> String = {
     let s = to_string(n)
     let ln = str.length(s)
     if ln <= 3 => s
@@ -22,7 +22,7 @@ share fn thousands(n: Int) = {
 }
 
 // -123456 cents -> "-$1,234.56". Negative-safe, always two decimals.
-share fn money(cents: Int) = {
+share fn money(cents: Int) -> String = {
     let sign = if cents < 0 => "-" else => ""
     let a = if cents < 0 => 0 - cents else => cents
     let frac = a % 100
@@ -32,7 +32,7 @@ share fn money(cents: Int) = {
 
 // "12.50" | "12.5" | "12" | "-3.07" -> Ok(cents). Rejects more than two
 // decimals and anything non-numeric.
-share fn to_cents(s: String) = {
+share fn to_cents(s: String) -> Result<Int, String> = {
     let t = str.trim(s)
     let neg = str.starts_with(t, "-")
     let body = if neg => str.substring(t, 1, str.length(t)) else => t
@@ -64,13 +64,13 @@ share fn to_cents(s: String) = {
 
 // ── months ("YYYY-MM" keys) ──────────────────────────────────────────
 
-share fn this_month() = unwrap(dates.format_date(dates.today(), "%Y-%m"))
+share fn this_month() -> String = unwrap(dates.format_date(dates.today(), "%Y-%m"))
 
-share fn month_of(date: String) = unwrap(dates.format_date(date, "%Y-%m"))
+share fn month_of(date: String) -> String = unwrap(dates.format_date(date, "%Y-%m"))
 
 // "2026-08" + (-1) -> "2026-07"; clamping and year wrap come from
 // dates.add_months on the month's first day.
-share fn month_add(month: String, delta: Int) =
+share fn month_add(month: String, delta: Int) -> String =
     unwrap(dates.format_date(unwrap(dates.add_months(month + "-01", delta)), "%Y-%m"))
 
 // ── module self-checks (olang test .) ────────────────────────────────

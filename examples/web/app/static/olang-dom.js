@@ -606,11 +606,16 @@
         if (pendingPatches) { pendingPatches.push([el, tree]); return 0; }
         if (marked && typeof document.startViewTransition === "function"
             && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
-          pendingPatches = [[el, tree]];
+          // This transition's batch, applied once — by the browser's
+          // update, or below when the transition fails first.
+          const batch = [[el, tree]];
+          let applied = false;
+          pendingPatches = batch;
           const apply = () => {
-            const list = pendingPatches || [];
-            pendingPatches = null;
-            for (const [e2, t2] of list) patchInto(e2, t2);
+            if (applied) return;
+            applied = true;
+            if (pendingPatches === batch) pendingPatches = null;
+            for (const [e2, t2] of batch) patchInto(e2, t2);
           };
           const vt = document.startViewTransition(apply);
           viewTransition = vt;
@@ -620,9 +625,9 @@
           // browser runs the update anyway, and if it has not, it runs
           // here. Only a throw from the patch itself is reported.
           const skipped = (e) => e && (e.name === "AbortError" || e.name === "InvalidStateError");
-          vt.ready.catch(() => { if (pendingPatches) apply(); });
+          vt.ready.catch(() => apply());
           vt.updateCallbackDone.catch((e) => {
-            if (pendingPatches) apply();
+            apply();
             if (!skipped(e)) console.error(e);
           });
           vt.finished.catch(() => {}).finally(() => { if (viewTransition === vt) viewTransition = null; });

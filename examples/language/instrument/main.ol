@@ -10,13 +10,13 @@ use instrument
 // this linear. fib(80) would not return before the heat death of the
 // universe without it.
 @memo
-fn fib(n) = if n < 2 => n else => fib(n - 1) + fib(n - 2)
+fn fib(n: Int) -> Int = if n < 2 => n else => fib(n - 1) + fib(n - 2)
 
 // Traced: every call and return is printed.
 @trace
-fn collatz_step(n) = if n % 2 == 0 => n / 2 else => 3 * n + 1
+fn collatz_step(n: Int) -> Int = if n % 2 == 0 => n / 2 else => 3 * n + 1
 
-fn collatz_len(start) = {
+fn collatz_len(start: Int) -> Int = {
     let mut n = start
     let mut steps = 0
     while n != 1 {

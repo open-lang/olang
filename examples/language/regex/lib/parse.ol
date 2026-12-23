@@ -13,11 +13,11 @@ use lib.ast {
     Re, Empty, Lit, Any, Class, Concat, Alt, Star, Plus, Opt, AtStart, AtEnd
 }
 
-fn at(pat, pos) = str.char_at(pat, pos)
-fn len(pat) = str.length(pat)
+fn at(pat: String, pos: Int) -> String = str.char_at(pat, pos)
+fn len(pat: String) -> Int = str.length(pat)
 
 // alt = concat ('|' concat)*
-fn parse_alt(pat, pos) = {
+fn parse_alt(pat: String, pos: Int) -> Map = {
     let mut first = parse_concat(pat, pos)
     let mut node = first.node
     let mut p = first.pos
@@ -30,7 +30,7 @@ fn parse_alt(pat, pos) = {
 }
 
 // concat = repeat*  (until '|', ')', or end)
-fn parse_concat(pat, pos) = {
+fn parse_concat(pat: String, pos: Int) -> Map = {
     let mut node = Empty
     let mut p = pos
     let mut first = true
@@ -44,7 +44,7 @@ fn parse_concat(pat, pos) = {
 }
 
 // repeat = atom ('*' | '+' | '?')*
-fn parse_repeat(pat, pos) = {
+fn parse_repeat(pat: String, pos: Int) -> Map = {
     let a = parse_atom(pat, pos)
     let mut node = a.node
     let mut p = a.pos
@@ -61,7 +61,7 @@ fn parse_repeat(pat, pos) = {
 
 // A backslash escape: \d \w \s expand to classes; anything else is a literal
 // (so `\.` matches a real dot).
-fn parse_escape(pat, pos) = {
+fn parse_escape(pat: String, pos: Int) -> Map = {
     let c = at(pat, pos)
     if c == "d" => { node: Class([["0", "9"]], false), pos: pos + 1 }
     else if c == "w" => { node: Class([["a", "z"], ["A", "Z"], ["0", "9"], ["_", "_"]], false), pos: pos + 1 }
@@ -70,7 +70,7 @@ fn parse_escape(pat, pos) = {
 }
 
 // class body after '[', up to ']'. A leading '^' negates; `a-z` is a range.
-fn parse_class(pat, pos) = {
+fn parse_class(pat: String, pos: Int) -> Map = {
     let mut p = pos
     let mut neg = false
     if (p < len(pat)) && (at(pat, p) == "^") => { neg = true; p = p + 1 }
@@ -91,7 +91,7 @@ fn parse_class(pat, pos) = {
 }
 
 // atom = group | class | '.' | anchors | escape | literal char
-fn parse_atom(pat, pos) = {
+fn parse_atom(pat: String, pos: Int) -> Map = {
     let c = at(pat, pos)
     if c == "(" => {
         let inner = parse_alt(pat, pos + 1)
@@ -106,4 +106,4 @@ fn parse_atom(pat, pos) = {
 }
 
 // Parse a whole pattern into a Re tree.
-share fn parse(pattern) = parse_alt(pattern, 0).node
+share fn parse(pattern: String) -> Re = parse_alt(pattern, 0).node

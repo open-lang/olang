@@ -7,7 +7,7 @@
 
 use contracts
 
-fn withdraw(stock, n) = {
+fn withdraw(stock: Int, n: Int) -> Int = {
     @require(n > 0)
     @require(stock >= n)
     let remaining = stock - n

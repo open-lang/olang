@@ -9,7 +9,7 @@
 /// Aggregate rows that carry an iso_code and would otherwise pass for
 /// countries. Continents and income groups have no iso_code and fall
 /// to the `iso_code != ""` filter.
-fn aggregate_rows() = ods.frame_from_records([
+fn aggregate_rows() -> Frame = ods.frame_from_records([
     #{ "country": "World" },
     #{ "country": "European Union (27)" },
     #{ "country": "International transport" },
@@ -20,18 +20,18 @@ fn aggregate_rows() = ods.frame_from_records([
 
 /// The country-only view: rows with a real iso_code, minus the named
 /// aggregates — an anti-join keeps the exclusion list data, not code.
-share fn countries(frame) = {
+share fn countries(frame: Frame) -> Frame = {
     let with_iso = ods.filter(frame, frame["iso_code"] != "")
     ods.join_anti(with_iso, aggregate_rows(), "country")
 }
 
 /// The World aggregate: the rows global trend questions want.
-share fn world(frame) = ods.filter(frame, frame["country"] == "World")
+share fn world(frame: Frame) -> Frame = ods.filter(frame, frame["country"] == "World")
 
 /// The latest year at which `column` has wide coverage: some series
 /// (GDP especially) trail the calendar by years, so "latest" must be
 /// discovered from the data rather than assumed.
-share fn latest_covered_year(frame, column, min_rows) = {
+share fn latest_covered_year(frame: Frame, column: String, min_rows: Int) -> Int = {
     let present = ods.drop_null(ods.select(frame, ["year", column]))
     let by_year = ods.group_by(present, ["year"], [["rows", "count"]])
     let wide = ods.filter(by_year, by_year["rows"] >= min_rows)
@@ -40,7 +40,7 @@ share fn latest_covered_year(frame, column, min_rows) = {
 
 /// One year of one frame, countries only, nulls dropped in the given
 /// columns — the cross-sectional slice the relationship analyses use.
-share fn cross_section(frame, year, columns) = {
+share fn cross_section(frame: Frame, year: Int, columns: [String]) -> Frame = {
     let rows = ods.filter(frame, frame["year"] == year)
     ods.drop_null(ods.select(rows, columns))
 }

@@ -5,7 +5,7 @@
 use lib.parse { parse }
 use lib.matcher { matches, find, find_all }
 
-fn demo(pat, s) = {
+fn demo(pat: String, s: String) -> () = {
     let rx = parse(pat)
     let f = find(rx, s)
     let verdict = if f.found => `matched "${f.text}" at ${f.start}`
@@ -24,7 +24,7 @@ demo("[A-Z][a-z]+", "hello World")
 
 println("")
 println("═══ find all ═══")
-fn extract(pat, s) = {
+fn extract(pat: String, s: String) -> () = {
     let hits = find_all(parse(pat), s)
     println("  /" + str.pad_end(pat + "/", 10, " ") + " in \"" + s + "\"")
     println("     => [" + join(hits |> map((h) => h.text), ", ") + "]")

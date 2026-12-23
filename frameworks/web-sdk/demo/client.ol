@@ -14,10 +14,10 @@ let task_fields = [
     field("points", "Points", "number", #{})
 ]
 
-fn priority_tone(p) =
+fn priority_tone(p: String) -> String =
     if p == "ship" => "accent" else if p == "polish" => "blue" else => "amber"
 
-fn task_row(t) = {
+fn task_row(t: Map) -> Map = {
     let done = t.done == 1
     let id = to_string(t.id)
     list_row([
@@ -30,11 +30,11 @@ fn task_row(t) = {
     ])
 }
 
-fn tab(label_text, name, active) =
+fn tab(label_text: String, name: String, active: Bool) -> Map =
     if active => btn_primary(label_text, "filter:" + name)
     else => btn(label_text, "filter:" + name)
 
-fn visible(s) = {
+fn visible(s: Map) -> [Map] = {
     let f = s.filter
     filter(s.tasks, (t) =>
         if f == "open" => t.done == 0
@@ -42,7 +42,7 @@ fn visible(s) = {
         else => true)
 }
 
-fn burn_chart(tasks) = {
+fn burn_chart(tasks: [Map]) -> Map = {
     if len(tasks) == 0 => text("")
     else => {
         let by = map(tasks, (t) => #{
@@ -59,7 +59,7 @@ fn burn_chart(tasks) = {
     }
 }
 
-fn stats_strip(s) = {
+fn stats_strip(s: Map) -> Map = {
     let st = s.stats
     if st == () => text("")
     else => row([
@@ -69,7 +69,7 @@ fn stats_strip(s) = {
     ])
 }
 
-fn view(s) = stack([
+fn view(s: Map) -> Map = stack([
     topbar("shipit", [stats_strip(s)]),
     div(#{ "class": "card form-inline" }, [stack([
         row([
@@ -92,7 +92,7 @@ fn view(s) = stack([
     burn_chart(s.tasks)
 ])
 
-fn refresh() = {
+fn refresh() -> () = {
     call("tasks.list", #{}, (r) => {
         match r {
             Ok(tasks) => { apply((s) => map_set(s, "tasks", tasks)) },

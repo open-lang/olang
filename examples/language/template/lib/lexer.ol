@@ -5,7 +5,7 @@
 use lib.ast { Token, TText, TVar, TOpenEach, TOpenIf, TClose }
 
 // Turn the trimmed inside of a `{{ ... }}` tag into the right token.
-fn classify(inner) = if str.starts_with(inner, "#each ") =>
+fn classify(inner: String) -> Token = if str.starts_with(inner, "#each ") =>
         TOpenEach(str.trim(str.substring(inner, 6, str.length(inner))))
     else if str.starts_with(inner, "#if ") =>
         TOpenIf(str.trim(str.substring(inner, 4, str.length(inner))))
@@ -14,7 +14,7 @@ fn classify(inner) = if str.starts_with(inner, "#each ") =>
     else =>
         TVar(inner)
 
-share fn tokenize(src) = {
+share fn tokenize(src: String) -> [Token] = {
     let mut tokens = []
     let mut rest = src
     while str.length(rest) > 0 {

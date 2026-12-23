@@ -10,15 +10,15 @@ use lib.machine { transition, always, keep }
 let THRESHOLD = 1000
 
 // Actions record who acted, without mutating the caller's context.
-fn record(field) = (ctx, event) => map_set(ctx, field, event.actor)
+fn record(field: String) -> (Map, Map) -> Map = (ctx, event) => map_set(ctx, field, event.actor)
 
 // Guards branch on the amount held in the context.
-fn amount_at_most(limit) = (ctx, event) => ctx.amount <= limit
-fn amount_over(limit) = (ctx, event) => ctx.amount > limit
+fn amount_at_most(limit: Int) -> (Map, Map) -> Bool = (ctx, event) => ctx.amount <= limit
+fn amount_over(limit: Int) -> (Map, Map) -> Bool = (ctx, event) => ctx.amount > limit
 
 // The transition table. Two `submitted --approve--> ...` rows share a
 // from-state/event pair and are told apart by their amount guards.
-share fn transitions() = [
+share fn transitions() -> [Map] = [
     transition("draft", "submit", "submitted", always, record("submitter")),
     transition("submitted", "approve", "approved", amount_at_most(THRESHOLD), record("approver")),
     transition("submitted", "approve", "director_review", amount_over(THRESHOLD), record("manager")),
@@ -28,7 +28,7 @@ share fn transitions() = [
     transition("approved", "pay", "paid", always, record("paid_by"))
 ]
 
-share fn initial_state() = "draft"
+share fn initial_state() -> String = "draft"
 
 // A fresh context for an expense of a given amount.
-share fn new_expense(amount) = #{ "amount": amount }
+share fn new_expense(amount: Int) -> Map = #{ "amount": amount }

@@ -21,7 +21,7 @@ println("  csv \"3,14,159,26\"   => " + to_string(len(nums.val)) + " ints, sum "
 
 println("")
 println("═══ arithmetic evaluator ═══")
-fn show(text) = {
+fn show(text: String) -> () = {
     let r = evaluate(text)
     let out = if r.ok => to_string(r.value) else => `parse error at column ${r.at}`
     println("  " + str.pad_end(text, 20, " ") + " = " + out)

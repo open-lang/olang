@@ -27,16 +27,16 @@ unwrap(db.execute(conn, "INSERT INTO notes (text) VALUES (?)", ["welcome to olan
 unwrap(db.execute(conn, "INSERT INTO notes (text) VALUES (?)", ["try POST /notes"]))
 
 // ── handlers ──
-fn index_page(req, params) = "olang notes API\n" +
+fn index_page(req: HttpRequest, params: Map) -> String = "olang notes API\n" +
     "  GET    /notes        list all notes\n" +
     "  POST   /notes        create ({\"text\": ...})\n" +
     "  GET    /notes/:id    fetch one\n" +
     "  DELETE /notes/:id    remove one\n"
 
-fn list_notes(req, params) =
+fn list_notes(req: HttpRequest, params: Map) -> HttpResponse =
     json_response(200, unwrap(db.query(conn, "SELECT id, text FROM notes ORDER BY id")))
 
-fn create_note(req, params) = {
+fn create_note(req: HttpRequest, params: Map) -> HttpResponse = {
     match json.parse(req.body) {
         Ok(doc) => {
             // INSERT ... RETURNING is one synchronized DB operation. A
@@ -50,20 +50,20 @@ fn create_note(req, params) = {
     }
 }
 
-fn get_note(req, params) = {
+fn get_note(req: HttpRequest, params: Map) -> HttpResponse = {
     let id = params.id
     let rows = unwrap(db.query(conn, "SELECT id, text FROM notes WHERE id = ?", [id]))
     if len(rows) == 0 => json_response(404, { message: "no note " + id })
     else => json_response(200, rows[0])
 }
 
-fn delete_note(req, params) = {
+fn delete_note(req: HttpRequest, params: Map) -> HttpResponse = {
     let id = params.id
     unwrap(db.execute(conn, "DELETE FROM notes WHERE id = ?", [id]))
     json_response(200, { deleted: id })
 }
 
-fn health(req, params) =
+fn health(req: HttpRequest, params: Map) -> HttpResponse =
     json_response(200, { status: "ok", service: "olang-notes" })
 
 // ── the app ──
@@ -77,12 +77,12 @@ let routes = [
 ]
 
 // ── structured access logging ──
-fn env_or(name, fallback) = match os.get_env(name) {
+fn env_or(name: String, fallback: String) -> String = match os.get_env(name) {
     Ok(value) => value,
     Err(e) => fallback
 }
 
-fn response_status(response) = {
+fn response_status(response: HttpResponse | String) -> Int = {
     if typeof(response) == "String" => 200
     else => {
         let status = response.status
@@ -90,7 +90,7 @@ fn response_status(response) = {
     }
 }
 
-fn response_size(response) = {
+fn response_size(response: HttpResponse | String) -> Int = {
     if typeof(response) == "String" => len(response)
     else => {
         let body = response.body
@@ -98,18 +98,18 @@ fn response_size(response) = {
     }
 }
 
-fn header_or(req, name, fallback) = {
+fn header_or(req: HttpRequest, name: String, fallback: String) -> String = {
     let value = map_get(req.headers, name)
     if typeof(value) == "Unit" => fallback else => show(value)
 }
 
-fn should_log(mode, status) = {
+fn should_log(mode: String, status: Int) -> Bool = {
     if mode == "all" => true
     else if mode == "errors" => status >= 400
     else => false
 }
 
-fn app(req) = {
+fn app(req: HttpRequest) -> HttpResponse | String = {
     let started = time.monotonic_ms()
     let response = dispatch(routes, req)
     let elapsed_ms = time.monotonic_ms() - started

@@ -1,12 +1,10 @@
-// crunch.ol — the number-crunching gauntlet.
+// crunch.ol — a number-crunching workout.
 //
-// One program that leans, hard, on everything the performance campaign
-// shipped: tail recursion that never meets the depth cap, ordinary
-// recursion ninety thousand frames deep, arbitrary-precision integers,
-// bulk operations that fan out across every core on their own, explicit
-// parallel kernels, and the parallel data stack. Every stage checks its
-// answer against a value computed another way — the point is not that it
-// runs fast, but that fast and correct are the same program.
+// One program that exercises the fast paths together: tail recursion far
+// past the depth limit, ordinary recursion ninety thousand frames deep,
+// arbitrary-precision integers, bulk operations that use every core on
+// their own, explicit parallel kernels, and the parallel data stack.
+// Every stage checks its answer against a value computed another way.
 //
 // Run:            olang run examples/data-processing/crunch/main.ol
 // Ten times more: olang run examples/data-processing/crunch/main.ol --heavy
@@ -14,8 +12,8 @@
 let heavy = len(os.args()) > 1 && os.args()[1] == "--heavy"
 let scale = if heavy => 10 else => 1
 
-fn rpad(s, w) = { let g = w - len(s); if g > 0 => s + str.repeat(" ", g) else => s }
-fn lpad(s, w) = { let g = w - len(s); if g > 0 => str.repeat(" ", g) + s else => s }
+fn rpad(s: String, w: Int) -> String = { let g = w - len(s); if g > 0 => s + str.repeat(" ", g) else => s }
+fn lpad(s: String, w: Int) -> String = { let g = w - len(s); if g > 0 => str.repeat(" ", g) + s else => s }
 
 let started = time.monotonic_ms()
 let mut stages = []
@@ -29,7 +27,7 @@ let mut t0 = 0
 // A self-call in tail position runs in the caller's frame on every tier,
 // so depth is not a resource this function consumes. The check is the
 // closed form, which shares no code with the recursion.
-fn sum_down(n, acc) = if n <= 0 => acc else => sum_down(n - 1, acc + n)
+fn sum_down(n: Int, acc: Int) -> Int = if n <= 0 => acc else => sum_down(n - 1, acc + n)
 
 t0 = time.monotonic_ms()
 let n1 = 5000000 * scale
@@ -40,7 +38,7 @@ stages = stages + [{ name: "tail recursion", detail: `${n1} frames deep`, ms: ti
 // `1 + probe(...)` needs its frame back — nothing to elide — and ninety
 // thousand of those frames must actually fit, which the segmented stack
 // guarantees. This stage does not scale: the cap is a constant.
-fn probe(n) = if n <= 0 => 0 else => 1 + probe(n - 1)
+fn probe(n: Int) -> Int = if n <= 0 => 0 else => 1 + probe(n - 1)
 
 t0 = time.monotonic_ms()
 testing.assert_eq(probe(90000), 90000) |> unwrap
@@ -88,7 +86,7 @@ stages = stages + [{ name: "auto-parallel map", detail: `${n4} pure elements`, m
 // explicit. collatz_steps is tail-recursive — each worker runs it as a
 // native loop — and the known record under 100,000 is 350 steps, at
 // n = 77031.
-fn collatz_steps(n, steps) =
+fn collatz_steps(n: Int, steps: Int) -> Int =
     if n == 1 => steps
     else => if n % 2 == 0 => collatz_steps(n / 2, steps + 1)
     else => collatz_steps(3 * n + 1, steps + 1)
@@ -239,7 +237,7 @@ stages = stages + [{ name: "collections", detail: `${2000 * scale}-task pipeline
 
 // ── the tally ──────────────────────────────────────────────────────────
 let total = time.monotonic_ms() - started
-println(`crunch: the number-crunching gauntlet${if heavy => " (heavy)" else => ""}`)
+println(`crunch: a number-crunching workout${if heavy => " (heavy)" else => ""}`)
 println("")
 for s in stages {
     println("  " + rpad(s.name, 20) + rpad(s.detail, 28) + lpad(`${s.ms} ms`, 9))

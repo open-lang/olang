@@ -1,13 +1,11 @@
-//! survey — a codebase surveyor, and the flagship of olang's command-line
-//! story. It turns a directory into a report: files and lines by
-//! language, a bar chart of the biggest ones, and the largest files —
-//! the terminal counterpart of the browser data-viz apps.
+//! survey — a codebase surveyor. It turns a directory into a report:
+//! files and lines by language, a bar chart of the biggest ones, and the
+//! largest files.
 //!
-//! It is one self-contained olang program that leans on the whole
-//! command-line toolkit: `cli` for its subcommands and flags, `term`
-//! for color, aligned tables, and a live progress bar, `fs` to walk the
-//! tree. Because it uses only stdlib and the embedded packages, it
-//! bundles into a single executable:
+//! `cli` declares its subcommands and flags, `term` draws the color, the
+//! aligned tables and the live progress bar, and `fs` walks the tree. It
+//! uses only the stdlib and the embedded packages, so it bundles into a
+//! single executable:
 //!
 //!   olang build examples/tools/survey/main.ol -o survey
 //!   ./survey langs src/ --top 8
@@ -39,7 +37,7 @@ let spec = #{
 
 // ── extension → language, with a color for each ─────────────────────────
 
-fn lang_of(ext) = {
+fn lang_of(ext: String) -> String = {
     let names = #{
         "ol": "olang", "rs": "Rust", "js": "JavaScript", "mjs": "JavaScript",
         "ts": "TypeScript", "py": "Python", "go": "Go", "c": "C", "h": "C",
@@ -51,7 +49,7 @@ fn lang_of(ext) = {
     if map_has_key(names, ext) => map_get(names, ext) else => ""
 }
 
-fn hue(lang) = {
+fn hue(lang: String) -> String = {
     let colors = #{
         "olang": "green", "Rust": "yellow", "JavaScript": "yellow",
         "TypeScript": "blue", "Python": "blue", "Markdown": "cyan",
@@ -61,21 +59,21 @@ fn hue(lang) = {
     if map_has_key(colors, lang) => map_get(colors, lang) else => "white"
 }
 
-fn paint(lang, s) = term.style(s, #{ "fg": hue(lang) })
+fn paint(lang: String, s: String) -> String = term.style(s, #{ "fg": hue(lang) })
 
 // ── scan: walk the tree once, collecting per-language and per-file counts ─
 
-fn count_lines(path) = len(str.lines(unwrap_or(fs.read_file(path), "")))
+fn count_lines(path: String) -> Int = len(str.lines(unwrap_or(fs.read_file(path), "")))
 
 // Build artifacts, VCS metadata, and vendored trees are never source.
-fn ignored(f) =
+fn ignored(f: String) -> Bool =
     str.contains(f, "/target/") || str.starts_with(f, "target/") ||
     str.contains(f, "/.git/") || str.starts_with(f, ".git/") ||
     str.contains(f, "/node_modules/") || str.contains(f, "/.cache/") ||
     str.contains(f, "/dist/") || str.contains(f, "/.svelte-kit/") ||
     str.contains(f, "/build/")
 
-fn scan(root) = {
+fn scan(root: String) -> Map = {
     let files = filter(unwrap_or(fs.walk(root), []),
         (f) => lang_of(fs.ext(f)) != "" && ignored(f) == false)
     let total = len(files)
@@ -105,7 +103,7 @@ fn scan(root) = {
 
 // ── shared helpers ──────────────────────────────────────────────────────
 
-fn total_lines(report) = {
+fn total_lines(report: Map) -> Int = {
     let mut sum = 0
     for (lang, fl) in entries(report.by_lang) {
         sum = sum + fl[1]
@@ -114,14 +112,14 @@ fn total_lines(report) = {
 }
 
 // Languages as [lang, files, lines], sorted by lines descending.
-fn ranked(report) = {
+fn ranked(report: Map) -> [[String | Int]] = {
     let rows = map(entries(report.by_lang),
         (e) => [e[0], e[1][0], e[1][1]])
     // sort by lines desc: sort by negative lines via a keyed comparison
     sort_by_lines(rows)
 }
 
-fn sort_by_lines(rows) = {
+fn sort_by_lines(rows: [[String | Int]]) -> [[String | Int]] = {
     // insertion sort — the language set is tiny.
     let mut out = []
     for r in rows {
@@ -141,7 +139,7 @@ fn sort_by_lines(rows) = {
     out
 }
 
-fn commas(n) = {
+fn commas(n: Int) -> String = {
     let s = show(n)
     let mut out = ""
     let mut i = 0
@@ -156,7 +154,7 @@ fn commas(n) = {
 
 // ── the three views ─────────────────────────────────────────────────────
 
-fn view_summary(report) = {
+fn view_summary(report: Map) -> () = {
     let files = report.files
     let lines = total_lines(report)
     println(term.bold("survey") + term.dim("  " + show(files) + " files · " +
@@ -175,7 +173,7 @@ fn view_summary(report) = {
     }
 }
 
-fn view_langs(report, limit) = {
+fn view_langs(report: Map, limit: Int) -> () = {
     let lines = total_lines(report)
     let langs = ranked(report)
     let shown = if len(langs) > limit => take(langs, limit) else => langs
@@ -188,14 +186,14 @@ fn view_langs(report, limit) = {
     println(term.table(["language", "files", "lines", "share"], rows))
 }
 
-fn view_files(report, limit) = {
+fn view_files(report: Map, limit: Int) -> () = {
     let ranked_files = sort_files(report.per_file)
     let shown = if len(ranked_files) > limit => take(ranked_files, limit) else => ranked_files
     let rows = map(shown, (r) => [paint(lang_of(fs.ext(r[0])), r[0]), commas(r[1])])
     println(term.table(["file", "lines"], rows))
 }
 
-fn sort_files(files) = {
+fn sort_files(files: [[String | Int]]) -> [[String | Int]] = {
     let mut out = []
     for r in files {
         let mut placed = false
@@ -212,7 +210,7 @@ fn sort_files(files) = {
 
 // ── dispatch ────────────────────────────────────────────────────────────
 
-fn run(a) = {
+fn run(a: Map) -> () = {
     let path = if map_has_key(a, "path") => a.path else => "."
     if fs.is_dir(path) == false => {
         println(term.red("survey: ") + "not a directory: " + path)

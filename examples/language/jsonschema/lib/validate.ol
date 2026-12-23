@@ -9,7 +9,7 @@
 
 // The schema's notion of a value's type. JSON has one number kind, but olang
 // tells integers from floats, which lets us honour "integer" vs "number".
-fn json_type(v) = {
+fn json_type(v: Any) -> String = {
     let t = typeof(v)
     if t == "Int" => "integer"
     else if t == "Float" => "number"
@@ -23,21 +23,21 @@ fn json_type(v) = {
 }
 
 // Does `data` satisfy a schema `type`? "number" also accepts integers.
-fn type_ok(expected, data) = {
+fn type_ok(expected: String, data: Any) -> Bool = {
     let actual = json_type(data)
     if expected == "number" => (actual == "integer") || (actual == "number")
     else => actual == expected
 }
 
 // Is `data` numeric (integer or float)?
-fn is_number(data) = {
+fn is_number(data: Any) -> Bool = {
     let t = json_type(data)
     (t == "integer") || (t == "number")
 }
 
 // The heart of it: return the list of error strings for `data` against
 // `schema` at `path`. Nested objects and arrays recurse with an extended path.
-share fn check(schema, data, path) = {
+share fn check(schema: Map, data: Any, path: String) -> [String] = {
     let mut errs = []
 
     if map_has_key(schema, "type") => {
@@ -101,4 +101,4 @@ share fn check(schema, data, path) = {
 }
 
 // Validate `data` against `schema`; returns the (possibly empty) error list.
-share fn validate(schema, data) = check(schema, data, "$")
+share fn validate(schema: Map, data: Any) -> [String] = check(schema, data, "$")

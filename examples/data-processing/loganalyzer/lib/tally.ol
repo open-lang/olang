@@ -1,15 +1,15 @@
 use parse { route_of }
 
 // Count log lines by severity level.
-share fn level_counts(records) = col.count_by(records, (r) => r.level)
+share fn level_counts(records: [Map]) -> Map<String, Int> = col.count_by(records, (r) => r.level)
 
 // The messages of every ERROR record.
-share fn errors(records) = records
+share fn errors(records: [Map]) -> [String] = records
     |> filter((r) => r.level == "ERROR")
     |> map((r) => r.message)
 
 // Top routes by request count: a list of (route, count) sorted desc.
-share fn top_routes(records) = {
+share fn top_routes(records: [Map]) -> [(String, Int)] = {
     let routed = records
         |> map((r) => route_of(r.message))
         |> filter((route) => route != "")

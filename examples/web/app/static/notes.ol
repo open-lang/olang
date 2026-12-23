@@ -7,15 +7,15 @@ use ui { h, hk, render }
 let list = dom.query("#list")
 let input = dom.query("#new-note")
 
-fn load() = unwrap_or(json.parse(dom.storage_get("notes-v1")), [])
-fn save(notes) = dom.storage_set("notes-v1", unwrap(json.stringify(notes)))
+fn load() -> [Map] = unwrap_or(json.parse(dom.storage_get("notes-v1")), [])
+fn save(notes: [Map]) -> Bool = dom.storage_set("notes-v1", unwrap(json.stringify(notes)))
 
-fn selected() = {
+fn selected() -> String = {
     let q = dom.location().query
     if map_has_key(q, "sel") => q.sel else => ""
 }
 
-fn note_row(n, sel) = {
+fn note_row(n: Map, sel: String) -> Map = {
     let id = n.id
     let classes = if id == sel => "n-row sel" else => "n-row"
     hk(id, "div", #{ "class": classes, "id": "note-" + id }, [
@@ -24,16 +24,16 @@ fn note_row(n, sel) = {
     ])
 }
 
-fn draw() = {
+fn draw() -> () = {
     let sel = selected()
-    let mut rows = []
+    let mut rows: [Map] = []
     for n in load() {
         rows = rows + [note_row(n, sel)]
     }
     render(list, rows)
 }
 
-fn add_note() = {
+fn add_note() -> () = {
     let title = dom.value(input)
     if str.trim(title) != "" => {
         let id = "n" + show(random.randint(10000, 99999))
@@ -43,9 +43,9 @@ fn add_note() = {
     }
 }
 
-fn without(notes, id) = filter(notes, (n) => n.id != id)
+fn without(notes: [Map], id: String) -> [Map] = filter(notes, (n) => n.id != id)
 
-fn on_list_click(e) = {
+fn on_list_click(e: Map) -> () = {
     let tid = e.id
     if starts_with(tid, "del-") => {
         save(without(load(), str.substring(tid, 4, len(tid))))

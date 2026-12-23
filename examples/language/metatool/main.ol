@@ -3,30 +3,28 @@
 // The `meta` module hands a parsed program back as ordinary olang values:
 // a list of statement maps, each tagged with a "kind", that you walk with
 // the same map/filter/fold you use on any data. Linters, codemods, and
-// import extractors become olang scripts instead of compiler changes —
-// the "open code" pillar of the openness campaign.
+// import extractors can be olang scripts.
 //
 // This tool parses a sample program (kept inline so the example is
 // self-contained) and reports two things a real linter would: its
 // imports, and every bare `unwrap(...)` call, grouped by the function it
-// lives in. `otc deps` — "list a file's imports" — is the first four
-// lines of it.
+// lives in.
 
 let sample = "
 use geometry { area, circle }
 use fmt
 
-share fn describe(shape) = {
+share fn describe(shape: Map) -> () = {
     let a = area(shape)
     println(str.fmt(\"area is {}\", a))
     unwrap(risky())
 }
 
-fn total(shapes) = shapes
+fn total(shapes: [Map]) -> Float = shapes
     |> map((s) => unwrap(area_of(s)))
     |> fold(0.0, (acc, x) => acc + x)
 
-fn safe(x) = if x > 0 => Ok(x) else => Err(\"negative\")
+fn safe(x: Int) -> Result<Int, String> = if x > 0 => Ok(x) else => Err(\"negative\")
 "
 
 let program = unwrap(meta.parse(sample))
@@ -40,7 +38,7 @@ for node in program |> filter((n) => n.kind == "use") {
 // ── A lint: count bare unwrap() call sites, walking the tree ────────
 // Every node is a map tagged with "kind"; children are nested maps or
 // lists of maps. One recursive walk counts `unwrap` call targets.
-fn count_unwraps(node) = {
+fn count_unwraps(node: Any) -> Int = {
     if typeof(node) == "Map" => {
         let here = if node.kind == "call" && node.target == "unwrap"
             => 1 else => 0

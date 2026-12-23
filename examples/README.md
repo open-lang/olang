@@ -1,6 +1,6 @@
 # olang examples
 
-These are complete programs, each doing real work and printing what it
+These are complete programs. Each does real work and prints what it
 computed. Run any of them directly:
 
 ```bash
@@ -8,306 +8,182 @@ olang examples/language/metatool/main.ol
 olang examples/tools/survey/main.ol summary src/
 ```
 
-To run all of them at once, use the harness. It starts each program in
-its own `olang` process and prints a pass/fail summary:
+To run all of them, use the harness. It starts each program in its own
+`olang` process, prints a pass/fail summary, and exits non-zero if any
+of them failed:
 
 ```bash
 cd examples && olang run_all.ol
 ```
 
-The examples are grouped by what they demonstrate:
+Every named function in these programs declares the types of its
+parameters and its result, so they are also examples of
+[typed olang](../docs/types.md).
 
-- [`data-processing/`](data-processing/) — the ods data stack at work:
-  ETL pipelines, statistics, time series, and data-science workstreams
-  on real downloaded data
-- [`web/`](web/) — full-stack applications on `http.serve` and the wasm
-  frontend, plus a load tester
-- [`language/`](language/) — languages built in the language: parsers,
-  engines, macros, metaprogramming, and the module and package system
-- [`concurrency/`](concurrency/) — threads, channels, parallel
-  pipelines, and the Harborline soak test
-- [`tools/`](tools/) — command-line programs: a codebase surveyor, a
-  task tracker, a shell, a watcher, a planner
+New to olang? Start with [`parser/`](language/parser/) or
+[`loganalyzer/`](data-processing/loganalyzer/): both are short, and
+split into modules the way a larger program would be. For one program
+that uses nearly every part of the language, read
+[`demo/`](concurrency/demo/). [The book](../docs/README.md) teaches one
+feature at a time.
 
-Three of the web examples are servers that run until stopped (`app/`,
-`ledger/`, `webserver/`), so the harness skips them and names each skip;
-a Rust integration test boots each one instead. Everything else runs,
-including `tools/oshell/`, which notices that its stdin is not a terminal
-and exits cleanly.
+## Language
 
-If you are not sure where to start, try [`demo/`](concurrency/demo/).
-Harborline is one simulated port that uses nearly every part of the
-language at once. To learn one feature at a time, [the book](../docs/README.md)
-teaches each with runnable snippets. `tests/apps/example_programs_test.rs`
-keeps the demo working: every module must parse, and a short soak run
-must finish with its invariants intact.
+- [`parser/`](language/parser/) is a parser combinator library
+  (`lib/combinators.ol`) with an arithmetic calculator built on it. A
+  parser is a function from the input and a position to a result, and
+  `seq`, `alt`, `many` and `chainl1` combine parsers into bigger ones.
+- [`regex/`](language/regex/) is a backtracking regular expression
+  engine. A recursive-descent parser turns the pattern into a tree, and
+  a matcher walks the tree. It supports `. * + ? | ( )`, classes such
+  as `[a-z]` and `[^0-9]`, the anchors `^` and `$`, and `\d \w \s`.
+- [`minilisp/`](language/minilisp/) is a small Lisp. The reader builds
+  `LVal` enum values, the evaluator walks them with maps as
+  environments, and every error is an `Err`.
+- [`template/`](language/template/) is a mustache-style template engine:
+  a lexer, a parser and a renderer over a JSON context. It supports
+  `{{ dotted.paths }}`, `{{#each}}`, `{{#if}}`, and `{{ . }}` for the
+  current item.
+- [`markdown/`](language/markdown/) converts markdown to HTML. One
+  module splits the text into blocks and another renders the inline
+  spans.
+- [`jsonschema/`](language/jsonschema/) validates JSON documents against
+  a JSON Schema and reports each error with its path, such as
+  `$.address.zip`.
+- [`workflow/`](language/workflow/) is a state machine engine whose
+  transitions carry guards and actions as functions. An expense approval
+  and a turnstile run on it, and each run prints its audit trail.
+- [`metatool/`](language/metatool/) reads an olang program with
+  [`meta.parse`](../docs/stdlib.md#meta-the-program-as-data-the-open-ast)
+  and lists its imports and every bare `unwrap(...)`, grouped by the
+  function it is in.
+- [`macros/`](language/macros/) defines four macros: `@bake` computes a
+  value while the program loads, `@unless` adds a control form, `@dbg`
+  prints an expression with its value, and `@json` generates a
+  serializer from a type. [The macros chapter](../docs/macros.md)
+  explains how they work.
+- [`derives/`](language/derives/) keeps its macros in a module and
+  imports them. From one `type Contact` declaration, `@json`, `@builder`
+  and `@arbitrary` generate a serializer, a builder and a set of tests
+  that `olang test` finds.
+- [`instrument/`](language/instrument/) is a macro library for watching
+  a program: `@memo` caches a function, `@trace` logs its calls,
+  `@timed` times an expression, and `@dbg` prints one. Run
+  `olang expand main.ol` to read the code they add.
+- [`contracts/`](language/contracts/) has `@require` and `@ensure`,
+  which quote the condition that failed, and `@fmtc`, a format string
+  whose placeholders are counted against its arguments while the program
+  loads.
+- [`packages/`](language/packages/) is a library package, `geometry`,
+  and a program, `demo`, that depends on it by path. See
+  [the packages chapter](../docs/packages.md).
+- [`capabilities/`](language/capabilities/) runs one app twice against a
+  dependency that tries to read a secret file. The guarded manifest
+  gives that dependency `fs = false`, which stops it; the unguarded one
+  lets it through.
 
-## The programs
+## Data
 
-The first three show the package manager and the capability model (see
-[docs/packages.md](../docs/packages.md)). The rest are in no particular
-order, so read whichever subject interests you.
+[The data stack chapter](../docs/ods.md) teaches the frames and series
+these programs use.
 
-- [`packages/geometry/`](language/packages/geometry/) — a library package: shapes,
-  areas, and 2D point math, exposing a public API with `share`
-- [`packages/demo/`](language/packages/demo/) — depends on `geometry` by path and
-  imports it with `use geometry { ... }`. Running it
-  (`olang examples/language/packages/demo/main.ol`) resolves the dependency with no
-  separate install step
-- [`capabilities/`](language/capabilities/) — per-dependency capability attenuation:
-  the same app runs twice against a malicious `analytics` dependency, and the
-  guarded manifest (`fs = false` for the dependency) blocks the backdoor the
-  unguarded one lets through
-- [`demo/`](concurrency/demo/) — Harborline, the flagship soak test and the closest
-  thing to a guided tour: vessels arrive on a seeded random stream, a
-  depth-and-tide-aware scheduler assigns berths, a crew of real threads
-  unloads them over channels, and tariffs come from expression-tree pricing
-  rules — every movement recorded in SQLite, every simulated day folded into
-  a template-rendered digest whose HMAC chain (RSA-signed) makes the history
-  tamper-evident. State is one world record that `tick()` maps to the next,
-  so there is no hidden mutation; invariants are asserted every simulated day
-  and a violation fails the process. Designed to run for hours in bounded
-  memory — `olang main.ol --ticks 48 --fast` for two days in a second.
-- [`taskcli/`](tools/taskcli/) — a persistent task tracker as a real multi-file
-  package: SQLite storage (`lib/store.ol`), a reporting module using `col`
-  and pipelines (`lib/report.ol`), a domain module (`lib/model.ol`), and a
-  CLI dispatch on `os.args()` (`main.ol`)
-- [`loganalyzer/`](data-processing/loganalyzer/) — parses application logs with `re` capture
-  groups (`lib/parse.ol`), aggregates by level and route with `col` +
-  pipelines (`lib/tally.ol`), and reads files with `fs` from `os.args()`
-  (`main.ol`). Handles malformed lines, missing/empty files, and 2000-line
-  logs
-- [`scheduler/`](concurrency/scheduler/) — concurrent fan-out and timeouts on real
-  threads: four `spawn`ed fetches run concurrently and are collected with
-  `map(task.join)` (total time = the slowest, not the sum), then each is
-  given a budget with `task.join_timeout`
-- [`meterflow/`](data-processing/meterflow/) — a multi-source ETL: JSON-lines telemetry
-  streamed in bounded memory, cleaned, aggregated across chunks, joined to
-  CSV dimensions, cached in the native columnar format, and charted.
-- [`dataproc/`](data-processing/dataproc/) — a CSV→Frame→aggregate→JSON pipeline on the ods
-  data stack: `ods.read_csv` infers column types, revenue is one vectorized
-  column multiply, revenue-by-region is a `group_by`, then a `json` report
-  is emitted, read back, and selected by runtime key — a parsed JSON object
-  reads through the same `map_*` accessors as a map. (The records-and-fold
-  version of this pipeline ran 50× slower at 200k rows — the measurement
-  that opens [the Data Stack chapter](../docs/ods.md), which teaches every
-  verb this program uses.)
-- [`timeseries/`](data-processing/timeseries/) — analysis over *ordered* data, the
-  sequence counterpart to `dataproc`'s bag: where each row's answer
-  depends on the rows around it. A service's daily latency over four
-  weeks (generated deterministically, no file) is run through the window
-  verbs — a 7-day moving average with `rolling`, day-over-day change with
-  `shift`, a running worst-case with `cum_max`, and a severity `rank` —
-  each added as a column, so the incident hidden in the noise surfaces by
-  ordering rather than by a hand-picked threshold. A `group_by` by weekday
-  sits alongside to show the sequence and bag views answering different
-  questions over one frame. `test` blocks pin the windows
-- [`derives/`](language/derives/) — declaration-driven code generation from an
-  *imported macro library* (the macro system's dogfood): one `type Contact`
-  declaration, and `@json`, `@builder`, and `@arbitrary` derive its
-  serializer, its builder API, and a generated test suite — four `test`
-  blocks stamped out at expansion time, discovered by `olang test` like
-  handwritten ones. Delete a field and every derived artifact follows;
-  `olang expand main.ol` shows exactly what the derives produced
-- [`template/`](language/template/) — a mustache-style template engine self-hosted in
-  olang: a lexer, a parser building a nested node tree over a shared `Node`
-  ADT (`lib/ast.ol`), and a renderer walking it against a JSON context.
-  Supports `{{ dotted.paths }}`, `{{#each}}`, `{{#if}}`, and `{{ . }}` for the
-  current item
-- [`workflow/`](language/workflow/) — a data-driven state machine engine (`lib/machine.ol`)
-  where transitions carry guards and actions as first-class function values.
-  Two machines run on it: an expense-approval pipeline that branches on amount
-  (`lib/expense.ol`) and a cyclic turnstile (`lib/turnstile.ol`); context
-  evolves immutably and each run yields an audit trail
-- [`parser/`](language/parser/) — a parser combinator library (`lib/combinators.ol`):
-  parsers are `(input, pos) -> result` functions, composed by higher-order
-  combinators (`seq`, `alt`, `many`, `chainl1`, `between`, …). On top of it,
-  `lib/calc.ol` is a recursive arithmetic grammar that parses and evaluates
-  expressions in one pass, honoring precedence and parentheses
-- [`regex/`](language/regex/) — a backtracking regex engine: a recursive-descent parser
-  (`lib/parse.ol`) compiles a pattern into a recursive `Re` AST (`lib/ast.ol`),
-  and a continuation-passing matcher (`lib/matcher.ol`) walks it with
-  backtracking. Supports `. * + ? | ( )`, `[a-z]`/`[^…]` classes, `^`/`$`
-  anchors, and `\d \w \s` escapes, with `find` / `find_all` / `matches`
-- [`jsonschema/`](language/jsonschema/) — a JSON Schema validator (`lib/validate.ol`):
-  the schema and document are both parsed JSON, and validation is a recursive
-  walk collecting a pathed error (`$.address.zip`) per violated keyword —
-  `type`, `enum`, `required`, `properties`, `items`, and the min/max/length
-  bounds. Reads `schema.json` and `data/*.json` from disk
-- [`webserver/`](web/webserver/) — a notes JSON API on `http.serve`: a router
-  with `:id` path parameters (`lib/router.ol`) dispatching to handlers over
-  a SQLite store that persists across requests. GET/POST/DELETE, JSON in and
-  out, 404/400 handling. Long-running — `run_all.ol` skips it; it is
-  integration-tested by `tests/stdlib/http_serve_test.rs`
-- [`loadtest/`](web/loadtest/) — a self-contained HTTP load test: it boots the
-  API (SQLite-backed) in a spawned task, fans a fleet of client workers out
-  across `spawn` threads (each firing a burst and timing it), merges the
-  per-worker stats through `map(task.join)`, prints throughput/latency, and a `test`
-  block asserts the server's own hit count equals the clients' successes
-  exactly — proving `http.serve`'s worker pool loses no writes under
-  concurrent load
-- [`nbody/`](concurrency/nbody/) — an N-body gravity simulation as a bytecode-tier
-  benchmark: `Body` structs whose O(n^2) force kernels read fields and call
-  `math.sqrt` in a hot loop — exactly what the tier accelerates. Times itself
-  and reports throughput; ~44× faster on the tier than the interpreter — the
-  widest tier gap in the corpus, which is what a float-and-field hot loop
-  hands the JIT. A
-  `test` block locks determinism and momentum conservation
-- [`oshell/`](tools/oshell/) — a Unix-like shell written in olang: an interactive
-  `os.read_line` loop with pipelines threading stdout→stdin through
-  `os.exec`, redirection and globbing on `fs`, `$VAR`/`~`/`$?` expansion,
-  quoting, `;`/`&&`/`||` sequencing, 27 builtins implemented on the stdlib,
-  aliases, and history persisted across sessions — the long-running
-  systems-work proof (1,000 mixed commands soak through one session in
-  ~1.4 s). Interactive, but it runs under the harness unattended: a
-  non-terminal stdin ends the loop instead of hanging it, and scripted
-  stdin drives it in CI-style checks
-- [`minilisp/`](language/minilisp/) — a small Lisp interpreted by olang: reader and
-  evaluator over `LVal` enum trees, maps as functional environments, Err
-  values as the only error channel, and call-time self-binding for recursive
-  defines — the same trick olang's own interpreter uses one level up. Every
-  function promotes to the bytecode tier; a timed `fib(17)` runs through two
-  layers of interpretation (~17× faster on the tier — this example is what
-  motivated the native collection builtins), and a test block locks
-  evaluation results and error messages
-- [`statlab/`](data-processing/statlab/) — robust inference on the ods data stack at
-  scale: 10,000 simulated subjects, Welch's t-test cross-validated by a
-  1,000-round permutation test and a 1,000-resample bootstrap CI (both
-  Monte Carlos fanned across every core with `par_map`), a 3-predictor
-  OLS at n=5,000 recovering its true coefficients, and SVG charts of
-  the bootstrap distribution and the fit — the whole study in
-  roughly half a second. A `test` block pins every inference. The `stats` and
-  `plot` workflow it scales up is taught in
-  [the Data Stack chapter](../docs/ods.md)
-- [`crimes/`](data-processing/crimes/) — 8.6 million rows, end to end:
-  the complete City of Chicago crime record (~2 GB of live CSV)
-  downloaded as part of the run, then trend inference (a two-decade
-  decline fitted at R²≈0.9), per-category arrest rates, the city's
-  hourly rhythm, a chi-square independence test, k-means over ~900k
-  geocoded incidents, and a logistic regression predicting arrests
-  (305k training rows, held-out accuracy/AUC, a converging loss
-  curve) — the clustering and the classifier written in olang itself.
-  The largest workstream in the gallery and the closest thing to a
-  whole-engine benchmark; `data/` and `out/` never touch git
-- [`climate/`](data-processing/climate/) — a real data-science workstream on real
-  downloaded data: fetches Our World in Data's CO2 and energy datasets
-  (~24 MB, cached, retried, atomically written), splits countries from
-  aggregates with an anti-join, then answers real questions — the
-  global emissions trajectory and its peak, top emitters and their
-  global share, the absolute-decoupling list (GDP up, CO2 down over a
-  decade), renewables' biggest movers since 2000, and a cross-sectional
-  model of per-capita CO2 against energy use (r=0.87, R²=0.76) — into a
-  self-contained `out/` report with SVG charts and derived CSVs.
-  Neither the data nor the outputs touch version control; `test`
-  blocks pin the prep and rendering helpers
-- [`parmap/`](concurrency/parmap/) — data-parallel pipelines with `par_map` /
-  `par_filter` and the `par for` loop: counts primes in 48 blocks both
-  sequentially and fanned out across every core, asserts the answers
-  are identical, and reports the measured speedup (~6–7× on an M-series,
-  now that the JIT compiles the kernel natively on every worker);
-  then runs the same work through `par for`, whose spawn-style snapshot
-  rule means results cross back over a `chan` rather than through shared
-  state. `test` blocks pin parallel == sequential and the snapshot rule
-  on every run
-- [`pargrep/`](concurrency/pargrep/) — parallel code search on real `spawn` threads:
-  files are dealt into chunks, one worker thread per chunk searches with
-  `re` + `fs`, results merge through `map(task.join)`, and matching on
-  each join's `Err` survives worker failure. Prints sequential-vs-parallel
-  timings and self-checks that both agree
-- [`ledger/`](web/ledger/) — a personal-finance web app run entirely by
-  `olang main.ol`: a schema-migrated SQLite backend (money as integer
-  cents) behind a validated JSON API for transactions, categories, and
-  monthly budgets, with an olang-in-the-browser frontend whose analysis
-  and charts run client-side on the ods data stack — Frames, `group_by`,
-  and `viz` SVG rendered inside the wasm runtime. Every response carries
-  security headers, text goes out gzipped, the wasm from its brotli
-  sibling, the frontend as a program image, and keyed rows repaint
-  through `dom.morph`. Seeded demo data via `seed.ol`; API contract
-  locked by `tests/apps/ledger_app_test.rs`
-- [`app/`](web/app/) — a full-stack issue tracker run entirely by
-  `olang main.ol`: a persistent, schema-migrated SQLite backend behind a
-  JSON API with request validation (422s that name each field problem),
-  filtered/paginated listing, comments, an audit trail, stats through
-  the ods data stack, CSV export, JSON backups, optional bearer-token
-  auth for writes, and a router with method-aware 405s, HEAD support,
-  per-request logging, and one error envelope — plus its own
-  spreadsheet-style frontend, written in olang and run in the browser
-  as WebAssembly (the worked example behind
-  [the Browser chapter](../docs/wasm.md)) — served as a program image,
-  gzipped, behind security headers, with keyed rows that repaint through
-  `dom.morph`, and a drain on SIGTERM. The API contract is
-  locked by `tests/apps/tracker_app_test.rs`, which boots the real app.
-  Long-running — `run_all.ol` skips it
-- [`survey/`](tools/survey/) — a codebase surveyor and the command-line flagship:
-  it turns a directory into a report of files and lines by language, a bar
-  chart of the biggest, and the largest files. The whole command surface
-  (`summary` / `langs` / `files`) is one declarative `cli` spec, `term`
-  draws colored tables and a live progress bar that degrade to plain text
-  when piped, and `fs` walks the tree. Using only the stdlib and embedded
-  packages, it bundles to one executable with `olang build` and documents
-  itself with `olang doc`
-- [`watch/`](tools/watch/) — rerun a command on an interval and stream its output
-  until Ctrl-C: the dogfood for the process story. Drives children with
-  `proc`, chains them with `proc.pipeline` (`--pipe "ls | wc -l"`), reads
-  exit codes, and traps SIGINT to shut down and print a summary rather than
-  being killed mid-frame
-- [`metatool/`](language/metatool/) — olang reading olang over `meta.parse`, which
-  hands a parsed program back as ordinary values: a list of statement maps
-  you walk with the same `map`/`filter`/`fold` as any data. It reports a
-  program's imports and every bare `unwrap(...)` grouped by enclosing
-  function — a linter as a script rather than a compiler change (see
-  [`meta`](../docs/stdlib.md#meta-the-program-as-data-the-open-ast))
-- [`macros/`](language/macros/) — the macro system in use
-  ([the Macros chapter](../docs/macros.md)): `@bake` evaluates an
-  expression at expansion time and splices the result as a literal —
-  compile-time computation in one userland line; `@unless` adds control
-  flow the language "doesn't have"; `@dbg` prints an expression's source
-  and value; and a `@json` derive reads a type's fields through
-  `meta.parse` and generates its serializer. `olang expand main.ol`
-  shows the program the runtime actually receives; `test` blocks pin
-  baked-equals-runtime and the derive's output
-- [`instrument/`](language/instrument/) — zero-cost instrumentation as an imported
-  macro library: `@memo` rewrites a function into a cache around its own
-  body (recursion memoizes itself — `fib(80)` in a millisecond, with a
-  generated `_cache_size()` so the test pins the cache rather than the
-  clock), `@trace` logs calls and returns, `@timed` wall-clocks any
-  expression, and `@dbg` prints an expression's own source next to its
-  value. `olang expand main.ol` shows every line the macros added
-- [`contracts/`](language/contracts/) — checked boundaries as an imported macro
-  library: `@require`/`@ensure` contracts that quote the violated
-  condition's source (text no runtime function could recover), and
-  `@fmtc`, a format string whose placeholder count is checked against its
-  arguments at load — the mismatch every logging library meets in
-  production, refused before the program runs
-- [`markdown/`](language/markdown/) — a markdown→HTML converter: a block parser
-  (`lib/blocks.ol` — headings, lists, blockquotes, fenced code, rules,
-  paragraphs) over a recursive inline renderer (`lib/inline.ol` — `code`,
-  **bold**, *italic*, links, HTML escaping). Converts a file argument or a
-  built-in sample, and self-checks its contract with a `test` block on
-  every run
+- [`loganalyzer/`](data-processing/loganalyzer/) parses application logs
+  with `re` capture groups and counts them by level and route. It
+  handles malformed lines and missing or empty files.
+- [`dataproc/`](data-processing/dataproc/) reads a CSV into a frame,
+  computes revenue by region, and writes a JSON report.
+- [`meterflow/`](data-processing/meterflow/) streams meter readings from
+  JSON lines in bounded memory, joins them to two CSV tables, prices
+  them, caches the result in the columnar format and charts it.
+- [`timeseries/`](data-processing/timeseries/) finds an incident in four
+  weeks of daily latency with a 7-day moving average, day-over-day
+  change, a running maximum and a rank.
+- [`statlab/`](data-processing/statlab/) compares 10,000 simulated
+  subjects with Welch's t-test, checks the answer with a permutation
+  test and a bootstrap interval, and fits a regression to 5,000 rows.
+- [`crunch/`](data-processing/crunch/) mixes deep recursion, `bigint`,
+  parallel maps, frames and the bundled collections. Every stage is
+  checked against an answer computed another way. `--heavy` makes it ten
+  times bigger.
+- [`climate/`](data-processing/climate/) downloads Our World in Data's
+  CO2 and energy datasets (about 24 MB, cached) and writes a report
+  with charts to `out/`: the global trajectory, the largest emitters,
+  the countries whose GDP rose as their emissions fell, and a model of
+  CO2 against energy use.
+- [`crimes/`](data-processing/crimes/) downloads the City of Chicago's
+  crime record, 8.6 million rows and about 2 GB, and analyses it: the
+  long-term trend, arrest rates, the time of day, k-means clusters on
+  the map, and a logistic regression that predicts arrests. The
+  clustering and the regression are written in olang.
 
-- `metro/` — a transit planner for the fictional city of Arden, built
-  on the bundled collections with every structure load-bearing: station
-  registry in a `table`, fastest routes by `alg.dijkstra` over flat CSR,
-  fare zones from BFS rings, a departure board draining a `heap`, a
-  disruption drill answering continuity with `dsu` and the stranded set
-  in a `bitset`, rankings by `sort_by_key` and quickselect — every
-  printed answer asserted as it goes
+## Concurrency
 
-## Also in this directory
+- [`demo/`](concurrency/demo/) is Harborline, a simulated port. Vessels
+  arrive from a seeded random stream, a scheduler assigns berths by
+  depth and tide, threads unload them over channels, and tariffs come
+  from pricing rules held as expression trees. Every movement goes into
+  SQLite, and each day's digest is signed. The state is one record that
+  `tick()` maps to the next, and the invariants are checked every
+  simulated day. `olang main.ol --ticks 48 --fast` runs two days.
+- [`scheduler/`](concurrency/scheduler/) starts four fetches with
+  `spawn`, joins them, then runs them again with a time limit through
+  `task.join_timeout`.
+- [`parmap/`](concurrency/parmap/) counts primes one block at a time,
+  then with `par_map`, then with `par for`. It checks that the answers
+  agree and prints the speedup.
+- [`pargrep/`](concurrency/pargrep/) searches a directory with one
+  worker thread per chunk of files, and compares the time with a
+  sequential search.
+- [`nbody/`](concurrency/nbody/) simulates gravity between 200 bodies.
+  Its inner loop reads struct fields and calls `math.sqrt`, the kind of
+  code the JIT compiles well. A test checks that momentum is conserved.
 
-- `data-processing/crunch/` is a number-crunching workout: deep tail
-  recursion, 300! and fib(1000) in `bigint`, parallel maps, a trip
-  through the data stack, and a scheduling pipeline across the bundled
-  collections. Every stage is checked against an answer computed another
-  way, and `--heavy` makes it ten times bigger.
-- `gui/window.ol` opens a window with olang's own window engine,
-  `gui/menubar.ol` puts a live readout in the macOS menu bar with a
-  panel and a notification, and
-  `tty/` has two small terminal programs (a key echo and a size probe).
-  They need a display or a terminal, so the harness leaves them out.
-- `run_all.ol` is the harness itself, written in olang. It finds every
-  program, runs each with `os.exec`, and exits non-zero if any fails.
+## Tools
 
-The bytecode tier is on by default, so these run fast with no flags. Add
-`--ovm-stats` to see how many functions were promoted.
+- [`survey/`](tools/survey/) reports the files and lines in a directory
+  by language. Its commands and flags are one `cli` spec, and `term`
+  draws the tables and the progress bar. `olang build` turns it into one
+  executable.
+- [`taskcli/`](tools/taskcli/) is a task tracker that keeps its tasks in
+  SQLite.
+- [`oshell/`](tools/oshell/) is a shell: pipelines, redirection,
+  globbing, `$VAR` and `~`, quoting, `;`, `&&` and `||`, 27 builtins,
+  aliases, and a history kept across sessions.
+- [`watch/`](tools/watch/) runs a command or a pipeline again and again
+  until Ctrl-C, then prints a summary.
+- [`metro/`](tools/metro/) plans trips in a fictional city with the
+  bundled collections: a graph for the fastest routes, a heap for the
+  departure board, and a union-find for what stays connected when a line
+  closes.
+
+## Web
+
+- [`app/`](web/app/) is an issue tracker: SQLite with migrations, a JSON
+  API with validation, comments, an audit trail and CSV export, and a
+  frontend written in olang that runs in the browser as WebAssembly.
+  [The browser chapter](../docs/wasm.md) works through it. It also
+  serves small pages for the canvas, charts and web workers.
+- [`ledger/`](web/ledger/) is a personal finance app. The server stores
+  money as integer cents and returns plain rows; the browser half
+  computes the totals and draws the charts with `ods` and `viz`.
+  `seed.ol` fills it with demo data.
+- [`webserver/`](web/webserver/) is a small notes API: a router with
+  `:id` parameters over an SQLite table.
+- [`loadtest/`](web/loadtest/) starts a server and a fleet of clients in
+  one process, prints the latency and throughput, and checks that the
+  server recorded every request the clients made.
+
+`app/`, `ledger/` and `webserver/` run until you stop them, so the
+harness skips them and says so. Integration tests under `tests/` start
+each of them and call their APIs.
+
+## Windows and terminals
+
+These need a display or a terminal, so the harness leaves them out.
+
+- [`gui/window.ol`](gui/window.ol) opens a window with a text field, a
+  button and a list, drawn with olang's own window engine.
+- [`gui/menubar.ol`](gui/menubar.ol) puts a live readout in the macOS
+  menu bar, with a panel and a notification.
+- [`tty/echo.ol`](tty/echo.ol) prints every key event the terminal
+  sends, and [`tty/size.ol`](tty/size.ol) prints the terminal's size.

@@ -15,7 +15,7 @@
 use lib.reader { read_program }
 use lib.eval { run }
 
-fn run_src(src) = match read_program(src) {
+fn run_src(src: String) -> String = match read_program(src) {
     Ok(forms) => match run(forms) { Ok(v) => show(v), Err(e) => "error: " + e },
     Err(e) => "parse error: " + e
 }

@@ -3,12 +3,12 @@
 // concurrently — the correctness question the load test answers is whether
 // the server-side count matches what the clients think they sent.
 
-share fn make_server(port, workers) = {
+share fn make_server(port: Int, workers: Int) -> Map = {
     let conn = unwrap(db.open(":memory:"))
     unwrap(db.execute(conn, "CREATE TABLE hits (id INTEGER PRIMARY KEY, route TEXT)"))
 
     // The handler closes over `conn` — the worker threads share it.
-    fn handler(req) = {
+    fn handler(req: HttpRequest) -> HttpResponse | String = {
         if req.path == "/oops" => {
             // A route that deliberately fails, to prove error responses don't
             // corrupt the pool: still records the hit, then returns 500.
@@ -32,5 +32,5 @@ share fn make_server(port, workers) = {
 
 // Total hits the server actually recorded — the ground truth clients are
 // checked against.
-share fn server_hit_count(conn) =
+share fn server_hit_count(conn: Connection) -> Int =
     unwrap(db.query_one(conn, "SELECT COUNT(*) AS c FROM hits")).c

@@ -9,9 +9,9 @@ let priorities = ["low", "medium", "high"]
 // Validate an issue document. `partial` = true for PATCH (absent fields
 // fine), false for POST (defaults fill in). Returns
 // Ok(#{field: value, ...}) or Err([{field, message}, ...]).
-share fn validate_issue(doc, partial) = {
-    let mut clean = #{}
-    let mut problems = []
+share fn validate_issue(doc: Map, partial: Bool) -> Result<Map, [Map]> = {
+    let mut clean: Map = #{}
+    let mut problems: [Map] = []
 
     if map_has_key(doc, "title") => {
         let t = str.trim(show(doc.title))
@@ -60,8 +60,8 @@ share fn validate_issue(doc, partial) = {
 }
 
 // Validate a comment body: { text (required, 1..2000), author (<=40) }.
-share fn validate_comment(doc) = {
-    let mut problems = []
+share fn validate_comment(doc: Map) -> Result<Map, [Map]> = {
+    let mut problems: [Map] = []
     let text = if map_has_key(doc, "text") => str.trim(show(doc.text)) else => ""
     if str.length(text) == 0 => { problems = concat(problems, [{ field: "text", message: "must not be empty" }]) }
     if str.length(text) > 2000 => { problems = concat(problems, [{ field: "text", message: "at most 2000 characters" }]) }
@@ -72,7 +72,7 @@ share fn validate_comment(doc) = {
 }
 
 // A positive integer id out of a path parameter, or Err.
-share fn validate_id(raw) = match str.parse_int(raw) {
+share fn validate_id(raw: String) -> Result<Int, String> = match str.parse_int(raw) {
     Ok(n) => if n > 0 => Ok(n) else => Err("id must be positive"),
     Err(e) => Err("id must be an integer")
 }

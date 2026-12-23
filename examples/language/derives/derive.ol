@@ -9,11 +9,11 @@
 // can never drift from.
 
 // The parsed type node, for any decorator to read.
-meta fn type_info(decl) = head(unwrap(meta.parse(decl)))
+meta fn type_info(decl: String) -> Any = head(unwrap(meta.parse(decl)))
 
 // @json — <name>_to_json(v): the struct as a JSON string, field order
 // as declared.
-meta fn json(decl) = {
+meta fn json(decl: String) -> String = {
     let node = type_info(decl)
     let type_name = node.name
     let fn_name = str.to_lower(type_name) + "_to_json"
@@ -24,7 +24,7 @@ meta fn json(decl) = {
         })
         |> join("\n    ")
     decl + `
-fn ${fn_name}(v) = {
+fn ${fn_name}(v: ${type_name}) -> String = {
     let m = #{}
     ${sets}
     unwrap(json.stringify(m))
@@ -33,7 +33,7 @@ fn ${fn_name}(v) = {
 
 // @builder — <name>_builder() starts from declared defaults (zero
 // values by type), and one with_<field> per field; build(b) constructs.
-meta fn builder(decl) = {
+meta fn builder(decl: String) -> String = {
     let node = type_info(decl)
     let type_name = node.name
     let prefix = str.to_lower(type_name)
@@ -49,7 +49,7 @@ meta fn builder(decl) = {
     let withs = fields
         |> map((f) => {
             let n = f.name
-            `fn with_${n}(b, value) = map_set(b, "${n}", value)`
+            `fn with_${n}(b: Map, value: ${f.type}) -> Map = map_set(b, "${n}", value)`
         })
         |> join("\n")
     let ctor_fields = fields
@@ -59,15 +59,15 @@ meta fn builder(decl) = {
         })
         |> join(", ")
     decl + `
-fn ${prefix}_builder() = #{ ${defaults} }
+fn ${prefix}_builder() -> Map = #{ ${defaults} }
 ${withs}
-fn ${prefix}_build(b) = ${type_name} { ${ctor_fields} }`
+fn ${prefix}_build(b: Map) -> ${type_name} = ${type_name} { ${ctor_fields} }`
 }
 
 // @arbitrary — a generated test block: N pseudo-random instances (a
 // pure LCG, seeded constant — expansion is deterministic by law) each
 // asserting the type round-trips through its builder.
-meta fn arbitrary(decl) = {
+meta fn arbitrary(decl: String) -> String = {
     let node = type_info(decl)
     let type_name = node.name
     let prefix = str.to_lower(type_name)

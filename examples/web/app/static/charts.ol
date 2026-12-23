@@ -14,10 +14,10 @@
 
 use viz
 
-fn card(id, svg) = dom.set_html(dom.query("#" + id), svg)
+fn card(id: String, svg: String) -> () = dom.set_html(dom.query("#" + id), svg)
 
 // Every chart on this page is dark, responsive, and titled.
-fn themed(s, title) =
+fn themed(s: Map, title: String) -> Map =
     map_set(map_set(map_set(map_set(map_set(map_set(s, "title", title),
         "theme", "dark"), "responsive", true), "interactive", true),
         "width", 560), "height", 360)
@@ -25,10 +25,10 @@ fn themed(s, title) =
 let statuses = ["open", "in-progress", "done"]
 let priorities = ["low", "medium", "high"]
 
-fn count_where(items, st, pr) = len(filter(items, (i) =>
+fn count_where(items: [Map], st: String, pr: String) -> Int = len(filter(items, (i) =>
     i.status == st && i.priority == pr))
 
-fn draw(items) = {
+fn draw(items: [Map]) -> () = {
     // The cross-filter: a clicked status narrows every card but the
     // status bars themselves (so the selection stays clickable).
     // The cross-filter selection lives in session state (dom.state),
@@ -72,7 +72,7 @@ fn draw(items) = {
     // the markers pin each issue.
     let mut total = 0
     let mut n = 1
-    let mut cum = []
+    let mut cum: [Map] = []
     for i in picked {
         total = total + i.points
         cum = cum + [#{ "n": n, "total": total }]
@@ -88,7 +88,7 @@ fn draw(items) = {
         else => show(len(picked)) + " of " + show(len(items)) + " issues · status = " + sel)
 }
 
-fn refresh() = dom.fetch_json("GET", "/api/issues?limit=500", "", (resp) => {
+fn refresh() -> () = dom.fetch_json("GET", "/api/issues?limit=500", "", (resp) => {
     // A fetch failure delivers #{ "error": ... } — keep the last render.
     if map_has_key(resp, "items") => {
         let items = resp.items

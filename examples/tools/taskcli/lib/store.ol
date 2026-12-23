@@ -1,6 +1,6 @@
 // The storage layer: a SQLite-backed task store. All SQL is parameterized.
 
-share fn open_store(path) = {
+share fn open_store(path: String) -> Connection = {
     let conn = unwrap(db.open(path))
     unwrap(db.execute(conn, "
         CREATE TABLE IF NOT EXISTS tasks (
@@ -13,16 +13,16 @@ share fn open_store(path) = {
     conn
 }
 
-share fn add_task(conn, title, priority) =
+share fn add_task(conn: Connection, title: String, priority: Int) -> Int =
     unwrap(db.execute(conn, "INSERT INTO tasks (title, priority) VALUES (?, ?)", [title, priority]))
 
-share fn complete_task(conn, id) =
+share fn complete_task(conn: Connection, id: Int) -> Int =
     unwrap(db.execute(conn, "UPDATE tasks SET done = 1 WHERE id = ?", [id]))
 
-share fn all_tasks(conn) =
+share fn all_tasks(conn: Connection) -> [Map] =
     unwrap(db.query(conn, "SELECT id, title, priority, done FROM tasks ORDER BY done, priority DESC, id"))
 
-share fn open_tasks(conn) =
+share fn open_tasks(conn: Connection) -> [Map] =
     unwrap(db.query(conn, "SELECT id, title, priority, done FROM tasks WHERE done = 0 ORDER BY priority DESC, id"))
 
-share fn close_store(conn) = unwrap(db.close(conn))
+share fn close_store(conn: Connection) -> () = unwrap(db.close(conn))

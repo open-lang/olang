@@ -61,41 +61,41 @@ let runtime_wasm = match runtime.wasm() {
     Err(e) => { println("WARNING: " + e); () }
 }
 
-fn page(req, params) =
+fn page(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, page_html,
         #{ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" })
-fn shim(req, params) =
+fn shim(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, shim_js,
         #{ "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" })
-fn frontend_source(req, params) =
+fn frontend_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, ledger_ol,
         #{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" })
-fn styles(req, params) =
+fn styles(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, suite_css,
         #{ "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-store" })
 // The wasm from memory: the brotli or gzip form the runtime carries
 // goes out with its Content-Encoding when the browser accepts it — a
 // quarter of the bytes on the wire — the raw bytes otherwise.
-fn wasm_binary(req, params) = {
+fn wasm_binary(req: HttpRequest, params: Map) -> HttpResponse = {
     if runtime_wasm == () => http.response(503, "this olang binary carries no browser runtime")
     else => {
         let accepts = if map_has_key(req.headers, "accept-encoding") =>
             map_get(req.headers, "accept-encoding") else => ""
         let base = #{ "Content-Type": "application/wasm", "Cache-Control": "no-cache", "Vary": "Accept-Encoding" }
         if str.contains(accepts, "br") && runtime_wasm.br != () =>
-            { status: 200, body: runtime_wasm.br, headers: map_set(base, "Content-Encoding", "br") }
+            http.response_with_headers(200, runtime_wasm.br, map_set(base, "Content-Encoding", "br"))
         else if str.contains(accepts, "gzip") && runtime_wasm.gzip != () =>
-            { status: 200, body: runtime_wasm.gzip, headers: map_set(base, "Content-Encoding", "gzip") }
-        else => { status: 200, body: runtime_wasm.bytes, headers: base }
+            http.response_with_headers(200, runtime_wasm.gzip, map_set(base, "Content-Encoding", "gzip"))
+        else => http.response_with_headers(200, runtime_wasm.bytes, base)
     }
 }
-fn frontend_image(req, params) =
-    { status: 200, body: ledger_olb,
-      headers: #{ "Content-Type": "application/octet-stream", "Cache-Control": "no-store" } }
+fn frontend_image(req: HttpRequest, params: Map) -> HttpResponse =
+    http.response_with_headers(200, ledger_olb,
+      #{ "Content-Type": "application/octet-stream", "Cache-Control": "no-store" })
 
 // ── request plumbing ──
 
-fn parse_body(req) = {
+fn parse_body(req: HttpRequest) -> Result<Map, String> = {
     let body = if len(req.body) == 0 => "{}" else => req.body
     json.parse(body)
 }
@@ -103,7 +103,7 @@ fn parse_body(req) = {
 // The month window handlers share: ?from/?to month keys, defaulting to
 // the last six months ending now. Bad values fall back rather than 400 —
 // a read with a mistyped month should still show something.
-fn month_window(req) = {
+fn month_window(req: HttpRequest) -> Map = {
     let to_raw = q_str(req, "to", "")
     let to = if valid_month(to_raw) => to_raw else => this_month()
     let from_raw = q_str(req, "from", "")
@@ -113,7 +113,7 @@ fn month_window(req) = {
 
 // ── transactions ──
 
-fn transactions_list(req, params) = {
+fn transactions_list(req: HttpRequest, params: Map) -> HttpResponse = {
     let w = month_window(req)
     json_response(200, {
         items: list_transactions(conn, w.from, w.to),
@@ -121,7 +121,7 @@ fn transactions_list(req, params) = {
     })
 }
 
-fn transactions_create(req, params) = match parse_body(req) {
+fn transactions_create(req: HttpRequest, params: Map) -> HttpResponse = match parse_body(req) {
     Err(e) => error_response(400, "bad_json", "body must be JSON"),
     Ok(doc) => match validate_transaction(doc, false) {
         Err(problems) => error_with_details(422, "invalid", "validation failed", problems),
@@ -129,7 +129,8 @@ fn transactions_create(req, params) = match parse_body(req) {
     }
 }
 
-fn transactions_update(req, params) = match validate_id(params.id) {
+fn transactions_update(req: HttpRequest, params: Map) -> HttpResponse =
+    match validate_id(params.id) {
     Err(msg) => error_response(400, "bad_id", msg),
     Ok(id) => match parse_body(req) {
         Err(e) => error_response(400, "bad_json", "body must be JSON"),
@@ -143,7 +144,8 @@ fn transactions_update(req, params) = match validate_id(params.id) {
     }
 }
 
-fn transactions_delete(req, params) = match validate_id(params.id) {
+fn transactions_delete(req: HttpRequest, params: Map) -> HttpResponse =
+    match validate_id(params.id) {
     Err(msg) => error_response(400, "bad_id", msg),
     Ok(id) => match delete_transaction(conn, id) {
         Err(e) => error_response(404, "not_found", "no transaction " + show(id)),
@@ -153,9 +155,10 @@ fn transactions_delete(req, params) = match validate_id(params.id) {
 
 // ── categories ──
 
-fn categories_list(req, params) = json_response(200, list_categories(conn))
+fn categories_list(req: HttpRequest, params: Map) -> HttpResponse =
+    json_response(200, list_categories(conn))
 
-fn categories_create(req, params) = match parse_body(req) {
+fn categories_create(req: HttpRequest, params: Map) -> HttpResponse = match parse_body(req) {
     Err(e) => error_response(400, "bad_json", "body must be JSON"),
     Ok(doc) => match validate_category(doc) {
         Err(problems) => error_with_details(422, "invalid", "validation failed", problems),
@@ -167,7 +170,7 @@ fn categories_create(req, params) = match parse_body(req) {
     }
 }
 
-fn categories_rename(req, params) = match validate_id(params.id) {
+fn categories_rename(req: HttpRequest, params: Map) -> HttpResponse = match validate_id(params.id) {
     Err(msg) => error_response(400, "bad_id", msg),
     Ok(id) => match parse_body(req) {
         Err(e) => error_response(400, "bad_json", "body must be JSON"),
@@ -185,7 +188,7 @@ fn categories_rename(req, params) = match validate_id(params.id) {
     }
 }
 
-fn categories_delete(req, params) = match validate_id(params.id) {
+fn categories_delete(req: HttpRequest, params: Map) -> HttpResponse = match validate_id(params.id) {
     Err(msg) => error_response(400, "bad_id", msg),
     Ok(id) => match delete_category(conn, id) {
         Err(msg) => if msg == "in use" =>
@@ -198,12 +201,12 @@ fn categories_delete(req, params) = match validate_id(params.id) {
 
 // ── budgets ──
 
-fn budgets_list(req, params) = {
+fn budgets_list(req: HttpRequest, params: Map) -> HttpResponse = {
     let w = month_window(req)
     json_response(200, { items: list_budgets(conn, w.from, w.to), from: w.from, to: w.to })
 }
 
-fn budgets_put(req, params) = match parse_body(req) {
+fn budgets_put(req: HttpRequest, params: Map) -> HttpResponse = match parse_body(req) {
     Err(e) => error_response(400, "bad_json", "body must be JSON"),
     Ok(doc) => match validate_budget(doc) {
         Err(problems) => error_with_details(422, "invalid", "validation failed", problems),
@@ -218,7 +221,7 @@ fn budgets_put(req, params) = match parse_body(req) {
 
 // ── health ──
 
-fn health(req, params) = {
+fn health(req: HttpRequest, params: Map) -> HttpResponse = {
     let txs = unwrap(db.query_one(conn, "SELECT COUNT(*) AS n FROM transactions")).n
     let cats = unwrap(db.query_one(conn, "SELECT COUNT(*) AS n FROM categories")).n
     json_response(200, {
@@ -260,7 +263,7 @@ let routes = [
 let standing_headers = #{ "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
                           "X-Frame-Options": "DENY" }
 
-fn finish(req, response) = {
+fn finish(req: HttpRequest, response: HttpResponse) -> HttpResponse = {
     let own = if map_has_key(response, "headers") => response.headers else => #{}
     let hs = fold(map_keys(standing_headers), own,
         (acc, k) => map_set(acc, k, map_get(standing_headers, k)))
@@ -275,7 +278,7 @@ fn finish(req, response) = {
     else => with_hs
 }
 
-fn app(req) = match attempt(() => dispatch(routes, req)) {
+fn app(req: HttpRequest) -> HttpResponse = match attempt(() => dispatch(routes, req)) {
     Ok(response) => finish(req, response),
     Err(message) => finish(req, error_response(500, "internal", message))
 }

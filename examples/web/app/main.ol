@@ -81,94 +81,94 @@ let runtime_wasm = match runtime.wasm() {
 
 // ── the olang frontend: the same tracker with its logic in app.ol,
 //    running in the browser as wasm (see docs: the dom module) ──
-fn olang_page(req, params) =
+fn olang_page(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, olang_html,
         #{ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" })
-fn olang_shim_js(req, params) =
+fn olang_shim_js(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, olang_shim,
         #{ "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" })
-fn olang_source(req, params) =
+fn olang_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, app_ol,
         #{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" })
-// The orbits demo: rich canvas graphics from the same shim (stage 2).
-fn orbit_page(req, params) =
+// The orbits demo: rich canvas graphics from the same shim.
+fn orbit_page(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, orbit_html,
         #{ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" })
-fn orbit_source(req, params) =
+fn orbit_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, orbit_ol,
         #{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" })
-fn notes_page(req, params) =
+fn notes_page(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, notes_html,
         #{ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" })
-fn notes_source(req, params) =
+fn notes_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, notes_ol,
         #{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" })
-// The primes demo: a second olang in a Web Worker (stage 4).
-fn worker_harness_js(req, params) =
+// The primes demo: a second olang in a Web Worker.
+fn worker_harness_js(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, worker_harness,
         #{ "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" })
-fn primes_page(req, params) =
+fn primes_page(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, primes_html,
         #{ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" })
-fn primes_source(req, params) =
+fn primes_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, primes_ol,
         #{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" })
-fn primes_worker_source(req, params) =
+fn primes_worker_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, primes_worker_ol,
         #{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" })
-// The data-viz pages: live tracker analytics and the gallery (viz stage 1).
-fn charts_page(req, params) =
+// The data-viz pages: live tracker analytics and the gallery.
+fn charts_page(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, charts_html,
         #{ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" })
-fn charts_source(req, params) =
+fn charts_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, charts_ol,
         #{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" })
-fn gallery_page(req, params) =
+fn gallery_page(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, gallery_html,
         #{ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" })
-fn gallery_source(req, params) =
+fn gallery_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, gallery_ol,
         #{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" })
-// The ops board: the dash kit's flagship (viz stage 5).
-fn board_page(req, params) =
+// The ops board: a dashboard built with `dash` and `viz`.
+fn board_page(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, board_html,
         #{ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" })
-fn board_source(req, params) =
+fn board_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, board_ol,
         #{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" })
-fn suite_styles(req, params) =
+fn suite_styles(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, suite_css,
         #{ "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-store" })
 // The wasm from memory: the brotli or gzip form the runtime carries
 // goes out with its Content-Encoding when the browser accepts it — a
 // quarter of the bytes on the wire — the raw bytes otherwise.
-fn olang_wasm(req, params) = {
+fn olang_wasm(req: HttpRequest, params: Map) -> HttpResponse = {
     if runtime_wasm == () => http.response(503, "this olang binary carries no browser runtime")
     else => {
         let accepts = if map_has_key(req.headers, "accept-encoding") =>
             map_get(req.headers, "accept-encoding") else => ""
         let base = #{ "Content-Type": "application/wasm", "Cache-Control": "no-cache", "Vary": "Accept-Encoding" }
         if str.contains(accepts, "br") && runtime_wasm.br != () =>
-            { status: 200, body: runtime_wasm.br, headers: map_set(base, "Content-Encoding", "br") }
+            http.response_with_headers(200, runtime_wasm.br, map_set(base, "Content-Encoding", "br"))
         else if str.contains(accepts, "gzip") && runtime_wasm.gzip != () =>
-            { status: 200, body: runtime_wasm.gzip, headers: map_set(base, "Content-Encoding", "gzip") }
-        else => { status: 200, body: runtime_wasm.bytes, headers: base }
+            http.response_with_headers(200, runtime_wasm.gzip, map_set(base, "Content-Encoding", "gzip"))
+        else => http.response_with_headers(200, runtime_wasm.bytes, base)
     }
 }
-fn app_image(req, params) =
-    { status: 200, body: app_olb,
-      headers: #{ "Content-Type": "application/octet-stream", "Cache-Control": "no-store" } }
+fn app_image(req: HttpRequest, params: Map) -> HttpResponse =
+    http.response_with_headers(200, app_olb,
+      #{ "Content-Type": "application/octet-stream", "Cache-Control": "no-store" })
 
 // ── request-body plumbing ──
 
-fn parse_body(req) = {
+fn parse_body(req: HttpRequest) -> Result<Map, String> = {
     let body = if len(req.body) == 0 => "{}" else => req.body
     json.parse(body)
 }
 
 // ── issues ──
 
-fn issues_list(req, params) = {
+fn issues_list(req: HttpRequest, params: Map) -> HttpResponse = {
     let filters = {
         status: q_enum(req, "status", ["open", "in-progress", "done"], ""),
         assignee: q_str(req, "assignee", ""),
@@ -185,7 +185,7 @@ fn issues_list(req, params) = {
     })
 }
 
-fn issues_create(req, params) = match parse_body(req) {
+fn issues_create(req: HttpRequest, params: Map) -> HttpResponse = match parse_body(req) {
     Err(e) => error_response(400, "bad_json", "body must be JSON"),
     Ok(doc) => match validate_issue(doc, false) {
         Err(problems) => error_with_details(422, "invalid", "validation failed", problems),
@@ -193,7 +193,7 @@ fn issues_create(req, params) = match parse_body(req) {
     }
 }
 
-fn issues_get(req, params) = match validate_id(params.id) {
+fn issues_get(req: HttpRequest, params: Map) -> HttpResponse = match validate_id(params.id) {
     Err(msg) => error_response(400, "bad_id", msg),
     Ok(id) => match get_issue(conn, id) {
         Err(e) => error_response(404, "not_found", "no issue " + show(id)),
@@ -201,7 +201,7 @@ fn issues_get(req, params) = match validate_id(params.id) {
     }
 }
 
-fn issues_update(req, params) = match validate_id(params.id) {
+fn issues_update(req: HttpRequest, params: Map) -> HttpResponse = match validate_id(params.id) {
     Err(msg) => error_response(400, "bad_id", msg),
     Ok(id) => match parse_body(req) {
         Err(e) => error_response(400, "bad_json", "body must be JSON"),
@@ -215,7 +215,7 @@ fn issues_update(req, params) = match validate_id(params.id) {
     }
 }
 
-fn issues_delete(req, params) = match validate_id(params.id) {
+fn issues_delete(req: HttpRequest, params: Map) -> HttpResponse = match validate_id(params.id) {
     Err(msg) => error_response(400, "bad_id", msg),
     Ok(id) => match delete_issue(conn, id) {
         Err(e) => error_response(404, "not_found", "no issue " + show(id)),
@@ -225,7 +225,7 @@ fn issues_delete(req, params) = match validate_id(params.id) {
 
 // ── comments ──
 
-fn comments_list(req, params) = match validate_id(params.id) {
+fn comments_list(req: HttpRequest, params: Map) -> HttpResponse = match validate_id(params.id) {
     Err(msg) => error_response(400, "bad_id", msg),
     Ok(id) => match get_issue(conn, id) {
         Err(e) => error_response(404, "not_found", "no issue " + show(id)),
@@ -233,7 +233,7 @@ fn comments_list(req, params) = match validate_id(params.id) {
     }
 }
 
-fn comments_add(req, params) = match validate_id(params.id) {
+fn comments_add(req: HttpRequest, params: Map) -> HttpResponse = match validate_id(params.id) {
     Err(msg) => error_response(400, "bad_id", msg),
     Ok(id) => match get_issue(conn, id) {
         Err(e) => error_response(404, "not_found", "no issue " + show(id)),
@@ -249,10 +249,10 @@ fn comments_add(req, params) = match validate_id(params.id) {
 
 // ── activity, stats, export, admin ──
 
-fn activity(req, params) =
+fn activity(req: HttpRequest, params: Map) -> HttpResponse =
     json_response(200, recent_events(conn, q_int(req, "limit", 50, 1, 500)))
 
-fn stats_endpoint(req, params) = {
+fn stats_endpoint(req: HttpRequest, params: Map) -> HttpResponse = {
     let s = stats(conn)
     // The ods data stack computes the distribution shape SQL can't:
     // point quantiles across the whole backlog.
@@ -269,7 +269,7 @@ fn stats_endpoint(req, params) = {
     })
 }
 
-fn export_csv(req, params) = {
+fn export_csv(req: HttpRequest, params: Map) -> HttpResponse = {
     let rows = all_issues(conn)
     let headers = ["id", "title", "status", "priority", "assignee", "points", "notes", "updated"]
     // DB rows read through map_get; build the cell grid explicitly so the
@@ -285,7 +285,7 @@ fn export_csv(req, params) = {
     }
 }
 
-fn backup(req, params) = {
+fn backup(req: HttpRequest, params: Map) -> HttpResponse = {
     let _ = fs.create_dir_all("backups")   // the write below reports a real failure
     let snapshot = { taken: dates.utc_now(), issues: all_issues(conn) }
     let name = "backups/tracker-" + show(time.now_ms()) + ".json"
@@ -295,7 +295,7 @@ fn backup(req, params) = {
     }
 }
 
-fn health(req, params) = {
+fn health(req: HttpRequest, params: Map) -> HttpResponse = {
     let n = unwrap(db.query_one(conn, "SELECT COUNT(*) AS n FROM issues")).n
     json_response(200, {
         status: "ok", service: "tracker", db: db_path,
@@ -350,7 +350,7 @@ let routes = [
 let standing_headers = #{ "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
                           "X-Frame-Options": "DENY" }
 
-fn finish(req, response) = {
+fn finish(req: HttpRequest, response: HttpResponse) -> HttpResponse = {
     let own = if map_has_key(response, "headers") => response.headers else => #{}
     let hs = fold(map_keys(standing_headers), own,
         (acc, k) => map_set(acc, k, map_get(standing_headers, k)))
@@ -365,7 +365,7 @@ fn finish(req, response) = {
     else => with_hs
 }
 
-fn app(req) = match attempt(() => dispatch(routes, req)) {
+fn app(req: HttpRequest) -> HttpResponse = match attempt(() => dispatch(routes, req)) {
     Ok(response) => finish(req, response),
     Err(message) => finish(req, error_response(500, "internal", message))
 }

@@ -13,16 +13,20 @@
 // trick, and it is what turns fib from exponential to linear. A
 // companion `<name>_cache_size()` is generated so a test can pin the
 // cache's growth rather than trusting the speedup.
-meta fn memo(decl) = {
+meta fn memo(decl: String) -> String = {
     let node = head(unwrap(meta.parse(decl)))
     let name = node.name
     let p0 = head(node.params)
+    // The new function keeps the signature of the one it wraps.
+    let typed = node.parameters |> map((p) => if p.type == () => p.name
+        else => `${p.name}: ${p.type.text}`) |> join(", ")
+    let returns = if node.return_type == () => "" else => ` -> ${node.return_type.text}`
     let impl_name = meta.fresh(name)
     let cache = meta.fresh("cache")
     let renamed = str.replace(decl, `fn ${name}(`, `fn ${impl_name}(`)
     renamed + `
 let ${cache} = cell.new(#{})
-fn ${name}(${p0}) = {
+fn ${name}(${typed})${returns} = {
     let key = to_string(${p0})
     let seen = cell.get(${cache})
     if map_has_key(seen, key) => map_get(seen, key)
@@ -32,20 +36,24 @@ fn ${name}(${p0}) = {
         result
     }
 }
-fn ${name}_cache_size() = map_len(cell.get(${cache}))`
+fn ${name}_cache_size() -> Int = map_len(cell.get(${cache}))`
 }
 
 // ── @trace: log every call with its arguments and result ─────────────
-meta fn trace(decl) = {
+meta fn trace(decl: String) -> String = {
     let node = head(unwrap(meta.parse(decl)))
     let name = node.name
     let params = node.params
     let plist = params |> join(", ")
+    // The new function keeps the signature of the one it wraps.
+    let typed = node.parameters |> map((p) => if p.type == () => p.name
+        else => `${p.name}: ${p.type.text}`) |> join(", ")
+    let returns = if node.return_type == () => "" else => ` -> ${node.return_type.text}`
     let shown = params |> map((p) => `show(${p})`) |> join(` + ", " + `)
     let impl_name = meta.fresh(name)
     let renamed = str.replace(decl, `fn ${name}(`, `fn ${impl_name}(`)
     renamed + `
-fn ${name}(${plist}) = {
+fn ${name}(${typed})${returns} = {
     println("→ ${name}(" + ${shown} + ")")
     let result = ${impl_name}(${plist})
     println("← ${name} = " + show(result))
@@ -54,7 +62,7 @@ fn ${name}(${plist}) = {
 }
 
 // ── @timed: wall-clock any expression, labeled ───────────────────────
-meta fn timed(label, e) = {
+meta fn timed(label: String, e: String) -> String = {
     let t0 = meta.fresh("t0")
     let r = meta.fresh("r")
     `{
@@ -66,7 +74,7 @@ meta fn timed(label, e) = {
 }
 
 // ── @dbg: print an expression's own source next to its value ─────────
-meta fn dbg(e) = {
+meta fn dbg(e: String) -> String = {
     let v = meta.fresh("v")
     `{
     let ${v} = ${e}

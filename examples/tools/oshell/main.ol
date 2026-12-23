@@ -1,9 +1,8 @@
 // oshell — a Unix-like shell written in olang.
 //
-// The proof-of-life example for long-running systems work: an
-// interactive loop on os.read_line, pipelines threading stdout→stdin
-// through os.exec, redirection and globbing on fs, environment on os,
-// grep on re — every operation in olang and its stdlib.
+// A long-running, interactive program: a loop on os.read_line, pipelines
+// that pass stdout to stdin through os.exec, redirection and globbing on
+// fs, the environment on os, and grep on re.
 //
 //   cd examples/tools/oshell && olang main.ol
 //
@@ -15,7 +14,7 @@ use lib.builtins { is_builtin, run, path_lookup }
 
 // ── executing one pipeline stage ─────────────────────────────────────
 
-fn stage_argv(state, stage_tokens) = {
+fn stage_argv(state: Map, stage_tokens: [Map]) -> [String] = {
     // Alias expansion (one level) on the leading word, then token
     // expansion: $VAR, ~, globs — each token can splice several words.
     let mut toks = stage_tokens
@@ -29,7 +28,7 @@ fn stage_argv(state, stage_tokens) = {
     toks |> col.flat_map((t) => expand_token(t, state.last))
 }
 
-fn run_stage(state, argv, input) = {
+fn run_stage(state: Map, argv: [String], input: String) -> Map = {
     if len(argv) == 0 => { state: state, out: input, code: 0 }
     else => if is_builtin(argv[0]) => run(state, argv, input)
     else => {
@@ -52,7 +51,7 @@ fn run_stage(state, argv, input) = {
 
 // ── executing a pipeline, then a chain of pipelines ──────────────────
 
-fn run_pipeline(state, link) = {
+fn run_pipeline(state: Map, link: Map) -> Map = {
     let input = if link.in_file != "" => {
         match fs.read_file(link.in_file) {
             Ok(text) => text,
@@ -90,7 +89,7 @@ fn run_pipeline(state, link) = {
     { state: s, code: code }
 }
 
-fn run_line(state, line) = {
+fn run_line(state: Map, line: String) -> Map = {
     match tokenize(line) {
         Err(e) => {
             println(e)
@@ -131,19 +130,19 @@ fn run_line(state, line) = {
 
 // ── history ──────────────────────────────────────────────────────────
 
-fn hist_path() = match os.home_dir() {
+fn hist_path() -> String = match os.home_dir() {
     Ok(h) => h + "/.oshell_history",
     Err(e) => ".oshell_history"
 }
 
-fn load_history() = match fs.read_file(hist_path()) {
+fn load_history() -> [String] = match fs.read_file(hist_path()) {
     Ok(text) => str.lines(text) |> filter((l) => l != ""),
     Err(e) => []
 }
 
 // ── the prompt and the loop ──────────────────────────────────────────
 
-fn prompt_text() = {
+fn prompt_text() -> String = {
     let user = os.username()
     let host = match os.hostname() { Ok(h) => h, Err(e) => "?" }
     let cwd = match os.cwd() { Ok(d) => d, Err(e) => "?" }

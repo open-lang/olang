@@ -9,7 +9,7 @@ use lib.ast {
 
 // Parse nodes starting at `start`, stopping at the next close tag or the end.
 // Returns { nodes, pos } where `pos` indexes the close tag (or the length).
-fn parse_until(tokens, start) = {
+fn parse_until(tokens: [Token], start: Int) -> Map = {
     let mut nodes = []
     let mut i = start
     let n = len(tokens)
@@ -35,4 +35,4 @@ fn parse_until(tokens, start) = {
     { nodes: nodes, pos: i }
 }
 
-share fn parse(tokens) = parse_until(tokens, 0).nodes
+share fn parse(tokens: [Token]) -> [Node] = parse_until(tokens, 0).nodes

@@ -1,7 +1,7 @@
 // The task domain: priority labels and a status helper.
 
 // Priority as a small tagged value; higher number = more urgent.
-share fn priority_label(p) = match p {
+share fn priority_label(p: Int) -> String = match p {
     3 => "high",
     2 => "medium",
     1 => "low",
@@ -9,4 +9,4 @@ share fn priority_label(p) = match p {
 }
 
 // A human status string from the `done` flag.
-share fn status_label(done) = if done == 1 => "done" else => "open"
+share fn status_label(done: Int) -> String = if done == 1 => "done" else => "open"

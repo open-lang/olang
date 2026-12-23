@@ -9,7 +9,7 @@ use lib.reader { LVal }
 
 // ── environment ──
 
-fn env_get(env, name) = {
+fn env_get(env: Map, name: String) -> Result<LVal, String> = {
     if map_has_key(env, name) => Ok(map_get(env, name))
     else => Err("unbound symbol: " + name)
 }
@@ -17,7 +17,7 @@ fn env_get(env, name) = {
 // ── evaluation ──
 
 // eval returns Ok((value, env)) so define can extend the environment.
-share fn eval(form, env) = match form {
+share fn eval(form: LVal, env: Map) -> Result<(LVal, Map), String> = match form {
     LNum(n) => Ok((LNum(n), env)),
     LBool(b) => Ok((LBool(b), env)),
     LStr(s) => Ok((LStr(s), env)),
@@ -32,7 +32,7 @@ share fn eval(form, env) = match form {
     other => Ok((other, env))
 }
 
-fn eval_list(items, env) = {
+fn eval_list(items: [LVal], env: Map) -> Result<(LVal, Map), String> = {
     let head = items[0]
     match head {
         LSym(op) => {
@@ -47,7 +47,7 @@ fn eval_list(items, env) = {
     }
 }
 
-fn eval_define(items, env) = {
+fn eval_define(items: [LVal], env: Map) -> Result<(LVal, Map), String> = {
     match items[1] {
         LSym(name) => match eval(items[2], env) {
             Ok(pair) => {
@@ -68,7 +68,7 @@ fn eval_define(items, env) = {
     }
 }
 
-fn eval_if(items, env) = {
+fn eval_if(items: [LVal], env: Map) -> Result<(LVal, Map), String> = {
     match eval(items[1], env) {
         Ok(pair) => {
             let (cond, env2) = pair
@@ -81,14 +81,14 @@ fn eval_if(items, env) = {
     }
 }
 
-fn eval_lambda(items, env) = {
+fn eval_lambda(items: [LVal], env: Map) -> Result<(LVal, Map), String> = {
     match items[1] {
         LList(params) => Ok((LFn(params, items[2], env), env)),
         _ => Err("lambda: parameter list expected")
     }
 }
 
-fn eval_begin(forms, env) = {
+fn eval_begin(forms: [LVal], env: Map) -> Result<(LVal, Map), String> = {
     let mut current = env
     let mut result = LList([])
     let mut failure = ""
@@ -108,7 +108,7 @@ fn eval_begin(forms, env) = {
 }
 
 // Evaluate every argument left to right; Ok(list) or the first Err.
-fn eval_args(items, env) = {
+fn eval_args(items: [LVal], env: Map) -> Result<[LVal], String> = {
     let mut out = []
     let mut failure = ""
     for item in items {
@@ -122,7 +122,7 @@ fn eval_args(items, env) = {
     if failure == "" => Ok(out) else => Err(failure)
 }
 
-fn eval_call(items, env) = {
+fn eval_call(items: [LVal], env: Map) -> Result<(LVal, Map), String> = {
     match eval(items[0], env) {
         Ok(pair) => {
             let (callee, env2) = pair
@@ -147,7 +147,7 @@ fn eval_call(items, env) = {
     }
 }
 
-fn apply_fn(params, body, captured, args, caller_env) = {
+fn apply_fn(params: [LVal], body: LVal, captured: Map, args: [LVal], caller_env: Map) -> Result<(LVal, Map), String> = {
     if len(params) != len(args) =>
         Err("arity: expected " + show(len(params)) + ", got " + show(len(args)))
     else => {
@@ -169,7 +169,7 @@ fn apply_fn(params, body, captured, args, caller_env) = {
 
 // ── primitives ──
 
-fn num2(args, name) = {
+fn num2(args: [LVal], name: String) -> Result<(Int, Int), String> = {
     if len(args) != 2 => Err(name + ": two arguments expected")
     else => match (args[0], args[1]) {
         (LNum(a), LNum(b)) => Ok((a, b)),
@@ -177,7 +177,7 @@ fn num2(args, name) = {
     }
 }
 
-fn apply_prim(name, args) = {
+fn apply_prim(name: String, args: [LVal]) -> Result<LVal, String> = {
     if name == "+" => match num2(args, "+") { Ok(p) => { let (a, b) = p; Ok(LNum(a + b)) }, Err(e) => Err(e) }
     else if name == "-" => match num2(args, "-") { Ok(p) => { let (a, b) = p; Ok(LNum(a - b)) }, Err(e) => Err(e) }
     else if name == "*" => match num2(args, "*") { Ok(p) => { let (a, b) = p; Ok(LNum(a * b)) }, Err(e) => Err(e) }
@@ -194,7 +194,7 @@ fn apply_prim(name, args) = {
 
 // ── the standard environment ──
 
-share fn base_env() = {
+share fn base_env() -> Map = {
     let mut env = #{}
     for name in ["+", "-", "*", "=", "<", ">", "list", "car", "cdr", "cons", "null?"] {
         env = map_set(env, name, LPrim(name))
@@ -203,7 +203,7 @@ share fn base_env() = {
 }
 
 // Run a whole program: evaluate each form, threading the environment.
-share fn run(forms) = {
+share fn run(forms: [LVal]) -> Result<LVal, String> = {
     let mut env = base_env()
     let mut result = LList([])
     let mut failure = ""

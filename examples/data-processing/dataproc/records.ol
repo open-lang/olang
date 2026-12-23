@@ -18,7 +18,7 @@ let text = unwrap(fs.read_file(path))
 let all = str.lines(str.trim(text))
 let rows = skip(all, 1)
 
-fn parse_row(line) = {
+fn parse_row(line: String) -> Map = {
     let parts = str.split(line, ",")
     #{
         "region": parts[0],

@@ -30,8 +30,7 @@ narrator detects that case and exits with a note instead.
 
 The unguarded app lets `analytics` read `secret.txt`. The guarded app blocks
 the identical read at the capability gate, while the app's own file read
-still succeeds — the gate keys on which package makes a call, not on the
-call itself.
+still succeeds: the gate looks at which package makes the call.
 
 ## The manifest
 

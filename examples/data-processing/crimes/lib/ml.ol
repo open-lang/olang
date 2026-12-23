@@ -9,7 +9,7 @@
 /// Deterministic split: every `k`-th index goes to the test set. On
 /// shuffled-enough data (crimes arrive in no meaningful order after
 /// sampling) this is an honest split without needing a seeded shuffle.
-share fn train_test_indices(n, k) = {
+share fn train_test_indices(n: Int, k: Int) -> Map = {
     let mut train = []
     let mut test = []
     for i in 0..n {
@@ -19,7 +19,7 @@ share fn train_test_indices(n, k) = {
     #{ "train": train, "test": test }
 }
 
-fn sigmoid(z) =
+fn sigmoid(z: Float) -> Float =
     if z > 35.0 => 1.0
     else if z < -35.0 => 0.0
     else => 1.0 / (1.0 + math.exp(0.0 - z))
@@ -33,8 +33,8 @@ fn sigmoid(z) =
 /// after every epoch (latest_loss is the most recent entry of the
 /// loss curve, 0.0 before the first is computed) — outside the hot
 /// loops, so the native tier is unaffected.
-share fn logistic_train(cols, labels, epochs, rate,
-                        on_epoch = (done, total, loss) => ()) = {
+share fn logistic_train(cols: [[Float]], labels: [Float], epochs: Int, rate: Float,
+                        on_epoch: (Int, Int, Float) -> () = (done, total, loss) => ()) -> Map = {
     let n_features = len(cols)
     let n = len(labels)
     let mut weights = map(0..n_features, (j) => 0.0)
@@ -83,7 +83,7 @@ share fn logistic_train(cols, labels, epochs, rate,
 }
 
 /// Predicted probabilities for a feature matrix under a trained model.
-share fn logistic_predict(model, cols, n) = {
+share fn logistic_predict(model: Map, cols: [[Float]], n: Int) -> [Float] = {
     let weights = map_get(model, "weights")
     let bias = map_get(model, "bias")
     let n_features = len(cols)
@@ -99,7 +99,7 @@ share fn logistic_predict(model, cols, n) = {
 }
 
 /// Confusion counts and derived metrics at a 0.5 threshold.
-share fn classification_report(preds, labels) = {
+share fn classification_report(preds: [Float], labels: [Float]) -> Map = {
     let mut tp = 0
     let mut tn = 0
     let mut fp = 0
@@ -125,7 +125,7 @@ share fn classification_report(preds, labels) = {
 /// AUC by rank statistic (the probability a random positive scores
 /// above a random negative) — threshold-free, so it complements the
 /// 0.5-threshold report above.
-share fn auc(preds, labels) = {
+share fn auc(preds: [Float], labels: [Float]) -> Float = {
     let n = len(labels)
     let mut pairs = []
     for i in 0..n { pairs = pairs + [[preds[i], labels[i]]] }
@@ -149,7 +149,8 @@ share fn auc(preds, labels) = {
 /// Returns #{ "cx", "cy", "assignment", "sizes" }.
 /// The optional `on_iter(done, total)` callback runs after each
 /// Lloyd iteration.
-share fn kmeans2(xs, ys, k, iters, on_iter = (done, total) => ()) = {
+share fn kmeans2(xs: [Float], ys: [Float], k: Int, iters: Int,
+                 on_iter: (Int, Int) -> () = (done, total) => ()) -> Map = {
     let n = len(xs)
     let stride = n / k
     let mut cx = map(0..k, (c) => xs[c * stride])
@@ -202,7 +203,7 @@ share fn kmeans2(xs, ys, k, iters, on_iter = (done, total) => ()) = {
 }
 
 /// Min-max normalize a list of Floats into [0, 1].
-share fn normalize(values) = {
+share fn normalize(values: [Float]) -> [Float] = {
     let lo = fold(values, values[0], (a, v) => if v < a => v else => a)
     let hi = fold(values, values[0], (a, v) => if v > a => v else => a)
     let range = hi - lo
@@ -249,7 +250,7 @@ test "normalize maps to the unit interval" {
 }
 
 /// Confusion counts and derived metrics at an arbitrary threshold.
-share fn classification_report_at(preds, labels, threshold) = {
+share fn classification_report_at(preds: [Float], labels: [Float], threshold: Float) -> Map = {
     let mut tp = 0
     let mut tn = 0
     let mut fp = 0
@@ -276,7 +277,7 @@ share fn classification_report_at(preds, labels, threshold) = {
 /// point plus the (threshold, precision, recall, f1) curve — the
 /// honest way to report an imbalanced classifier, where the default
 /// 0.5 cut can sit below the base rate and predict nothing positive.
-share fn threshold_sweep(preds, labels) = {
+share fn threshold_sweep(preds: [Float], labels: [Float]) -> Map = {
     let mut best = classification_report_at(preds, labels, 0.5)
     let mut curve = []
     for t in 1..20 {
@@ -291,7 +292,7 @@ share fn threshold_sweep(preds, labels) = {
 /// Reliability pairs for a calibration diagram: rows of
 /// [mean predicted probability, empirical positive rate, count] over
 /// `bins` equal-width probability bins (empty bins are dropped).
-share fn calibration(preds, labels, bins) = {
+share fn calibration(preds: [Float], labels: [Float], bins: Int) -> [[Float]] = {
     let n = len(labels)
     let mut cnt = map(0..bins, (b) => 0)
     let mut psum = map(0..bins, (b) => 0.0)
@@ -314,7 +315,7 @@ share fn calibration(preds, labels, bins) = {
 
 /// A 95% confidence interval for an AUC by the Hanley–McNeil (1982)
 /// standard error — analytic, so it costs nothing at any n.
-share fn auc_ci(a, n_pos, n_neg) = {
+share fn auc_ci(a: Float, n_pos: Int, n_neg: Int) -> [Float] = {
     let q1 = a / (2.0 - a)
     let q2 = 2.0 * a * a / (1.0 + a)
     let np = to_float(n_pos)
@@ -326,7 +327,7 @@ share fn auc_ci(a, n_pos, n_neg) = {
 
 /// The Wilson score interval for a proportion (95%): honest error bars
 /// for rates estimated from very different sample sizes.
-share fn wilson_ci(k, n) = {
+share fn wilson_ci(k: Int, n: Int) -> [Float] = {
     let z = 1.96
     let nf = to_float(n)
     let p = to_float(k) / nf
@@ -339,7 +340,7 @@ share fn wilson_ci(k, n) = {
 
 /// Autocorrelation of a series at lags 1..max_lag (demeaned,
 /// normalized by lag-0 variance).
-share fn acf(xs, max_lag) = {
+share fn acf(xs: [Float], max_lag: Int) -> [Float] = {
     let n = len(xs)
     let mut mean = 0.0
     for i in 0..n { mean = mean + xs[i] }
@@ -362,7 +363,7 @@ share fn acf(xs, max_lag) = {
 /// variances, priors from the label rate. The complement of gradient
 /// descent — one pass over the data, no iterations, strong when the
 /// class-conditional marginals carry the signal.
-share fn gnb_train(cols, labels) = {
+share fn gnb_train(cols: [[Float]], labels: [Float]) -> Map = {
     let nf = len(cols)
     let n = len(labels)
     let mut n1 = 0.0
@@ -403,7 +404,7 @@ share fn gnb_train(cols, labels) = {
 }
 
 /// Posterior positive probabilities under a gnb_train model.
-share fn gnb_predict(model, cols, n) = {
+share fn gnb_predict(model: Map, cols: [[Float]], n: Int) -> [Float] = {
     let mu0 = map_get(model, "mu0")
     let mu1 = map_get(model, "mu1")
     let v0 = map_get(model, "v0")
@@ -437,7 +438,7 @@ share fn gnb_predict(model, cols, n) = {
 /// scans its rows once per feature, and the tree lives in a flat
 /// arena of parallel lists (feature -1 marks a leaf). Deterministic —
 /// no sampling — so runs reproduce exactly.
-share fn tree_train(cols, labels, max_depth, min_leaf) = {
+share fn tree_train(cols: [[Float]], labels: [Float], max_depth: Int, min_leaf: Int) -> Map = {
     let nf = len(cols)
     let n = len(labels)
     let bins = 24
@@ -533,7 +534,7 @@ share fn tree_train(cols, labels, max_depth, min_leaf) = {
 }
 
 /// Leaf positive rates for each row under a tree_train model.
-share fn tree_predict(model, cols, n) = {
+share fn tree_predict(model: Map, cols: [[Float]], n: Int) -> [Float] = {
     let feat = map_get(model, "feat")
     let thr = map_get(model, "thr")
     let left = map_get(model, "left")
@@ -554,7 +555,7 @@ share fn tree_predict(model, cols, n) = {
 /// The two leading principal components of a feature matrix
 /// (standardized), by power iteration with deflation. Returns the
 /// component vectors and the share of total variance each explains.
-share fn pca2(cols) = {
+share fn pca2(cols: [[Float]]) -> Map = {
     let nf = len(cols)
     let n = len(cols[0])
     let mu = map(cols, (c) => {
@@ -611,7 +612,7 @@ share fn pca2(cols) = {
        "mu": mu, "sd": sd }
 }
 
-fn power_iter(mat, nf) = {
+fn power_iter(mat: [[Float]], nf: Int) -> Map = {
     let mut v = map(0..nf, (j) => 1.0 / math.sqrt(to_float(nf)))
     let mut lam = 0.0
     for it in 0..80 {

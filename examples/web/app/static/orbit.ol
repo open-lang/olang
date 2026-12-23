@@ -13,11 +13,11 @@ let state = dom.query("#state")
 let cx = 360.0
 let cy = 240.0
 
-fn body(r, speed, size, hue, angle) = #{
+fn body(r: Float, speed: Float, size: Float, hue: Int, angle: Float) -> Map = #{
     "r": r, "speed": speed, "size": size, "hue": hue, "angle": angle
 }
 
-fn seed_bodies() = [
+fn seed_bodies() -> [Map] = [
     body(60.0, 1.4, 6.0, 30, 0.0),
     body(100.0, 1.0, 9.0, 160, 1.7),
     body(150.0, 0.7, 7.0, 200, 3.1),
@@ -25,10 +25,10 @@ fn seed_bodies() = [
     body(230.0, 0.3, 5.0, 340, 0.9)
 ]
 
-fn save_bodies(bodies) = dom.set_value(state, unwrap(json.stringify(bodies)))
-fn load_bodies() = unwrap_or(json.parse(dom.value(state)), seed_bodies())
+fn save_bodies(bodies: [Map]) -> () = dom.set_value(state, unwrap(json.stringify(bodies)))
+fn load_bodies() -> [Map] = unwrap_or(json.parse(dom.value(state)), seed_bodies())
 
-fn step_body(b, dt) = body(
+fn step_body(b: Map, dt: Float) -> Map = body(
     b.r,
     b.speed,
     b.size,
@@ -36,9 +36,9 @@ fn step_body(b, dt) = body(
     b.angle + b.speed * dt
 )
 
-fn hsl(hue) = "hsl(" + show(hue) + " 80% 62%)"
+fn hsl(hue: Int) -> String = "hsl(" + show(hue) + " 80% 62%)"
 
-fn body_ops(b) = {
+fn body_ops(b: Map) -> [Map] = {
     let a = b.angle
     let r = b.r
     let x = cx + r * math.cos(a)
@@ -56,7 +56,7 @@ fn body_ops(b) = {
     ]
 }
 
-fn scene(bodies) = {
+fn scene(bodies: [Map]) -> [Map] = {
     let mut ops = [
         #{ "op": "clear", "color": "rgba(16,23,32,0.38)" },
         #{ "op": "circle", "x": cx, "y": cy, "r": 16.0, "fill": "#f4b84c" },
@@ -69,9 +69,9 @@ fn scene(bodies) = {
     ops
 }
 
-fn on_frame(f) = {
+fn on_frame(f: Map) -> () = {
     let dt = f.delta / 1000.0
-    let mut stepped = []
+    let mut stepped: [Map] = []
     for b in load_bodies() {
         stepped = stepped + [step_body(b, dt)]
     }
@@ -80,7 +80,7 @@ fn on_frame(f) = {
     dom.set_text(hud, show(len(stepped)) + " bodies")
 }
 
-fn on_click(e) = {
+fn on_click(e: Map) -> () = {
     let rect = dom.measure(sky)
     let px = e.x - rect.x
     let py = e.y - rect.y

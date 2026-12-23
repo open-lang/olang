@@ -23,7 +23,7 @@
 // latency rises on weekdays (busier), creeps up slowly over the month,
 // and spikes for a three-day incident. Pure and seeded by the day index,
 // so every run is identical.
-fn latency_for(day) = {
+fn latency_for(day: Int) -> Int = {
     let weekday = day % 7                          // 0..6, 0 = a Monday
     let season = if weekday < 5 => 30 else => 0    // weekdays run hotter
     let trend = day                                // a slow monthly creep
@@ -32,7 +32,7 @@ fn latency_for(day) = {
 }
 
 // A March date string for each day, 1..28 — one clean month, no rollover.
-fn date_for(day) = "2026-03-" + str.pad_start(to_string(day + 1), 2, "0")
+fn date_for(day: Int) -> String = "2026-03-" + str.pad_start(to_string(day + 1), 2, "0")
 
 let days = range(0, 28)
 let frame = ods.frame([

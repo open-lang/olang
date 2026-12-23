@@ -6,18 +6,18 @@
 use lib.ast { Node, NText, NVar, NEach, NIf }
 
 // Can we look a key up inside this value?
-share fn is_indexable(v) = {
+share fn is_indexable(v: Any) -> Bool = {
     let t = typeof(v)
     (t == "Object") || (t == "JsonObject") || (t == "Map")
 }
 
 // Render a leaf value: strings stay bare (no quotes), a missing value is empty.
-share fn show(v) = if typeof(v) == "String" => v
+share fn show(v: Any) -> String = if typeof(v) == "String" => v
     else if typeof(v) == "Unit" => ""
     else => to_string(v)
 
 // Is this value "truthy" for an {{#if}} section?
-share fn truthy(v) = {
+share fn truthy(v: Any) -> Bool = {
     let t = typeof(v)
     if t == "Bool" => v
     else if t == "List" => len(v) > 0
@@ -27,16 +27,16 @@ share fn truthy(v) = {
 }
 
 // Descend a dotted path from `cur`, bailing to "" if a segment isn't indexable.
-share fn walk(cur, segs, i) = if i >= len(segs) => cur
+share fn walk(cur: Any, segs: [String], i: Int) -> Any = if i >= len(segs) => cur
     else if is_indexable(cur) => walk(map_get(cur, segs[i]), segs, i + 1)
     else => ""
 
 // Look up a path in the context. "." / "this" resolve to the context itself,
 // which is how an {{#each}} body refers to the current scalar item.
-share fn lookup(ctx, path) = if (path == ".") || (path == "this") => ctx
+share fn lookup(ctx: Any, path: String) -> Any = if (path == ".") || (path == "this") => ctx
     else => walk(ctx, str.split(path, "."), 0)
 
-share fn render_node(node, ctx) = match node {
+share fn render_node(node: Node, ctx: Any) -> String = match node {
     NText(s) => s,
     NVar(p) => show(lookup(ctx, p)),
     NEach(p, body) => {
@@ -48,7 +48,7 @@ share fn render_node(node, ctx) = match node {
     NIf(p, body) => if truthy(lookup(ctx, p)) => render(body, ctx) else => ""
 }
 
-share fn render(nodes, ctx) = {
+share fn render(nodes: [Node], ctx: Any) -> String = {
     let mut out = ""
     for node in nodes {
         out = out + render_node(node, ctx)

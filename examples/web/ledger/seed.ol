@@ -20,7 +20,7 @@ let conn = open_store(db_path)
 seed_if_empty(conn)
 let cats = list_categories(conn)
 
-fn cat_id(name) = {
+fn cat_id(name: String) -> Int = {
     let hit = cats |> filter((c) => c.name == name)
     hit[0].id
 }

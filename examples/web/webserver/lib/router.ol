@@ -5,21 +5,23 @@
 //
 //   route("GET", "/notes/:id", (req, params) => ... map_get(params, "id") ...)
 
-share fn route(method, pattern, handler) = {
+type Handler = (HttpRequest, Map) -> HttpResponse | String
+
+share fn route(method: String, pattern: String, handler: Handler) -> Map = {
     method: method, pattern: pattern, handler: handler
 }
 
 // Split a path into its segments; "/notes/5" -> ["notes", "5"].
-fn segments(path) = str.split(path, "/") |> filter((s) => str.length(s) > 0)
+fn segments(path: String) -> [String] = str.split(path, "/") |> filter((s) => str.length(s) > 0)
 
 // Match one pattern against a path. Returns { ok, params } — `params` is a
 // map of the `:name` bindings when ok.
-share fn match_path(pattern, path) = {
+share fn match_path(pattern: String, path: String) -> Map = {
     let want = segments(pattern)
     let got = segments(path)
     if len(want) != len(got) => { ok: false, params: #{} }
     else => {
-        let mut params = #{}
+        let mut params: Map = #{}
         let mut ok = true
         let mut i = 0
         while ok && (i < len(want)) {
@@ -36,7 +38,7 @@ share fn match_path(pattern, path) = {
 
 // Find the first route matching the request and call its handler with
 // (request, params). No match: 404 with the method and path named.
-share fn dispatch(routes, req) = {
+share fn dispatch(routes: [Map], req: HttpRequest) -> HttpResponse | String = {
     let hits = routes |> filter((r) =>
         (r.method == req.method) && match_path(r.pattern, req.path).ok)
     if len(hits) == 0 =>
@@ -48,6 +50,6 @@ share fn dispatch(routes, req) = {
 }
 
 // JSON response helper: stringify a value with the right content type.
-share fn json_response(status, value) =
+share fn json_response(status: Int, value: Any) -> HttpResponse =
     http.response_with_headers(status, unwrap(json.stringify(value)),
         #{ "Content-Type": "application/json" })

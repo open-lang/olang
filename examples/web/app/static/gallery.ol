@@ -7,18 +7,18 @@
 
 use viz
 
-fn o(title) = #{ "theme": "dark", "responsive": true, "title": title,
+fn o(title: String) -> Map = #{ "theme": "dark", "responsive": true, "title": title,
     "width": 560, "height": 360 }
-fn spec(s, title) =
+fn spec(s: Map, title: String) -> Map =
     map_set(map_set(map_set(map_set(map_set(s, "title", title),
         "theme", "dark"), "responsive", true), "width", 560), "height", 360)
-fn card(id, svg) = dom.set_html(dom.query("#" + id), svg)
-fn jitter(s) = (random.random() + random.random() + random.random() - 1.5) * s
+fn card(id: String, svg: String) -> () = dom.set_html(dom.query("#" + id), svg)
+fn jitter(s: Float) -> Float = (random.random() + random.random() + random.random() - 1.5) * s
 
 // ── damped oscillations: three springs released together ─────────────
 let t = map(range(0, 240), (i) => to_float(i) * 0.05)
 let xs = ods.series(t)
-fn wave(freq, decay, phase) = ods.series(map(t, (x) =>
+fn wave(freq: Float, decay: Float, phase: Float) -> Series = ods.series(map(t, (x) =>
     math.sin(x * freq + phase) * math.exp(0.0 - x * decay)))
 card("g-osc", plot.lines(xs, [
     ["w=1.0", wave(1.0, 0.10, 0.0)],
@@ -36,12 +36,12 @@ card("g-area", plot.area(xs, ods.series(map(t, (x) =>
 // every frame re-sends the same three buffers with a new rotation —
 // dom.draw_points applies the spin host-side, so olang's per-frame
 // work is three calls, whatever the star count.
-fn arm_x(n, phase) = ods.series(map(range(0, n), (i) => {
+fn arm_x(n: Int, phase: Float) -> Series = ods.series(map(range(0, n), (i) => {
     let f = to_float(i) / to_float(n)
     let a = f * 5.2 + phase
     (0.08 + f * 0.92) * math.cos(a) + jitter(0.03 + 0.09 * f)
 }))
-fn arm_y(n, phase) = ods.series(map(range(0, n), (i) => {
+fn arm_y(n: Int, phase: Float) -> Series = ods.series(map(range(0, n), (i) => {
     let f = to_float(i) / to_float(n)
     let a = f * 5.2 + phase
     (0.08 + f * 0.92) * math.sin(a) + jitter(0.03 + 0.09 * f)
@@ -81,7 +81,8 @@ card("g-field", plot.heatmap(
 
 // ── revenue mix: growth curves stacked into a part-of-whole story ────
 let quarters = map(range(1, 9), (q) => "Q" + show(q))
-fn seg(base, growth, wobble, phase) = ods.series(map(range(0, 8), (q) =>
+fn seg(base: Float, growth: Float, wobble: Float, phase: Float) -> Series =
+    ods.series(map(range(0, 8), (q) =>
     base + growth * to_float(q) + wobble * math.sin(to_float(q) * 0.9 + phase)))
 card("g-stack", plot.stacked(quarters, [
     ["platform", seg(40.0, 6.0, 3.0, 0.3)],
@@ -109,7 +110,7 @@ let forecast = map(range(0, 30), (d) => {
     let mid = 12.0 + 6.0 * math.sin(x * 0.35) + x * 0.15
     #{ "day": d, "hi": mid + 2.5 + jitter(0.4), "mid": mid, "obs": mid + jitter(1.6) }
 })
-fn draw_forecast(lo, hi) = {
+fn draw_forecast(lo: Int, hi: Int) -> () = {
     let window = filter(forecast, (r) =>
         r.day >= lo && r.day <= hi)
     let title = if lo == 0 && hi == 29 => "ensemble forecast (brush to zoom)"
@@ -130,7 +131,7 @@ dom.on(dom.query("#g-layers"), "dblclick", (e) => { draw_forecast(0, 29) })
 viz.tooltip(dom.query("#g-layers"))
 
 // ── three species: one scatter spec, color does the splitting ────────
-fn cluster(n, mx, my, sd, name) = map(range(0, n), (i) =>
+fn cluster(n: Int, mx: Float, my: Float, sd: Float, name: String) -> [Map] = map(range(0, n), (i) =>
     #{ "x": mx + jitter(sd), "y": my + jitter(sd), "species": name })
 let blobs = concat(concat(
     cluster(90, 2.0, 3.0, 0.9, "adelie"),
@@ -150,7 +151,7 @@ let c = 0.0 - 1.2
 let d = 2.0
 let mut ax = 0.1
 let mut ay = 0.1
-let mut pts = []
+let mut pts: [Map] = []
 let mut n = 0
 while n < 4000 {
     let nx = math.sin(a * ay) - math.cos(b * ax)
@@ -195,7 +196,7 @@ dom.on_frame((f) => {
 let stage = dom.query("#g-live")
 let cx = 560.0
 let cy = 190.0
-fn rose(k, radius, phase) = map(range(0, 241), (i) => {
+fn rose(k: Float, radius: Float, phase: Float) -> [[Float]] = map(range(0, 241), (i) => {
     let th = to_float(i) * 0.0261799
     let r = radius * math.sin(th * k + phase)
     [cx + r * math.cos(th), cy + r * math.sin(th)]

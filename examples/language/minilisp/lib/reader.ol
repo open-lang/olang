@@ -17,11 +17,11 @@ share type LVal = enum {
 
 // ── tokenizer ──
 
-fn is_digit(c) = c >= "0" && c <= "9"
-fn is_space(c) = c == " " || c == "\n" || c == "\t"
-fn is_delim(c) = c == "(" || c == ")" || is_space(c)
+fn is_digit(c: String) -> Bool = c >= "0" && c <= "9"
+fn is_space(c: String) -> Bool = c == " " || c == "\n" || c == "\t"
+fn is_delim(c: String) -> Bool = c == "(" || c == ")" || is_space(c)
 
-share fn tokenize(src) = {
+share fn tokenize(src: String) -> [String] = {
     let n = str.length(src)
     let mut tokens = []
     let mut i = 0
@@ -54,7 +54,7 @@ share fn tokenize(src) = {
 
 // ── reader ──
 
-fn atom(tok) = {
+fn atom(tok: String) -> LVal = {
     let first = str.char_at(tok, 0)
     if tok == "true" => LBool(true)
     else if tok == "false" => LBool(false)
@@ -65,7 +65,7 @@ fn atom(tok) = {
 }
 
 // Read one form starting at index i; returns Ok((form, next_index)) or Err.
-fn read_form(tokens, i) = {
+fn read_form(tokens: [String], i: Int) -> Result<(LVal, Int), String> = {
     if i >= len(tokens) => Err("unexpected end of input")
     else => {
         let tok = tokens[i]
@@ -75,7 +75,7 @@ fn read_form(tokens, i) = {
     }
 }
 
-fn read_list(tokens, i, acc) = {
+fn read_list(tokens: [String], i: Int, acc: [LVal]) -> Result<(LVal, Int), String> = {
     if i >= len(tokens) => Err("unclosed (")
     else if tokens[i] == ")" => Ok((LList(acc), i + 1))
     else => match read_form(tokens, i) {
@@ -88,7 +88,7 @@ fn read_list(tokens, i, acc) = {
 }
 
 // Parse a whole program: a list of top-level forms.
-share fn read_program(src) = {
+share fn read_program(src: String) -> Result<[LVal], String> = {
     let mut tokens = tokenize(src)
     let mut forms = []
     let mut i = 0

@@ -8,20 +8,20 @@
 // escaped literal text.
 
 // Escape text for HTML element content.
-share fn escape(s) =
+share fn escape(s: String) -> String =
     str.replace(str.replace(str.replace(s, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
 
 // Escape a URL for use inside a double-quoted attribute.
-fn escape_attr(s) = str.replace(escape(s), "\"", "&quot;")
+fn escape_attr(s: String) -> String = str.replace(escape(s), "\"", "&quot;")
 
 // Find `needle` in `s` at or after `from`; Unit if absent.
-fn find_from(s, needle, from) = {
+fn find_from(s: String, needle: String, from: Int) -> Int | () = {
     let rest = str.substring(s, from, str.length(s))
     let rel = str.index_of(rest, needle)
     if rel == () => () else => from + rel
 }
 
-share fn render_inline(s) = {
+share fn render_inline(s: String) -> String = {
     let n = str.length(s)
     let mut out = ""
     let mut i = 0
