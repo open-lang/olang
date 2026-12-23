@@ -69,9 +69,7 @@ otc new --kinds                 # every kind, with its line
 | `web` | `main.ol`, `lib/pages.ol`, `client.ol` | web, validate |
 | `web-bare` | the same app on the raw stdlib | |
 | `service` | `main.ol` (`http.serve`), `lib/api.ol`, `tests/` | |
-| `site` | `main.ol`, `content/`, `pages/`, `static/` | jumpsuit |
 | `notebooks` | `analysis.olmd`, `lib/clean.ol`, `data/`, `tests/` | |
-| `game` | `main.ol`, `core/world.ol`, `tests/` | toad |
 | `extension` | `index.ol` over `rust/native` (`[extensions]`), `tests/` | |
 
 The rest of `otc new`'s flags:
@@ -234,8 +232,8 @@ ledger/
 A program with a window is the one variant: its code is layered instead
 of under `lib/`, `core/` for the model and its rules as pure functions
 (no I/O, nothing from the window) and `face/` (or `tui/`) for the
-window, so `core/`'s tests need none. The `desktop`, `terminal` and
-`game` kinds start that way.
+window, so `core/`'s tests need none. The `desktop` and
+`terminal` kinds start that way.
 
 ## The manifest
 

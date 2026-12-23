@@ -162,9 +162,7 @@ fn every_kind_is_planned_without_writing() {
         "web",
         "web-bare",
         "service",
-        "site",
         "notebooks",
-        "game",
         "extension",
     ] {
         let name = format!("p-{kind}");
@@ -226,7 +224,7 @@ fn an_application_starts_at_main_ol_beside_its_lib() {
 }
 
 /// `--in`, `--with` and the extras: the folder, the shelf libraries the
-/// manifest names, CLAUDE.md, tools/verify.sh (executable), the pin, git.
+/// manifest names, tools/verify.sh (executable), the pin, git.
 #[test]
 fn the_extras_are_written_where_asked() {
     let ws = workspace("extras");
@@ -242,7 +240,6 @@ fn the_extras_are_written_where_asked() {
             "apps",
             "--with",
             "textkit,validate",
-            "--claude-md",
             "--verify",
             "--pin",
             "--git",
@@ -258,13 +255,7 @@ fn the_extras_are_written_where_asked() {
         );
     }
     assert!(manifest.contains("olang = \""), "{manifest}");
-    for rel in [
-        "main.ol",
-        "core/model.ol",
-        "face/app.ol",
-        "CLAUDE.md",
-        "tools/verify.sh",
-    ] {
+    for rel in ["main.ol", "core/model.ol", "face/app.ol", "tools/verify.sh"] {
         assert!(root.join(rel).exists(), "{rel}");
     }
     #[cfg(unix)]
@@ -309,7 +300,7 @@ fn the_kinds_are_listed_as_data() {
     assert!(ok, "{out}");
     let answer: serde_json::Value = serde_json::from_str(out.trim()).expect(&out);
     assert_eq!(answer["kind"], "kinds");
-    assert_eq!(answer["kinds"].as_array().unwrap().len(), 11);
+    assert_eq!(answer["kinds"].as_array().unwrap().len(), 9);
     assert_eq!(answer["kinds"][0]["name"], "library");
     let _ = std::fs::remove_dir_all(&ws);
 }

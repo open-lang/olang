@@ -58,14 +58,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   handshake and sends no request, for a program that learns a key on
   first contact and authenticates it some other way before pinning it.
   Experimental.
-- `otc new --kind <kind>`: eleven starters in the standard layout
-  (library, cli, desktop, terminal, web, web-bare, service, site,
-  notebooks, game, extension), each with its README, `.gitignore` and a
+- `otc new --kind <kind>`: nine starters in the standard layout
+  (library, cli, desktop, terminal, web, web-bare, service,
+  notebooks, extension), each with its README, `.gitignore` and a
   passing test; `otc new --kinds` lists them (`--format json` too).
 - `otc new --in <folder>`, `--with <shelf libraries>`, `--git`,
-  `--claude-md` (the layout's rules for agents), `--verify`
-  (`tools/verify.sh`) and `--pin` (`olang = "X.Y"`). An empty folder of
-  the project's name is taken.
+  `--verify` (`tools/verify.sh`) and `--pin` (`olang = "X.Y"`). An empty
+  folder of the project's name is taken.
 - `otc new --dry-run --format json` answers the whole plan, every file
   with its text, and writes nothing: what an editor shows before it
   creates a project.

@@ -20,14 +20,12 @@ pub enum Kind {
     Web,
     WebBare,
     Service,
-    Site,
     Notebooks,
-    Game,
     Extension,
 }
 
 /// Every kind in the order a menu lists them, with its one line.
-pub const KINDS: [(Kind, &str, &str); 11] = [
+pub const KINDS: [(Kind, &str, &str); 9] = [
     (
         Kind::Library,
         "library",
@@ -64,19 +62,9 @@ pub const KINDS: [(Kind, &str, &str); 11] = [
         "An HTTP service: main.ol serves, lib/api.ol answers",
     ),
     (
-        Kind::Site,
-        "site",
-        "A static site on Jumpsuit: content/, pages/ and static/",
-    ),
-    (
         Kind::Notebooks,
         "notebooks",
         "Notebooks and data: .olmd notebooks, data/, lib/ for what they share",
-    ),
-    (
-        Kind::Game,
-        "game",
-        "A game on Toad: core/ for the world, main.ol for the scene",
     ),
     (
         Kind::Extension,
@@ -95,9 +83,7 @@ impl Kind {
             "gui" | "loom" => "desktop",
             "tui" | "heddle" => "terminal",
             "http" | "api" | "server" => "service",
-            "jumpsuit" | "static-site" => "site",
             "notebook" | "data" | "olmd" => "notebooks",
-            "toad" => "game",
             "rust" | "ext" => "extension",
             other => other,
         };
@@ -129,8 +115,6 @@ impl Kind {
             Kind::Desktop => &["loom"],
             Kind::Terminal => &["heddle"],
             Kind::Web => &["web", "validate"],
-            Kind::Site => &["jumpsuit"],
-            Kind::Game => &["toad"],
             _ => &[],
         }
     }
@@ -149,7 +133,6 @@ impl Kind {
         match self {
             Kind::Library | Kind::Extension => "olang examples/hello.ol",
             Kind::Cli => "olang main.ol --help",
-            Kind::Site => "olang main.ol serve --dev",
             Kind::Notebooks => "olang analysis.olmd",
             _ => "olang main.ol",
         }
@@ -193,22 +176,11 @@ pub fn kind_files(kind: Kind, p: &str) -> Vec<(String, String)> {
             ("lib/api.ol", SERVICE_API),
             ("tests/api_test.ol", SERVICE_TEST),
         ],
-        Kind::Site => vec![
-            ("main.ol", SITE_MAIN),
-            ("content/hello.md", SITE_PIECE),
-            ("pages/about.md", SITE_ABOUT),
-            ("static/.gitkeep", ""),
-        ],
         Kind::Notebooks => vec![
             ("analysis.olmd", NOTEBOOK),
             ("lib/clean.ol", NOTEBOOK_CLEAN),
             ("data/README.md", NOTEBOOK_DATA),
             ("tests/clean_test.ol", NOTEBOOK_TEST),
-        ],
-        Kind::Game => vec![
-            ("main.ol", GAME_MAIN),
-            ("core/world.ol", GAME_WORLD),
-            ("tests/world_test.ol", GAME_TEST),
         ],
         Kind::Extension => vec![
             ("index.ol", EXTENSION_INDEX),
@@ -242,7 +214,6 @@ pub fn gitignore(kind: Kind) -> String {
         Kind::Web | Kind::WebBare => {
             text.push_str("# runtime artifacts\n*.db\nstatic/olang_playground.wasm\n")
         }
-        Kind::Site => text.push_str("# the built site\ndist/\n"),
         Kind::Extension => text.push_str("# Rust's builds\ntarget/\n"),
         _ => {}
     }
@@ -271,11 +242,10 @@ pub fn readme(kind: Kind, p: &str, files: &[String]) -> String {
     )
 }
 
-/// The layout's rules, said for a person (the README) and for an agent
-/// (CLAUDE.md).
+/// The layout's rules, as the README says them.
 fn layout_words(kind: Kind) -> &'static str {
     match kind {
-        Kind::Desktop | Kind::Terminal | Kind::Game => {
+        Kind::Desktop | Kind::Terminal => {
             "The project is layered: `core/` holds the model and its rules as pure functions \
 (no I/O, nothing from the window), the window's code sits beside it, and `main.ol` only \
 starts the program. Tests of `core/` need no window."
@@ -293,16 +263,6 @@ file; once several modules belong together they move into `lib/<feature>/` with 
 in `tests/`."
         }
     }
-}
-
-/// CLAUDE.md: the layout's rules for an agent working in the project.
-pub fn claude_md(kind: Kind, p: &str) -> String {
-    format!(
-        "# Working on {p}\n\n{summary}.\n\n```bash\nolang check .     # must be clean\nolang test        # the tests\n{run}\n```\n\n## Where things go\n\n{layout}\n\n- A new module: `lib/<name>.ol` (lower snake case, named for what it is about, never `utils`), a `//!` line saying what it holds, its own `test` blocks for its private functions.\n- A new feature with several modules: `lib/<feature>/index.ol` re-exports what the rest may call; code outside the folder imports `lib.<feature>`, never a module inside it.\n- A suite: `tests/<module>_test.ol`. Fixtures under `tests/fixtures/`; a test writes only to a temporary folder.\n- A benchmark: `bench/<name>.ol` (`otc bench`). A script: `tools/`.\n- A part another project reuses becomes a package of its own in `packages/<name>/`, depended on by path.\n- Dependencies: `otc add <name>` (the shelf), never a path to someone's checkout.\n",
-        summary = kind.summary(),
-        run = kind.run_line(),
-        layout = layout_words(kind),
-    )
 }
 
 /// tools/verify.sh: what has to pass before a change is done.
@@ -521,29 +481,6 @@ test "health answers 200" {
 }
 "##;
 
-const SITE_MAIN: &str = r##"//! __P__: the site. `olang main.ol serve --dev` to write, `olang main.ol build` for dist/.
-use jumpsuit { launch }
-
-launch({
-    title: "__P__",
-    tagline: "Say in a line what the site is for.",
-})
-"##;
-
-const SITE_PIECE: &str = r##"---
-title: Hello
----
-
-The first piece of __P__. Pieces live in content/, flat or a folder a section.
-"##;
-
-const SITE_ABOUT: &str = r##"---
-title: About
----
-
-What __P__ is, and who writes it.
-"##;
-
 const NOTEBOOK: &str = r##"# __P__
 
 Say in a sentence what this notebook works out. Its data is in data/,
@@ -577,50 +514,6 @@ const NOTEBOOK_TEST: &str = r##"use lib.clean { tidy_rows }
 
 test "a row keeps its other values" {
     assert_eq(tidy_rows([#{ "name": "a", "value": 3 }])[0].value, 3)
-}
-"##;
-
-const GAME_MAIN: &str = r##"//! __P__: the scene and its controls, over core/world.ol.
-use toad { game, scene, camera, box, light, look, material, action }
-use core.world { new_world, step_world }
-
-fn update(world: Map, message: Map) -> (Map, [Any]) = match message.tag {
-    "tick" => (step_world(world, action("move"), message.dt), []),
-    _ => (world, [])
-}
-
-fn view(world: Map) -> Map = scene(#{ "camera": camera((0.0, 0.0)), "look": look("night") }, [
-    box("floor", #{ "size": (1400.0, 900.0), "material": material("stone") }),
-    light("ball", #{ "at": world.at, "size": 24.0, "color": "#ffd890", "power": 6.0 })])
-
-game(#{
-    "name": "__P__", "size": (1280, 800),
-    "init": (args) => (new_world(), []), "update": update, "view": view,
-    "actions": #{ "move": ["wasd", "arrows", "stick:left"] },
-})
-"##;
-
-const GAME_WORLD: &str = r##"//! __P__'s world and its rules: pure, so tests step it without a window.
-
-/// How far the ball goes in a second at full tilt.
-share let SPEED = 400.0
-
-/// The world a game starts with.
-share fn new_world() -> Map = { at: (0.0, 0.0) }
-
-/// `world` after `dt` seconds of moving in `direction` (a stick's or the
-/// keys' (x, y), each from -1 to 1).
-share fn step_world(world: Map, direction: (Float, Float), dt: Float) -> Map = { at: world.at + direction * SPEED * dt }
-
-test "standing still stays put" {
-    assert_eq(step_world(new_world(), (0.0, 0.0), 1.0).at, (0.0, 0.0))
-}
-"##;
-
-const GAME_TEST: &str = r##"use core.world { new_world, step_world, SPEED }
-
-test "half a second to the right goes half the speed" {
-    assert_eq(step_world(new_world(), (1.0, 0.0), 0.5).at, (SPEED / 2.0, 0.0))
 }
 "##;
 

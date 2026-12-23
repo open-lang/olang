@@ -123,9 +123,6 @@ enum Commands {
         /// Run git init in the new folder
         #[arg(long)]
         git: bool,
-        /// Write CLAUDE.md: the layout's rules for agents
-        #[arg(long = "claude-md")]
-        claude_md: bool,
         /// Write tools/verify.sh: check, test and the bench gate
         #[arg(long)]
         verify: bool,
@@ -415,7 +412,6 @@ fn main() {
             dir,
             with,
             git,
-            claude_md,
             verify,
             pin,
             list_kinds,
@@ -433,7 +429,6 @@ fn main() {
                         dir,
                         with,
                         git,
-                        claude_md,
                         verify,
                         pin,
                     },

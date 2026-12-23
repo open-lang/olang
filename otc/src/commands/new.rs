@@ -32,7 +32,6 @@ pub struct Options {
     /// Shelf libraries the manifest names besides the kind's.
     pub with: Vec<String>,
     pub git: bool,
-    pub claude_md: bool,
     pub verify: bool,
     /// `olang = "<major.minor>"` under [package]: the olang it was made for.
     pub pin: bool,
@@ -193,9 +192,6 @@ fn plan_project(kind: Kind, ident: &str, root: PathBuf, options: &Options) -> Re
     files.extend(own);
     if options.verify {
         files.push(("tools/verify.sh".to_string(), kinds::verify_sh(kind)));
-    }
-    if options.claude_md {
-        files.push(("CLAUDE.md".to_string(), kinds::claude_md(kind, ident)));
     }
     if !has_readme {
         let listed: Vec<String> = files
