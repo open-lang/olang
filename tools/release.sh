@@ -11,7 +11,8 @@
 #      pinned in every copy and its secret set, the compatibility
 #      allow-list's entries for this version named in the CHANGELOG, and
 #      the gates CI runs (fmt, clippy, the test suite, the examples and
-#      tools/compat-check.sh on the olang the tests built);
+#      tools/compat-check.sh on the olang the tests built), and the native
+#      compiler's own (olang-aot/tools/gate.sh);
 #   2. bumps the version everywhere it lives (Cargo.toml, playground,
 #      Cargo.lock), opens the CHANGELOG section and its compare links,
 #      and for a new minor writes its stdlib surface snapshot;
@@ -45,7 +46,7 @@ while [ $# -gt 0 ]; do
         -m|--message) SUMMARY=${2:?-m needs a summary}; shift ;;
         --dry-run) DRY=1 ;;
         --allow-unsigned) UNSIGNED_OK=1 ;;
-        -h|--help) sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*) echo "release: unknown option $1 (see --help)" >&2; exit 2 ;;
         *) [ -z "$VERSION" ] || { echo "release: one version, please" >&2; exit 2; }; VERSION=${1#v} ;;
     esac
@@ -247,6 +248,7 @@ else
     fi
     [ -x "$BIN" ] || refuse "no olang at $BIN (set OLANG_RELEASE_BIN)."
     gate "the examples (examples/run_all.ol)" sh -c "cd examples && '$(cd "$(dirname "$BIN")" && pwd)/olang' run run_all.ol"
+    gate "the native compiler (olang-aot/tools/gate.sh)" olang-aot/tools/gate.sh
 fi
 if [ -x "$BIN" ] || command -v olang >/dev/null; then
     tools/compat-check.sh $([ -x "$BIN" ] && echo --olang "$BIN") >"${LOG:=$(mktemp)}" 2>&1 ||

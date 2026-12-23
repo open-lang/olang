@@ -2,7 +2,8 @@
 # (Actions, Release, Run workflow, with the tag), which rebuilds and
 # re-uploads that release.
 #
-# It builds olang and otc for every platform the installers know, writes
+# It builds olang and otc for every platform the installers know, and the
+# native compiler for the two it is tested on, writes
 # SHA256SUMS over all of them, signs SHA256SUMS with the key in the
 # OLANG_SIGNING_KEY secret, records a GitHub build attestation for each
 # file, and publishes the GitHub release. A last job moves the Homebrew
@@ -300,6 +301,9 @@ jobs:
   # playground wasm the release ships.
   wasm:
     name: Build (playground wasm)
+    # Only open-lang/olang releases. A copy of this workflow anywhere else
+    # (a fork) builds nothing, and every job below needs this one.
+    if: ${{ github.repository == 'open-lang/olang' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -340,11 +344,85 @@ jobs:
           path: olang-playground-*.wasm
           if-no-files-found: error
 
+  # The native compiler and its runtime (`olang build --native`), a
+  # download of its own that `otc toolchain native` installs. Built for the
+  # two platforms native builds are tested on; olang::native_build::RELEASED
+  # names them. dist/release/build-native.sh is the recipe for both.
+  native-macos:
+    name: Build (native compiler, macos-arm64)
+    if: ${{ github.repository == 'open-lang/olang' }}
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check the tag
+        run: |
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::'$TAG' is not a release tag like v1.0.0"; exit 1 ;;
+          esac
+          case "$TAG" in *[!A-Za-z0-9.-]*) echo "::error::unexpected characters in '$TAG'"; exit 1 ;; esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: native-aarch64-apple-darwin
+
+      - name: Build
+        run: dist/release/build-native.sh "${TAG#v}" macos-arm64
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-native-macos-arm64
+          path: olang-native-*.tar.gz
+          if-no-files-found: error
+
+  native-linux:
+    name: Build (native compiler, linux-x64)
+    if: ${{ github.repository == 'open-lang/olang' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      IMAGE: quay.io/pypa/manylinux_2_28_x86_64@sha256:e0adf18521ad35192df733a6c62d35df7801957d24e0470238aacecfab2188a3
+    steps:
+      - name: Check the tag
+        run: |
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::'$TAG' is not a release tag like v1.0.0"; exit 1 ;;
+          esac
+          case "$TAG" in *[!A-Za-z0-9.-]*) echo "::error::unexpected characters in '$TAG'"; exit 1 ;; esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Build in the manylinux container
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work -e CARGO_TERM_COLOR \
+            "$IMAGE" sh dist/release/build-native.sh "${TAG#v}" linux-x64
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-native-linux-x64
+          path: olang-native-*.tar.gz
+          if-no-files-found: error
+
   release:
     name: Sign and publish
-    needs: [macos, linux, wasm, windows]
+    needs: [macos, linux, wasm, windows, native-macos, native-linux]
     # every build but Windows must succeed (see the windows job)
-    if: ${{ !cancelled() && needs.macos.result == 'success' && needs.linux.result == 'success' && needs.wasm.result == 'success' }}
+    if: ${{ !cancelled() && github.repository == 'open-lang/olang' && needs.macos.result == 'success' && needs.linux.result == 'success' && needs.wasm.result == 'success' && needs.native-macos.result == 'success' && needs.native-linux.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write      # create the release and upload its files
@@ -425,14 +503,14 @@ jobs:
 
             Install on macOS or Linux with `curl -fsSL https://raw.githubusercontent.com/open-lang/olang/main/install.sh | sh`, or with Homebrew: `brew install ooyeku/olang/olang`. The [installation guide](https://olang.dev/book/installation/) covers every other way.
 
-            `SHA256SUMS` lists a checksum for every file here, and `SHA256SUMS.sig` is its signature by olang's release key (when present). Each file also has a GitHub build attestation: `gh attestation verify FILE --repo open-lang/olang`. The `-musl` builds are static and run on any Linux, without windows (`gui`). On macOS, a tarball downloaded with a web browser is quarantined: run `xattr -d com.apple.quarantine olang otc` in its folder before the first run.
+            `SHA256SUMS` lists a checksum for every file here, and `SHA256SUMS.sig` is its signature by olang's release key (when present). Each file also has a GitHub build attestation: `gh attestation verify FILE --repo open-lang/olang`. The `olang-native` downloads are the native compiler, which `otc toolchain native` installs. The `-musl` builds are static and run on any Linux, without windows (`gui`). On macOS, a tarball downloaded with a web browser is quarantined: run `xattr -d com.apple.quarantine olang otc` in its folder before the first run.
 
   homebrew:
     name: Update the Homebrew tap
     needs: release
     # a prerelease does not move the tap: `brew install` stays on the
     # last release
-    if: ${{ !cancelled() && needs.release.result == 'success' && !contains(inputs.tag || github.ref_name, '-') }}
+    if: ${{ !cancelled() && github.repository == 'open-lang/olang' && needs.release.result == 'success' && !contains(inputs.tag || github.ref_name, '-') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read

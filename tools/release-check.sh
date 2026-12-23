@@ -15,7 +15,7 @@
 #   3. installs it the way a person does — the published install.sh from
 #      main, `--version TAG` — into the temporary HOME;
 #   4. smoke-tests what was installed: the versions, a program, `olang
-#      check`, `olang test`, and the compatibility programs
+#      check`, `olang test`, a native build and the compatibility programs
 #      (tools/compat-check.sh) with the installed olang;
 #   5. checks an upgrade: installs the release before TAG, then TAG over
 #      it with the same installer, and sees the version move.
@@ -231,6 +231,13 @@ EOF
     (cd "$WORK/smoke" && run olang check hello.ol >/dev/null 2>&1) && ok "olang check" || bad "olang check failed on the smoke program"
     (cd "$WORK/smoke" && run olang test hello.ol >/dev/null 2>&1) && ok "olang test" || bad "olang test failed on the smoke program"
     out=$(run olang eval '1 + 1' 2>&1); [ "$out" = 2 ] && ok "olang eval" || bad "olang eval '1 + 1' printed $out"
+    # native builds, where the release has the native compiler and this
+    # computer a C compiler
+    if grep -q " olang-native-$VERSION-$PLATFORM\.tar\.gz$" "$DL/SHA256SUMS" && command -v cc >/dev/null; then
+        out=$(run otc toolchain native 2>&1) || bad "otc toolchain native failed: $out"
+        out=$(cd "$WORK/smoke" && run olang build --native hello.ol -o hello >/dev/null 2>&1 && run ./hello 2>&1)
+        [ "$out" = $'hello, release\n[10, 20, 30]\nOk({ ok: true })' ] && ok "olang build --native: a compiled program runs" || bad "the compiled smoke program printed: $out"
+    fi
     if [ $COMPAT -eq 1 ]; then
         if tools/compat-check.sh --olang "$BIN/olang" >"$WORK/compat.log" 2>&1; then
             passed=$(grep -c 'programs/' "$WORK/compat.log")

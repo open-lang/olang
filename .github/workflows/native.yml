@@ -1,0 +1,184 @@
+# Native compiler: what a change must pass so that compiled programs still
+# do what they do under `olang run`, and use memory correctly. The same
+# checks as olang-aot/tools/gate.sh, split over machines:
+#
+#   build         olang, olang-aot and its runtime, once, for the jobs below
+#   test          cargo test -p olang-aot
+#   differential  olang's examples, documentation and compatibility
+#                 programs, compiled and under `olang run`
+#   sanitize      the same programs and olang-aot's own, built with
+#                 AddressSanitizer and UndefinedBehaviorSanitizer, and
+#                 checked for leaks
+#   result        passes only when every job above did: the one to require
+#
+# A shard is every Nth case (`differential.sh --shard K/N`). To split
+# further, add to a `shard` list and to the N beside it.
+#
+# Started by hand, as ci.yml is; olang-aot/tools/gate.sh is the check to run
+# on every change. The jobs run only in open-lang/olang, as those in release.yml do.
+
+name: Native compiler
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  build:
+    name: Build
+    if: ${{ github.repository == 'open-lang/olang' }}
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: native-build
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      # olang embeds the browser runtimes, which these checks do not use
+      - name: Stand in for the browser runtimes
+        run: |
+          : > "$RUNNER_TEMP/no-browser-runtime.wasm"
+          echo "OLANG_WASM=$RUNNER_TEMP/no-browser-runtime.wasm" >> "$GITHUB_ENV"
+          echo "OLANG_WASM_FULL=$RUNNER_TEMP/no-browser-runtime.wasm" >> "$GITHUB_ENV"
+
+      # three commands: built together, the packages would share their
+      # features, and the compiler would not be the one a release has
+      - name: Build olang
+        run: cargo build --locked --profile fasttest -p olang
+      - name: Build the compiler
+        run: cargo build --locked --release -p olang-aot
+      - name: Build the runtime
+        run: cargo build --locked --release -p olang-aot-runtime
+
+      # a tar, because an artifact does not keep the executable bit
+      - name: Pack
+        run: |
+          mkdir -p native-tools
+          cp target/fasttest/olang target/release/olang-aot target/release/libolang_aot_runtime.a native-tools/
+          tar -czf native-tools.tar.gz native-tools
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-tools
+          path: native-tools.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  test:
+    name: Tests
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: native-test
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-tools
+      - name: Unpack
+        run: tar -xzf native-tools.tar.gz && rm native-tools.tar.gz
+
+      - name: Stand in for the browser runtimes
+        run: |
+          : > "$RUNNER_TEMP/no-browser-runtime.wasm"
+          echo "OLANG_WASM=$RUNNER_TEMP/no-browser-runtime.wasm" >> "$GITHUB_ENV"
+          echo "OLANG_WASM_FULL=$RUNNER_TEMP/no-browser-runtime.wasm" >> "$GITHUB_ENV"
+
+      - name: cargo test
+        run: OLANG_AOT_RUNTIME="$PWD/native-tools/libolang_aot_runtime.a" cargo test --locked -p olang-aot
+
+  differential:
+    name: Differential (${{ matrix.shard }} of 4)
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-tools
+      - name: Unpack
+        run: tar -xzf native-tools.tar.gz && rm native-tools.tar.gz
+      - name: Compare with olang run
+        env:
+          SHARD: ${{ matrix.shard }}/4
+        run: |
+          OLANG="$PWD/native-tools/olang" OLANG_AOT="$PWD/native-tools/olang-aot" \
+            olang-aot/tools/differential.sh -j 3 --shard "$SHARD"
+
+  sanitize:
+    name: Sanitizers (${{ matrix.shard }} of 8)
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-tools
+      - name: Unpack
+        run: tar -xzf native-tools.tar.gz && rm native-tools.tar.gz
+      - name: Compare with olang run, under the sanitizers
+        env:
+          SHARD: ${{ matrix.shard }}/8
+        run: |
+          OLANG="$PWD/native-tools/olang" OLANG_AOT="$PWD/native-tools/olang-aot" \
+            olang-aot/tools/differential.sh --sanitize -j 2 --shard "$SHARD"
+
+  result:
+    name: Native compiler
+    if: ${{ !cancelled() && github.repository == 'open-lang/olang' }}
+    needs: [build, test, differential, sanitize]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            [ "$result" = success ] || { echo "::error::a job did not pass: $RESULTS"; exit 1; }
+          done
