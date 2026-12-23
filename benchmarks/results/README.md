@@ -12,7 +12,8 @@ needs both timed on one machine in one sitting.
 
 [1.2.0.md](1.2.0.md) is that comparison for 0.23.0, 1.0.0, 1.1.3 and
 1.2.0, measured on 23 December 2026. `1.2.0.csv` has every version's
-numbers and `1.2.0-others.csv` the other languages, pandas, Polars and
+numbers, `1.2.0-native.csv` native builds at `-O2` and `-O3`, and
+`1.2.0-others.csv` the other languages, pandas, Polars and
 NumPy. [`compare.py`](../compare.py) runs the same comparison again for
 any set of olang binaries; its first lines say how.
 

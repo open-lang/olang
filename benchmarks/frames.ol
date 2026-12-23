@@ -4,7 +4,9 @@
 //
 //   python3 benchmarks/frames_pandas.py /tmp/frames.csv
 //   olang benchmarks/frames.ol -- /tmp/frames.csv
-//   OLANG_PARALLELISM=1 olang benchmarks/frames.ol -- /tmp/frames.csv
+//
+// Those run on every core. For one thread, put `set_parallel(false)` on
+// the first line of a copy: `OLANG_PARALLELISM` does not reach ods.
 
 use ods { col }
 

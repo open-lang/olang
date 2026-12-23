@@ -5,7 +5,9 @@
 //
 //   olang benchmarks/matrix.ol
 //   python3 benchmarks/matrix_numpy.py
-//   OLANG_PARALLELISM=1 olang benchmarks/matrix.ol
+//
+// Those run on every core. For one thread, put `set_parallel(false)` on
+// the first line of a copy: `OLANG_PARALLELISM` does not reach ods.
 
 fn best(f) = {
     f()

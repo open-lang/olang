@@ -2,7 +2,7 @@
 """Time several builds of olang on the same programs, in turns.
 
     benchmarks/compare.py --out OUT.csv [--reps 7] [--only NAME,...]
-        LABEL=PATH/TO/olang ... [native:LABEL=PATH/TO/olang-aot]
+        LABEL=PATH/TO/olang ... ['native:LABEL=PATH/TO/olang-aot -O2']
         ['early:LABEL=PATH/TO/olang FLAGS']
 
 Every round runs each program once under each build, one after the
@@ -12,8 +12,9 @@ agree between every build and every round, or the program is reported as
 failed and gets no numbers.
 
 `native:` entries are builds of the native compiler: each program is
-compiled once with `-O3` before the rounds, and a program the compiler
-refuses is left out of that column.
+compiled once before the rounds, with the flags after the path (`-O2`
+when there are none, as `olang build --native` does), and a program the
+compiler refuses is left out of that column.
 
 `early:` entries are builds from before 1.0, too old for the other
 programs. They run only `benchmarks/early` and an empty start, with
@@ -150,7 +151,7 @@ def main():
         label, path = b.split("=", 1)
         kind, _, label = label.rpartition(":")
         path, *flags = shlex.split(path)
-        builds.append((label + (" native" if kind == "native" else ""), kind, os.path.abspath(path), flags))
+        builds.append((label + (" native " + " ".join(flags or ["-O2"]) if kind == "native" else ""), kind, os.path.abspath(path), flags))
     if any(suite in only or name in only or not only for suite, name, *_ in PROGRAMS if suite in ("pipeline", "frames")):
         make_data(next(p for _, kind, p, _ in builds if not kind))
 
@@ -168,7 +169,7 @@ def main():
                 if suite not in NATIVE:
                     continue
                 exe = work / f"{name}-{label.replace(' ', '-')}"
-                made = subprocess.run([path, "build", str(program), "-o", str(exe), "-O3"],
+                made = subprocess.run([path, "build", str(program), "-o", str(exe), *(own or ["-O2"])],
                                       cwd=ROOT, env=env, capture_output=True, text=True)
                 if made.returncode != 0:
                     print(f"{name}: {label} does not compile it: {made.stderr.strip()[-300:]}", file=sys.stderr)

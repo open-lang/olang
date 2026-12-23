@@ -1,43 +1,43 @@
 suite,benchmark,build,median_ms,min_ms,max_ms,rounds,resident_mb
 xlang,fib,1.1.3,11,11,12,7,14.4
 xlang,fib,1.2.0,11,11,11,7,14.5
-xlang,fib,1.2.0 native,6,5,6,7,1.6
+xlang,fib,1.2.0 native -O3,6,5,6,7,1.6
 xlang,fib,1.0.0,11,11,11,7,14.8
 xlang,collatz,1.1.3,49,48,51,7,15.0
 xlang,collatz,1.2.0,49,47,50,7,15.1
-xlang,collatz,1.2.0 native,38,38,40,7,1.6
+xlang,collatz,1.2.0 native -O3,38,38,40,7,1.6
 xlang,collatz,1.0.0,66,64,67,7,15.5
 xlang,sieve,1.1.3,110,107,112,7,625.7
 xlang,sieve,1.2.0,109,108,114,7,625.8
-xlang,sieve,1.2.0 native,32,31,35,7,11.2
+xlang,sieve,1.2.0 native -O3,32,31,35,7,11.2
 xlang,sieve,1.0.0,111,110,114,7,626.2
 xlang,nbody,1.1.3,644,632,650,7,16.7
 xlang,nbody,1.2.0,650,641,657,7,16.9
-xlang,nbody,1.2.0 native,67,66,68,7,1.7
+xlang,nbody,1.2.0 native -O3,67,66,68,7,1.7
 xlang,nbody,1.0.0,660,658,664,7,17.6
 xlang,matmul,1.1.3,170,168,187,7,31.2
 xlang,matmul,1.2.0,169,168,173,7,31.4
-xlang,matmul,1.2.0 native,18,18,19,7,4.1
+xlang,matmul,1.2.0 native -O3,18,18,19,7,4.1
 xlang,matmul,1.0.0,169,167,172,7,31.9
 xlang,strbuild,1.1.3,140,134,143,7,19.5
 xlang,strbuild,1.2.0,143,136,145,7,19.5
-xlang,strbuild,1.2.0 native,38,35,40,7,8.2
+xlang,strbuild,1.2.0 native -O3,38,35,40,7,8.2
 xlang,strbuild,1.0.0,146,139,156,7,19.8
 xlang,wordfreq,1.1.3,568,562,592,7,27.6
 xlang,wordfreq,1.2.0,569,560,573,7,27.6
-xlang,wordfreq,1.2.0 native,157,156,161,7,6.9
+xlang,wordfreq,1.2.0 native -O3,157,156,161,7,6.9
 xlang,wordfreq,1.0.0,633,626,657,7,28.6
 xlang,kmeans,1.1.3,183,182,206,7,37.3
 xlang,kmeans,1.2.0,183,180,187,7,37.5
-xlang,kmeans,1.2.0 native,18,17,18,7,8.3
+xlang,kmeans,1.2.0 native -O3,18,17,18,7,8.3
 xlang,kmeans,1.0.0,182,182,183,7,38.5
 records,particles,1.1.3,5092,5067,5166,7,13.8
 records,particles,1.2.0,5094,5040,5156,7,13.8
-records,particles,1.2.0 native,23,23,24,7,2.4
+records,particles,1.2.0 native -O3,23,23,24,7,2.4
 records,particles,1.0.0,5771,5732,5875,7,14.2
 records,groupby,1.1.3,620,607,627,7,12.9
 records,groupby,1.2.0,620,612,649,7,12.9
-records,groupby,1.2.0 native,86,84,88,7,1.7
+records,groupby,1.2.0 native -O3,86,84,88,7,1.7
 records,groupby,1.0.0,682,677,693,7,13.2
 sandbox,folded,1.1.3,19,19,19,7,176.1
 sandbox,checked,1.1.3,774,770,785,7,176.1
@@ -206,31 +206,31 @@ matrix,ods.corr spearman (100k x 10),1.0.0,2.629,2.553,2.758,7,1536.8
 matrix,"learn.linear formula (1M, 75 columns)",1.0.0,292.7,290.2,301.9,7,1536.8
 early,fib27,1.1.3,7.932,7.506,9.339,7,14.3
 early,fib27,1.2.0,8.127,7.599,8.667,7,14.4
-early,fib27,1.2.0 native,3.157,3.028,3.401,7,1.6
+early,fib27,1.2.0 native -O3,3.157,3.028,3.401,7,1.6
 early,fib27,0.23.0,2.116e+04,2.1e+04,2.118e+04,3,10.3
 early,fib27,0.23.0 tier,185.5,182.7,207.1,7,9.4
 early,fib27,1.0.0,8.446,7.455,8.782,7,14.5
 early,while_loop,1.1.3,9.837,8.845,14.88,7,14.3
 early,while_loop,1.2.0,9.462,8.83,12.57,7,14.4
-early,while_loop,1.2.0 native,3.902,3.791,4.504,7,1.6
+early,while_loop,1.2.0 native -O3,3.902,3.791,4.504,7,1.6
 early,while_loop,0.23.0,2597,2585,2604,7,7.7
 early,while_loop,0.23.0 tier,759.7,746.9,784.2,7,6.7
 early,while_loop,1.0.0,9.845,9.757,22.05,7,14.6
 early,results,1.1.3,13.63,12.78,14.04,7,14.6
 early,results,1.2.0,13.21,12.47,13.55,7,14.8
-early,results,1.2.0 native,3.548,3.418,3.889,7,1.6
+early,results,1.2.0 native -O3,3.548,3.418,3.889,7,1.6
 early,results,0.23.0,1.076e+04,1.075e+04,1.077e+04,3,8.2
 early,results,0.23.0 tier,315.8,311.7,336.7,7,7.3
 early,results,1.0.0,14.05,13.09,14.58,7,15.0
 early,pipeline,1.1.3,29.24,28.8,30.31,7,14.5
 early,pipeline,1.2.0,29.55,29.26,30.36,7,14.6
-early,pipeline,1.2.0 native,3.155,3.076,3.351,7,1.7
+early,pipeline,1.2.0 native -O3,3.155,3.076,3.351,7,1.7
 early,pipeline,0.23.0,2.096e+04,2.058e+04,2.149e+04,3,9.5
 early,pipeline,0.23.0 tier,2568,2555,2669,7,8.7
 early,pipeline,1.0.0,29.04,27.77,29.9,7,15.0
 startup,hello,1.1.3,10.33,6.293,12.46,7,10.8
 startup,hello,1.2.0,10,6.4,10.68,7,10.9
-startup,hello,1.2.0 native,3.633,2.594,3.921,7,1.6
+startup,hello,1.2.0 native -O3,3.633,2.594,3.921,7,1.6
 startup,hello,0.23.0,1875,1871,1890,7,7.3
 startup,hello,0.23.0 tier,11.93,4.909,12.36,7,6.2
 startup,hello,1.0.0,11.63,6.832,15.87,7,10.9
