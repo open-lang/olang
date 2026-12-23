@@ -1,8 +1,7 @@
 # The execution model: OVM and JIT
 
 Part of [the olang book](README.md) ·
-[Architecture and internals](internals.md) ·
-[Stability and compatibility](stability.md)
+[Architecture and internals](internals.md)
 
 olang's speed comes from two engines beneath the interpreter: the
 bytecode virtual machine (the OVM) and a JIT built on Cranelift that

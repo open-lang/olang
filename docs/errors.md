@@ -7,10 +7,8 @@ error is known by its kind (the first words of its message, such as
 are the exception: each carries a class name, listed
 [at the end](#olang-check-classes).
 
-The wording of a message is not part of olang's compatibility promise
-and may be improved in any release ([Stability](stability.md)); the
-kinds and the `olang check` classes are stable. The messages below are
-those of olang 1.2.0.
+The wording of a message may be improved in any release, so a program
+shouldn't match on it. The messages below are those of olang 1.2.0.
 
 Part of [the olang book](README.md) · [Common pitfalls](pitfalls.md) ·
 [olang for LLMs](llms.md).
@@ -171,7 +169,7 @@ A missing map key is not an error either: `m.key` is `()`, and
 
 `olang check` reports what it can prove before a program runs. Each
 finding has a class, the `code` field of `olang check --format json`,
-and the class names are stable. The errors are `syntax`, `macro`,
+which stays the same when a message is reworded. The errors are `syntax`, `macro`,
 `scope`, `runtime`, `type` and `manifest` (an `olang.toml` problem).
 The advisory classes, which warn but let the program run, are
 `exhaustiveness`, `shape`, `keys`, `result`, `shadow`, `copy`,

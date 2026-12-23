@@ -805,7 +805,7 @@ restore`, the next `otc install` in each project re-pins it, visibly.
 ## The home directory
 
 Everything the toolchain writes under the user's home lives in
-`~/.olang`, whose layout is part of the stability promise:
+`~/.olang`:
 
 ```text
 ~/.olang/
@@ -936,7 +936,7 @@ installs on its checksum with a note. Releases are signed from 1.0.0 on
 
 olang is built, tested and supported on macOS; the installer also runs
 on Linux and Windows, where olang is an unsupported preview
-([Stability](stability.md#platforms)).
+([Platforms](installation.md#platforms)).
 
 **A local build** is a toolchain of its own. `otc toolchain link
 ../olang` records the checkout by name (its branch: `main`), and the
@@ -1242,7 +1242,7 @@ A git address (`https://…`, `git@…`, `file://…`) is cloned into
 `~/.olang/cache/registry/` and brought up to date by `otc add`, `otc
 search` and `otc install --update`, and whenever a name or a version is
 not in the copy held. A folder is read in place. The registry protocol
-is Experimental ([stability.md](stability.md)).
+is Experimental.
 
 ```bash
 otc search                 # every library in the registry: name, newest version, description

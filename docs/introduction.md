@@ -241,18 +241,16 @@ program can drive the page ([olang in the browser](wasm.md)). The [web
 SDK](web-sdk.md) builds on that to write a whole web application, server
 and browser, in olang.
 
-## Platforms and stability
+## Platforms
 
 olang is built, tested and supported on macOS. The installer also runs on
 Linux and Windows, where olang is an unsupported preview: Linux binaries
 are released and pass almost all of the test suite, and the Windows build
 hasn't been verified on real machines yet.
 
-The language and most of the standard library are stable, which means a
-documented program keeps working through every 1.x release. The newest
-parts are marked experimental. [Stability and compatibility](stability.md)
-lists which is which, and is the official statement of the
-[platforms](stability.md#platforms) covered.
+[Installation](installation.md#platforms) lists the computers there is a
+download for. The newest parts of olang are marked experimental in their
+chapters, and those may change in a minor release.
 
 There are few third-party packages so far, so most programs use the
 standard library alone.

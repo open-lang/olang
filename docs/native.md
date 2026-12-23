@@ -9,10 +9,8 @@ The compiled program does what the program does under `olang run`: the
 same output, the same errors with the same lines, the same exit status.
 The few known differences are [listed below](#known-differences).
 
-Native builds are
-[Experimental](stability.md#experimental-may-change-in-a-minor-release):
-the options, the settings and the report of `check` may still change in a
-minor release. They are for Macs with Apple silicon and for Linux on
+Native builds are Experimental: the options, the settings and the report
+of `check` may still change in a minor release. They are for Macs with Apple silicon and for Linux on
 x86-64 with glibc (most distributions; not Alpine), and tested there.
 
 Part of [the olang book](README.md) ·
@@ -253,8 +251,8 @@ ERROR: Error executing file: Execution failed
 This is tested by running programs both ways and comparing what they
 print, on both output streams, and their exit status. The programs are
 the examples in this book, the ones in [`examples/`](../examples/), and
-the compatibility programs that hold olang to its
-[stability promise](stability.md). When a compiled program does something
+the programs in [`tests/compat/`](../tests/compat/), which every release
+is checked against. When a compiled program does something
 else, that is a bug in the compiler, unless it is listed here.
 
 ## Known differences

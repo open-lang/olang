@@ -11,10 +11,7 @@ that ran into it and what was measured. Tags name the surface:
 packages, `[gui]` the desktop engine, `[tooling]` the checker, LSP,
 REPL and test runner, `[web-sdk]` the web framework. No row has a
 release: every row here is backlog, and each ships in the
-first minor release it is ready for ([Releases](#releases)). A 1.x
-release carries a row under
-[stability.md](stability.md)'s rules: it adds without changing what a
-documented program observes.
+first minor release it is ready for ([Releases](#releases)).
 
 Off-macOS work is parked (macOS is the platform olang is verified and
 polished on); those rows are kept together under
@@ -40,10 +37,7 @@ polished on); those rows are kept together under
 There is one list of work and no schedule. Everything in this file, and
 the native compiler's remaining work, is backlog. Minor releases (1.3,
 1.4 and on) take items from it as they are ready, up to
-2.0.0. A minor release may add, and may change an Experimental surface
-with a note in the CHANGELOG; only 2.0.0 may change a Stable surface
-([stability.md](stability.md#versioning)). A fix ships in the next
-release, minor or patch.
+2.0.0. A fix ships in the next release, minor or patch.
 
 Work lands on `main`, and every release is cut from it.
 
@@ -65,12 +59,11 @@ The steps are minor releases, in no fixed order. Three
 experiments decide whether the design holds: a typed record read by
 existing code with no conversion, the speed of typed code with every
 check 1.0 makes kept in, and the copies and counts a typed program
-saves. Typed modules arrive as Experimental in a 1.x minor and become
-Stable in 2.0.0. Nothing in this section is settled until the CHANGELOG
+saves. Typed modules arrive as Experimental in a 1.x minor and leave
+that label in 2.0.0. Nothing in this section is settled until the CHANGELOG
 of its release says it landed.
 
-2.0.0 is also where a documented 1.x program may have to change. What
-is proposed: a struct pattern compares its type's name, a `match` in a
+Also proposed for 2.0.0: a struct pattern compares its type's name, a `match` in a
 typed module must cover every case, the stdlib names replaced in a 1.x minor
 lose their old spellings, and map keys may be more than scalars. Values
 held inline with updates in place through `mut` parameters, and
@@ -164,13 +157,12 @@ Kept apart while the work is macOS-only.
 ## Stdlib naming audit
 
 Every global builtin and every function of the native modules was read
-against stability.md's conventions (a function returns its value, a
+against the stdlib's conventions (a function returns its value, a
 `Result` when it can fail for a reason the caller can handle, and raises
 when called wrongly; a lookup's absence is `()`; the subject is the
 first argument, so a call pipes). What 1.0 settled is in the CHANGELOG;
 these are the cases left open. They are planned as one change in a minor release:
-the new names arrive with the old ones kept as aliases
-(stability.md, Deprecation), and 2.0.0 removes the old names.
+the new names arrive with the old ones kept as aliases, and 2.0.0 removes the old names.
 
 | Finding | Names | Kind | Status |
 |---|---|---|---|

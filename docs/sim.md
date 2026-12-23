@@ -25,9 +25,7 @@ Nothing in a world touches the real machine. Its files, sockets and
 clock are all simulated, which is why a world can crash a server over
 and over without hurting anything.
 
-`sim` is
-[Experimental](stability.md#experimental-may-change-in-a-minor-release):
-the same seed will always give the same run, but the options and a
+`sim` is Experimental: the same seed will always give the same run, but the options and a
 run's fields may still change in a minor release.
 
 ## Table of contents

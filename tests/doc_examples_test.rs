@@ -290,7 +290,10 @@ fn documentation_functions_are_annotated() {
             }));
         }
     }
-    assert!(parsed > 400, "only {parsed} blocks parsed: extraction broken?");
+    assert!(
+        parsed > 400,
+        "only {parsed} blocks parsed: extraction broken?"
+    );
     assert!(
         open.is_empty(),
         "functions without a full signature:\n{}",

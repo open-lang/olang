@@ -3,8 +3,7 @@
 Part of [the olang book](README.md) · [A tour of olang](tour.md) ·
 [Language reference](language.md) · [The data stack](ods.md) ·
 [olang in the browser](wasm.md) ·
-[Packages and dependencies](packages.md) ·
-[Stability and compatibility](stability.md)
+[Packages and dependencies](packages.md)
 
 olang comes with a large standard library, so most programs need nothing
 else. This chapter documents all of it: the global functions that are
@@ -159,8 +158,9 @@ nothing: `re.find` with no match is `Ok(())`, a capture group that took
 no part is `()`, `str.char_at` past the end is `()`, `http.parse_url`'s
 missing port is `()`. And **"nothing yet" is `Ok(())` everywhere**: a
 `chan.try_recv` with nothing waiting, a `pty.read` that timed out, a
-`pty.wait` while the process runs. Three strings are the contract
-where a wait or a stream ends instead, and stay as they are:
+`pty.wait` while the process runs. Where a wait or a stream ends
+instead, the error is one of three fixed strings, which a program may
+match on:
 
 | Sentinel | Meaning | From |
 |---|---|---|
@@ -863,8 +863,8 @@ rebound; a read answers a value.
 drain loop may test `is_empty` or the read, whichever it holds.
 
 **The representation discipline.** A handle is to be used only through
-its submodule's functions: its layout is internal, outside the
-[compatibility contract](stability.md), and may change in any release.
+its submodule's functions: its layout is internal and may change in any
+release.
 Every handle is one flat list with a
 small metadata prefix (a heap is `[size, p0, i0, p1, i1, ...]`, a
 union-find is `[n, parents..., ranks...]`, a graph is CSR offsets and
@@ -1128,7 +1128,7 @@ a tree. A grammar is a parsing expression grammar (PEG): ordered choice,
 no ambiguity, left recursion allowed, and a precedence table for
 operators.
 
-`peg` is [Experimental](stability.md#experimental-may-change-in-a-minor-release):
+`peg` is Experimental:
 the grammar notation, the tree's shape and an error's fields may still
 change in a minor release.
 
@@ -2401,8 +2401,8 @@ println(show(len(unwrap(fs.walk("docs")))) + " files under docs/")
 `meta.parse(source)` parses olang source and hands the program back as
 ordinary olang values: a list of statement maps, each tagged with a
 `"kind"`, that you walk with the same `map`/`filter`/`fold`/`match` you
-use on any data. Because the syntax is stable, these node shapes are a
-stable public format: linters, codemods, and import extractors are
+use on any data. These node shapes are a documented public format:
+linters, codemods, and import extractors are
 olang scripts, not compiler changes. The toolchain reads the same
 format: `olang check` runs a project's own lint rules, written in olang
 over these nodes, beside the type checker
@@ -3340,7 +3340,7 @@ answer `Err`, bracketed paste arrives as keys, `kitty_keys` has no
 effect, and the guard restores on leave, program end, `os.exit`, raise,
 and panic (a console process has no SIGTERM). The restore guarantee is
 tested on macOS; the Linux and Windows builds are unverified
-([Platforms](stability.md#platforms)).
+([Platforms](installation.md#platforms)).
 
 ## `gui`: windows drawn by olang
 
@@ -3769,7 +3769,7 @@ set, `gui.open` answers `Err`. A Linux window says an application id
 entry names as its `StartupWMClass`. The Linux build compiles and its
 windowless parts are tested; no window has been tried on a Linux display
 with these changes. Windows builds but is
-unverified ([Platforms](stability.md#platforms)).
+unverified ([Platforms](installation.md#platforms)).
 
 ## `toad`: game kernels, swarms and frames
 
@@ -4495,7 +4495,7 @@ Nothing inside a world reaches the real machine: its effects are
 simulated or refused (the last section of [the chapter](sim.md#what-a-world-simulates-and-what-it-refuses)
 lists which).
 
-`sim` is [Experimental](stability.md#experimental-may-change-in-a-minor-release):
+`sim` is Experimental:
 a seed always gives the same run, but the options, a run's fields and
 what a world simulates may still change in a minor release.
 

@@ -26,7 +26,6 @@ printed beside them, so they do what the text says they do.
 | [Writing idiomatic olang](idioms.md) | The habits that make olang read well: records, spreads, `match`, pipes, errors that travel, and modules instead of name prefixes. |
 | [Coming from object-oriented languages](coming-from-oop.md) | Where a class goes: records and functions, modules, enums, records of functions, spreads and closures, each beside what it replaces. |
 | [olang for LLMs](llms.md) | The rules that differ from Rust, Go and Python, the usual mistakes, and a working program for each everyday task, for a model or a person writing olang from the docs alone. |
-| [Stability and compatibility](stability.md) | What olang 1.x promises: which parts are stable, which are still experimental, which platforms are covered, and what a version number means. |
 
 ### The language
 
@@ -113,7 +112,3 @@ everywhere and suggest you do ([Types](types.md#what-to-annotate)).
 Operations that can fail return a `Result`, which holds either a value
 or an error. To keep them short, the examples often call `unwrap` to
 take the value out; real programs usually handle the error instead.
-
-[Stability and compatibility](stability.md) is the official word on
-what is stable. If anything else in the book seems to disagree with it,
-that chapter wins.

@@ -2,8 +2,7 @@
 
 Part of [the olang book](README.md) · [Language reference](language.md) ·
 [Standard library reference](stdlib.md) ·
-[The execution model: OVM and JIT](ovm.md) ·
-[Stability and compatibility](stability.md)
+[The execution model: OVM and JIT](ovm.md)
 
 This chapter describes how olang is built. It is written for anyone who
 wants to work on olang itself, and for anyone curious about how a
@@ -11,8 +10,7 @@ language is built. It covers the path a program takes from text to
 result, the rules every execution tier follows, how values are
 represented, modules, errors, testing, and where each part lives in the
 repository. The bytecode and JIT tiers are covered in detail in
-[The execution model: OVM and JIT](ovm.md), and the rules governing what may
-change are in [Stability and compatibility](stability.md).
+[The execution model: OVM and JIT](ovm.md).
 
 ## Table of contents
 
@@ -379,8 +377,7 @@ the module's registration *and* its dispatch match. Return `Result` values
 it in the interpreter, and decide explicitly whether the OVM compiles it or
 refuses (never silently diverges). Add cases to `analyze.rs` match arms
 (they are exhaustive). Document it in [language.md](language.md) with a
-runnable example: the doc test will hold you to it. Check
-[Stability](stability.md) first: syntax changes must be additive.
+runnable example: the doc test will hold you to it.
 
 **An example program**: a directory under `examples/` with a `main.ol`.
 An `olang.toml` makes it a package, which about half the examples are and

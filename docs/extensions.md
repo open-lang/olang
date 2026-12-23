@@ -1,8 +1,7 @@
 # Extensions in Rust and Zig
 
 Part of [the olang book](README.md) · [Command-line tooling](tooling.md) ·
-[Packages and dependencies](packages.md) ·
-[Stability and compatibility](stability.md)
+[Packages and dependencies](packages.md)
 
 Sometimes the library you need already exists in Rust, or a loop is hot
 enough that you want it in Rust or Zig. An extension is a Rust crate or a
@@ -16,8 +15,9 @@ numeric loops, and [a native build](native.md) needs no second language.
 
 Rust extensions arrived in olang 1.1.2 and [Zig
 extensions](#writing-an-extension-in-zig) in 1.2.0. Both are
-Experimental: [Stability](stability.md#extensions) says what may change
-and how you hear of it. `otc new NAME --kind extension` makes a project
+Experimental: the API an extension is written against may change in a
+minor release, and the [changelog](../CHANGELOG.md) says what to change in
+the extension. `otc new NAME --kind extension` makes a project
 with one to start from.
 
 ## Table of contents

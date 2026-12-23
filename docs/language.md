@@ -3,8 +3,7 @@
 Part of [the olang book](README.md) · [A tour of olang](tour.md) ·
 [Standard library reference](stdlib.md) ·
 [Packages and dependencies](packages.md) ·
-[Architecture and internals](internals.md) ·
-[Stability and compatibility](stability.md)
+[Architecture and internals](internals.md)
 
 This chapter is the complete reference for the olang language. It goes
 through every construct in turn, giving its syntax and exactly how it

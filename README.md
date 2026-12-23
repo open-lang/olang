@@ -179,7 +179,6 @@ start to finish. After that:
 | the `olang` command | [Command-line tooling](docs/tooling.md) |
 | projects, dependencies and permissions | [Packages](docs/packages.md) |
 | modules written in Rust or Zig | [Extensions](docs/extensions.md) |
-| what will and won't change in 1.x | [Stability](docs/stability.md) |
 
 The test suite runs every olang example in the book and in this file that
 can run on its own, and checks the syntax of the rest. [The

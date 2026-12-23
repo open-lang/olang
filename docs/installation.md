@@ -306,8 +306,9 @@ machine code](native.md) covers the rest.
 
 olang is built, tested and supported on macOS; the installer also
 runs on Linux and Windows, where olang is an unsupported preview.
-[Stability and compatibility](stability.md#platforms) says what that
-means.
+Every release is tested on a Mac with Apple silicon, and the Intel build
+is made from the same source. On Linux and Windows a program may run, but
+we don't promise how it behaves there.
 
 | Computer | Download | Notes |
 |---|---|---|

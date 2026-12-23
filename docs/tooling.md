@@ -1055,8 +1055,8 @@ editor, and its message says which block promoted it.
 
 A class is a field of the finding, set where the checker makes it, the
 `code` of `--format json`, never read back from its wording, and the
-class names are the contract: a message may be reworded in any release,
-its class does not change. `all` means every class the running olang
+class names are what to match on: a message may be reworded in any
+release, its class does not change. `all` means every class the running olang
 knows: a later olang may add a class, or a class such as `keys` or
 `shape` may learn to find more, so a project that promotes `all` can
 see a new failure when it moves to a newer olang;
@@ -2493,8 +2493,7 @@ spot-checking for a few percent of overhead.
 ## Environment variables
 
 Every variable olang reads, in one table. **Public** ones are part of
-the contract ([stability](stability.md#tools-and-file-formats)): their
-names and meanings hold across 1.x, and a command-line flag takes
+olang's interface: use them in scripts and CI. A command-line flag takes
 precedence where both exist. **Internal** ones are development and
 diagnostic aids: they may change or go away in any release, and
 nothing should depend on them.
