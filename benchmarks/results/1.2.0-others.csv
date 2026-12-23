@@ -1,0 +1,196 @@
+suite,benchmark,measured,value,unit,method
+xlang,"fib(32), naive recursion",olang,11,ms,median of 5
+xlang,"fib(32), naive recursion",C++,2,ms,median of 5
+xlang,"fib(32), naive recursion",Rust,3,ms,median of 5
+xlang,"fib(32), naive recursion",Go,4,ms,median of 5
+xlang,"fib(32), naive recursion",Java,3,ms,median of 5
+xlang,"fib(32), naive recursion",Node,12,ms,median of 5
+xlang,"fib(32), naive recursion",Lua,50,ms,median of 5
+xlang,"fib(32), naive recursion",Python,93,ms,median of 5
+xlang,"fib(32), naive recursion",R,709,ms,median of 5
+xlang,"collatz, 1..300k",olang,51,ms,median of 5
+xlang,"collatz, 1..300k",C++,24,ms,median of 5
+xlang,"collatz, 1..300k",Rust,24,ms,median of 5
+xlang,"collatz, 1..300k",Go,37,ms,median of 5
+xlang,"collatz, 1..300k",Java,44,ms,median of 5
+xlang,"collatz, 1..300k",Node,225,ms,median of 5
+xlang,"collatz, 1..300k",Lua,303,ms,median of 5
+xlang,"collatz, 1..300k",Python,1189,ms,median of 5
+xlang,"collatz, 1..300k",R,3006,ms,median of 5
+xlang,sieve to 10M,olang,105,ms,median of 5
+xlang,sieve to 10M,C++,10,ms,median of 5
+xlang,sieve to 10M,Rust,10,ms,median of 5
+xlang,sieve to 10M,Go,12,ms,median of 5
+xlang,sieve to 10M,Java,19,ms,median of 5
+xlang,sieve to 10M,Node,21,ms,median of 5
+xlang,sieve to 10M,Lua,269,ms,median of 5
+xlang,sieve to 10M,Python,1403,ms,median of 5
+xlang,sieve to 10M,R,766,ms,median of 5
+xlang,"n-body, 2M steps",olang,645,ms,median of 5
+xlang,"n-body, 2M steps",C++,39,ms,median of 5
+xlang,"n-body, 2M steps",Rust,36,ms,median of 5
+xlang,"n-body, 2M steps",Go,57,ms,median of 5
+xlang,"n-body, 2M steps",Java,73,ms,median of 5
+xlang,"n-body, 2M steps",Node,77,ms,median of 5
+xlang,"n-body, 2M steps",Lua,1603,ms,median of 5
+xlang,"n-body, 2M steps",Python,12674,ms,median of 5
+xlang,"n-body, 2M steps",R,6496,ms,median of 5
+xlang,matmul 300×300,olang,170,ms,median of 5
+xlang,matmul 300×300,C++,17,ms,median of 5
+xlang,matmul 300×300,Rust,18,ms,median of 5
+xlang,matmul 300×300,Go,28,ms,median of 5
+xlang,matmul 300×300,Java,19,ms,median of 5
+xlang,matmul 300×300,Node,23,ms,median of 5
+xlang,matmul 300×300,Lua,208,ms,median of 5
+xlang,matmul 300×300,Python,1765,ms,median of 5
+xlang,matmul 300×300,R,702,ms,median of 5
+xlang,"string build, 2M appends",olang,136,ms,median of 5
+xlang,"string build, 2M appends",C++,14,ms,median of 5
+xlang,"string build, 2M appends",Rust,33,ms,median of 5
+xlang,"string build, 2M appends",Go,22,ms,median of 5
+xlang,"string build, 2M appends",Java,12,ms,median of 5
+xlang,"string build, 2M appends",Node,30,ms,median of 5
+xlang,"string build, 2M appends",Lua,141,ms,median of 5
+xlang,"string build, 2M appends",Python,94092,ms,median of 5
+xlang,"string build, 2M appends",R,1064,ms,median of 5
+xlang,"word frequency, 3M words",olang,569,ms,median of 5
+xlang,"word frequency, 3M words",C++,107,ms,median of 5
+xlang,"word frequency, 3M words",Rust,148,ms,median of 5
+xlang,"word frequency, 3M words",Go,125,ms,median of 5
+xlang,"word frequency, 3M words",Java,95,ms,median of 5
+xlang,"word frequency, 3M words",Node,409,ms,median of 5
+xlang,"word frequency, 3M words",Lua,308,ms,median of 5
+xlang,"word frequency, 3M words",Python,650,ms,median of 5
+xlang,"word frequency, 3M words",R,7359,ms,median of 5
+xlang,"k-means, 200k points",olang,184,ms,median of 5
+xlang,"k-means, 200k points",C++,10,ms,median of 5
+xlang,"k-means, 200k points",Rust,10,ms,median of 5
+xlang,"k-means, 200k points",Go,62,ms,median of 5
+xlang,"k-means, 200k points",Java,76,ms,median of 5
+xlang,"k-means, 200k points",Node,71,ms,median of 5
+xlang,"k-means, 200k points",Lua,549,ms,median of 5
+xlang,"k-means, 200k points",Python,4835,ms,median of 5
+xlang,"k-means, 200k points",R,2200,ms,median of 5
+pipeline,load,ods,10,ms,median of 7
+pipeline,load,pandas,78,ms,median of 7
+pipeline,load,Polars,10,ms,median of 7
+pipeline,clean,ods,11,ms,median of 7
+pipeline,clean,pandas,36,ms,median of 7
+pipeline,clean,Polars,3,ms,median of 7
+pipeline,filter,ods,8,ms,median of 7
+pipeline,filter,pandas,8,ms,median of 7
+pipeline,filter,Polars,1,ms,median of 7
+pipeline,group,ods,4,ms,median of 7
+pipeline,group,pandas,46,ms,median of 7
+pipeline,group,Polars,6,ms,median of 7
+pipeline,join,ods,0,ms,median of 7
+pipeline,join,pandas,1,ms,median of 7
+pipeline,join,Polars,1,ms,median of 7
+pipeline,sort,ods,0,ms,median of 7
+pipeline,sort,pandas,0,ms,median of 7
+pipeline,sort,Polars,0,ms,median of 7
+pipeline,daily,ods,2,ms,median of 7
+pipeline,daily,pandas,18,ms,median of 7
+pipeline,daily,Polars,5,ms,median of 7
+pipeline,write,ods,0,ms,median of 7
+pipeline,write,pandas,2,ms,median of 7
+pipeline,write,Polars,0,ms,median of 7
+pipeline,TOTAL,ods,36,ms,median of 7
+pipeline,TOTAL,pandas,190,ms,median of 7
+pipeline,TOTAL,Polars,27,ms,median of 7
+frames,"group_by agg: sum, mean, std, median, count","ods, all threads",3.19,ms,fastest of 7
+frames,group_by agg: sum(x * y) / sum(y),"ods, all threads",0.72,ms,fastest of 7
+frames,transform: mean over k,"ods, all threads",0.6,ms,fastest of 7
+frames,x - mean over k (a with column),"ods, all threads",1.24,ms,fastest of 7
+frames,"group_by apply, 1,000 groups","ods, all threads",11.19,ms,fastest of 7
+frames,crosstab k2 x (k % 20),"ods, all threads",2.32,ms,fastest of 7
+frames,"join on [k, k2], many_to_one","ods, all threads",10.82,ms,fastest of 7
+frames,resample 1d from text (parse + bucket),"ods, all threads",15.49,ms,fastest of 7
+frames,resample 1mo from text,"ods, all threads",18.33,ms,fastest of 7
+frames,rolling 365 mean,"ods, all threads",3.78,ms,fastest of 7
+frames,"rolling 365 mean, exact","ods, all threads",217.11,ms,fastest of 7
+frames,rolling 365 std,"ods, all threads",5.17,ms,fastest of 7
+frames,rolling 365 max,"ods, all threads",4.01,ms,fastest of 7
+frames,"rolling 24 median, centred","ods, all threads",30.93,ms,fastest of 7
+frames,"asof_join on t, 10,000 right rows","ods, all threads",4.99,ms,fastest of 7
+frames,asof_join on t by k2,"ods, all threads",5.76,ms,fastest of 7
+frames,"lookup: 10,000 scalar keys, one at a time","ods, all threads",2.34,ms,fastest of 7
+frames,"group_by agg: sum, mean, std, median, count","ods, one thread",9.81,ms,fastest of 7
+frames,group_by agg: sum(x * y) / sum(y),"ods, one thread",2.21,ms,fastest of 7
+frames,transform: mean over k,"ods, one thread",1.32,ms,fastest of 7
+frames,x - mean over k (a with column),"ods, one thread",2.48,ms,fastest of 7
+frames,"group_by apply, 1,000 groups","ods, one thread",18.43,ms,fastest of 7
+frames,crosstab k2 x (k % 20),"ods, one thread",3.81,ms,fastest of 7
+frames,"join on [k, k2], many_to_one","ods, one thread",13.02,ms,fastest of 7
+frames,resample 1d from text (parse + bucket),"ods, one thread",20.66,ms,fastest of 7
+frames,resample 1mo from text,"ods, one thread",25.45,ms,fastest of 7
+frames,rolling 365 mean,"ods, one thread",3.66,ms,fastest of 7
+frames,"rolling 365 mean, exact","ods, one thread",235.74,ms,fastest of 7
+frames,rolling 365 std,"ods, one thread",5.45,ms,fastest of 7
+frames,rolling 365 max,"ods, one thread",4.42,ms,fastest of 7
+frames,"rolling 24 median, centred","ods, one thread",34.51,ms,fastest of 7
+frames,"asof_join on t, 10,000 right rows","ods, one thread",5.41,ms,fastest of 7
+frames,asof_join on t by k2,"ods, one thread",6.24,ms,fastest of 7
+frames,"lookup: 10,000 scalar keys, one at a time","ods, one thread",2.45,ms,fastest of 7
+frames,"group_by agg: sum, mean, std, median, count",pandas,12.3,ms,fastest of 7
+frames,group_by agg: sum(x * y) / sum(y),pandas,5.45,ms,fastest of 7
+frames,transform: mean over k,pandas,1.56,ms,fastest of 7
+frames,x - mean over k (a with column),pandas,1.9,ms,fastest of 7
+frames,"group_by apply, 1,000 groups",pandas,37.52,ms,fastest of 7
+frames,crosstab k2 x (k % 20),pandas,14.44,ms,fastest of 7
+frames,"join on [k, k2], many_to_one",pandas,10.42,ms,fastest of 7
+frames,"resample 1d, sum and mean (parsed)",pandas,3.83,ms,fastest of 7
+frames,resample 1d from text (parse + bucket),pandas,54.59,ms,fastest of 7
+frames,resample 1mo (parsed),pandas,5.39,ms,fastest of 7
+frames,rolling 365 mean,pandas,3.92,ms,fastest of 7
+frames,rolling 365 std,pandas,9.07,ms,fastest of 7
+frames,rolling 365 max,pandas,4.69,ms,fastest of 7
+frames,"rolling 24 median, centred",pandas,82.71,ms,fastest of 7
+frames,"asof_join on t, 10,000 right rows",pandas,2.72,ms,fastest of 7
+frames,asof_join on t by k2,pandas,5.38,ms,fastest of 7
+frames,"lookup: 10,000 scalar keys, one at a time",pandas,5.93,ms,fastest of 7
+matrix,"ods.matrix(f, 10 columns) (no copy)","ods, all threads",0.001,ms,fastest of 7
+matrix,X @ b (1M x 10),"ods, all threads",0.658,ms,fastest of 7
+matrix,X @ B (1M x 10 @ 10 x 3),"ods, all threads",0.741,ms,fastest of 7
+matrix,X.t() @ y (1M x 10),"ods, all threads",0.454,ms,fastest of 7
+matrix,X.gram() (1M x 10),"ods, all threads",1.292,ms,fastest of 7
+matrix,mat.eigh 20 x 20,"ods, all threads",0.015,ms,fastest of 7
+matrix,mat.eigh 100 x 100,"ods, all threads",0.707,ms,fastest of 7
+matrix,mat.solve 100 x 100,"ods, all threads",0.058,ms,fastest of 7
+matrix,mat.inv 100 x 100,"ods, all threads",0.15,ms,fastest of 7
+matrix,"mat.cdist 10,000 x 8 (k = 10)","ods, all threads",0.244,ms,fastest of 7
+matrix,"mat.cdist 2,000 x 2,000 euclidean (k = 10)","ods, all threads",1.932,ms,fastest of 7
+matrix,ods.corr pearson (1M x 10),"ods, all threads",5.635,ms,fastest of 7
+matrix,ods.cov (1M x 10),"ods, all threads",5.548,ms,fastest of 7
+matrix,ods.corr spearman (100k x 10),"ods, all threads",2.583,ms,fastest of 7
+matrix,"learn.linear formula (1M, 75 columns)","ods, all threads",285.573,ms,fastest of 7
+matrix,"ods.matrix(f, 10 columns) (no copy)","ods, one thread",0.001,ms,fastest of 7
+matrix,X @ b (1M x 10),"ods, one thread",1.33,ms,fastest of 7
+matrix,X @ B (1M x 10 @ 10 x 3),"ods, one thread",3.639,ms,fastest of 7
+matrix,X.t() @ y (1M x 10),"ods, one thread",2.764,ms,fastest of 7
+matrix,X.gram() (1M x 10),"ods, one thread",13.332,ms,fastest of 7
+matrix,mat.eigh 20 x 20,"ods, one thread",0.015,ms,fastest of 7
+matrix,mat.eigh 100 x 100,"ods, one thread",0.699,ms,fastest of 7
+matrix,mat.solve 100 x 100,"ods, one thread",0.061,ms,fastest of 7
+matrix,mat.inv 100 x 100,"ods, one thread",0.151,ms,fastest of 7
+matrix,"mat.cdist 10,000 x 8 (k = 10)","ods, one thread",0.246,ms,fastest of 7
+matrix,"mat.cdist 2,000 x 2,000 euclidean (k = 10)","ods, one thread",9.453,ms,fastest of 7
+matrix,ods.corr pearson (1M x 10),"ods, one thread",20.084,ms,fastest of 7
+matrix,ods.cov (1M x 10),"ods, one thread",19.539,ms,fastest of 7
+matrix,ods.corr spearman (100k x 10),"ods, one thread",15.362,ms,fastest of 7
+matrix,"learn.linear formula (1M, 75 columns)","ods, one thread",903.9,ms,fastest of 7
+matrix,df.to_numpy() (10 columns),NumPy / SciPy / pandas,0.001,ms,fastest of 7
+matrix,X @ b (1M x 10),NumPy / SciPy / pandas,0.366,ms,fastest of 7
+matrix,X @ B (1M x 10 @ 10 x 3),NumPy / SciPy / pandas,11.49,ms,fastest of 7
+matrix,X.T @ y (1M x 10),NumPy / SciPy / pandas,0.464,ms,fastest of 7
+matrix,X.T @ X (1M x 10),NumPy / SciPy / pandas,8.259,ms,fastest of 7
+matrix,np.linalg.eigh 20 x 20,NumPy / SciPy / pandas,0.015,ms,fastest of 7
+matrix,np.linalg.eigh 100 x 100,NumPy / SciPy / pandas,0.346,ms,fastest of 7
+matrix,np.linalg.solve 100 x 100,NumPy / SciPy / pandas,0.033,ms,fastest of 7
+matrix,np.linalg.inv 100 x 100,NumPy / SciPy / pandas,0.053,ms,fastest of 7
+matrix,"cdist 10,000 x 8 sqeuclidean (k = 10)",NumPy / SciPy / pandas,0.173,ms,fastest of 7
+matrix,"cdist 2,000 x 2,000 euclidean (k = 10)",NumPy / SciPy / pandas,7.348,ms,fastest of 7
+matrix,df.corr() pearson (1M x 10),NumPy / SciPy / pandas,77.57,ms,fastest of 7
+matrix,df.cov() (1M x 10),NumPy / SciPy / pandas,13.19,ms,fastest of 7
+matrix,df.corr(spearman) (100k x 10),NumPy / SciPy / pandas,58.675,ms,fastest of 7
+matrix,"get_dummies + lstsq (1M, 75 columns)",NumPy / SciPy / pandas,732.995,ms,fastest of 7
