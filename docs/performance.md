@@ -19,12 +19,14 @@ compares with NumPy, pandas, Polars and scikit-learn. [The execution
 model](ovm.md) describes the tiers themselves and has the comparisons
 with other languages.
 
-None of the figures in this chapter were measured on olang 1.2.0. Each
-one is given with the olang version and the date it comes from. The
-tables dated October 2026 were timed on development builds between
-1.0.0-rc.2 and 1.0.0-rc.4. Every result the project has published, with
-its version, is in
-[`benchmarks/results/history.csv`](../benchmarks/results/history.csv).
+The pipeline, frame and matrix tables were measured with olang 1.2.0 on
+23 December 2026. Every other figure is older, and is given with the
+date or the olang version it comes from. The tables dated October 2026
+were timed on development builds between 1.0.0-rc.2 and 1.0.0-rc.4.
+[The 1.2.0 results](../benchmarks/results/1.2.0.md) compare it with
+0.23.0, 1.0.0 and 1.1.3, and
+[`history.csv`](../benchmarks/results/history.csv) has every table
+published before it.
 
 ## Table of contents
 
@@ -282,24 +284,30 @@ does.
 [`benchmarks/run.sh`](../benchmarks/) runs
 one end-to-end ETL pass over a generated 1M-row CSV (load, clean,
 filter, group, join, sort, a daily rolling series, write) written with
-identical semantics in olang, pandas 3.0.5 and Polars 1.44.1. Every
+identical semantics in olang, pandas 3.1.2 and Polars 2.2.0. Every
 stage prints a checksum, and the runner refuses a result where any
 checksum disagrees across engines or repetitions. Medians of seven runs
 on an Apple M5 Pro, each engine as it ships (ods with its automatic
 parallelism, pandas single-threaded, Polars on its thread pool), timed
-inside each process, with olang 1.0.0 on 15 November 2026:
+inside each process, with olang 1.2.0 on 23 December 2026:
 
 | Stage | ods | pandas | Polars |
 |---|---|---|---|
-| load (1M-row CSV) | 12 ms | 177 ms | 7 ms |
-| clean (drop nulls, derive) | 12 ms | 54 ms | 6 ms |
-| filter | 8 ms | 9 ms | 5 ms |
-| group (2 keys, 3 aggs) | 5 ms | 51 ms | 8 ms |
+| load (1M-row CSV) | 10 ms | 78 ms | 10 ms |
+| clean (drop nulls, derive) | 11 ms | 36 ms | 3 ms |
+| filter | 8 ms | 8 ms | 1 ms |
+| group (2 keys, 3 aggs) | 4 ms | 46 ms | 6 ms |
 | join (dimension table) | 0 ms | 1 ms | 1 ms |
 | sort | 0 ms | 0 ms | 0 ms |
-| daily (group, sort, rolling 7) | 2 ms | 21 ms | 6 ms |
-| write CSV | 0 ms | 1 ms | 1 ms |
-| **whole pipeline** | **38 ms** | **314 ms** | **34 ms** |
+| daily (group, sort, rolling 7) | 2 ms | 18 ms | 5 ms |
+| write CSV | 0 ms | 2 ms | 0 ms |
+| **whole pipeline** | **36 ms** | **190 ms** | **27 ms** |
+
+ods is 5.3 times faster than pandas here and takes 1.3 times as long as
+Polars. In November, with olang 1.0.0, it took 38 ms, pandas 3.0.5 took
+314 and Polars 1.44.1 took 34. Timed again beside 1.2.0, olang 1.0.0 and
+1.1.3 take as long as 1.2.0 does, so the change since November is in
+pandas and Polars.
 
 The CSV reader finds delimiters and parses each field into its column's
 typed builder in one scan per chunk of records, in parallel; an unquoted
@@ -329,10 +337,12 @@ times are from October 2026, on an Apple M5 Pro:
 | `filter` and `take` across columns | 500,000 rows | ~1.5 ms |
 
 A kernel already running on a pool worker (inside a `par_map` stage)
-never fans out again, and with `OLANG_PARALLELISM=1` (or
-`task.set_parallelism(1)` inside the program) nothing does.
-`set_parallel(false)` turns all of it off; the host's own threshold
-(the REPL's `:parallel threshold`) applies on top. String kernels are
+never fans out again. `set_parallel(false)` turns all of it off. Use
+it to keep the data stack on one thread in olang 1.2.0:
+`OLANG_PARALLELISM=1`, `--ovm-parallelism 1` and
+`task.set_parallelism(1)` should do it too, but a bug makes the kernels
+in this table ignore them. The host's own threshold (the REPL's `:parallel threshold`)
+applies on top. String kernels are
 always sequential; comparisons, math and the rest of the elementwise
 work follow [the expression engine](#the-expression-engine)'s cost model.
 
@@ -512,31 +522,35 @@ parsing run on one thread, as pandas' do, and are ahead of it there.
 ## Frames: grouping, joins and time
 
 The Frame verbs, as a program calls them
-(`benchmarks/frames.ol`), against pandas 3.0.5 on the same data
+(`benchmarks/frames.ol`), against pandas 3.1.2 on the same data
 (`benchmarks/frames_pandas.py`, which writes it: a million rows of an
 hourly timestamp as ISO text, two Int keys of 1,000 and 50 values, two
 Floats). Milliseconds per call, the fastest of seven, Apple M5 Pro (18
-threads), October 2026:
+threads), olang 1.2.0 on 23 December 2026. "One thread" is with
+`set_parallel(false)`:
 
 | Operation | ods, all threads | ods, one thread | pandas |
 |---|---:|---:|---:|
-| `group_by(k).agg({…})`: sum, mean, std, median, count | 3.18 | 9.32 | 13.9 |
-| `agg({ r: (col("x") * col("y")).sum() / col("y").sum() })` | 0.71 | 2.09 | 6.71 |
-| `by.transform(col("x").mean())` | 0.61 | 1.28 | 1.89 |
-| `with({ d: col("x") - col("x").mean().over("k") })` | 1.22 | 2.35 | 2.17 |
-| `by.apply(fn)`, 1,000 groups (an olang call each) | 10.9 | 16.6 | 42.3 |
-| `crosstab(k2, k % 20)` | 2.55 | 3.76 | 14.6 |
-| `join(f, right, ["k", "k2"], how: "left", validate: "many_to_one")`, 50,000 right rows | 9.58 | 11.2 | 22.6 |
-| `asof_join(f, right, "t")`, 10,000 right rows | 4.91 | 5.15 | 4.25 (`merge_asof`) |
-| `asof_join(f, right, "t", by: "k2")` | 5.87 | 5.94 | 39.8 (`merge_asof`) |
-| `resample(f, "ts", "1d", …)`, sum and mean | 15.1 | 19.0 | 15.6 parsed, 65.5 from text |
-| `resample(f, "ts", "1mo", …)` | 17.6 | 23.2 | 12.6 parsed |
-| `rolling(x, 365, "mean")` | 3.78 | 3.74 | 3.89 |
-| `rolling(x, 365, "mean", exact: true)` | 254 | 223 | |
-| `rolling(x, 365, "std")` | 5.17 | 5.30 | 9.01 |
-| `rolling(x, 365, "max")` | 4.02 | 4.01 | 4.62 |
-| `rolling(x, 24, "median", center: true)` | 31.1 | 31.4 | 136 |
-| `lookup(right, "key", q, "w")`, 10,000 single keys | 1.97 | 2.02 | 5.11 (`.at`) |
+| `group_by(k).agg({…})`: sum, mean, std, median, count | 3.19 | 9.38 | 12.3 |
+| `agg({ r: (col("x") * col("y")).sum() / col("y").sum() })` | 0.72 | 2.11 | 5.45 |
+| `by.transform(col("x").mean())` | 0.6 | 1.31 | 1.56 |
+| `with({ d: col("x") - col("x").mean().over("k") })` | 1.24 | 2.38 | 1.9 |
+| `by.apply(fn)`, 1,000 groups (an olang call each) | 11.2 | 17.1 | 37.5 |
+| `crosstab(k2, k % 20)` | 2.32 | 3.73 | 14.4 |
+| `join(f, right, ["k", "k2"], how: "left", validate: "many_to_one")`, 50,000 right rows | 10.8 | 11.2 | 10.4 |
+| `asof_join(f, right, "t")`, 10,000 right rows | 4.99 | 4.96 | 2.72 (`merge_asof`) |
+| `asof_join(f, right, "t", by: "k2")` | 5.76 | 5.92 | 5.38 (`merge_asof`) |
+| `resample(f, "ts", "1d", …)`, sum and mean | 15.5 | 20.1 | 3.8 parsed, 54.6 from text |
+| `resample(f, "ts", "1mo", …)` | 18.3 | 24.3 | 5.4 parsed |
+| `rolling(x, 365, "mean")` | 3.78 | 3.57 | 3.92 |
+| `rolling(x, 365, "mean", exact: true)` | 217 | 239 | |
+| `rolling(x, 365, "std")` | 5.17 | 5.18 | 9.07 |
+| `rolling(x, 365, "max")` | 4.01 | 4.12 | 4.69 |
+| `rolling(x, 24, "median", center: true)` | 30.9 | 31.1 | 82.7 |
+| `lookup(right, "key", q, "w")`, 10,000 single keys | 2.34 | 2.39 | 5.93 (`.at`) |
+
+pandas is ahead on both as-of joins and slightly on the join over two
+keys.
 
 A GroupBy computes its group ids once (the parallel dictionary encoding
 of `group_by`, from 500,000 rows) and every aggregation, `transform`,
@@ -622,29 +636,29 @@ the repository's notebooks (milliseconds, October 2026):
 ## Matrices and formulas
 
 `ods.matrix`, `@`, the `mat` routines, `ods.corr`/`ods.cov` and a formula
-fit (`benchmarks/matrix.ol`) are compared here with NumPy 2.5
-(Accelerate), SciPy 1.18 and pandas 3.0 on the same data
+fit (`benchmarks/matrix.ol`) are compared here with NumPy 2.5.5
+(Accelerate), SciPy 1.18.1 and pandas 3.1.2 on the same data
 (`benchmarks/matrix_numpy.py`). Both scripts build the data themselves.
 Times are milliseconds per call, the fastest of seven, on an Apple M5
-Pro (18 threads), October 2026:
+Pro (18 threads), with olang 1.2.0 on 23 December 2026:
 
 | Operation | ods, all threads | ods, one thread | NumPy / SciPy / pandas |
 |---|---:|---:|---:|
-| `ods.matrix(f, 10 columns)` | 0.001 (shared) | 0.001 | 0.001 (`df.to_numpy()`) |
-| `X @ b`, 1M × 10 | 0.71 | 1.32 | 0.44 |
-| `X @ B`, 1M × 10 times 10 × 3 | 0.75 | 3.44 | 10.7 |
-| `X.t() @ y`, 1M × 10 | 0.45 | 2.67 | 0.45 |
-| `X.gram()`, 1M × 10 | 1.27 | 13.1 | 8.29 (`X.T @ X`) |
-| `mat.eigh`, 20 × 20 | 0.015 | 0.014 | 0.015 |
-| `mat.eigh`, 100 × 100 | 0.71 | 0.68 | 0.35 |
-| `mat.solve`, 100 × 100 | 0.065 | 0.058 | 0.033 |
-| `mat.inv`, 100 × 100 | 0.15 | 0.14 | 0.053 |
-| `mat.cdist`, 10,000 × 8 centres, k = 10 | 0.22 | 0.25 | 0.17 (SciPy) |
-| `mat.cdist`, 2,000 × 2,000 euclidean | 1.81 | 9.37 | 7.39 (SciPy) |
-| `ods.corr`, Pearson, 1M × 10 | 5.54 | 19.2 | 77.7 (`df.corr()`) |
-| `ods.cov`, 1M × 10 | 5.62 | 19.2 | 13.4 |
-| `ods.corr`, Spearman, 100k × 10 | 2.62 | 15.3 | 50.5 |
-| `learn.linear(g, "y ~ x0 + x1 + I(x0^2) + C(kind):C(hour)")`, 1M rows, 75 columns | 296 | 891 | 761 (`get_dummies` + `lstsq`) |
+| `ods.matrix(f, 10 columns)` | 0.001 | 0.001 | 0.001 (`df.to_numpy()`) |
+| `X @ b`, 1M × 10 | 0.658 | 1.28 | 0.366 |
+| `X @ B`, 1M × 10 times 10 × 3 | 0.741 | 3.45 | 11.5 |
+| `X.t() @ y`, 1M × 10 | 0.454 | 2.64 | 0.464 |
+| `X.gram()`, 1M × 10 | 1.29 | 13 | 8.26 (`X.T @ X`) |
+| `mat.eigh`, 20 × 20 | 0.015 | 0.015 | 0.015 |
+| `mat.eigh`, 100 × 100 | 0.707 | 0.657 | 0.346 |
+| `mat.solve`, 100 × 100 | 0.058 | 0.063 | 0.033 |
+| `mat.inv`, 100 × 100 | 0.15 | 0.155 | 0.053 |
+| `mat.cdist`, 10,000 × 8 centres, k = 10 | 0.244 | 0.249 | 0.173 (SciPy) |
+| `mat.cdist`, 2,000 × 2,000 euclidean | 1.93 | 9.2 | 7.35 (SciPy) |
+| `ods.corr`, Pearson, 1M × 10 | 5.63 | 19.1 | 77.6 (`df.corr()`) |
+| `ods.cov`, 1M × 10 | 5.55 | 19.1 | 13.2 |
+| `ods.corr`, Spearman, 100k × 10 | 2.58 | 15 | 58.7 |
+| `learn.linear(g, "y ~ x0 + x1 + I(x0^2) + C(kind):C(hour)")`, 1M rows, 75 columns | 286 | 887 | 733 (`get_dummies` + `lstsq`) |
 
 A Matrix shares a Frame's Float columns, so building one is free. The
 products run over L1-sized chunks of rows in fixed pieces: `X @ B`
@@ -658,7 +672,7 @@ rows, as pandas does.
 
 A formula fit spends its time building the 71 dense cell columns and
 their Gram matrix. pandas' `get_dummies` with `lstsq` did the same work
-in 761 ms.
+in 733 ms.
 
 ## Against scikit-learn
 

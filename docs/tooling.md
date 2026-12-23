@@ -2282,8 +2282,9 @@ number), and a task's database calls, random draws and channel sends are
 logged under its number. During replay the task runs against its own
 stream: its effects are served from the log rather than repeated, so a
 worker that wrote to a database while recording writes nothing on
-replay. A program that spawns its tasks in the same order meets the same
-streams.
+replay. A `task.join` still waits for its task to finish, so what the task
+prints is printed in the replay too. A program that spawns its tasks in
+the same order meets the same streams.
 
 A message can carry a handle instead of data, such as the reply channel
 in `#{ req, reply }`, or a task. A handle is logged as a marker and
@@ -2513,10 +2514,10 @@ nothing should depend on them.
 | `OLANG_NATIVE` | no | The folder of the native compiler that `olang build --native` uses, instead of the installed one ([Compiling to machine code](native.md)). |
 | `OLANG_AOT_*` | no | The native compiler's own settings: its build cache, linker and timings. |
 | `OLANG_ALLOW_UNSIGNED` | yes | `1`: `otc` installs a release that has no signature. A bad signature is refused all the same. |
-| `OLANG_PARALLELISM` | yes | Thread count for `par_map`/`par for` and other parallel work (also `--ovm-parallelism N`). A program can set its own cap with [`task.set_parallelism`](stdlib.md#task-background-threads), which, unlike this variable, its child processes do not inherit. |
+| `OLANG_PARALLELISM` | yes | Thread count for `par_map`/`par for` and other parallel work (also `--ovm-parallelism N`). In olang 1.2.0 the data stack's column operations ignore it; [`set_parallel(false)`](performance.md#automatic-parallelism-in-ods) keeps them on one thread. A program can set its own cap with [`task.set_parallelism`](stdlib.md#task-background-threads), which, unlike this variable, its child processes do not inherit. |
 | `OLANG_HTTP_WORKERS` | yes | Default worker count for `http.serve` when the options map does not set one. |
 | `OLANG_PLOT_THEME` | yes | `dark` or `light`: the theme a `plot` chart takes when its options name none (an editor's notebook kernel follows its appearance). |
-| `OLANG_ODS_WORKERS` | yes | Worker count for the ods data stack's parallel operations. |
+| `OLANG_ODS_WORKERS` | yes | How many threads ods uses to read CSV and JSON Lines text into a Frame. It doesn't limit the operations on columns; `set_parallel(false)` puts those on one thread. |
 | `OLANG_STALL_ABORT` | yes | `0` disables the deadlock abort: an all-threads-parked program hangs instead of exiting with the stall report. |
 | `OLANG_VERIFY_TIERS` | yes | The `--verify-tiers` sampling rate (`0`–`1`). |
 | `OLANG_OVM_STATS` | yes | `json` or `json:PATH`: keep [tier statistics](#tier-statistics---ovm-statsjson) for any command and write them at exit (`json:DIR/`: a file a process in `DIR`). |

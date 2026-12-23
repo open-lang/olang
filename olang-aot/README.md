@@ -276,32 +276,30 @@ benchmarks the compiler takes (`benchmarks/xlang`) and two of its own in
 `olang-aot/bench`: `particles` (4000 records updated 4000 times) and
 `groupby` (2 million sales summed per region into a map of records).
 Checksums agree with C++ and `olang run` on every row. Apple Silicon Mac,
-Apple clang for both sides (`-O3`, `-ffp-contract=off`), median of 5
-(`olang run`: 3), ms, built from olang 1.1.2 on 12 December 2026. These
-are not olang 1.2.0 results:
+Apple clang for both sides (C++ at `-O3 -ffp-contract=off`), median of 5
+(`olang run`: 3), ms, olang 1.2.0 on 23 December 2026, compiled at the
+default `-O2`:
 
 | bench     | olang-aot | C++ | ratio | `olang run` |
 |-----------|----------:|----:|------:|------------:|
-| fib       |         5 |   3 |  1.7x |          12 |
-| collatz   |        40 |  25 |  1.6x |          52 |
-| nbody     |        85 |  39 |  2.2x |         637 |
-| sieve     |        59 |   9 |  6.6x |         114 |
-| matmul    |        20 |  17 |  1.2x |         176 |
-| wordfreq  |       181 | 106 |  1.7x |         573 |
-| kmeans    |        27 |  10 |  2.7x |         184 |
-| particles |        62 |  12 |  5.2x |       5,390 |
-| groupby   |        94 |  48 |  2.0x |         618 |
+| fib       |         6 |   3 |  2.0x |          11 |
+| collatz   |        39 |  24 |  1.6x |          48 |
+| nbody     |        64 |  39 |  1.6x |         643 |
+| sieve     |        33 |  10 |  3.3x |         106 |
+| matmul    |        18 |  17 |  1.1x |         172 |
+| wordfreq  |       161 | 106 |  1.5x |         560 |
+| kmeans    |        18 |  10 |  1.8x |         182 |
+| strbuild  |        37 |  14 |  2.6x |         138 |
+| particles |        23 |  12 |  1.9x |       5,277 |
+| groupby   |        85 |  48 |  1.8x |         616 |
 
 - **wordfreq, groupby**: each iteration builds its key string with two
-  allocations (`"w" + to_string(n)`). When the table was made it also
-  hashed the key up to three times (`map_has_key`, `map_get`, `map_set`);
-  it now hashes once.
-- **particles**: when the table was made, `ps[i] = step(ps[i])` built a
-  new record per update. It now writes the record in place. The records
-  are still separate blocks behind pointers, where C++ has them in one
+  allocations (`"w" + to_string(n)`) and hashes it once.
+- **particles**: `ps[i] = step(ps[i])` writes the record in place. The
+  records are separate blocks behind pointers, where C++ has them in one
   array.
 
-The first table, also from olang 1.1.2 on 12 December 2026:
+An older table, from olang 1.1.2 on 12 December 2026, not measured again:
 x86_64 Linux container, clang 18 for both sides, before maps and records:
 
 | bench   | olang-aot | C++ (clang -O3) | ratio | `olang run` (JIT) |
@@ -314,20 +312,20 @@ x86_64 Linux container, clang 18 for both sides, before maps and records:
 
 Where the remaining gap is:
 
-- **nbody**: when these tables were made, the finite-Float checks: one
-  for each arithmetic expression. The loop now puts them off to the end of
-  a stretch of iterations (above) and runs within a few percent of the
+- **nbody**: in the older table, the finite-Float checks: one for each
+  arithmetic expression. The loop now puts them off to the end of a
+  stretch of iterations (above) and runs within a few percent of the
   same C without the checks (129 ms against 129 on an x86_64 Linux desktop
   where it took 214 ms before).
-- **sieve**: element size, when these tables were made. The list held
+- **sieve**: element size, in the older table. The list held
   8-byte Ints where C++ uses one byte per flag. A list of literal 0s and
   1s now holds bytes too; Bool lists do not yet.
 - **fib, collatz**: checked Int arithmetic (overflow branches), which C++
   does not do.
-- **matmul**: when the tables were made, the float check per accumulation
+- **matmul**: in the older table, the float check per accumulation
   and the bounds checks on `a[i][k]` and `b[k][j]`. The first now waits for
   the end of the sum; the others are proved away before the inner loop.
 
 `olang run` on x86_64 is slow on nbody and matmul because of the OSR
-return-value bug (open-lang/olang#13); on a Mac the JIT does better, the
+return-value bug; on a Mac the JIT does better, the
 compiled numbers should hold.

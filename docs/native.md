@@ -10,8 +10,9 @@ same output, the same errors with the same lines, the same exit status.
 The few known differences are [listed below](#known-differences).
 
 Native builds are Experimental: the options, the settings and the report
-of `check` may still change in a minor release. They are for Macs with Apple silicon and for Linux on
-x86-64 with glibc (most distributions; not Alpine), and tested there.
+of `check` may still change in a minor release. They are for Macs with
+Apple silicon and for Linux on x86-64 with glibc (most distributions; not
+Alpine), and tested there.
 
 Part of [the olang book](README.md) ·
 [Command-line tooling](tooling.md) ·
@@ -21,6 +22,7 @@ Part of [the olang book](README.md) ·
 
 - [Installing what it needs](#installing-what-it-needs)
 - [Building a program](#building-a-program)
+- [How much faster it runs](#how-much-faster-it-runs)
 - [Typed and boxed code](#typed-and-boxed-code)
 - [Reading the check](#reading-the-check)
 - [Getting a function typed](#getting-a-function-typed)
@@ -95,6 +97,34 @@ reach](#what-a-program-can-reach).
 
 The first build of a large program takes longest. Later builds compile
 only what changed.
+
+## How much faster it runs
+
+The programs of the [cross-language suite](ovm.md#performance) and two
+that work on records, under `olang run`, built with `olang build
+--native` and its default `-O 2`, and written in C++ (`-O3`). Median
+milliseconds with olang 1.2.0 on 23 December 2026, on an Apple M5 Pro:
+
+| Program | `olang run` | Native | C++ |
+|---|---:|---:|---:|
+| fib(32), naive recursion | 11 | 6 | 3 |
+| collatz, 1..300k | 48 | 39 | 24 |
+| sieve to 10M | 106 | 33 | 10 |
+| n-body, 2M steps | 643 | 64 | 39 |
+| matmul 300×300 | 172 | 18 | 17 |
+| string build, 2M appends | 138 | 37 | 14 |
+| word frequency, 3M words | 560 | 161 | 106 |
+| k-means, 200k points | 182 | 18 | 10 |
+| 4,000 records updated 4,000 times | 5,277 | 23 | 12 |
+| 2M sales summed by region | 616 | 85 | 48 |
+
+On the first eight, the native program is 1.2 to 10 times faster than
+`olang run` and takes 1.1 to 3.3 times as long as C++. Updating a record
+in a loop gains the most, about 230 times. `-O 3` made no difference on
+these programs.
+
+These all compile to [typed code](#typed-and-boxed-code). Boxed code is
+slower, and these figures say nothing about it.
 
 ## Typed and boxed code
 

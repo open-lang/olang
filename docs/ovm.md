@@ -875,28 +875,25 @@ own measured section; the runner medians the repetitions. The tiers
 are on by default, so the olang numbers are what a plain
 `olang program.ol` gets, with no flags.
 
-Median milliseconds of five runs with olang 1.0.0 on 15 November 2026,
-on an Apple M5 Pro (6P+12E, 24 GB), macOS 27.3 (Node 26, OpenJDK 25,
-Go 1.26, CPython 3.14, Lua 5.5 without LuaJIT, R 4.6; C++ and Rust at
+Median milliseconds of five runs with olang 1.2.0 on 23 December 2026,
+on an Apple M5 Pro (6P+12E, 24 GB), macOS 27.4 (Node 26, OpenJDK 25,
+Go 1.27, CPython 3.14, Lua 5.5 without LuaJIT, R 4.6; C++ and Rust at
 `-O3`/`-O`):
 
 | Bench | olang | C++ | Rust | Go | Java | Node | Lua | Python | R |
 |---|---|---|---|---|---|---|---|---|---|
-| fib(32), naive recursion | 11 | 3 | 3 | 4 | 3 | 15 | 58 | 114 | 730 |
-| collatz, 1..300k | 66 | 24 | 24 | 38 | 45 | 226 | 411 | 1167 | 3087 |
-| sieve to 10M | 110 | 9 | 9 | 12 | 19 | 25 | 277 | 1431 | 776 |
-| n-body, 2M steps | 663 | 40 | 36 | 58 | 74 | 82 | 1767 | 12325 | 6757 |
-| matmul 300×300 | 172 | 17 | 18 | 30 | 19 | 26 | 239 | 1731 | 727 |
-| string build, 2M appends | 150 | 13 | 34 | 21 | 12 | 46 | 145 | 98361 | 1086 |
-| word frequency, 3M words | 640 | 107 | 143 | 130 | 92 | 369 | 311 | 628 | 7800 |
-| k-means, 200k points | 185 | 10 | 10 | 62 | 77 | 74 | 623 | 4472 | 2239 |
+| fib(32), naive recursion | 11 | 2 | 3 | 4 | 3 | 12 | 50 | 93 | 709 |
+| collatz, 1..300k | 51 | 24 | 24 | 37 | 44 | 225 | 303 | 1189 | 3006 |
+| sieve to 10M | 105 | 10 | 10 | 12 | 19 | 21 | 269 | 1403 | 766 |
+| n-body, 2M steps | 645 | 39 | 36 | 57 | 73 | 77 | 1603 | 12674 | 6496 |
+| matmul 300×300 | 170 | 17 | 18 | 28 | 19 | 23 | 208 | 1765 | 702 |
+| string build, 2M appends | 136 | 14 | 33 | 22 | 12 | 30 | 141 | 94092 | 1064 |
+| word frequency, 3M words | 569 | 107 | 148 | 125 | 95 | 409 | 308 | 650 | 7359 |
+| k-means, 200k points | 184 | 10 | 10 | 62 | 76 | 71 | 549 | 4835 | 2200 |
 
-These are not olang 1.2.0 results. Collatz was slowed by a problem in
-1.0.0 that 1.1.2 fixed.
-
-In these runs olang was ahead of Node on fib and collatz, and ahead of
-Lua, Python and R on six of the eight rows. Float- and array-heavy loops
-(sieve, n-body, matmul, k-means) ran 2.4 to 9 times slower than Node and the JVM.
+olang is ahead of Python and R on all eight, of Lua on seven, and of Node
+on fib and collatz. The float- and array-heavy loops (sieve, n-body,
+matmul, k-means) take 2.4 to 8.9 times as long as on Node or the JVM.
 The remaining distance to C and Rust, an order of magnitude or more on
 those loops, is the price of guards, value-semantics copies at
 ownership boundaries, and the refusal rules around allocation in
@@ -904,10 +901,46 @@ loops.
 
 For data-frame workloads the comparison that matters is
 [`benchmarks/run.sh`](../benchmarks/), the checksum-locked pipeline
-against pandas and Polars; with olang 1.0.0 the ods engine ran the full
-pipeline within about 12% of Polars and about 8 times faster than pandas.
+against pandas and Polars. With olang 1.2.0 the ods engine takes 1.3
+times as long as Polars over the full pipeline and is 5.3 times faster
+than pandas.
 [Writing fast olang](performance.md#the-data-stack-against-other-engines)
 holds the per-operation numbers.
+
+### Across versions
+
+The same programs, with a few more, under three versions of olang. Each
+ran once under every version, in turns, for seven rounds on the same
+machine and day; median milliseconds:
+
+| Program | 1.0.0 | 1.1.3 | 1.2.0 | 1.0.0 to 1.2.0 |
+|---|---:|---:|---:|---:|
+| fib(32), naive recursion | 11 | 11 | 11 | 1.00× |
+| collatz, 1..300k | 66 | 49 | 49 | 1.3× |
+| sieve to 10M | 111 | 110 | 109 | 1.02× |
+| n-body, 2M steps | 660 | 644 | 650 | 1.02× |
+| matmul 300×300 | 169 | 170 | 169 | 1.00× |
+| string build, 2M appends | 146 | 140 | 143 | 1.02× |
+| word frequency, 3M words | 633 | 568 | 569 | 1.1× |
+| k-means, 200k points | 182 | 183 | 183 | 0.99× |
+| 4,000 records updated 4,000 times | 5,771 | 5,092 | 5,094 | 1.1× |
+| 2M sales summed by region | 682 | 620 | 620 | 1.1× |
+| sandboxed price, check compiled away | 826 | 19 | 19 | 43× |
+| sandboxed price, check at run time | 1,309 | 774 | 781 | 1.7× |
+| price with no check | 792 | 19 | 19 | 42× |
+
+`olang run` in 1.2.0 is as fast as in 1.1.3. The two price functions that
+went from about 800 ms to 19 convert numbers with `to_float`, which the
+JIT has compiled since 1.0.1. Collatz was slow in 1.0.0 only, because of a
+check in every loop that 1.1.2 made cheaper; in 0.79 it took 49 ms too.
+[The 1.2.0 results](../benchmarks/results/1.2.0.md) also have 0.23.0 and
+the data stack.
+
+`olang build --native` compiles a program ahead of time, and [its
+chapter](native.md#how-much-faster-it-runs) has the same programs timed
+that way.
+
+### The interpreter and the tiers
 
 Against its own interpreter (`--no-ovm`), the tiers of olang 1.0.0 were
 worth roughly 140× (n-body: 92 s against 663 ms) to 220× (fib, bytecode + JIT). The
