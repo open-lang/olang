@@ -29,16 +29,17 @@ talk to ([Editor support](editors.md)).
 - [`olang repl --serve`](#olang-repl---serve)
 - [`olang bench`](#olang-bench)
 - [`olang profile`](#olang-profile)
+- [`olang memory`](#olang-memory)
 - [`olang build`](#olang-build)
 - [`olang ext`](#olang-ext)
 - [`olang doc`](#olang-doc)
 - [Notebooks: `.olmd`](#notebooks-olmd)
 - [The REPL](#the-repl)
 - [`olang --watch`](#olang---watch)
-- [`olang record` and `olang replay` — the Open Timeline](#olang-record-and-olang-replay--the-open-timeline)
+- [`olang record` and `olang replay`: the Open Timeline](#olang-record-and-olang-replay-the-open-timeline)
 - [`olang sim`](#olang-sim)
 - [Tier statistics (`--ovm-stats=json`)](#tier-statistics---ovm-statsjson)
-- [`--verify-tiers` — live tier verification](#--verify-tiers--live-tier-verification)
+- [`--verify-tiers`: live tier verification](#--verify-tiers-live-tier-verification)
 - [Environment variables](#environment-variables)
 - [Writing custom tools with `meta`](#writing-custom-tools-with-meta)
 - [The examples harness](#the-examples-harness)
@@ -66,25 +67,26 @@ talk to ([Editor support](editors.md)).
 | `olang build <file>` | Compile to a self-contained executable; `-o OUT` names it; `--app` carries the program's modules, its dependencies', and their assets |
 | `olang build --native <file>` | Compile to machine code; `-o OUT`, `-O 0-3`, `-O s`, `-j N`, `--profile`. Needs a C compiler and the native compiler (`otc toolchain native` installs it). Experimental: [Compiling to machine code](native.md) |
 | `olang check --native <file>` | Whether a program compiles to machine code, and which of its functions are typed (fast) or boxed, and why; `--file PATH` lists one file's functions, `--all` every function, `--format json` for tools |
-| `olang ext build [path]` | Build the project its own olang, with the Rust and Zig extensions olang.toml lists ([Rust extensions](extensions.md)) |
-| `olang ext list` | The Rust extension modules this olang carries, with their functions and capabilities |
+| `olang ext build [path]` | Build the project its own olang, with the Rust and Zig extensions olang.toml lists ([Extensions](extensions.md)) |
+| `olang ext list` | The extension modules this olang carries, with their functions and capabilities |
 | `olang inspect <binary>` | Read a built binary's source, manifest, capabilities, provenance |
 | `olang caps [path]` | Show the capability grant a program or binary carries |
 | `olang record <file>` | Run a program and record its inputs to a `.olt` trace |
 | `olang replay <trace>` | Re-run a recorded `.olt` timeline bit-for-bit |
 | `olang sim <file>` | Run a program or a whole system in a [simulated world](sim.md): search seeds for failures, shrink one, replay it |
 | `olang doc [path]` | Generate HTML (or `--format markdown` Markdown) API reference |
-| `olang expand FILE` | Print a file after [macro expansion](macros.md) — the program the runtime actually receives |
+| `olang expand FILE` | Print a file after [macro expansion](macros.md): the program the runtime actually receives |
 | `olang <notebook.olmd>` | Run a [notebook](#notebooks-olmd): markdown whose `olang` blocks are the program; `run`, `test`, `check`, `fmt` and `expand` take one |
 | `olang notebook export\|pin\|app <notebook.olmd>` | A notebook's page, its pinned outputs, or a web app made from it ([Notebooks](notebooks.md#commands)) |
 | `olang bench [path]` | Run benchmarks |
 | `olang profile <file>` | Run under the sampling profiler; report time per function and tier |
-| `olang lsp` | Start the language server (LSP over stdio) |
+| `olang memory run\|show\|diff` | What holds a program's heap, by the line that allocated it ([below](#olang-memory)) |
+| `olang lsp` | Start the language server (LSP over stdio), for [an editor](editors.md) |
 | `olang completions SHELL` | Print a shell completion script (`zsh`, `bash`, `fish`, `elvish`, `powershell`) |
 | `olang repl --serve` | Serve the REPL to an editor: line-delimited JSON over stdio (below) |
 
 Because the tool is file-first, a word that is neither a known command
-nor a flag is taken as a file to run — so `olang report.ol` and `olang
+nor a flag is taken as a file to run, so `olang report.ol` and `olang
 ./build` still run those files even though `build` is a command. Command
 names are reserved: a later olang may add a command, so a script with no
 `.ol` extension runs as `olang ./name`, which never reads as a command.
@@ -93,11 +95,11 @@ one: `olang chek` says `no such file or command: chek — did you mean
 \`olang check\`?` and exits 2.
 
 **Run options** (before the file: `olang --watch app.ol`) shape how a
-program runs — `--watch`, `--deny CAPS`, `--record TRACE.olt`,
-`--trace-caps`, `--ovm-tier`, `--max-depth N`, and more. See `olang --help` for the full
-set. `olang run` takes them after `run` as well (`olang run --deny net
+program runs: `--watch`, `--deny CAPS`, `--record TRACE.olt`,
+`--trace-caps`, `--ovm-tier`, `--max-depth N`, and more. See `olang
+--help` for the full set. `olang run` takes them after `run` as well (`olang run --deny net
 app.ol`). Everything after the program file is the program's own
-arguments, read with `os.args()` — `olang app.ol --version` hands
+arguments, read with `os.args()`: `olang app.ol --version` hands
 `--version` to app.ol. A run option whose value is optional,
 `--ovm-stats` and `--ovm-tier`, takes it only after `=`
 (`--ovm-stats=json`, `--ovm-tier=10`): written `--ovm-stats json
@@ -110,7 +112,7 @@ Every command that writes a file takes `-o`/`--output`, and every
 command with more than one form of output takes `--format` (`text` and
 `json`; `olang doc` `html` and `markdown`).
 Every JSON output carries `format`, its own format number, and `kind`,
-what it is — a line-delimited stream on its first event — and every
+what it is, a line-delimited stream on its first event, and every
 path in it is absolute. A format number changes only when a field
 changes meaning or goes away; fields are added without one, so a
 consumer ignores fields it does not know. The documents:
@@ -165,11 +167,11 @@ olang test --jobs 4     # four files at a time (default: two for every three cor
 ```
 
 A *test file* is any `.ol` file containing a top-level `test "name" { ... }`
-block. Each test file runs in a fresh interpreter, top to bottom — helper
+block. Each test file runs in a fresh interpreter, top to bottom: helper
 functions, fixtures, and imports work exactly as they do under
 `olang <file>`, and files inside a package get the package's dependencies.
-Each runs with the working directory set to its project's root — the
-folder with the `olang.toml` above the file — and set back after, so a
+Each runs with the working directory set to its project's root, the
+folder with the `olang.toml` above the file, and set back after, so a
 relative path in a test means the same whatever folder `olang test` was
 started in: `fs.read_file("tests/fixtures/a.txt")` reads the project's
 `tests/fixtures/a.txt`, as the project's own commands do. A file in no
@@ -184,7 +186,7 @@ and those above the path) and `.git/info/exclude` are respected, a
 repository or not, and hidden folders, `target/`, `node_modules/` and
 `dist/` are left out even with no `.gitignore`. Inside a project, a
 folder below the walk's start with an `olang.toml` of its own is
-another project — a test fixture, a sample, a vendored package — and is
+another project (a test fixture, a sample, a vendored package) and is
 left out too, so a fixture's deliberately failing tests never run (or
 rewrite its snapshots) under the project's bare `olang test`. A path
 named on the command line is walked whatever ignores it, and a fixture
@@ -193,21 +195,21 @@ Outside any project the walk enters every project below it. `olang
 check` and `olang fmt` walk the same way.
 
 `olang test` answers for the project's own files. An imported module's
-blocks run when the module is one of them — under the package's root
-(anywhere on disk outside a package) and not a dependency — so
+blocks run when the module is one of them, under the package's root
+(anywhere on disk outside a package) and not a dependency, so
 `olang test tests/` still runs the blocks of the `lib/` modules the
-tests import. A dependency's blocks — a shelf or lock package, a path
+tests import. A dependency's blocks, a shelf or lock package, a path
 dependency (even one vendored below the root, which the walk skips),
-the runtime's embedded modules — are its authors' suite and do not run;
+the runtime's embedded modules, are its authors' suite and do not run;
 `--deps` runs them too, as they are imported. Either way an imported
-module's blocks run once per invocation, keyed by the module's file —
+module's blocks run once per invocation, keyed by the module's file:
 a project whose every client module imports the SDK runs the SDK's
 suite once under `--deps`, not once per importer. A named *file* runs
 its own blocks only: `olang test tests/x.ol` is a question about that
 file, and the modules it imports are not part of the answer.
 
 `--only <text>` runs the blocks whose name contains the text, across
-every file under the path, and names only the files that had one — the
+every file under the path, and names only the files that had one: the
 way to check one test of a suite that takes minutes. A file with no
 matching block is not run at all, so its top-level code (and an error
 in it) has no part in the filtered run; under `--format json` its blocks
@@ -217,7 +219,7 @@ the end. Both pass through `--watch`, as `--deps` does.
 
 Under the runner, a failing block **records its failure and execution
 continues**, so one red test doesn't hide the rest (in a normal
-`olang <file>` run, a failing assertion still aborts — the runner is what
+`olang <file>` run, a failing assertion still aborts: the runner is what
 changes the policy). An `os.exit` a test reaches raises instead of ending
 the run, so the block that exits fails, an exit at a file's top level is
 that file's error, and the files after it still run. Programs see a bare `os.args()`, so a file that
@@ -227,15 +229,15 @@ set in the environment, so a library can choose test-time behavior
 
 In a directory run, a module that is itself one of the files under the
 path runs its blocks as that file and not again when another file
-imports it; a module outside the path — a package — still runs its blocks once, at
+imports it; a module outside the path, a package, still runs its blocks once, at
 its first import.
 
 `olang test --watch` re-runs the tests whenever a `.ol` file under the
-target changes — the edit-test loop, each run a child process so a
+target changes: the edit-test loop, each run a child process so a
 crash ends the run and never the watcher.
 
 **Snapshot tests.** `testing.snapshot(name, value)` compares the value
-with `__snapshots__/<name>.snap` beside the file under test — a String
+with `__snapshots__/<name>.snap` beside the file under test, a String
 as its text, any other value as `show` writes it: the first run writes
 the file and passes, a later run that differs fails with both texts,
 and `OLANG_UPDATE_SNAPSHOTS=1` (or the generic `UPDATE_SNAPSHOTS=1`)
@@ -307,7 +309,7 @@ with the totals, which list them in the files' order. Output to a pipe
 or a file, `NO_COLOR`, `TERM=dumb`, `CI`, `--verbose`, `--coverage` and
 `--format json` have no line: the report is as above.
 
-The exit code is non-zero when anything fails — `olang test` slots directly
+The exit code is non-zero when anything fails: `olang test` slots directly
 into CI. A run that finds no test block passes; `--fail-if-none` makes
 it exit 1 instead (no file has one, or `--only` matched none), so a CI
 step pointed at the wrong directory cannot pass over nothing. An error *outside* any test block (setup code failed) is reported
@@ -321,9 +323,9 @@ its conversion contract this way).
 
 For an editor: the run as it goes, one JSON
 object a line on stdout, each with an `event`. The human report is not
-printed; everything else about the run — which files and blocks run,
+printed; everything else about the run (which files and blocks run,
 `--only`, several paths, `--verify-tiers`, `--ovm-stats`, the exit
-status — is as without the flag. Lines and columns are 1-based; files
+status) is as without the flag. Lines and columns are 1-based; files
 are absolute paths.
 
 ```json
@@ -347,29 +349,29 @@ are absolute paths.
 | `run` | First: the files that will run (those with blocks), how many blocks they declare (`only` applied), the `--only` text, the `--verify-tiers` rate. |
 | `test` | A block starts: `file`, `name`, `line`. |
 | `passed` | It passed: `ms`. |
-| `failed` | It failed: `ms`, `message`, `kind`, `at` (the failing assertion or error: `file`, `line`, `col`; `null` for an assertion that tallies instead of raising, `testing.assert_*`), `stmt` (the block's statement it surfaced from — its place in the test file when `at` is in a library), `frames` (innermost first, each `name`, `file`, and the `line` of its `fn` when the file declares one). `kind` is `assert_eq`, `assert_ne`, `snapshot` (a text snapshot), `pixels` (a pixel snapshot: `snapshots` lists them) or `error`; for the first three, `expected` and `actual` are the values: `type`, `show` (the display form), `pretty` (the display form an entry a line, when a list, map, tuple or record is longer than 60 characters — what a line diff reads), `value` (as JSON, where the value has a form there), `string` (a string's own text), `clipped` (past 20,000 characters). |
+| `failed` | It failed: `ms`, `message`, `kind`, `at` (the failing assertion or error: `file`, `line`, `col`; `null` for an assertion that tallies instead of raising, `testing.assert_*`), `stmt` (the block's statement it surfaced from, its place in the test file when `at` is in a library), `frames` (innermost first, each `name`, `file`, and the `line` of its `fn` when the file declares one). `kind` is `assert_eq`, `assert_ne`, `snapshot` (a text snapshot), `pixels` (a pixel snapshot: `snapshots` lists them) or `error`; for the first three, `expected` and `actual` are the values: `type`, `show` (the display form), `pretty` (the display form an entry a line, when a list, map, tuple or record is longer than 60 characters, what a line diff reads), `value` (as JSON, where the value has a form there), `string` (a string's own text), `clipped` (past 20,000 characters). |
 | `snapshot` | A pixel snapshot differs, said by the library that compares it (`testing.snapshot_failed`, which a UI library's `snapshot` calls): `snapshot` holds `name`, `baseline`, `actual`, `diff` (paths, a relative one said beside the test file), `differing`, `total`, `worst`, `sizes`. |
 | `skipped` | A block of a named file that `--only` left out. |
 | `divergence` | `--verify-tiers` found native code and the VM disagreeing: `function` (`fn name (native call)`, or an on-stack-replacement region), `native`, `vm` (the two results, rendered), and the block under way (`file`, `name`, `line`). A `finished` event with `aborted: "divergence"` and `code` 102 follows, and the process ends. |
-| `file` | A file is done: its `passed` and `failed`, and `error` — the file's parse error (`kind` `parse`) or an error outside any block (`kind` `error`, with its `line`, `col` and `frames`). |
+| `file` | A file is done: its `passed` and `failed`, and `error`, the file's parse error (`kind` `parse`) or an error outside any block (`kind` `error`, with its `line`, `col` and `frames`). |
 | `finished` | Last: the totals, `ms`, and the exit status `code`. |
-| `args` | With `--record-args` only, after a file's blocks ran (before its `file` event): the last call its test blocks made to each of the project's top-level functions — `file` (where the function is declared), `fn`, `params`, `test` (the block that made the call), and `args`, each argument as olang source that makes it again (`"200"`, `"\"text\""`, `"[1, 2]"`, `"#{ \"k\": 1 }"`) or `null` for one with no literal (a function, a handle, a record, a Result, a value past 4,000 characters). A dependency's functions and the runtime's are left out. |
+| `args` | With `--record-args` only, after a file's blocks ran (before its `file` event): the last call its test blocks made to each of the project's top-level functions: `file` (where the function is declared), `fn`, `params`, `test` (the block that made the call), and `args`, each argument as olang source that makes it again (`"200"`, `"\"text\""`, `"[1, 2]"`, `"#{ \"k\": 1 }"`) or `null` for one with no literal (a function, a handle, a record, a Result, a value past 4,000 characters). A dependency's functions and the runtime's are left out. |
 
 **`--record-args`** (with `--format json`) asks for the `args` events: an
 editor binds a function's parameters from them when a line inside the
 function is evaluated. Every call that enters through
-the interpreter is seen — a block's own calls, and the calls of code the
+the interpreter is seen: a block's own calls, and the calls of code the
 tiers did not compile; the last one of each function is kept. Without
 the flag nothing is recorded: one branch a call.
 
 What the program under test prints still goes to stdout, between the
 events, as it is printed: a reader takes a line holding `{"event":` as an
-event — with any text before it on the line as printed output — and any
+event, with any text before it on the line as printed output, and any
 other line as the current block's output.
 
 ### Coverage
 
-`--coverage` adds a line-coverage report after the run — which lines your
+`--coverage` adds a line-coverage report after the run, which lines your
 tests actually executed, per file:
 
 ```bash
@@ -387,13 +389,13 @@ olang test --coverage-lines     # also list each file's uncovered lines
 
 Coverage is a **report, not a gate**: it never changes the exit code, so a
 green suite with thin coverage still passes. It is attributed to the file
-the code *lives in* — a helper defined in one file and exercised by a test
+the code *lives in*: a helper defined in one file and exercised by a test
 in another is credited to the helper's file, not the test's. A line counts
 as executable when it carries a statement (the same thing the runtime
 records when it runs), so a fully-exercised file reads exactly 100%.
 
 Under `--coverage` the runner executes on the interpreter tier rather than
-the bytecode tier, so a coverage run is slower than a plain `olang test` —
+the bytecode tier, so a coverage run is slower than a plain `olang test`:
 run it when you want the report, not on every save.
 
 ## `olang fmt`
@@ -415,10 +417,9 @@ comments.
 stripped, leading tabs become 4 spaces, runs of blank lines collapse
 to one, and the file ends with exactly one newline.
 
-**Token respacing**: each code line is re-emitted with canonical
-spacing —
-
-- one space around binary operators, `=`, `=>`, `->`, and `|>` — the
+***Token respacing**: each code line is written again with the usual
+spacing:
+- one space around binary operators, `=`, `=>`, `->`, and `|>`: the
   matrix product too (`V @ V.t()`); an `@` that begins a macro call or
   a decorator (a line's start, after `(`, `,`, `=` or a keyword) glues
   to its name (`@json`, `@retry(3, f)`)
@@ -435,7 +436,7 @@ spacing —
   (`a < b`)
 
 What it does **not** do: re-indent, re-wrap, or reflow
-lines — leading whitespace and line structure are the author's, so a
+lines. Leading whitespace and line structure are the author's, so a
 method chain written a step to a line (`    .filter(…)`) keeps its
 lines and their indent, each step respaced as its own line. Two
 alignments are recognized as intentional and preserved: two or more
@@ -446,7 +447,7 @@ never touched.
 **The safety property**: before writing, the formatted
 source is re-parsed and must produce an AST identical to the
 original's (source positions aside). A file whose formatting would
-change its meaning — or that doesn't parse — is skipped and reported,
+change its meaning, or that doesn't parse, is skipped and reported,
 never modified. Macro-using files are compared on the raw
 pre-expansion tree, so a file importing its meta fns still formats.
 Formatting is idempotent: a formatted tree passes `--check`.
@@ -469,11 +470,11 @@ olang fix maps . --skip lib/vendored.ol   # leave a file (or folder) alone
 
 Both rewrites are exact: `m.key` *is* `map_get(m, "key")` on a map, an
 object and a parsed JSON object, and `x.k ?? d` takes the default
-exactly where `map_get_or` does — for an absent key and for a stored
+exactly where `map_get_or` does, for an absent key and for a stored
 `()`. The one difference is *when* the default is evaluated: `??`
 evaluates it only when it is used. So a `map_get_or` whose default may
-have an effect — a call to one of the program's own functions, or to a
-builtin outside the pure set — is **flagged, never rewritten**
+have an effect (a call to one of the program's own functions, or to a
+builtin outside the pure set) is **flagged, never rewritten**
 (`flagged file:line: …`), for a person to decide.
 
 `m.key` is not `map_get(m, "key")` on a struct or a module: there `.`
@@ -486,7 +487,7 @@ another map, is flagged the same way.
 
 The rewrite is made in the source text: parentheses are added only
 where precedence needs them (`(m.pad ?? 0) + 1`, `(a + b).k`), and
-everything else — layout, comments, blank lines — stays byte for byte.
+everything else (layout, comments, blank lines) stays byte for byte.
 Left alone, and counted in the summary: a key that is not an identifier
 (`"content-type"`) or is a reserved word, a computed key, a call whose
 value is called (`map_get(m, "f")(x)` would read as a method call), the
@@ -522,12 +523,12 @@ olang fix first-last . --skip vendor/
 ```
 
 Every rewrite is **exact**: the new program answers what the old one
-answered for every input — `()`, an empty list, a value of the wrong
-kind (a raise stays a raise) — on every tier. A form that cannot be
+answered for every input, `()`, an empty list, a value of the wrong
+kind (a raise stays a raise), on every tier. A form that cannot be
 proven so is left and counted, with its reason, in the summary (and
 listed one by one under `--dry-run`).
 
-**`guards`** — a guard that only kept a field read off `()`. A field of
+**`guards`**: a guard that only kept a field read off `()`. A field of
 `()` is `()`, so:
 
 | Before | After | Why |
@@ -540,15 +541,15 @@ listed one by one under `--dry-run`).
 | `x == () \|\| x.f != v` | `x.f != v` | `() != v` is true, as the guard was |
 | `x == () \|\| x.f == ()` | `x.f == ()` | |
 
-Left: a read used as a Bool (`x != () && x.f` — `&&` needs a Bool, and
+Left: a read used as a Bool (`x != () && x.f`; `&&` needs a Bool, and
 `()` is not one), a comparison with a value that may itself be `()`
 (`x.f == y`), a comparison `()` answers differently (`x.f > 3`, `x != ()
 && x.f == ()`), a call or an index on the guarded path (`x.f(1)`,
 `x.xs[0]`), and a comment the rewrite would drop.
 
-**`defaults`** — `if x == () => d else => x` and `if x != () => x else
+**`defaults`**: `if x == () => d else => x` and `if x != () => x else
 => d` become `x ?? d`. `??` evaluates `d` only when `x` is `()`, as the
-`if` did, so `d` may be anything — a call, a `raise` — and `x`, a name
+`if` did, so `d` may be anything (a call, a `raise`) and `x`, a name
 or a field chain, is read once where it was read twice, which changes
 nothing. An `else if` default is kept whole: `if a != () => a else if b
 != () => b else => 0` is `a ?? (b ?? 0)`. Left: a default that is a
@@ -556,7 +557,7 @@ block, or a `return`, `break`, `continue`, loop or assignment; a default
 of `()` (`olang fix guards` drops that test); a comment the rewrite
 would drop.
 
-**`first-last`** — `first(xs)` and `last(xs)` answer `()` for an empty
+**`first-last`**: `first(xs)` and `last(xs)` answer `()` for an empty
 list, where `xs[0]` and `xs[len(xs) - 1]` raise, so only a read whose
 emptiness the code tests is rewritten:
 
@@ -575,12 +576,12 @@ and not where `xs` is bound again. `len` and `[i]` also take Bytes,
 which `first` and `last` refuse, so `xs` must be a name bound to a value
 that is never Bytes: a list or string literal, a `+` with one, the
 result of `split`, `map`, `filter`, `sort`, `str.split` and the other
-list and string makers, or a parameter annotated `[T]` or `String` —
+list and string makers, or a parameter annotated `[T]` or `String`,
 and never assigned anything else. Left: an unguarded `xs[len(xs) - 1]`
 (it raises on `[]`), a list not proven never Bytes, and a file or
 function that binds `len`, `first` or `last` itself.
 
-**`units`** — `to_int(math.floor(e))` becomes `math.floor(e)`, and the
+**`units`**: `to_int(math.floor(e))` becomes `math.floor(e)`, and the
 same for `ceil`, `round` and `trunc`: they answer an Int (or raise
 before `to_int` is reached), and `to_int` of an Int is that Int. Left:
 a file or function that binds `to_int` or `math` itself.
@@ -592,8 +593,7 @@ left, as for `olang fix maps`.
 
 `olang check` tells you everything the compiler can work out before the
 program runs. Its findings come in three kinds: type errors that an
-annotation provably contradicts (the static side of [gradual
-typing](types.md)), scope and mutability errors that would stop the
+annotation proves ([Types](types.md)), scope and mutability errors that would stop the
 program from running, and advisory warnings about code that works but
 probably isn't what you meant.
 
@@ -608,13 +608,13 @@ olang check --against 1.2.0  # also: each @stable item removed or changed since 
 **As data.** `--format json` prints one document: `#{ format: 1, kind:
 "check", olang, files, errors, warnings }`, each file `#{ file,
 diagnostics }` (`error` too when it could not be read), each diagnostic
-exactly what `olang lsp` publishes for that file — the same checker, so
-an editor's Problems and a pipeline's agree — as `#{ severity, code,
+exactly what `olang lsp` publishes for that file (the same checker, so
+an editor's Problems and a pipeline's agree) as `#{ severity, code,
 message, tags, line, column, end_line, end_column, range }`:
 `severity` `error`, `warning`, `information` or `hint`; `code` the rule
 (`syntax`, `macro`, `scope`, `runtime`, `type`, `advisory`, an
-advisory's class — `shadow`, `exhaustiveness`, `shape`, `keys`,
-`result`, `copy`, `no_effect`, `pattern` — `unused` for a name nothing reads, `allow` for an
+advisory's class (`shadow`, `exhaustiveness`, `shape`, `keys`,
+`result`, `copy`, `no_effect`, `pattern`) `unused` for a name nothing reads, `allow` for an
 [allow comment](#allowing-one-line) that names no class (a warning), `manifest` for olang.toml:
 a `[package] olang` that is not a version is an error, since it names the oldest olang the
 project runs on, see [packages.md](packages.md));
@@ -634,12 +634,12 @@ are text-only; `--tier --format json` is the tier report below.
    ╰────
 ```
 
-Its discipline is **no false positives**: a diagnostic appears only when
-an annotation is provably dishonest — a literal argument against an
-annotated parameter, an annotated binding initialized with a known-type
+It reports a type error only when it can prove one: a literal argument
+against an annotated parameter, an annotated binding initialized with a known-type
 value, a declared return contradicted by what the body provably produces,
 a call to a known function with the wrong number of arguments. Anything
-it cannot prove stays silent; unannotated, dynamic code is never judged.
+it cannot prove stays silent, so code without annotations gets no type
+errors, and annotating it is what lets the checker find them.
 
 Checking is module-aware: a file's `use`d modules are resolved (the
 runtime's local conventions: `a/b.ol`, `index.ol`, `mod.ol`, same-dir)
@@ -650,8 +650,8 @@ Unannotated code is judged where a failure is provable all the same.
 The builtins that take a collection refuse a number or a boolean
 (`fold(5, …)`), and the `map_*` family refuses anything that is not a
 map or a record; and a function shows what it needs of a parameter on
-the path every call takes — handed straight to such a builtin, added to
-a string literal, or called with so many arguments — so the call that
+the path every call takes (handed straight to such a builtin, added to
+a string literal, or called with so many arguments) so the call that
 cannot work is reported where it is written:
 
 ```text
@@ -681,7 +681,7 @@ the file binds itself.
 
 The checker also goes where the runtime deliberately doesn't: **element
 types**. The runtime checks `List<Int>` shallowly ("a List", O(1)), but
-the checker decomposes literals element by element — `[1, "a", 3]`
+the checker decomposes literals element by element: `[1, "a", 3]`
 against `List<Int>` reports `element 1 of let binding 'xs' expects Int,
 got String`. The same applies to `Map<K, V>` entries, tuple arity and
 elements, struct-literal fields, and nested combinations, with the path
@@ -693,15 +693,15 @@ The two kinds of finding are labeled distinctly: violations the
 runtime's own checks would also catch say *"this would fail at runtime"*
 and carry the runtime's exact error text, word for word; element-level
 breaks the shallow runtime checks let pass say *"the annotation's
-promise is broken here"* — the program may run, but an annotation in the
+promise is broken here"*: the program may run, but an annotation in the
 flagged chain is provably false.
 
 ### Scope and mutability
 
-The second class is not about types at all. The scope rules — every
+The second class is not about types at all. The scope rules (every
 block scopes its bindings, `let` is required for a first binding, `let
 mut` is required to reassign, and a closure cannot assign to a binding
-it captured — are validated by one pass that runs *before* execution. `olang check` reports exactly what `olang run`
+it captured) are validated by one pass that runs *before* execution. `olang check` reports exactly what `olang run`
 would, in the same words and at the same position, because both call
 the same validator:
 
@@ -713,7 +713,7 @@ the same validator:
    · ╰── the program is refused before it runs
 ```
 
-These gate. A program with one cannot run at all, on any tier — which is
+These gate. A program with one cannot run at all, on any tier, which is
 what makes the three execution tiers agree about them by construction
 rather than by testing.
 
@@ -723,7 +723,7 @@ The third class is reported but does not gate: findings that are a
 judgement about intent rather than a provable contradiction.
 
 - **A discarded `Result`.** A fallible call in statement position drops
-  its failure on the floor — a failed write reads exactly like a
+  its failure on the floor: a failed write reads exactly like a
   successful one. Bind it, match it, `unwrap` it to fail loudly, or
   write `let _ = ...` to say the failure is deliberately ignored. A
   block's final statement is its *value*, so a function whose body is
@@ -737,13 +737,13 @@ judgement about intent rather than a provable contradiction.
   nothing; a constructor pattern covers its constructor only when its
   sub-patterns are irrefutable.
 - **A literal key a declared shape does not carry.** A parameter, `let`,
-  or return annotated `{ summary: String, count: Int }` — or with an
-  alias of it, `type Summary = { summary: String, count: Int }` —
+  or return annotated `{ summary: String, count: Int }` (or with an
+  alias of it, `type Summary = { summary: String, count: Int }`)
   declares the keys a map or record carries, and `r.summry`,
   `r["summry"]`, and `map_get(r, "summry")` are then reported with the
   nearest key;
   the runtime answers such a read with Unit. The shape reaches the
-  checker from wherever it was written — a macro's output included —
+  checker from wherever it was written, a macro's output included,
   and the runtime does not enforce it (a map's keys are data).
 - **A field a declared struct does not have.** `p.y` where `p` is
   annotated `P = struct { x: Int }` is reported with the struct's
@@ -758,8 +758,8 @@ judgement about intent rather than a provable contradiction.
   none of them has, with the keys they do have and the nearest
   (`` `runing` is not a key any construction of `p` has (it has
   `live_id`, `running`) … did you mean `running`? ``). A value it cannot
-  follow — a shared function's parameter, a function used as a value, a
-  computed key, anything from another module or the outside — is never
+  follow (a shared function's parameter, a function used as a value, a
+  computed key, anything from another module or the outside) is never
   reported, and a read compared with `()` or defaulted with `??` is a
   presence test, not reported either. The language server completes the
   same keys after `name.`.
@@ -782,13 +782,13 @@ judgement about intent rather than a provable contradiction.
   structure](language.md#source-structure)); `x == 3` alone on
   a line was meant as an assertion. `()` is exempt, and so is a
   notebook cell's last statement, the cell's output.
-- **An `==` between values of provably different types** — `"yes" ==
-  true` — is always false (values of different types never compare
+- **An `==` between values of provably different types**: `"yes" ==
+  true`; is always false (values of different types never compare
   equal), so the comparison is almost certainly not the one intended.
   Int and Float compare numerically and are not flagged.
 
-Every statement carries its own position, at any depth — inside a
-function body, a block, a test block — so a warning or a failure names
+Every statement carries its own position, at any depth (inside a
+function body, a block, a test block) so a warning or a failure names
 its own line, never the enclosing statement's. Expressions are placed by
 the statement that contains them.
 
@@ -807,12 +807,12 @@ documentation cannot disagree about what can fail.
 ### Allowing one line
 
 An advisory that is deliberate is silenced where it is, by an `// allow:`
-comment naming its class — at the end of the line the finding is on, or
+comment naming its class, at the end of the line the finding is on, or
 on a line of its own directly above it (other comment lines between are
 allowed; a blank line or code ends it):
 
 ```olang
-"logo.png" // allow: no_effect — evaluated by the lens tests
+"logo.png" // allow: no_effect (evaluated by the lens tests)
 // allow: shadow, no_effect
 // the shell's own name, on purpose
 let cell = 2
@@ -822,8 +822,8 @@ The names are the classes `[check] promote` takes (`exhaustiveness`,
 `shape`, `keys`, `result`, `shadow`, `copy`, `no_effect`, `tier`, `pattern`), plus
 `unused` for the hint of a name nothing reads and `all` for every one of
 them; a list is separated by commas, and the text after its last name is
-free. An allow applies to its one line — the line a finding is reported
-on (a statement's first line, a function's `fn` line) — and only to
+free. An allow applies to its one line, the line a finding is reported
+on (a statement's first line, a function's `fn` line), and only to
 advisories: a syntax, scope, type or run-time error is never silenced,
 whatever the comment says. Its rules:
 
@@ -839,14 +839,14 @@ whatever the comment says. Its rules:
   cells (`.olmd`: the comment in the cell, on the file's own lines),
   `--tier` (`// allow: tier` on the `fn` line, or above it, leaves a
   refusal unreported: its JSON row says `"allowed": true` and `"error":
-  false` — but a function pinned native stays an error, since the pin
+  false`, but a function pinned native stays an error, since the pin
   says it must compile), and `--rules`, where a project rule is allowed
   by its own name (`// allow: rule_no_bare_unwrap`; `all` is the
   checker's classes, not a rule's).
 - `olang fmt` keeps the comment where it is written, trailing or above.
 
 The same checker runs in the language server, so editors surface all
-three classes while you type — errors as squiggles, advisories as
+three classes while you type: errors as squiggles, advisories as
 hints. Exit is non-zero for a violation or parse error but **not** for a
 warning alone, so `olang check` slots directly into CI without advisory
 findings failing a build.
@@ -867,7 +867,7 @@ lib/records.ol
 A refused function runs on the tree-walker: correct, and several times
 slower. Declarations are evaluated (imports, types, functions, `let`s
 of literal values); nothing else a program does at start happens. The
-second line above is a finding in its own right — a name a module never
+second line above is a finding in its own right: a name a module never
 imported, which a concatenated browser bundle resolves and a native run
 does not. Refusals are advisories unless `[check] promote` names `tier`.
 
@@ -876,7 +876,7 @@ refused ones, for an editor's gutter (its `format` is its own, not
 `--ovm-stats`'s):
 
 ```json
-{"format":1,"kind":"tier-check","olang":"1.0.0","refused":1,"errors":0,
+{"format":1,"kind":"tier-check","olang":"1.2.0","refused":1,"errors":0,
  "files":[{"file":"/p/main.ol","error":null,"functions":[
    {"name":"fib","line":5,"col":4,"end_line":6,"verdict":"bytecode","reason":null,"code":null,
     "docs":null,"ambiguous":false,"pinned":"olang.toml","allowed":false,"error":false},
@@ -909,8 +909,8 @@ native = ["rt_frame", "ly_*", "lib/engine.ol:rt_*"]   # a name, a * pattern, or 
 
 `olang check --tier` fails (exit 1, `"error": true`) on a pinned
 function the tier refuses, whatever `promote` says; `promote = ["tier"]`
-still makes every refusal an error. A run decides the rest — whether a
-pinned function that compiles stays on native code — through its tier
+still makes every refusal an error. A run decides the rest, whether a
+pinned function that compiles stays on native code, through its tier
 statistics (`--ovm-stats=json`, below).
 
 ### Why a function stays on the tree-walker
@@ -918,56 +918,56 @@ statistics (`--ovm-stats=json`, below).
 Each refusal has a `code`, the anchor of its entry here.
 
 <a id="tier-task"></a>
-**`task`** — it starts a task (`spawn`): a task runs on the interpreter.
+**`task`**: it starts a task (`spawn`): a task runs on the interpreter.
 Move the work the task does into a function of its own; that function
 compiles and runs natively inside the task.
 
 <a id="tier-callee"></a>
-**`callee`** — it calls a function that cannot compile and that the tier
+**`callee`**: it calls a function that cannot compile and that the tier
 cannot call through its bridge. The callee's own reason is the one to
 fix; once it compiles, so does its caller.
 
 <a id="tier-undefined"></a>
-**`undefined`** — it names something nothing in its scope defines: a
+**`undefined`**: it names something nothing in its scope defines: a
 missing `use`, usually. A concatenated browser bundle may resolve it; a
 native run would not.
 
 <a id="tier-cell"></a>
-**`cell`** — it reads or writes a `cell` in a way the tier cannot
+**`cell`**: it reads or writes a `cell` in a way the tier cannot
 represent. Pass the cell's value in and the new value out, and keep the
 cell in the caller.
 
 <a id="tier-capture"></a>
-**`capture`** — it calls a value it cannot resolve at compile time (a
+**`capture`**: it calls a value it cannot resolve at compile time (a
 dynamic call), or captures what the VM has no environment for. Name the
 function directly, or pass what it needs as a parameter.
 
 <a id="tier-boundary"></a>
-**`boundary`** — a value crossing between the tree-walker and compiled
+**`boundary`**, a value crossing between the tree-walker and compiled
 code cannot be converted: a module passed as a value, a result the VM
 cannot hand back. The function compiles, so `olang check --tier`
 passes, but each such call runs on the tree-walker: tier statistics
 show it as a *fallback*. Pass the data instead of the module, or the
-module's function itself. (A builtin passed as a value — `apply(len,
-xs)` — crosses: it is called in compiled code through the bridge, by
+module's function itself. (A builtin passed as a value, `apply(len,
+xs)`, crosses: it is called in compiled code through the bridge, by
 name.)
 
 <a id="tier-ambiguous"></a>
-**`ambiguous`** — two functions share its name (two modules, a trait
+**`ambiguous`**: two functions share its name (two modules, a trait
 default and an override). It is compiled by identity, as a value; when
 that is refused, the reason is its own.
 
 <a id="tier-depth"></a>
-**`depth`** — its chain of callees to compile is too deep.
+**`depth`**: its chain of callees to compile is too deep.
 
 <a id="tier-unsupported"></a>
-**`unsupported`** — the body uses a form the bytecode compiler does not
+**`unsupported`**: the body uses a form the bytecode compiler does not
 compile (the message names it).
 
 ### Project rules
 
 Run project-specific lint rules, written in olang over the [meta
-AST](stdlib.md#meta--the-program-as-data-the-open-ast), alongside the
+AST](stdlib.md#meta-the-program-as-data-the-open-ast), alongside the
 built-in type checks:
 
 ```bash
@@ -1000,7 +1000,7 @@ object (or map) with `message` and `line` fields.
 
 ```olang
 // rules.ol
-share fn rule_no_bare_unwrap(nodes) =
+share fn rule_no_bare_unwrap(nodes: [Map]) -> [Map] =
     nodes
       |> filter((n) => n.kind == "call" && n.target == "unwrap")
       |> map((n) => { message: "bare unwrap(): use match or ?", line: n.line })
@@ -1031,17 +1031,17 @@ promote = ["exhaustiveness", "shape"]
 
 The classes are `exhaustiveness` (a `match` over an enum or a literal
 union that misses a case), `shape` (a literal key a declared record
-shape does not carry, read or written — its read is `()` — and a field
+shape does not carry, read or written, its read is `()`, and a field
 read off a value of a declared struct type that the declaration does
 not have, which raises), `keys` (a `.key` read no map or
 object built in the module has), `result` (a discarded `Result`),
-`shadow` (a `let` that takes a stdlib module's name — `let cell = …`
+`shadow` (a `let` that takes a stdlib module's name, `let cell = …`
 turns every later `cell.get` in its scope into a run-time failure far
-from the `let` — and a parameter, lambda parameter, loop variable or
+from the `let`, and a parameter, lambda parameter, loop variable or
 pattern binding of a module's name that its scope then reads as the
 module: `fn table_sort(rows, col) = col.sort_by(…)`), `copy` (a loop that copies the collection it is
 building on every pass: a temporary read again after the rebind, or a
-prepend — see [the rebind forms](performance.md#the-rebind-forms)),
+prepend; see [the rebind forms](performance.md#the-rebind-forms)),
 `no_effect` (an expression statement whose value is dropped and whose
 evaluation does nothing else), `tier` (a function `olang check --tier`
 finds the bytecode tier refuses), `pattern` (a struct pattern that takes
@@ -1051,13 +1051,13 @@ compares fields and not the type's name: a `Circle { r }` arm before a
 promoted finding fails `olang check` and shows as an error in the
 editor, and its message says which block promoted it.
 
-A class is a field of the finding, set where the checker makes it — the
-`code` of `--format json` — never read back from its wording, and the
+A class is a field of the finding, set where the checker makes it, the
+`code` of `--format json`, never read back from its wording, and the
 class names are the contract: a message may be reworded in any release,
 its class does not change. `all` means every class the running olang
 knows: a later olang may add a class, or a class such as `keys` or
 `shape` may learn to find more, so a project that promotes `all` can
-see a new failure when it moves to a newer olang —
+see a new failure when it moves to a newer olang;
 name the classes instead to fix the set. `unused`, the class of the
 hint for a name nothing reads, is a hint and never promoted. One line's
 finding of any class is silenced by an [`// allow:`
@@ -1095,7 +1095,7 @@ either part finds an error, 2 when the earlier version cannot be read.
 ## `olang eval`
 
 `olang eval '<source>'` parses and runs the text with the REPL's
-semantics — the last expression's value is printed unless it is Unit —
+semantics, the last expression's value is printed unless it is Unit,
 and no file is written. It is the probe for checking a stdlib behavior
 or a library call without a scratch file:
 
@@ -1136,8 +1136,8 @@ batches at most every 50 ms, the last one before the reply, the first
 draws the stream replaces it with `out` when the reply comes.
 
 **Handshake.** On start the server says
-`{"event":"hello","protocol":1,"olang":"1.0.0","root":…,"pid":…,"ops":[…],"features":["bind","pure","cell","caps","profile","distinct"]}`
-(`features`: what an `eval` takes beyond the protocol's first version —
+`{"event":"hello","protocol":1,"olang":"1.2.0","root":…,"pid":…,"ops":[…],"features":["bind","pure","cell","caps","profile","distinct"]}`
+(`features`: what an `eval` takes beyond the protocol's first version;
 `scene`: a gg plot value is said with its scene, below; `daterange`:
 a table view's range filter takes a Date or Datetime column, below;
 `stream`: an `eval`'s printed lines come as `out` events while it runs;
@@ -1162,7 +1162,7 @@ the file's scope before the code (a value that fails says which:
 "the value given for `amount` fails: …"); afterwards each name is taken
 back (a binding the scope had is put back).
 
-**Purity.** `"pure": true` evaluates under no capability at all — no
+**Purity.** `"pure": true` evaluates under no capability at all: no
 filesystem, network, process, database or environment (the [capability
 gate](packages.md#capabilities) with nothing granted, on every tier). Code
 that reaches for one is refused: `kind` `impure` and `cap`, the
@@ -1174,44 +1174,44 @@ capabilities and pass.
 **A profile of one evaluation.** `"profile": true` samples the evaluation
 (every 100 µs) and adds `profile` to its reply: the document `olang
 profile --format json` writes ([As data](#as-data-and-live)), its frames
-named as the stack says them — a cell's function at the line its cell
+named as the stack says them, a cell's function at the line its cell
 declared it, the notebook's text as the kernel ran it. An evaluation
 asked while another profile samples the process (`olang profile`'s,
 `runtime.profile_start`'s) runs unsampled and says none.
 
 | Request | Reply |
 |---|---|
-| `{"op":"eval","id":1,"code":"rows(10)","file":"/p/calc.ol","line":12,"bind":{…}?,"pure":true?}` | `{"id":1,"ok":true,"eval":7,"value":V,"binding":"x"?,"ms":0.4,"server_ms":0.5,"tier":"native","calls":{"bytecode":1,"native":1},"out":"…","notes":[…]?}` — or `"ok":false` with `"error":E` |
+| `{"op":"eval","id":1,"code":"rows(10)","file":"/p/calc.ol","line":12,"bind":{…}?,"pure":true?}` | `{"id":1,"ok":true,"eval":7,"value":V,"binding":"x"?,"ms":0.4,"server_ms":0.5,"tier":"native","calls":{"bytecode":1,"native":1},"out":"…","notes":[…]?}`: or `"ok":false` with `"error":E` |
 | `{"op":"expand","id":2,"h":3,"start":0,"count":100}` | more of a held value: a list's `items` (`{"i","v"}`), a map's or record's `entries` (`{"key","v"}`), a string's text (`s`), Bytes as base64 (`b64`) |
 | `{"op":"expand","id":3,"h":3,"table":true,"start":0,"count":50,"sort":{"col":2,"desc":true}}` | a table's `rows` (`{"i": index, "c": [cell text…]}`), sorted by a column; `n` and `total` its rows |
 | `{"op":"expand","id":3,"h":7,"table":true,"start":0,"count":200,"filters":[…],"sort":{…}?,"summary":true?}` | a Frame's (or a Series') view, filtered, sorted, and summarised (below): `{"ok":true,"n":…,"total":…,"cols":[…],"rows":[…],"sum":[…]?}` |
-| `{"op":"expand","id":3,"h":7,"distinct":{"col":1,"contains":"we"?},"start":0,"count":50}` | a Frame's (or a Series') column's distinct values, the commonest first (ties by their text), a page of them: `{"ok":true,"col":"region","n":…,"start":0,"values":[["west",120],[null,3],…],"sampled"?}` — `n` how many there are (`contains` kept: their text holds it, case-sensitive), a null one value (`null`), read over the column's first million rows |
+| `{"op":"expand","id":3,"h":7,"distinct":{"col":1,"contains":"we"?},"start":0,"count":50}` | a Frame's (or a Series') column's distinct values, the commonest first (ties by their text), a page of them: `{"ok":true,"col":"region","n":…,"start":0,"values":[["west",120],[null,3],…],"sampled"?}`; `n` how many there are (`contains` kept: their text holds it, case-sensitive), a null one value (`null`), read over the column's first million rows |
 | `{"op":"expand","id":3,"h":12,"chart":{"x0":1.5,"x1":4.0}}` | a chart's description with each xy series cut to x in [`x0`, `x1`] (either `null`: open) and decimated again: `{"ok":true,"chart":C}` |
 | `{"op":"release","id":4,"eval":7}` | the evaluation's handles are let go (the last 200 are kept anyway) |
 | `{"op":"interrupt","id":5}` | `{"running":true}`; the running evaluation fails with `"kind":"interrupted"` |
-| `{"op":"ping","id":8}` | `{"running":…}` — answered even while an evaluation runs, so a client tells a busy session from one not answering |
+| `{"op":"ping","id":8}` | `{"running":…}`: answered even while an evaluation runs, so a client tells a busy session from one not answering |
 | `{"op":"reload","id":6,"path":"/p/util.ol"}` | `{"ok":true,"scopes":n,"ms":…}`, or `"ok":false,"kept":true` with the reason |
 | `{"op":"render","id":7,"h":9,"dark":true,"scale":2,"width":640,"loom":"/path/to/loom"?}` | `{"ok":true,"png":"<base64>","width":…,"height":…}` (logical pixels) |
-| `{"op":"stats","id":9,"reset":true}` | `{"ok":true,"stats":S}` — where each function ran in the evaluations since the last reset ([tier statistics](#tier-statistics---ovm-statsjson)); `reset` starts them again |
+| `{"op":"stats","id":9,"reset":true}` | `{"ok":true,"stats":S}`: where each function ran in the evaluations since the last reset ([tier statistics](#tier-statistics---ovm-statsjson)); `reset` starts them again |
 | `{"op":"command","id":10,"line":":type xs"}` | a `:` command, run as the terminal REPL runs it (below) |
-| `{"op":"commands","id":11,"prefix":":t"?}` | `{"ok":true,"commands":[{"name","aliases","usage","summary","arg","group","client","words"?}…]}` — every command, for completion and help |
-| `{"op":"complete","id":12,"line":":cd sr","pos":6}` | `{"ok":true,"start":4,"items":[{"label","kind","detail"}…],"command":{"name","usage","summary","client"}?}` — completion of a prompt line at `pos` (characters); `items` replace `line[start..pos]` |
+| `{"op":"commands","id":11,"prefix":":t"?}` | `{"ok":true,"commands":[{"name","aliases","usage","summary","arg","group","client","words"?}…]}`: every command, for completion and help |
+| `{"op":"complete","id":12,"line":":cd sr","pos":6}` | `{"ok":true,"start":4,"items":[{"label","kind","detail"}…],"command":{"name","usage","summary","client"}?}`: completion of a prompt line at `pos` (characters); `items` replace `line[start..pos]` |
 | `{"op":"eval","id":13,"cell":"c3","code":"let t = total(xs)","line":21}` | as any `eval`, with `defines` (the names the cell defines, in order); what the code defines is cell `c3`'s, and an evaluation of `c3` again drops it first |
-| `{"op":"deps","id":14,"cells":[{"cell":"c3","code":"let t = total(xs)","line":21}…]}` | `{"ok":true,"cells":[{"cell":"c3","ok":true,"defines":[{"name":"t","line":21,"col":1}],"uses":[{"name":"total","line":21,"col":9},{"name":"xs","line":21,"col":15}]}…]}` — each cell's names read from its text, never run (below) |
-| `{"op":"drop","id":15,"cell":"c3"}` | `{"ok":true,"dropped":["t"]}` — what the cell defined, forgotten (a cell deleted) |
-| `{"op":"fields","id":22,"name":"sales","path":[…]?}` | `{"ok":true,"name":"sales","kind":"frame","t":"Frame","fields":[{"name":"region","type":"String"}…]}` — what a value held by name is made of (below); with `code` in place of `name`, what completes at its end |
-| `{"op":"vars","id":16}` | `{"ok":true,"eval":9,"vars":[{"name":"sales","cell":"c3","v":V,"bytes":27411},{"name":"region","param":true,…}…]}` — a kernel's names (below) |
-| `{"op":"reread","id":17,"text":"…"?}` | `{"ok":true,"params":["region"],"removed":[],"grant":false,"problems":[…]}` — a kernel's front matter read again (below) |
-| `{"op":"set","id":18,"cell":"c5","value":"0.12"}` | `{"ok":true,"eval":10,"name":"lift","value":V}` — the value an editor chose for a cell's control (below) |
-| `{"op":"record","id":19}` | `{"ok":true,"recording":true}` — from now each cell's evaluation records its inputs (below); `{"op":"record","path":"run.olt"}` writes the trace and stops (`{"ok":true,"path","cells","events","bytes"}`), `"stop": true` stops without writing |
-| `{"op":"replay","id":20,"path":"run.olt"}` | `{"ok":true,"replaying":true,"cells":[{"cell","line","events"}…],"notebook":{"params","controls"}}` — from now each cell's evaluation is served its recorded inputs; `"stop": true` ends it |
-| `{"op":"page","id":21,"doc":{…},"mode":"app"?,"text":"…"?}` | `{"ok":true,"html":"…"}` — the notebook's page for an outputs document (`olang notebook export`'s), live controls with `mode: "app"` |
+| `{"op":"deps","id":14,"cells":[{"cell":"c3","code":"let t = total(xs)","line":21}…]}` | `{"ok":true,"cells":[{"cell":"c3","ok":true,"defines":[{"name":"t","line":21,"col":1}],"uses":[{"name":"total","line":21,"col":9},{"name":"xs","line":21,"col":15}]}…]}`: each cell's names read from its text, never run (below) |
+| `{"op":"drop","id":15,"cell":"c3"}` | `{"ok":true,"dropped":["t"]}`: what the cell defined, forgotten (a cell deleted) |
+| `{"op":"fields","id":22,"name":"sales","path":[…]?}` | `{"ok":true,"name":"sales","kind":"frame","t":"Frame","fields":[{"name":"region","type":"String"}…]}`: what a value held by name is made of (below); with `code` in place of `name`, what completes at its end |
+| `{"op":"vars","id":16}` | `{"ok":true,"eval":9,"vars":[{"name":"sales","cell":"c3","v":V,"bytes":27411},{"name":"region","param":true,…}…]}`: a kernel's names (below) |
+| `{"op":"reread","id":17,"text":"…"?}` | `{"ok":true,"params":["region"],"removed":[],"grant":false,"problems":[…]}`: a kernel's front matter read again (below) |
+| `{"op":"set","id":18,"cell":"c5","value":"0.12"}` | `{"ok":true,"eval":10,"name":"lift","value":V}`: the value an editor chose for a cell's control (below) |
+| `{"op":"record","id":19}` | `{"ok":true,"recording":true}`: from now each cell's evaluation records its inputs (below); `{"op":"record","path":"run.olt"}` writes the trace and stops (`{"ok":true,"path","cells","events","bytes"}`), `"stop": true` stops without writing |
+| `{"op":"replay","id":20,"path":"run.olt"}` | `{"ok":true,"replaying":true,"cells":[{"cell","line","events"}…],"notebook":{"params","controls"}}`: from now each cell's evaluation is served its recorded inputs; `"stop": true` ends it |
+| `{"op":"page","id":21,"doc":{…},"mode":"app"?,"text":"…"?}` | `{"ok":true,"html":"…"}`: the notebook's page for an outputs document (`olang notebook export`'s), live controls with `mode: "app"` |
 | `{"op":"reset"}`, `{"op":"shutdown"}` | the scopes forgotten (and what each cell defined, and every control's value set); the server ends |
 
 **A recorded run.** After `record`, a cell's evaluation (an `eval` with
-`cell`, not `pure`) runs with the [Open Timeline](#olang-record-and-olang-replay--the-open-timeline)
-attached — the interpreter tier for that evaluation, the tiers back after
-— and its reply says `"record": {"events": n}`; a cell evaluated again
+`cell`, not `pure`) runs with the [Open Timeline](#olang-record-and-olang-replay-the-open-timeline)
+attached (the interpreter tier for that evaluation, the tiers back after)
+and its reply says `"record": {"events": n}`; a cell evaluated again
 replaces its stretch. The trace is an `.olt` whose `cells` say each cell's
 id, code, line and its stretch of `events`, whose `source` is the
 notebook's program with its params as bound, and whose `notebook` says
@@ -1219,7 +1219,7 @@ the params' and controls' values: a Run All in file order makes it the
 program's own run, so `olang replay run.olt` replays it too. After
 `replay`, a cell is served the stretch recorded for it (found by its id
 and code, else its code, else its id) and its reply says `"replay":
-{"events", "recorded", "code_changed"?, "missing"?, "diverged"?}` —
+{"events", "recorded", "code_changed"?, "missing"?, "diverged"?}`:
 `diverged` the message when its calls stepped off the trace (another
 call, other arguments, fewer calls than recorded).
 
@@ -1247,16 +1247,16 @@ notebook is read with olang's notebook reader ([Notebooks](notebooks.md)):
   every line an error or a frame names is the file's.
 
 The handshake says the notebook:
-`"notebook":{"path":…,"title":"Sales","params":["region"],"problems":[{"line","column","message"}…],"refused":false}`
-— `problems` are the notebook's own as olang reads it (a bad option, an
+`"notebook":{"path":…,"title":"Sales","params":["region"],"problems":[{"line","column","message"}…],"refused":false}`;
+`problems` are the notebook's own as olang reads it (a bad option, an
 unclosed fence), `refused` that its grant could not be read. The
 notebook is read as the server starts; `reread` reads its front matter
 again (below).
 
 **Cells.** An `eval` with `cell` (any id: a string or a number) is that
-cell's evaluation, in any session. Its top-level definitions — `let`s,
+cell's evaluation, in any session. Its top-level definitions, `let`s,
 functions, types (an enum's variants with them), traits, error types and
-the names a `use` binds — are the cell's, and an evaluation of the same
+the names a `use` binds, are the cell's, and an evaluation of the same
 cell drops them before it runs, so a cell edited and run again replaces
 what it defined rather than adding to it (a name it no longer defines is
 gone). What a cell defines is kept whether its evaluation succeeds or
@@ -1273,7 +1273,7 @@ the order it is asked).
 **What an evaluation reached.** Every `eval` reply says `caps`: the
 capabilities the evaluation reached, as the grant names them (`fs`,
 `net`, `db`, `proc`, `env`), whether the grant let it through or refused
-it; `[]` when it reached none — it is pure, and an editor may run it
+it; `[]` when it reached none, and then it is pure, and an editor may run it
 again on its own. It is the gate's own classification, on every tier (a
 function the VM or native code runs included). The clock, randomness
 and printing are no capabilities.
@@ -1282,7 +1282,7 @@ and printing are no capabilities.
 (its first line `line`, so every place is the file's) as `olang check`
 reads a notebook's: `defines`, the top-level names it defines in order
 (`"use": true` on a name a `use` binds), and `uses`, the names it reads
-that none of its own statements defines, at their first use as a word —
+that none of its own statements defines, at their first use as a word,
 a builtin is none, a name read in a function the cell declares is one.
 A cell that does not parse answers `"ok":false` with its parse `error`.
 `deps` is answered as it is read, like `ping`: an editor asks as a
@@ -1308,21 +1308,21 @@ evaluated, so it answers at once and under no capability; a name that is
 not bound is an `unbound` error. At most 500 fields are said (`more` how
 many past that).
 
-Given `code` — the text before an editor's caret, a cell's — in place of
+Given `code` (the text before an editor's caret, a cell's) in place of
 `name`, `fields` answers what completes there, as the language server
 reads the place: inside a string where a column is named (`t["`,
 `ods.select(t, ["`, `ods.group_by(t, "`, a chain's `|> ods.sort_by("`,
 an aggregation's column, `ods.pivot`'s and `ods.join`'s) or a key
 (`map_get(m, "`), or after `m.`. Its receiver's chain is followed from
-the value the name it starts from holds — a `group_by` makes its keys and
+the value the name it starts from holds (a `group_by` makes its keys and
 aggregates, `select`, `drop`, `with_column`, `rename` and `join` theirs, a
-filter, a sort or a head keeps them — and a name not held is taken from
+filter, a sort or a head keeps them) and a name not held is taken from
 `known` (an editor's cached copy: `{"sales": {"kind": "frame", "fields":
 [{"name", "type"}…]}}`), else from what `code` itself binds:
 
 `{"ok":true,"context":true,"receiver":"sales","want":"columns","typed":"re","quoted":true,"live":true,"kind":"frame","fields":[…]}`
 
-— `want` is `columns` (a Frame's), `keys` (a map's or a record's) or
+: `want` is `columns` (a Frame's), `keys` (a map's or a record's) or
 `any` (after `t["`), `typed` what is typed of the field so far, `live`
 whether a value held answered; `"context": false` where no field
 completes.
@@ -1341,7 +1341,7 @@ answers `runtime.bind`) says it in its reply:
 
 `"control":{"kind":"slider","name":"lift","value":V,"default":V,"min":0.0,"max":0.3,"step":0.01}`
 
-— `kind` one of `slider`, `select`, `date`, `text`, `toggle`, `brush`;
+: `kind` one of `slider`, `select`, `date`, `text`, `toggle`, `brush`;
 `name` the one name the cell defines (the names a `use` binds aside);
 `value` what the control answered and `default` what the cell gave, as
 values are encoded; `min`, `max` and `step` a slider's (numbers, `step`
@@ -1352,26 +1352,26 @@ without `name`: an editor draws it read-only, and `set` refuses it.
 
 `set` gives a cell's control a value: `value` an olang literal as text
 (`0.12`, `"west"`, `true`, `[2.0, 5.5]`, `()`), evaluated under no
-capability, then held to the control — a slider's within [min, max] (an
+capability, then held to the control, a slider's within [min, max] (an
 Int slider's an Int; out of range is refused, never clamped), a select's
 one of its options, a date a `"YYYY-MM-DD"` String, a text a String, a
 toggle a Bool, a brush `()` or `[x0, x1]` with x0 ≤ x1 (read as Floats).
 The cell's name is bound to it in the notebook's scope in place (as
 `reread` binds a param), and the value is kept as the cell's: when the
-cell runs again its control answers it while it still fits — the same
+cell runs again its control answers it while it still fits (the same
 kind and default as when it was set, within the range or options the
-cell gives now — and forgets it otherwise. `drop` of the cell forgets
+cell gives now) and forgets it otherwise. `drop` of the cell forgets
 it; `reset` forgets all. Errors: `kind` `protocol` (no cell, no value, a
 cell that bound no control) or `invalid` (a value the control cannot
 hold, one that does not parse or fails, a control with no one name).
 
 **Commands.** Every command of the interactive REPL (`:help`, `:type`,
-`:time`, `:sh`, … — `commands` lists them) runs through `command`, in the
+`:time`, `:sh`, …; `commands` lists them) runs through `command`, in the
 session's own scope, by the very code the terminal REPL runs: what it
 says is the terminal's text. An `eval` with no `file` whose code is a
 command line (`:word`, `!shell`, `quit`) is one too. While it runs, what
-it says is streamed — `{"event":"out","id":10,"text":"…","err":false}`
-for each piece (a `:sh` command's lines as they come) — and an
+it says is streamed, `{"event":"out","id":10,"text":"…","err":false}`
+for each piece (a `:sh` command's lines as they come), and an
 `interrupt` stops it (a `:sh` command and everything it started are
 ended). The reply:
 
@@ -1380,15 +1380,15 @@ ended). The reply:
 - `out` is the text, `lines` the same text as lines of styled runs
   (`{"s", "c": "red"|"green"|"yellow"|"blue"|"magenta"|"cyan"|"white"|"gray", "b": bold, "d": dim}`);
 - what the command found, when it found it: `value` (V, the last of
-  `values`, each `{"label","value"}` — `:type`, `:time`, `:inspect`,
+  `values`, each `{"label","value"}`; `:type`, `:time`, `:inspect`,
   `:set`, `:let`, `:run`, `:env`'s `bindings` as a table) with `eval`
   for its handles; `type`; `time_ms`; `bench` (each run's ms); `cwd`
   (`:cd`); `tutorial` (`{name, description, steps: [{title, description,
-  code, expected, explanation, hints}]}` — `:tutorial_run` takes no
+  code, expected, explanation, hints}]}`; `:tutorial_run` takes no
   answers over the protocol, so an editor takes the steps); `commands`
   (with `:help`); `open` (`"tiers"` for `:ovm` and `:stats`,
   `"profiler"` for `:profile`: a richer place an editor may have);
-- `effects`: what an editor does with its own interface — `clear` (the
+- `effects`: what an editor does with its own interface: `clear` (the
   screen, `:clear`), `clear_history`, `multiline` (`:ml`), `quit`
   (`:quit` ends nothing: the editor ends or restarts the session);
   the commands marked `client` in `commands` are these;
@@ -1408,8 +1408,8 @@ A prompt's evaluations (no `file`) are the session's history (`:history`,
   that exists; `svg: {w, h, bg?, text}` when the string is an SVG
   document, as `plot` answers: its size, the background a first `rect`
   as wide as it paints, and its whole text; `chart` (C) when it is a
-  chart that carries its description — every `plot` and `viz` chart
-  does — and then always a handle `h`), `enum`, `fn`, `decl` (a
+  chart that carries its description, every `plot` and `viz` chart
+  does, and then always a handle `h`), `enum`, `fn`, `decl` (a
   declaration evaluated at the prompt or in a file);
 - `result`: `ok` and the inner value `v`;
 - `list` and `tuple`: `n`, a handle `h`, the first 20 `items`; a list of
@@ -1420,30 +1420,30 @@ A prompt's evaluations (no `file`) are the session's history (`:history`,
 - `frame` (an `ods` Frame) and `series` (an `ods` Series, one column
   named `value`): `n` rows, `h`, `table: {cols, types}` (each column's
   name and its type: `Int`, `Float`, `Bool`, `String`) and the first 20
-  `rows` (`{"i", "c": [cell…]}`, a cell its text — a float to six
-  significant digits — or `null`); `sum` in `table`, each column's summary
+  `rows` (`{"i", "c": [cell…]}`, a cell its text, a float to six
+  significant digits, or `null`); `sum` in `table`, each column's summary
   (below); a numeric Series also `stats: {count, nulls, mean, min, max,
   hist}` (`hist` 24 bins over min … max); `expand` with `table` reads
   the rest by range, filtered and sorted (below);
 - `bytes`: `n`, `h`, and for a picture `img: {format, w, h}` and the
   picture itself (`png`, base64);
-- `view`: a UI view node (`#{ role, key, props, children }`) — `role`
+- `view`: a UI view node (`#{ role, key, props, children }`), `role`
   and `h`, for `render`.
 
 **A column's summary.** A table's `sum` is a list aligned with its `cols`,
 one summary a column, computed by the data stack over the column's
 first 1,000,000 rows (a longer one says `"sampled": 1000000` on `table`,
 so a ten-million-row Frame stays cheap; a million rows of four columns
-take about 10 ms, 70 at worst — a million distinct strings):
+take about 10 ms, 70 at worst: a million distinct strings):
 
 - an `Int` or `Float` column: `{"nulls", "distinct", "min", "max",
-  "mean", "hist"}` — `hist` 20 equal-width bins over [min, max] (every
+  "mean", "hist"}`; `hist` 20 equal-width bins over [min, max] (every
   value in the first when min is max), nulls not counted; `min`, `max`
   and `mean` numbers over the finite values, absent when there are none;
 - a `Date` or `Datetime` column: `{"nulls", "distinct", "min", "max",
-  "hist"}` — `min` and `max` its first and last as ISO text, `hist` 20
+  "hist"}`; `min` and `max` its first and last as ISO text, `hist` 20
   bins between them;
-- any other: `{"nulls", "distinct", "top"}` — `top` the six most frequent
+- any other: `{"nulls", "distinct", "top"}`; `top` the six most frequent
   values, most first, ties by first appearance, each `["cell text",
   count]` (the text the table's cells use); a null is never in `top`.
 
@@ -1452,15 +1452,15 @@ take about 10 ms, 70 at worst — a million distinct strings):
 **A table's view.** `expand` with `table` on a Frame or a Series takes
 `filters`, a list ANDed together, each on a column by index:
 
-- `{"col": 2, "range": [100.0, null]}` — inclusive bounds, either `null`
+- `{"col": 2, "range": [100.0, null]}`: inclusive bounds, either `null`
   (open), on a numeric column, or a Date or Datetime one with ISO text
   bounds (`["2024-01-01", "2024-03-31"]`; a date alone is its midnight);
   any other is a `protocol` error naming it; a null fails;
-- `{"col": 1, "values": ["east", "west"]}` — the cell's text is one of
+- `{"col": 1, "values": ["east", "west"]}`: the cell's text is one of
   them; `null` in the list keeps null cells;
-- `{"col": 0, "contains": "gad"}` — the cell's text contains it,
+- `{"col": 0, "contains": "gad"}`: the cell's text contains it,
   case-sensitive (the rows `ods.contains` keeps); a null fails;
-- `{"col": 3, "nulls": true}` — only nulls (`false`: none).
+- `{"col": 3, "nulls": true}`: only nulls (`false`: none).
 
 A `sort` (nulls last, as ever) orders what the filters keep. `n` is the
 view's rows, `total` the table's; each row's `i` its index in the whole
@@ -1478,7 +1478,7 @@ decimated says `"n"` (its points) and `"cut": true`; `expand` with
 carried.
 
 **A gg plot (scene).** A value that is a plot `use gg` built is said as a
-`str` of type `Plot`: its SVG (`svg`, as above) and `chart` its scene —
+`str` of type `Plot`: its SVG (`svg`, as above) and `chart` its scene;
 `{"v":2,"type":"scene","width","height","theme","title","alt","zoomable","n",
 "palettes","layers":[{geom,fields}],"panels":[…],"ops":[…],"cut"}`
 (`plot.gg_scene`'s JSON). `ops` are drawn in order, in plot pixels:
@@ -1501,8 +1501,8 @@ panel}` renders the plot again with its horizontal axis over that range
 (data units) and the other fitted to what shows.
 
 **Errors (E).** `{"kind","message","file","line","col","stack","hint"}`,
-`kind` one of `parse`, `runtime`, `unbound` (a parameter — with `fn`,
-`fn_line`, `params` — or a top-level binding not loaded), `impure` (a
+`kind` one of `parse`, `runtime`, `unbound` (a parameter (with `fn`,
+`fn_line`, `params`) or a top-level binding not loaded), `impure` (a
 `pure` evaluation reached for `cap`), `interrupted`, `reload`, `render`,
 `gone` (a handle let go). `stack` lists the frames outermost first, each
 `{"name","file","line"}` (where the function is declared).
@@ -1544,17 +1544,17 @@ olang bench kernels/ --in-task           # every run on a spawned task
 ```
 
 `--in-task` runs each program on a spawned task instead of the main
-thread — the execution context every `http.serve` worker and `spawn`
-body has — so a task's speed can be pinned to the main thread's with a
+thread, the execution context every `http.serve` worker and `spawn`
+body has, so a task's speed can be pinned to the main thread's with a
 saved baseline. `olang --in-task run file.ol` is the same switch for one
 run.
 
-Each file runs as its own subprocess — a fresh VM and JIT every run,
+Each file runs as its own subprocess, a fresh VM and JIT every run,
 measuring the wall-clock a user actually experiences: one discarded
 warmup, then the timed runs (7 by default; 3 when a run exceeds two
 seconds, where long runs are stable). Every row reports the median,
 min, max, and coefficient of variation, and warns when runs disagree
-on their output — a benchmark that prints unstable output is measuring
+on their output: a benchmark that prints unstable output is measuring
 something else.
 
 Comparisons only call a row changed when it moves more than
@@ -1565,7 +1565,7 @@ A file whose run fails (a runtime error, a non-zero exit) is reported
 with the program's own error and the bench goes on to the other files;
 the run then exits 1 and `--save` writes no baseline, since one missing
 that file's row would read as new next time. Add `--fail-on-regress` to turn any red
-row into exit code 1 — that flag is what makes a saved baseline a
+row into exit code 1: that flag is what makes a saved baseline a
 standing guard for performance work.
 
 **As data.** `--format json` prints line-delimited events instead of the
@@ -1576,7 +1576,7 @@ olang bench fib.ol --format json --against base.json --profile profiles/
 ```
 
 ```
-{"event":"start","olang":"1.0.0","runs":7,"in_task":false,"files":["/…/fib.ol"],"against":"base.json"}
+{"event":"start","olang":"1.2.0","runs":7,"in_task":false,"files":["/…/fib.ol"],"against":"base.json"}
 {"event":"result","name":"fib","file":"/…/fib.ol","median_s":0.0392,"min_s":0.039,"max_s":0.0413,"cv_pct":3.1,"runs":7,
  "times_s":[…],"stable_output":true,"baseline_s":0.0371,"delta_pct":5.6,"threshold_pct":6.3,"verdict":"same",
  "profile":"profiles/fib.json"}
@@ -1584,7 +1584,7 @@ olang bench fib.ol --format json --against base.json --profile profiles/
 ```
 
 `verdict` is `new` (no baseline row), `same` (within the band
-`threshold_pct`, max(5%, 2×CV)), `faster` or `slower` — the table's
+`threshold_pct`, max(5%, 2×CV)), `faster` or `slower`: the table's
 colours as words; `regressed` is true when any row is `slower`, which
 `--fail-on-regress` turns into exit 1. A failed run is
 `{"event":"error","name","file","message"}`, its `message` carrying the
@@ -1606,17 +1606,17 @@ olang profile report.ol --top 40         # a longer table
 olang profile report.ol -- --input big.csv   # the program's own arguments
 ```
 
-The run is an ordinary run — same tiers, same capability grant, same
-`os.args()` — with a shadow stack sampled by a background thread. A
-program that cannot be wrapped in one run — a server — opens the window
+The run is an ordinary run (same tiers, same capability grant, same
+`os.args()`) with a shadow stack sampled by a background thread. A
+program that cannot be wrapped in one run, a server, opens the window
 itself: [`runtime.profile_start()` and
-`runtime.profile_stop()`](stdlib.md#runtime--what-this-binary-carries)
+`runtime.profile_stop()`](stdlib.md#runtime-what-this-binary-carries)
 sample the same stacks and answer the counts as data, for a `/profile`
-route. Time a thread spends parked — a channel receive, a sleep, a
-join, `http.serve` waiting for a connection, an idle http worker — is
+route. Time a thread spends parked (a channel receive, a sleep, a
+join, `http.serve` waiting for a connection, an idle http worker) is
 counted as blocked and charged to no function; a served app's profile
 is its handlers, not its server's idle loop. A program that ends with
-`os.exit` — as a windowed application often does, from its loop or a quit — is
+`os.exit` (as a windowed application often does, from its loop or a quit) is
 reported all the same (text or JSON), as it exits; a windowed program is
 sampled for its whole run, the platform's loop on the first thread and
 the program on its own. The report names, for
@@ -1641,7 +1641,7 @@ every function that appeared:
 
 **TIME BY TIER** splits the run's samples by where they ran:
 `interp` is time on the tree-walking interpreter, and a large share
-there is the finding — a hot function that never promoted is usually a
+there is the finding, a hot function that never promoted is usually a
 shape the bytecode compiler refused, not a slow algorithm. `builtin`
 is time inside the standard library, which is Rust: not a tier, and
 not something a program can promote, but time that still has to be
@@ -1653,8 +1653,8 @@ the stack, so `total − self` is time in its callees. A function that
 ran on two tiers (interpreted before promotion, say) shows both, as
 `vm+interp`.
 
-Anonymous functions are named for where they were written —
-`<lambda in bench>` — since a profile full of bare `<lambda>` rows
+Anonymous functions are named for where they were written,
+`<lambda in bench>`, since a profile full of bare `<lambda>` rows
 says only that the program uses lambdas. A builtin that runs user code
 (`map`, `fold`, `sort_by`) appears in call paths so a lambda always
 has a visible caller, but it is never chosen as the name that
@@ -1662,7 +1662,7 @@ qualifies one: the useful answer is the function a reader would go
 looking in.
 
 **NOTES** at the end says what the numbers mean when they mean
-something — a large interpreted share and which functions carry it, a
+something: a large interpreted share and which functions carry it, a
 run too short to draw conclusions from, or work that ran on parallel
 worker threads, where a frame legitimately has no call path above it
 because its caller is on another thread.
@@ -1673,7 +1673,7 @@ Lengthen the workload or shorten `--interval` before reading much into
 small percentages.
 
 Two things the report deliberately folds together. Recursion is one
-frame, not one per level — a call path names places in the program,
+frame, not one per level: a call path names places in the program,
 not stack depth. And a function the JIT has **inlined into its caller**
 no longer exists as a frame: its time is attributed to the caller,
 which is where the machine code actually is. If a function you expected
@@ -1693,7 +1693,7 @@ program's own output), the counts behind the report:
 | field | |
 |---|---|
 | `frames` | each function seen: `name`, `file`, `line` (its `fn`; a lambda's, its enclosing function's), `lambda`, `builtin` |
-| `stacks` | each distinct path: `f` (frame indices, root first), `t` (each frame's tier: 0 tree-walker, 1 bytecode, 2 native, 3 builtin — a promoted call's frames and recursion folded into one carrying the innermost tier), `n` (samples) |
+| `stacks` | each distinct path: `f` (frame indices, root first), `t` (each frame's tier: 0 tree-walker, 1 bytecode, 2 native, 3 builtin, a promoted call's frames and recursion folded into one carrying the innermost tier), `n` (samples) |
 | `functions` | per frame: `self` and `total` samples and ms, `tiers` (self samples by tier), `tier` (the one that ran it most), `alloc_b` and `allocs_n` (the bytes and allocations it made itself, the innermost frame at each: estimates from the heap profile, which a JSON profile runs at one sample per 64 KiB; `()` when it did not run) |
 | `folded` | the stacks as folded lines (`a;b;c 12`), for any flame-graph tool |
 | `tiers`, `samples`, `ticks`, `idle`, `blocked`, `worker_samples`, `interval_us`, `elapsed_ms`, `ms_per_sample` | the totals |
@@ -1709,7 +1709,7 @@ last is the final document (`done: true`). The series keeps an hour.
 `--profile-live DIR` (or `OLANG_PROFILE_LIVE=DIR`, which reaches the
 children a run starts: `olang test`'s, `olang bench`'s) arms any run: its
 vital signs are written to `DIR/<pid>.json` from the start, and its
-stacks are sampled while the file `DIR/attach` exists — an editor
+stacks are sampled while the file `DIR/attach` exists, an editor
 attaches to a program it started by creating the file and detaches by
 deleting it (the profile so far is kept). A `DIR/attach` there before
 the run starts samples it from its first call; one made or removed while
@@ -1740,7 +1740,7 @@ olangProfile.stop()       // the final report, and the instrumentation off
 ```
 
 The rows say which view helper a repaint spends its time in and on
-which tier it ran — the answer a wasm-level profiler cannot give,
+which tier it ran: the answer a wasm-level profiler cannot give,
 since it sees Rust symbols, not olang functions.
 
 ## `olang memory`
@@ -1842,7 +1842,7 @@ olang build examples/tools/watch/main.ol -o watch   # choose the output name
 ```
 
 The mechanism needs no C compiler or linker: `build` copies the `olang`
-runtime and appends the program — as its already-**parsed AST** — with a
+runtime and appends the program, as its already-**parsed AST**, with a
 small trailing marker. At startup the binary notices that marker,
 deserializes the AST, and runs it with the full process argv, so a
 bundled tool's own flags and arguments behave exactly as they would
@@ -1866,8 +1866,8 @@ olang build --app main.ol -o myapp   # its modules, its dependencies', and their
 ```
 
 `--app` loads the modules the entry's `use`s name (without running the
-entry), and carries every one of them — the project's and each
-dependency's — with each package's `olang.toml` and the files it lists
+entry), and carries every one of them, the project's and each
+dependency's, with each package's `olang.toml` and the files it lists
 under `assets` (`assets = ["fonts", "data/index.json"]`). The
 application runs them from itself, resolving its `use`s exactly as it
 did on the build machine, and reads its assets with
@@ -1937,7 +1937,7 @@ the system refuses it the JIT stays off. Neither
 needed, and olang loads no libraries signed by anyone else.
 
 [`examples/tools/watch/main.ol`](../examples/tools/watch/main.ol) is a
-self-contained tool built exactly this way — `cli` for its arguments,
+self-contained tool built exactly this way: `cli` for its arguments,
 `term` for color, `proc` and `os` for the commands it runs, and nothing
 external.
 
@@ -2010,7 +2010,7 @@ let state = { active: "1.4.0", tries: 0, max_tries: 3 }
 unwrap(fs.write_file("layers/state.json", unwrap(json.stringify(state))))
 
 // In the program, once the new layer has shown it works.
-fn mark_good(dir) = {
+fn mark_good(dir: String) -> Result<(), String> = {
     let path = fs.join([dir, "state.json"])
     let now = unwrap(json.parse(unwrap(fs.read_file(path))))
     fs.write_file(path, unwrap(json.stringify(map_set(now, "tries", 0))))
@@ -2023,8 +2023,7 @@ if boot != () && boot.running != () => { unwrap(mark_good(boot.layers)) } else =
 
 A project can add modules written in Rust or Zig: it lists the crates
 (or Zig files) under `[extensions]` in its olang.toml, and `olang ext build` builds the
-project its own olang with them compiled in. [Rust
-extensions](extensions.md) is the whole story; these are the commands.
+project its own olang with them compiled in. [Extensions](extensions.md) is the whole story; these are the commands.
 
 ```bash
 olang ext build                 # .olang/bin/olang, with every listed extension
@@ -2064,13 +2063,13 @@ valid olang comment: `//!` at the top of a file documents the module,
 and `///` lines directly above a declaration document it. `olang doc`
 scans the `.ol` files at or below each path, pairs each `///` block
 with the declaration that follows (`fn`, `type`, `error`, `trait`,
-`let` — `share` items carry a badge), and renders them. Only documented
+`let`: `share` items carry a badge), and renders them. Only documented
 declarations appear, so the reference reports exactly what has been
 written down and nothing else.
 
 ```olang
 /// Greet someone by name, returning the greeting.
-share fn greet(name) = "Hello, " + name
+share fn greet(name: String) -> String = "Hello, " + name
 ```
 
 **Stability.** A doc line that is `@stable` or `@experimental` marks
@@ -2083,7 +2082,7 @@ marker stays as doc (`/// @experimental: the options may change`).
 ```olang
 /// Area of a w by h rectangle.
 /// @stable
-share fn area(w, h) = w * h
+share fn area(w: Int, h: Int) -> Int = w * h
 ```
 
 **A package's public surface.** Given a package's root (the folder
@@ -2143,7 +2142,7 @@ commands run over [`olang repl --serve`](#olang-repl---serve).
 
 The doc comment convention of [`olang doc`](#olang-doc) reaches it: `:help
 <name>` answers from the builtin registry first; when the name is not a builtin, it answers
-from the user's own documented code — a `///` block above a
+from the user's own documented code, a `///` block above a
 declaration entered in the session, in a file the session `:run`, or
 in any module a program `use`d. `:help <module>` on a loaded file's
 name shows its `//!` note and every documented item; `:help
@@ -2168,14 +2167,14 @@ olang> :help collatz
 ### Multi-line input
 
 A line that leaves a delimiter or a string open continues onto the
-next line. The continuation prompt shows exactly what is open — `((
-...> ` for two unclosed parentheses, `" ...> ` inside a string — and
+next line. The continuation prompt shows exactly what is open (`((
+...> ` for two unclosed parentheses, `" ...> ` inside a string) and
 the input evaluates the moment it balances: closing the delimiter is
 the exit. Two commands work inside a continuation: `:end` evaluates
 the buffer immediately (an unbalanced buffer surfaces the parse
 error, which names the unclosed opener's line and column), and
 `:cancel` abandons it without evaluating anything, as does Ctrl+C.
-Any other command typed mid-continuation — including `quit` — is
+Any other command typed mid-continuation, including `quit`, is
 refused with a note naming the open delimiter rather than being
 swallowed into the buffer.
 
@@ -2196,7 +2195,7 @@ never the watcher. Changes are detected by polling every `.ol` and
 `.olmd` file at or below the script's directory (module edits trigger reruns too); a
 save landing mid-run queues an immediate rerun. Ctrl+C stops both.
 
-## `olang record` and `olang replay` — the Open Timeline
+## `olang record` and `olang replay`: the Open Timeline
 
 A bug that depends on a random number, the time of day or a network
 reply is hard to catch, because the next run is different. The Open
@@ -2251,14 +2250,13 @@ macOS, by the same olang version that made the recording. A later olang
 reads an earlier trace (the format is stable), but the guarantee is not
 carried across versions or onto the preview platforms: there, a replay
 that no longer matches stops at the first difference, as described
-below, rather than quietly doing something else. A run that crashes is
+below. A run that crashes is
 recorded too, because the trace is written as the run fails, so you can
 re-examine the failure as often as you need.
 
-Replay is honest when things no longer line up. If the program now
+Replay says so when things no longer line up. If the program now
 makes a different call from the one in the trace, or the same call with
-different arguments, replay stops at that exact point and tells you,
-instead of quietly producing a different run. To make that check, the
+different arguments, replay stops at that point and tells you. To make that check, the
 trace stores a fingerprint of each call's arguments. Map iteration order
 is also fixed (keys come back in the order they were set), so the two
 never disagree by accident. A clean replay is proof that the recorded
@@ -2308,7 +2306,7 @@ decides the order of every event: which task runs next, how long each
 message takes, when a crash happens. One seed is always the same run,
 so a failure that a search turns up can be replayed exactly. [Simulating
 whole systems](sim.md) is the chapter that teaches it, and [the `sim`
-module](stdlib.md#sim--simulated-worlds) is how a program builds a world
+module](stdlib.md#sim-simulated-worlds) is how a program builds a world
 of several nodes.
 
 ```bash
@@ -2382,20 +2380,20 @@ in `olang test`](sim.md#simulation-in-olang-test)).
 
 `olang --ovm-stats=json[:PATH] program.ol` keeps, for the whole run,
 where every function ran, and writes it as JSON at exit (to `PATH`, or
-`ovm-stats.json` in the working directory) — at a normal end, an error,
+`ovm-stats.json` in the working directory), at a normal end, an error,
 or `os.exit`. `OLANG_OVM_STATS=json[:PATH]` does the same for any
 command, `olang test` included. `--ovm-stats` alone prints a one-line
 summary.
 
-A `PATH` that is a directory — written with a trailing `/`, or one that
-exists — gets a file a process, `<pid>.json`, and the processes the run
+A `PATH` that is a directory (written with a trailing `/`, or one that
+exists) gets a file a process, `<pid>.json`, and the processes the run
 starts are told the same directory: `olang --ovm-stats=json:stats/
 bench prog.ol` leaves the bench's own file and one for each of its runs
 (with a single path, the last child to end replaced the others). A
 reader adds them up, function by function.
 
 ```json
-{"format":1,"kind":"ovm-stats","olang":"1.0.0","threshold":1,"interval_us":250,
+{"format":1,"kind":"ovm-stats","olang":"1.2.0","threshold":1,"interval_us":250,
  "sampled_ms":41.2,"ms_per_sample":0.31,
  "tiers_ms":{"interpreter":3.1,"bytecode":0.9,"native":36.4,"builtin":0.3},
  "functions":[
@@ -2411,36 +2409,36 @@ reader adds them up, function by function.
 Per function (keyed by `file` and `name`; `line` is where it is
 declared, 1-based):
 
-- `calls` — exact counts of the calls each tier served. A call the
+- `calls`: exact counts of the calls each tier served. A call the
   tree-walker hands to a compiled tier counts once, on that tier.
   Calls native code makes to native code push no frame; with
   statistics on, each such call site adds one to its callee's counter
   as it calls (a load, an add and a store baked into the machine code;
   racing threads may lose a count), so a function called only from
   inside native code still has its calls. Its time stays its caller's.
-- `self_ms` — time each tier spent in the function itself, and in the
+- `self_ms`: time each tier spent in the function itself, and in the
   builtins it called (`map`, `sort_by`, …: `builtin`); `total_ms` with
   its callees. Sampled, as `olang profile` samples, every 250 µs: a
   function that ran for less than a tick may show calls and no time.
-- `tier` — the tier that served most of its calls.
-- `deopts` and `deopt_reasons` — native attempts that declined: an
+- `tier`: the tier that served most of its calls.
+- `deopts` and `deopt_reasons`: native attempts that declined: an
   argument of a kind native code does not take, a native compile
   refused, a guard that failed while it ran (the bytecode ran the call
   again), no specialisation for the arguments' kinds.
-- `refused` (`reason`, `code`, `docs`) — the bytecode tier refused it,
+- `refused` (`reason`, `code`, `docs`): the bytecode tier refused it,
   at compile time or because a result could not cross back.
-- `fallbacks` — calls of a compiled function that ran on the
+- `fallbacks`: calls of a compiled function that ran on the
   tree-walker anyway, and why (code `boundary` above). This is the
   case `olang check --tier` cannot see: the function compiles, and its
   run stays interpreted.
-- `native_refused` — why native code does not take a function that
+- `native_refused`: why native code does not take a function that
   runs as bytecode.
-- `pinned` (`comment`, `olang.toml`) and `violation` — a pinned
+- `pinned` (`comment`, `olang.toml`) and `violation`, a pinned
   function that fell back: more than `threshold` calls on the
   tree-walker, or every call on bytecode because native code would not
   take it. Each violation is also printed on stderr at exit
   (`tier guard: file:line `name` …`), and with `OLANG_TIER_GUARD=1` a
-  run that otherwise succeeded exits with status 3 — a guard a local
+  run that otherwise succeeded exits with status 3: a guard a local
   verify script can use without an editor.
 
 **What it costs.** Calls are counted on the shadow-stack push each tier
@@ -2457,11 +2455,11 @@ one relaxed load and a predicted-false branch, and native code is
 compiled without the counters.
 
 **From the REPL.** `olang repl --serve` keeps the same statistics for
-its evaluations and answers them to `{"op":"stats","id":9,"reset":true}`
-— `{"ok":true,"stats":{…the object above…}}` — with `reset` starting
+its evaluations and answers them to `{"op":"stats","id":9,"reset":true}`,
+`{"ok":true,"stats":{…the object above…}}`, with `reset` starting
 them again (the evaluation's own, when asked after each one).
 
-## `--verify-tiers` — live tier verification
+## `--verify-tiers`: live tier verification
 
 The differential suites prove that the execution tiers agree on the
 programs the suites contain. `--verify-tiers <rate>` proves it on the
@@ -2472,9 +2470,9 @@ olang --verify-tiers 0.05 run pipeline.ol   # verify 5% of native results
 olang --verify-tiers 1 run pipeline.ol      # verify every native result
 ```
 
-At the given sampling probability, each native-tier result — a
+At the given sampling probability, each native-tier result, a
 compiled call, made from the VM or from the tree-walker (a test block's
-call, a top-level one), or an on-stack-replacement loop region — is
+call, a top-level one), or an on-stack-replacement loop region, is
 re-executed on the bytecode VM with the same inputs, and the two
 results are compared bit for bit. Re-execution is unobservable because the JIT
 compiles only code that is pure with respect to caller-visible state;
@@ -2511,7 +2509,10 @@ nothing should depend on them.
 | `OLANG_ZIG` | yes | The `zig` that builds a project's Zig extensions, when it is not the one on PATH ([Zig extensions](extensions.md#writing-an-extension-in-zig)). |
 | `OLANG_ZIG_OPTIMIZE` | yes | The Zig optimize mode for Zig extensions: `Debug`, `ReleaseSafe` (the default), `ReleaseFast` (the default with `--release`) or `ReleaseSmall`. |
 | `OLANG_SOURCE` | yes | An olang source tree for `olang ext build` to build the project's olang from, instead of the published `olangc` crate. |
-| `OLANG_PARALLELISM` | yes | Thread count for `par_map`/`par for` and other parallel work (also `--ovm-parallelism N`). A program can set its own cap with [`task.set_parallelism`](stdlib.md#task--background-threads), which, unlike this variable, its child processes do not inherit. |
+| `OLANG_NATIVE` | no | The folder of the native compiler that `olang build --native` uses, instead of the installed one ([Compiling to machine code](native.md)). |
+| `OLANG_AOT_*` | no | The native compiler's own settings: its build cache, linker and timings. |
+| `OLANG_ALLOW_UNSIGNED` | yes | `1`: `otc` installs a release that has no signature. A bad signature is refused all the same. |
+| `OLANG_PARALLELISM` | yes | Thread count for `par_map`/`par for` and other parallel work (also `--ovm-parallelism N`). A program can set its own cap with [`task.set_parallelism`](stdlib.md#task-background-threads), which, unlike this variable, its child processes do not inherit. |
 | `OLANG_HTTP_WORKERS` | yes | Default worker count for `http.serve` when the options map does not set one. |
 | `OLANG_PLOT_THEME` | yes | `dark` or `light`: the theme a `plot` chart takes when its options name none (an editor's notebook kernel follows its appearance). |
 | `OLANG_ODS_WORKERS` | yes | Worker count for the ods data stack's parallel operations. |
@@ -2535,10 +2536,10 @@ nothing should depend on them.
 | `OLANG_LOG_LEVEL`, `OLANG_LOG_TIMESTAMP`, `OLANG_LOG_MODULE` | no | The runtime's own log (`ERROR` … `TRACE`; default `WARN`). |
 | `OLANG_TIER_STATS` | no | `1`: machine-readable tier counters on exit. |
 | `OLANG_TIER_VERBOSE` | no | The bytecode tier says what it compiles and refuses. |
-| `OLANG_BOOT_TRACE` | no | `1`, the same as `--trace`: where a program's start goes — a line on stderr at each landmark (the interpreter's thread started, the entry parsed, the program starting, the platform's loop, a window asked for and made, the first frame presented), stamped from the process's start, each module a `use` found and where, and at the first frame the modules read and loaded and the compiles, with their times. |
+| `OLANG_BOOT_TRACE` | no | `1`, the same as `--trace`: where a program's start goes, a line on stderr at each landmark (the interpreter's thread started, the entry parsed, the program starting, the platform's loop, a window asked for and made, the first frame presented), stamped from the process's start, each module a `use` found and where, and at the first frame the modules read and loaded and the compiles, with their times. |
 | `OLANG_LAZY_COMPILE` | no | `0`: compile every callee with its caller (the eager route) instead of at its first call, for A/B measurement. |
 | `OLANG_JIT_DEBUG` | no | `1`: JIT compilation decisions: what compiled, what refused, and the instruction or register that refused it. |
-| `OLANG_CRASH_DIR` | no | `<dir>`: a panic or a fatal signal writes a JSON crash report there, as [`runtime.on_crash`](stdlib.md#runtime--what-this-binary-carries) does. |
+| `OLANG_CRASH_DIR` | no | `<dir>`: a panic or a fatal signal writes a JSON crash report there, as [`runtime.on_crash`](stdlib.md#runtime-what-this-binary-carries) does. |
 | `OLANG_NO_JIT` | no | `1`: no native code; hot functions stay on bytecode, as in a hardened binary signed without `allow-jit` or an olang built without the [`jit` feature](installation.md#cargo-features). |
 | `OLANG_OSR_DEBUG`, `OLANG_OSR_OFF` | no | On-stack-replacement decisions; `1` disables on-stack replacement. |
 | `OLANG_BRIDGE_TIER_OFF` | no | `1`: disable the bridge interpreter's bytecode tier. |
@@ -2547,14 +2548,14 @@ nothing should depend on them.
 | `OLANG_ODS_TIMING` | no | `1`: per-phase timings from the ods CSV reader and group-by. |
 | `OLANG_FIX_DEBUG` | no | `<dir>`: when `olang fix` leaves a file because its rewrite would read back differently, write the two trees as read back (`before.json`, `after.json`) and the rewrite (`after.ol`) into `dir`. |
 | `OLANG_KEYS_STATS` | no | The checker's `.key` read coverage, on stderr. |
-| `OLANG_HEAP` | no | `1`, or a rate in bytes (`64k`, `1m`): the heap profile from the start, one sample per that many bytes allocated (512 KiB) — [`runtime.heap()`](stdlib.md#what-holds-the-heap-by-site), [`olang memory`](#olang-memory). |
+| `OLANG_HEAP` | no | `1`, or a rate in bytes (`64k`, `1m`): the heap profile from the start, one sample per that many bytes allocated (512 KiB), [`runtime.heap()`](stdlib.md#what-holds-the-heap-by-site), [`olang memory`](#olang-memory). |
 | `OLANG_HEAP_DIR`, `OLANG_HEAP_EVERY`, `OLANG_HEAP_KEEP` | no | With `OLANG_HEAP`: write a heap snapshot to `<dir>/heap-<pid>-<unix ms>.json` every `OLANG_HEAP_EVERY` seconds (300), keeping the first and the newest (100 in all). |
 | `OLANG_ALLOC_STATS` | no | `1`: the process's allocation count and bytes asked for, on stderr at exit. |
 | `OLANG_ALLOC_TRACE` | no | `<bytes>`: the backtrace of every allocation at least that large, on stderr (an `alloc-count` build). |
 | `OLANG_DEBUG_*` | no | Engine tracing for one subsystem each (closures, modules, liveness, higher-order calls, auto-parallelism). |
 | `OLANG_VERIFY_SELFTEST` | no | Make `--verify-tiers` see a divergence, to test what reports one. |
 | `OLANG_WARM_DIR` | no | Where the warm tier profiles live (tests). |
-| `GUI_TRACE` | no | The `gui` platform layer's event trace. |
+| `GUI_*` | no | Traces, timings and switches of the window engine (`GUI_TRACE` its events, `GUI_LATENCY` input to screen). |
 | `OLANG`, `OLANG_WASM` | no | `otc bench` and `otc new --web`: the olang binary and the browser runtime to use instead of the ones found beside `otc`. |
 
 The build reads `OLANG_BUILD_*` and `OLANG_RUNTIME_WASM*`, set by
@@ -2567,13 +2568,13 @@ parsed olang program as ordinary olang values. A project can use it to write
 its own linters, code transformations, and code generators in olang rather
 than as changes to the compiler; `olang check --rules` runs such tools
 alongside the built-in checker. The `meta` module is documented in the
-[standard library reference](stdlib.md#meta--the-program-as-data-the-open-ast).
+[standard library reference](stdlib.md#meta-the-program-as-data-the-open-ast).
 A complete example is [`examples/language/metatool`](../examples/language/metatool/main.ol).
 
 ## The examples harness
 
 `examples/run_all.ol`, a test harness written in olang, runs every example
-program — standalone scripts and packages — in its own subprocess and reports
+program, standalone scripts and packages, in its own subprocess and reports
 a pass/fail summary. It complements `olang test`: the harness checks that
 whole programs run, and the test runner checks `test`-block assertions. See
 [examples/README.md](../examples/README.md).

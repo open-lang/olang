@@ -10,7 +10,7 @@ that ran into it and what was measured. Tags name the surface:
 `[olang]` the language and runtime, `[stdlib]` builtins and bundled
 packages, `[gui]` the desktop engine, `[tooling]` the checker, LSP,
 REPL and test runner, `[web-sdk]` the web framework. No row has a
-release: after 1.2.0 every row here is backlog, and each ships in the
+release: every row here is backlog, and each ships in the
 first minor release it is ready for ([Releases](#releases)). A 1.x
 release carries a row under
 [stability.md](stability.md)'s rules: it adds without changing what a
@@ -37,16 +37,9 @@ polished on); those rows are kept together under
 
 ## Releases
 
-1.2.0 ships as soon as it is ready. It carries everything built since
-1.1.3: `pg`, a PostgreSQL client, and `http` requests pinned by
-`pin_sha256`; field shorthand, `+=` and slices; Rust extensions
-hardened by what 1.1.2 taught, and extensions in Zig and C; and the
-native compiler, `olang build --native`, with its toolchain installed by
-`otc toolchain native`.
-
-After 1.2.0 there is one list of work and no schedule. Everything in
-this file, and the compiler's remaining work, is backlog. Minor
-releases (1.3, 1.4 and on) take items from it as they are ready, up to
+There is one list of work and no schedule. Everything in this file, and
+the native compiler's remaining work, is backlog. Minor releases (1.3,
+1.4 and on) take items from it as they are ready, up to
 2.0.0. A minor release may add, and may change an Experimental surface
 with a note in the CHANGELOG; only 2.0.0 may change a Stable surface
 ([stability.md](stability.md#versioning)). A fix ships in the next
@@ -68,7 +61,7 @@ function a full signature and is checked before it runs. A typed value
 is still a struct to the rest of the program, so typed and dynamic
 modules pass values to each other.
 
-The steps are minor releases after 1.2.0, in no fixed order. Three
+The steps are minor releases, in no fixed order. Three
 experiments decide whether the design holds: a typed record read by
 existing code with no conversion, the speed of typed code with every
 check 1.0 makes kept in, and the copies and counts a typed program
@@ -164,7 +157,7 @@ Kept apart while the work is macOS-only.
 | Item | Evidence | Done when |
 |---|---|---|
 | `[gui]` Windows and Linux windows run | Windows compiles (a `cargo check` and a MinGW link) and has never run. Linux windows open under Wayland (weston's headless backend) and X11, and under X11 in a virtual display (Xvfb and openbox) they take keys, Alt chords, the clipboard, the primary selection and dropped files; no desktop session on real hardware, no GPU, Orca or input method has been tried. Narrator and NVDA untried | the L0 window works by keyboard, pointer, screen reader and input method on Windows and on a Wayland compositor |
-| `[gui]` Zooming a canvas off macOS: no pinch, and the wheel never says Super | winit 0.30 sends `PinchGesture` on macOS and iOS only, so `on_pinch` hears nothing on Linux or Windows; the `wheel` event carries `mod` (ctrl off macOS), `shift`, `alt` and `ctrl` but not `super`, so a Mac keyboard's ⌘ (Super under Linux) with the wheel reaches a canvas as a plain wheel and pans it. A map that zooms on Linux today takes ctrl with the wheel, keys and buttons (OL-687) | `super` on the wheel event; a touchpad's pinch on Wayland (`zwp_pointer_gesture_pinch_v1`) and X11 (XInput 2.4 gestures) reported as `pinch` |
+| `[gui]` Zooming a canvas off macOS: no pinch, and the wheel never says Super | winit 0.30 sends `PinchGesture` on macOS and iOS only, so `on_pinch` hears nothing on Linux or Windows; the `wheel` event carries `mod` (ctrl off macOS), `shift`, `alt` and `ctrl` but not `super`, so a Mac keyboard's ⌘ (Super under Linux) with the wheel reaches a canvas as a plain wheel and pans it. A map that zooms on Linux today takes ctrl with the wheel, keys and buttons | `super` on the wheel event; a touchpad's pinch on Wayland (`zwp_pointer_gesture_pinch_v1`) and X11 (XInput 2.4 gestures) reported as `pinch` |
 | `[gui]` The capabilities `gui.platform()` reports false | no file drops on Wayland (winit 0.30 has no data device there); a Windows drop lands at the pointer's last place; a window's place is unknown on Wayland by design; contrast, motion, transparency and the accent are not read off macOS (on Linux the portal's `org.freedesktop.appearance` has them) | each flag true where the platform allows it |
 | `[stdlib]` The terminal on Windows | `tty.query` and suspend are not implemented on Windows; the H0 criterion names Windows Terminal | both on Windows Terminal |
 
@@ -213,11 +206,11 @@ Work that waited for 1.0 to ship.
 | `[stdlib]` MCP, agents, `ai` and Draft | built on branches now kept as the tags `archive/ag-ai`, `archive/ag-check`, `archive/ag-core`, `archive/ag-draft`, `archive/ag-sandbox`, `archive/ag-trust` and `archive/integrate`; to ship as Experimental |
 | `[stdlib]` `sim`: what S6 left | `gui` apps in a world (`gui.platform()` answered there, so the headless driver can load); `w.client` reaching module cells; a stopped node refusing connections; tasks as coroutines rather than threads for speed |
 | `[olang]` The bytecode tier recompiles a lambda whose captures change | `db.transaction`'s callback is compiled again at every call (`hof_function_id` in src/ovm/bytecode.rs) |
-| `[olang]` An update form for nested record fields, and enum cases with named fields | `{ ...m, view: { ...m.view, top: 0 } }` is today's nested update; a case with more than a few fields falls back to a record (OL-307, OL-313) |
-| `[olang]` String-prefix patterns in `match`, a placeholder in pipes | dispatch on a tag's prefix is a guard on every arm today (OL-292, OL-310) |
+| `[olang]` An update form for nested record fields, and enum cases with named fields | `{ ...m, view: { ...m.view, top: 0 } }` is today's nested update; a case with more than a few fields falls back to a record |
+| `[olang]` String-prefix patterns in `match`, a placeholder in pipes | dispatch on a tag's prefix is a guard on every arm today |
 | `[olang]` `let ... else`, a binding that leaves when its pattern does not match | `let Ok(port) = str.parse_int(s) else => return Err("bad port")` is a two-arm `match` today |
 | `[olang]` `is`, a pattern test that answers a Bool | `e is { kind: "error" }` is a `match` with a `true` arm and a `_ => false` arm today, or a helper such as `is_ok` |
 | `[olang]` `defer`, cleanup that runs when its block is left | a block that opens a connection closes it before each `?` and `return` by hand today; to be the same on the interpreter, bytecode and native tiers and inside `spawn` |
-| `[olang]` Module aliases | `use m as x` is refused, so `core.search` and `face.search` cannot both be reached by namespace in one file (OL-312; `olang check` warns at the collision) |
-| `[tooling]` `olang fix records`, and an `olang fmt` that re-wraps at a width | olang's `tools/idioms/fix.ol` does the records rewrite today; fmt does not re-wrap (OL-588, OL-589) |
+| `[olang]` Module aliases | `use m as x` is refused, so `core.search` and `face.search` cannot both be reached by namespace in one file (`olang check` warns at the collision) |
+| `[tooling]` `olang fix records`, and an `olang fmt` that re-wraps at a width | olang's `tools/idioms/fix.ol` does the records rewrite today; fmt does not re-wrap |
 

@@ -29,11 +29,13 @@ Part of [the olang book](README.md) ·
 - [The data stack](#the-data-stack)
 - [Testing](#testing)
 - [The whole program](#the-whole-program)
+- [Recording a run](#recording-a-run)
+- [Sending the program to someone](#sending-the-program-to-someone)
 - [Where to next](#where-to-next)
 
 ## Running a program
 
-Once olang is installed ([Installation](installation.md)), save a program
+Install olang first ([Installation](installation.md)). Then save a program
 in a file ending in `.ol` and pass it to `olang`. Run `olang` on its own
 and you get the REPL, an interactive prompt where you can type olang and
 see the answer straight away:
@@ -82,21 +84,21 @@ let pair = (40, 2)                   // fixed shape, positional
 let scores = #{ "ada": 99 }          // map: arbitrary string keys
 let user = { name: "ada", age: 36 }  // object: fixed fields, dot access
 
-println(to_string(list[0] + pair[0] + pair[1]))
+println(list[0] + pair[0] + pair[1])
 println(`${user.name} scored ${scores.ada}`)
 ```
 
 ### Values never change
 
-This is the first big idea in olang, and a lot of what comes later rests
-on it: once a value exists, it never changes. Anything that looks like
-an edit actually makes a new value and leaves the original as it was:
+A lot of what comes later rests on this: once a value exists, it never
+changes. Anything that looks like an edit makes a new value and leaves
+the original as it was:
 
 ```olang
 let base = [1, 2]
-let grown = base + [3]           // a new list
-println(to_string(base))         // [1, 2] — untouched
-println(to_string(grown))        // [1, 2, 3]
+let grown = base + [3]   // a new list
+println(base)            // [1, 2]
+println(grown)           // [1, 2, 3]
 
 let m = #{ "a": 1 }
 let m2 = #{ ...m, "b": 2 }       // a new map
@@ -104,16 +106,26 @@ println(`${map_len(m)} then ${map_len(m2)}`)
 ```
 
 If you need a name that points at different values over time, declare
-it with `let mut`. You are still not changing a value in place; you are
-pointing the name at a new one. In practice this means olang programs
-pass data through a series of transformations instead of editing shared
-state, and that turns out to be exactly what makes parallel code safe,
-as you'll see later in the tour.
+it with `let mut`. Assigning to it points the name at a new value, and
+whoever else holds the old value still sees it unchanged. Most olang
+programs pass data through a series of steps instead of editing shared
+state, which is what makes the parallel code later in the tour safe.
 
 ```olang
 let mut count = 0
-count = count + 1        // rebinding the name, not mutating a value
-println(to_string(count))
+count = count + 1        // `count` now names a different value
+count += 1               // the same thing, shorter
+println(count)           // 2
+```
+
+Part of a list or a string is a slice, `xs[from..to]`, where `to` is
+left out of the result. Either end may be missing:
+
+```olang
+let days = ["mon", "tue", "wed", "thu", "fri"]
+println(days[1..3])            // ["tue", "wed"]
+println(days[3..])             // ["thu", "fri"]
+println("2026-08-01"[..4])     // 2026
 ```
 
 A `for` loop walks a list, a range or a string. A map is walked through
@@ -145,11 +157,18 @@ println(feel)
 
 ## Functions and pipelines
 
-A function is written `fn name(args) = expression`. When the body needs
-more than one line, the expression is a block: `fn f(x) = { ... }`. The
-pipe operator `|>` passes the value on its left into the call on its
-right, as the first argument, so a chain of steps reads from top to
-bottom.
+A function is written `fn name(param: Type) -> Type = expression`. The
+types say what goes in and what comes out, and olang holds the function
+to them: a call with the wrong kind of value stops with an error that
+names the parameter, and `olang check` finds many of those calls before
+the program runs. olang will still run a function that leaves its types
+out, but this book writes them on every function, and we suggest you do
+the same ([Types](types.md) explains why).
+
+When the body needs more than one line, the expression is a block:
+`fn f(x: Int) -> Int = { ... }`. The pipe operator `|>` passes the value
+on its left into the call on its right, as the first argument, so a
+chain of steps reads from top to bottom.
 
 Let's pull something useful out of the log. Each line has the form
 `station,day,temp`, so splitting it on commas and taking the third piece
@@ -164,7 +183,7 @@ let log = [
     "south,2026-08-02,18.5",
 ]
 
-fn temp_of(line) = unwrap(str.parse_float(split(line, ",")[2]))
+fn temp_of(line: String) -> Float = unwrap(str.parse_float(split(line, ",")[2]))
 
 let warm_days = log
     |> map(temp_of)
@@ -177,8 +196,9 @@ println(`average ${average(log |> map(temp_of))}`)
 
 Functions are values like any other. Here `temp_of` is handed to `map`
 by name, and `(t) => t > 20.0` is a small function written on the spot,
-often called a lambda. Most of the standard library takes its data as
-the first argument so that it chains neatly with `|>`.
+often called a lambda. A lambda can leave its types out when the call
+around it makes them plain. Most of the standard library takes its data
+as the first argument, so its functions chain with `|>`.
 
 One caveat: `unwrap` trusts the input completely, so a malformed line
 would stop the program. We'll fix that properly when we get to errors.
@@ -186,16 +206,15 @@ would stop the program. We'll fix that properly when we get to errors.
 ## Pattern matching
 
 `match` compares a value against a list of patterns, in order, and gives
-back the result of the first one that fits. What makes it more useful
-than a chain of `if`s is that a pattern can take the value apart while
-it checks it. The shape of the data picks the branch, and the pieces
-arrive already named.
+back the result of the first one that fits. A pattern can take the value
+apart while it checks it, so the pieces arrive in the branch already
+named.
 
 A log line has a shape, three fields separated by commas, so a single
 pattern on the split line can check that and name all three parts:
 
 ```olang
-fn describe(line) = match split(line, ",") {
+fn describe(line: String) -> String = match split(line, ",") {
     [station, day, temp] => station + " measured " + temp + " on " + day,
     _ => "malformed: " + line
 }
@@ -208,7 +227,7 @@ A guard, written `if` after a pattern, adds a condition. That suits
 sorting temperatures into bands:
 
 ```olang
-fn band(t) = match t {
+fn band(t: Float) -> String = match t {
     t if t < 0.0 => "freezing",
     t if t < 18.0 => "cool",
     t if t < 25.0 => "comfortable",
@@ -235,7 +254,7 @@ instead of turning up later as an empty value.
 ```olang
 type Reading = struct { station: String, day: String, temp: Float }
 
-fn parse(line) = {
+fn parse(line: String) -> Reading = {
     let parts = split(line, ",")
     Reading {
         station: parts[0],
@@ -250,13 +269,13 @@ println(typeof(r))   // Reading
 ```
 
 An `enum` declares a fixed set of alternatives, and each one can carry
-data of its own. Enums and `match` are made for each other: the enum
-says which cases exist, and the `match` handles each of them.
+data of its own. The enum says which cases exist, and a `match` handles
+each of them. Leave one out and `olang check` tells you which.
 
 ```olang
 type Sky = enum { Clear, Overcast, Rain(Float) }   // Rain carries mm
 
-fn describe(sky) = match sky {
+fn describe(sky: Sky) -> String = match sky {
     Clear => "clear skies",
     Overcast => "grey",
     Rain(mm) => to_string(mm) + "mm of rain"
@@ -284,11 +303,11 @@ trait Report {
 }
 
 impl Report for Reading {
-    fn line(self) = `${self.station} at ${self.temp}`
+    fn line(self) -> String = `${self.station} at ${self.temp}`
 }
 impl Report for Gap {
-    fn line(self) = self.station + " (no reading)"
-    fn tagged(self) = "! " + self.line()             // override
+    fn line(self) -> String = self.station + " (no reading)"
+    fn tagged(self) -> String = "! " + self.line()   // override
 }
 
 for entry in [Reading { station: "north", temp: 21.5 }, Gap { station: "south" }] {
@@ -297,9 +316,8 @@ for entry in [Reading { station: "north", temp: 21.5 }, Gap { station: "south" }
 ```
 
 The list holds two different types, and each one answers with its own
-code. That is all there is to polymorphism in olang. There are no
-classes and no inheritance; a type simply opts in to the traits it
-supports.
+code. There are no classes and no inheritance in olang; a type opts in
+to the traits it supports.
 
 This is also the only way to give a type methods. A method comes from a
 `trait` and an `impl Trait for Type`; a bare `impl Type { ... }`, as
@@ -308,7 +326,7 @@ When one type needs methods of its own and nothing else shares them,
 declare a trait for that one type:
 
 ```olang
-type Station = struct { name: String, temps: List }
+type Station = struct { name: String, temps: [Float] }
 
 trait Summary {
     fn mean(self) -> Float
@@ -316,8 +334,8 @@ trait Summary {
 }
 
 impl Summary for Station {
-    fn mean(self) = average(self.temps)
-    fn label(self) = `${self.name} averaged ${self.mean()}`
+    fn mean(self) -> Float = average(self.temps)
+    fn label(self) -> String = `${self.name} averaged ${self.mean()}`
 }
 
 let north = Station { name: "north", temps: [20.0, 22.0, 24.0] }
@@ -338,32 +356,33 @@ using ordinary code. `str.parse_float` is one of these functions, which
 is why our earlier `unwrap` was risky: `unwrap` takes the value out of
 an `Ok`, and stops the program if it finds an `Err`.
 
-A more honest parser returns a `Result` of its own. Inside it, `?`
+A better parser returns a `Result` of its own. Inside it, `?`
 after an expression means "take the value if this worked, and otherwise
 return the error to my caller right now":
 
 ```olang
 type Reading = struct { station: String, day: String, temp: Float }
 
-fn parse(line) = {
+fn parse(line: String) -> Result<Reading, String> = {
     let parts = split(line, ",")
     if len(parts) != 3 => return Err("malformed line: " + line)
     let t = str.parse_float(parts[2])?      // Err propagates to the caller
     Ok(Reading { station: parts[0], day: parts[1], temp: t })
 }
 
-println(to_string(is_ok(parse("north,2026-08-01,21.5"))))
-println(to_string(parse("junk")))
-println(to_string(parse("north,2026-08-02,warm")))   // bad float: Err
+println(is_ok(parse("north,2026-08-01,21.5")))
+println(parse("junk"))
+println(parse("north,2026-08-02,warm"))   // bad float: Err
 ```
 
-Because errors are plain values, "process what you can and count what
-you can't" needs no special machinery. You filter the results like any
-other list:
+The return type tells a reader the whole story: a `Reading` when it
+works, a message when it doesn't. And because errors are plain values,
+you can process the lines that parse and count the ones that don't by
+filtering a list:
 
 ```olang
 type Reading = struct { station: String, day: String, temp: Float }
-fn parse(line) = {
+fn parse(line: String) -> Result<Reading, String> = {
     let parts = split(line, ",")
     if len(parts) != 3 => return Err("malformed line: " + line)
     let t = str.parse_float(parts[2])?
@@ -400,7 +419,7 @@ There are three tools for it:
   before moving on.
 
 ```olang
-fn calibrate(t) = {              // stand-in for heavy per-reading work
+fn calibrate(t: Float) -> Float = {              // stand-in for heavy work
     let mut acc = 0.0
     for i in 0..2000 { acc = acc + t * 0.001 }
     t + acc / 2000.0
@@ -408,11 +427,11 @@ fn calibrate(t) = {              // stand-in for heavy per-reading work
 
 let temps = [21.5, 19.0, 23.5, 24.0, 18.5]
 let calibrated = temps |> par_map(calibrate)     // all cores, order kept
-println(to_string(len(calibrated)))
+println(len(calibrated))
 
 let a = spawn calibrate(21.5)
 let b = spawn calibrate(24.0)                    // both run concurrently
-println(to_string(unwrap(task.join(a)) < unwrap(task.join(b))))
+println(unwrap(task.join(a)) < unwrap(task.join(b)))
 ```
 
 ### The snapshot rule
@@ -424,13 +443,12 @@ a snapshot of the names around it as they were when it started:
 ```olang
 let factor = 10
 let scaled = par_map([1, 2, 3], (n) => n * factor)   // reads the snapshot
-println(to_string(sum(scaled)))                       // 60
+println(sum(scaled))                                 // 60
 ```
 
-Reading from the snapshot is exactly what you want, and it costs
-nothing. Writing to it would be a trap, since the change could only ever
-reach the worker's own copy. So olang refuses it before the program
-even starts, and explains why:
+Writing to the snapshot would be a trap, since the change could only
+ever reach the worker's own copy. So olang refuses it before the program
+starts, and explains why:
 
 ```text
 cannot assign to 'tally': it is captured from an enclosing scope, and
@@ -495,7 +513,7 @@ let log = [
 ]
 let f = ods.read_csv("station,day,temp\n" + join(log, "\n"))
 
-let summary = f
+let summary: Frame = f
     .group_by("station")
     .agg({ avg: col("temp").mean(), n: ods.count() })
     .sort_by("avg", descending: true)
@@ -520,9 +538,9 @@ let svg = plot.line(ods.series([1.0, 2.0, 3.0]), north, title: "north station")
 println(str.contains(svg, "<svg"))
 ```
 
-[The data stack](ods.md) has the whole story: every Series and Frame
-operation, expressions, matrices, statistics and time series, machine
-learning with model formulas, and a grammar of graphics for charts.
+[The data stack](ods.md) covers every Series and Frame operation,
+matrices, statistics and time series, machine learning with model
+formulas, and a grammar of graphics for charts.
 [`examples/data-processing/statlab/`](../examples/data-processing/statlab/)
 is a complete statistical study built on it.
 
@@ -534,7 +552,7 @@ parser has earned a test of its own:
 
 ```olang
 type Reading = struct { station: String, day: String, temp: Float }
-fn parse(line) = {
+fn parse(line: String) -> Result<Reading, String> = {
     let parts = split(line, ",")
     if len(parts) != 3 => return Err("malformed line: " + line)
     let t = str.parse_float(parts[2])?
@@ -553,8 +571,7 @@ println("tests passed")
 
 `olang test` finds and runs every `test` block in a folder, reports what
 passed and failed in each file, and exits with an error code if anything
-failed, so it fits straight into automated checks. See
-[Tooling](tooling.md#olang-test).
+failed. See [Tooling](tooling.md#olang-test).
 
 ## The whole program
 
@@ -565,14 +582,14 @@ and prints the report:
 ```olang
 type Reading = struct { station: String, day: String, temp: Float }
 
-fn parse(line) = {
+fn parse(line: String) -> Result<Reading, String> = {
     let parts = split(line, ",")
     if len(parts) != 3 => return Err("malformed line: " + line)
     let t = str.parse_float(parts[2])?
     Ok(Reading { station: parts[0], day: parts[1], temp: t })
 }
 
-fn band(t) = match t {
+fn band(t: Float) -> String = match t {
     t if t < 18.0 => "cool",
     t if t < 25.0 => "comfortable",
     _ => "hot"
@@ -605,13 +622,49 @@ println(str.fmt("{} malformed lines rejected", rejected))
 In real use, the log would come from `fs.read_file` or `http.get`, a
 chart might be written out with `fs.write_file`, and the whole thing
 could sit behind `http.serve` as a small web service. The core of the
-program wouldn't change; it would just be wrapped in input and output.
-[`examples/`](../examples/) has plenty of programs that take that step.
+program would stay as it is. [`examples/`](../examples/) has plenty of
+programs that take that step.
+
+## Recording a run
+
+Once a program reads files, the clock or the network, a bug in it can be
+hard to see twice. olang can record everything a run took in from
+outside and play it back later, with the same inputs in the same order:
+
+```bash
+olang --record run.olt report.ol     # run it, keeping what it read
+olang replay run.olt                 # run it again from the recording
+```
+
+The recording carries the program's source and everything it read, so
+the replay needs no network and no files, and you can send it to someone
+else as one file. An exact replay is guaranteed on macOS, by the olang
+version that made the recording. [The Open
+Timeline](tooling.md#olang-record-and-olang-replay-the-open-timeline)
+describes it.
+
+## Sending the program to someone
+
+`olang build report.ol` makes one executable that carries the program and
+olang itself, so whoever runs it needs nothing installed. On an Apple
+silicon Mac or on Linux x86-64 you can also compile the program to
+machine code, with a second download (`otc toolchain native`) and a C
+compiler:
+
+```bash
+olang check --native report.ol       # does it compile, and how
+olang build --native report.ol -o report
+```
+
+[Compiling to machine code](native.md) goes through both commands. It is
+new in 1.2.0 and marked Experimental.
 
 ## Where to next
 
 - [The language reference](language.md) gives the precise rules for
   every part of the language.
+- [Common pitfalls](pitfalls.md) lists the mistakes people make in their
+  first week.
 - [The standard library](stdlib.md) documents every built-in function
   and module.
 - [The data stack](ods.md) goes deep on Series, Frames, statistics and

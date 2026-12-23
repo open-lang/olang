@@ -17,7 +17,7 @@
 // compiles count_primes to native code, so small blocks finish before
 // the fan-out can pay for itself.)
 
-fn count_primes(block) = {
+fn count_primes(block: Int) -> Int = {
     let lo = block * 20000 + 2
     let hi = lo + 20000
     let mut count = 0

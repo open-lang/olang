@@ -31,19 +31,19 @@ rules](#versioning) say what could ever change them.
    additive.
 2. **Documented behavior keeps behaving.** The meaning of every construct
    with a runnable example in this book is locked by
-   `tests/doc_examples_test.rs` — a change that breaks a documented example
+   `tests/doc_examples_test.rs`: a change that breaks a documented example
    is a regression, not an evolution.
 3. **The stdlib API is append-mostly.** Functions may be added; existing
    signatures and return conventions (which functions return `Result`)
    stay. Renames, if ever needed, keep the old name as an alias for at
    least one minor release ([Deprecation](#versioning)).
 4. **The execution tiers agree.** Any observable difference between
-   `--no-ovm` and the default tiered execution — bytecode or JIT — is a
+   `--no-ovm` and the default tiered execution, bytecode or JIT, is a
    bug. Optimization work must be invisible.
 
 ## Platforms
 
-olang 1.0 is built, tested and supported on macOS; the installer also
+olang is built, tested and supported on macOS; the installer also
 runs on Linux and Windows, where olang is an unsupported preview.
 
 macOS is the platform every release is tested and verified on (Apple
@@ -51,8 +51,7 @@ silicon; the Intel build is made from the same source), and every
 guarantee in this chapter is made for it. On Linux and Windows a program
 may run, but no behaviour there is promised. Linux binaries are released,
 and in a Debian container on arm64 its tests pass but five, which depend
-on the fonts installed, pixel layout or timing (3,687 passed for 1.1.0).
-Its windows open under Wayland
+on the fonts installed, pixel layout or timing (counted on 1.1.0). Its windows open under Wayland
 and X11, and under X11 they have been driven in a virtual display:
 keys, Alt as a menu's chord, the clipboard's text and images, the
 primary selection, files dropped on a window, a window's place, and the
@@ -72,14 +71,14 @@ from the frozen core outward:
 | Tier | What you can rely on | Examples |
 |---|---|---|
 | **Stable** | Syntax and behavior are frozen. A documented program keeps parsing and keeps giving the same result, under the semver contract above. | the core language, macros, the listed stdlib modules, `cell`, `testing` |
-| **Stable in behavior, evolving in scope** | Every documented function behaves as written, permanently. The *set* of functions grows additively; nothing existing changes. | concurrency, the execution tiers, the data stack, gradual typing, `runtime`, `asset`, `collections` |
+| **Stable in behavior, evolving in scope** | Every documented function behaves as written, permanently. The *set* of functions grows additively; nothing existing changes. | concurrency, the execution tiers, the data stack, types, `runtime`, `asset`, `collections` |
 | **Experimental** | The model is settled and tested, but the surface may still change: a minor release may change or remove an Experimental function, option or field, with a CHANGELOG note saying what to change ([Versioning](#versioning)). Build on it knowing that. | capabilities and `caps`, `http.serve`, `dom`, `gui`, `tty`, `pty`, `vt`, `toad`, `sim`, `peg`, `pg`, the http client's `pin_sha256` and `http.server_key_sha256`, Rust and Zig extensions |
 | **Reserved** | Not accepted at all. Writing one is a parse error, and if it ever gains meaning that will be purely additive. | intersection annotations (`A & B`) |
 
 Every module stdlib.md documents sits in exactly one tier. A name the
-reference calls internal — the `collections` layouts, `gui.flatten`,
+reference calls internal, the `collections` layouts, `gui.flatten`,
 the `gui.flat_` family and `gui.roles` (layout internals), the
-`ods` probes — is in none: it is outside the contract and may change in
+`ods` probes, is in none: it is outside the contract and may change in
 any release.
 
 The rest of this section is the detail behind each tier.
@@ -120,8 +119,8 @@ program runs, and are therefore identical on every tier:
   available.
 - Assigning to a binding *captured* from an enclosing scope is an error
   (the write could only reach the closure's snapshot), and
-  [`cell`](stdlib.md#cell--mutable-locations) is the mutable location
-  within a thread, and [`shared`](stdlib.md#shared--one-value-every-thread)
+  [`cell`](stdlib.md#cell-mutable-locations) is the mutable location
+  within a thread, and [`shared`](stdlib.md#shared-one-value-every-thread)
   the one between threads. A closure captures the local bindings it names by value; a
   top-level name is never captured, so every function reads its binding
   as it is when the function runs.
@@ -159,9 +158,9 @@ out) and `"channel is closed"` (a channel closed and drained); a
 program may match them, and they will not change in 1.x
 ([stdlib.md](stdlib.md#absence-is-unit) lists the three).
 
-**Error text is not contract.** The text of a runtime error — what
+**Error text is not contract.** The text of a runtime error (what
 `attempt` hands back, what a failed run prints, what `runtime.last_error`
-reports — and the text of a stdlib `Err` payload are written for people
+reports) and the text of a stdlib `Err` payload are written for people
 and may change in any release, including a patch; the tiers may word
 one failure differently. Two things are contract: the message a
 program gives `raise(message)`, which `attempt` and `task.join` hand
@@ -174,19 +173,19 @@ and overflow is a runtime error pointing at `bigint`, never a silent
 wraparound. Float literals accept a decimal point, an exponent, or
 both (`3.14`, `1e20`, `2.5e-3`), and printing round-trips: `to_string`
 of any finite float is a valid literal reading back to the identical
-value. Floats trap rather than produce `NaN` or `inf` — `0.0 / 0.0`,
+value. Floats trap rather than produce `NaN` or `inf`: `0.0 / 0.0`,
 `math.sqrt(-1.0)`, overflow (`1e308 * 10.0`) and the other operations
 whose result is not a finite number raise, on every tier. JSON keeps numbers lossless or loud: integers within
 i64 arrive exactly, decimals take the standard IEEE reading, and an
 integer outside i64 (or a float text that overflows f64) is an `Err`
-naming the value — never a silently-lossy conversion.
+naming the value, never a silently-lossy conversion.
 
 **Macros** ([Macros](macros.md)). What is frozen is the model, not its
 incidentals:
 
-- The syntax forms — `meta fn` declarations, `@name(args)` in
+- The syntax forms (`meta fn` declarations, `@name(args)` in
   expression position, `@name` decorators stacked on `type`, `fn`, and
-  `let` declarations — and their additive nature (`@` was unused;
+  `let` declarations) and their additive nature (`@` was unused;
   `meta` is an ordinary identifier except directly before `fn`).
 - The rules: every expansion site says `@`; a macro reaches only
   the sites that name it; the parse is total (arguments are ordinary
@@ -197,7 +196,7 @@ incidentals:
   *source text* and returns source text, validated by the parser before
   splicing; arguments are expanded before the macro runs (applicative
   order, to any depth); stacked decorators apply nearest-first; only
-  names declared `meta fn` — locally or via `use` — are invocable.
+  names declared `meta fn`, locally or via `use`, are invocable.
 - The `meta` helpers `eval`, `lit`, and `fresh`, with their documented
   signatures and semantics, and `meta.parse`'s pre-expansion view.
 - Source-mapped errors as *behavior*: an error in untouched code points
@@ -206,7 +205,7 @@ incidentals:
 
 Free to change: exact error and diagnostic wording,
 `olang expand`'s whitespace and presentation, the LSP's rendering of
-mapped findings, and the expansion fuel — which may increase but never
+mapped findings, and the expansion fuel, which may increase but never
 drop below 16 rounds. The blocked-at-expansion module set may grow as
 new effectful modules enter the language (an addition that keeps the
 purity promise), and never shrinks.
@@ -216,48 +215,48 @@ changing any of them would be a 2.0.
 
 ### Stable in behavior, evolving in scope
 
-- **Concurrency** — the documented API (`spawn`, `task.join`,
+- **Concurrency**: the documented API (`spawn`, `task.join`,
   `task.join_timeout`, `task.interrupt`, `task.set_qos`,
   `task.set_parallelism`, `chan` with `chan.on_drop`, `cancel`,
-  `shared`, `weak`, `par_map`, `par_filter`, `par for`) is stable, and its model is threads. `spawn` runs on a real OS thread and
-  returns a task handle; `par_map`/`par_filter` carry spawn's snapshot
-  semantics;
-  `task.join_timeout` bounds the wait, never the work. The scheduling model may gain further
+  `shared`, `weak`, `par_map`, `par_filter`, `par for`) is stable, and
+  its model is threads. `spawn` runs on a real OS thread and returns a
+  task handle; `par_map` and `par_filter` see the same snapshot of the
+  program's values that a spawned task does; `task.join_timeout` bounds
+  the wait, never the work. The scheduling model may gain further
   capability without changing what existing programs observe.
-- **The execution tiers** — which functions get promoted or compiled
+- **The execution tiers**: which functions get promoted or compiled
   to native code, and how fast they run, changes freely; results never
   do.
-- **`runtime`** — the introspection module (memory, frames, the last
+- **`runtime`**: the introspection module (memory, frames, the last
   error, `call_budget`, `load_module`): each documented function behaves
   as written; what the reports carry grows (a field added, never one
   taken away or renamed without a deprecated alias), and the numbers in
   them are measurements, not promises.
-- **`asset`** and **`collections`** — `asset.read` and its siblings, and
+- **`asset`** and **`collections`**: `asset.read` and its siblings, and
   the auto-loaded `collections` (heap, deque, table, …), behave as
   documented; their sets grow. The collections' internal layouts are
   not part of the contract.
 - **The data stack** (`ods`, `mat`, `stats`, `learn`, `ml`,
-  `random`'s generators, `plot`, `gg`) — the documented functions
+  `random`'s generators, `plot`, `gg`): the documented functions
   behave as [The data stack](ods.md) and the stdlib reference state,
   pinned by doc tests, engine property tests, and SciPy/NumPy reference
   values; the *scope* grows (new dtypes, verbs, statistics, models,
   chart kinds) under the append-mostly rule.
-- **Gradual typing** — olang is gradually typed, as documented in
-  [the Types chapter](types.md): annotations are enforced at runtime
-  (parameters, returns, `let` bindings, struct fields — shallow
+- **Types**: as [the Types chapter](types.md) documents them,
+  annotations are enforced at runtime
+  (parameters, returns, `let` bindings, struct fields, with shallow
   container checks, `Result<T, E>` payload checks one level deep,
   `A | B` unions by any-branch, function types by callability and
   arity, strict Int/Float, identical on every tier), and
   `olang check` plus the language server report provable violations
-  statically. All documented annotation forms keep parsing; the
-  enforcement semantics are locked by the chapter's doc tests; the
-  checker's no-false-positive discipline is a fixed rule — it may learn
-  to prove *more*, but a clean program stays clean.
+  statically. All documented annotation forms keep parsing, and the
+  chapter's doc tests pin how they are enforced. The checker reports
+  only what it can prove, and that rule is fixed.
 
-### Experimental — may change in a minor release
+### Experimental: may change in a minor release
 
-An Experimental surface may change in a **minor** release — a function,
-option or field changed or removed — and every such change is recorded
+An Experimental surface may change in a **minor** release (a function,
+option or field changed or removed) and every such change is recorded
 in the CHANGELOG under Changed with what to change. A patch release
 does not change one. Each graduates to a Stable tier by a CHANGELOG
 entry saying so; nothing graduates silently.
@@ -269,34 +268,34 @@ entry saying so; nothing graduates silently.
   at the effectful-module boundary, source-carrying binaries) is
   settled, but the gated surface may grow (new modules) and the bundle
   format may change. Enforcement runs on every tier.
-- **`http.serve`** — the request/response API (the `HttpRequest`
+- **`http.serve`**: the request/response API (the `HttpRequest`
   fields, string and response-struct returns) is integration-tested; the
   execution model (a bounded worker pool, a blocking caller, listening
   on `127.0.0.1` unless the `bind` option names another address) and
   its options may still change.
-- **The `dom` module** — browser-only: the function surface may grow
+- **The `dom` module** is browser-only: the function surface may grow
   and its payload conventions change; the element-handle model and the
   stateless pattern it supports are its core.
-- **`gui`, `tty`, `pty` and `vt`** — the desktop and terminal engines.
+- **`gui`, `tty`, `pty` and `vt`**: the desktop and terminal engines.
   Their surface still grows, so a node's fields, an event's payload or an
   option may change in a minor release. A program usually meets them
   through a library built on them, which absorbs those changes.
-  The menu bar's parts — `gui.status_item` and its `status_set`
+  The menu bar's parts (`gui.status_item` and its `status_set`
   family, a window's `panel`, `gui.accessory` and `gui.notify`, and the
-  `status`, `dismiss` and `notification` events — are the newest of
+  `status`, `dismiss` and `notification` events) are the newest of
   them (macOS only; `Err("unsupported")` elsewhere).
 - **`toad`**: the game engine's kernels, swarms, frames and sound. Like
   `gui` its surface still grows, so a kernel's, a swarm's or a sound's
   options and a frame's fields may change in a minor release; the
   recording calls (`toad.tape`, `toad.mic`, `toad.mics`) are the newest
   of it.
-- **`sim`** — simulated worlds. A seed decides every run, and the same
+- **`sim`**: simulated worlds. A seed decides every run, and the same
   seed on the same olang is the same run; that promise holds. The
   surface around it (a world's and a node's options, a run's fields,
   the properties and models, which effects a world simulates and which
   it refuses) is new and may still change. A saved `.simplan` replays
   only on the olang that wrote it.
-- **`peg`** — grammars for structured text. The grammar notation, the
+- **`peg`**: grammars for structured text. The grammar notation, the
   tree's shape and an error's fields may still change; a parse that
   succeeds keeps matching what it matched.
 - **`pg`**, the PostgreSQL client, new in 1.2. Its calls are shaped
@@ -310,7 +309,7 @@ entry saying so; nothing graduates silently.
   the C ABI under them, `[extensions]` in olang.toml and `olang ext`.
   [Extensions](#extensions) says what holds already.
 
-### Reserved — not accepted, and additive if they ever are
+### Reserved: not accepted, and additive if they ever are
 
 Two forms are rejected by the parser so they stay free:
 
@@ -380,7 +379,7 @@ either is recorded in the CHANGELOG with what to change.
 olang follows [semver](https://semver.org). From 1.0 onward a version
 number means exactly this:
 
-- **Patch** (`1.0.0 → 1.0.1`) — bug fixes, faster code and, from 1.2.1,
+- **Patch** (`1.0.0 → 1.0.1`): bug fixes, faster code and, from 1.2.1,
   small additions: a function in a module that is already there, a
   builtin, an option, a command's flag, a field in a JSON document. A
   program that relied on documented behavior runs the same. These wait
@@ -390,24 +389,24 @@ number means exactly this:
   output. Each addition is in the CHANGELOG under Added. 1.1.2 had
   additions before this rule: Rust extensions and `olang ext`,
   `olang test --jobs`, and a styled field's `glide`.
-- **Minor** (`1.0 → 1.1`) — larger additions. New functions, new
+- **Minor** (`1.0 → 1.1`): larger additions. New functions, new
   modules, new syntax that does not change how any existing program
   parses or runs. Everything in [the commitment](#the-10-commitment)
   still holds.
-- **Major** (`1.0 → 2.0`) — the only version that may break a documented
+- **Major** (`1.0 → 2.0`): the only version that may break a documented
   program, and the bar is deliberately high: a change that would break a
   documented example of a Stable surface is a 2.0 change, not a 1.x one,
   no matter how small.
 
 **Experimental surfaces are the exception, and the only one.** A
-surface the [Experimental tier](#experimental--may-change-in-a-minor-release)
+surface the [Experimental tier](#experimental-may-change-in-a-minor-release)
 lists may change in a minor release, with a CHANGELOG entry under
 Changed that names the surface and says what to change; its documented
 examples change with it. A patch release changes none of them.
 
 **What "breaking" means, precisely.** A change breaks compatibility if a
-program written against this book — its syntax, its documented behavior,
-its stdlib signatures and `Result` conventions — stops parsing, stops
+program written against this book (its syntax, its documented behavior,
+its stdlib signatures and `Result` conventions) stops parsing, stops
 running, or produces a different result. Error and diagnostic text is
 not behavior in this sense ([above](#stable)), and neither is an
 Experimental surface's change in a minor release. Every documented
@@ -420,8 +419,8 @@ rename noted in its documentation and the CHANGELOG; the old name is
 never removed in the release that renames it.
 
 **Bug fixes are not breaking changes.** Behavior that changed because it
-was a *bug* — `&&` not short-circuiting, `?` aborting instead of
-propagating — is a fix, not a break, and lands in a minor or patch
+was a *bug* (`&&` not short-circuiting, `?` aborting instead of
+propagating) is a fix, not a break, and lands in a minor or patch
 release. Such changes are recorded in [CHANGELOG.md](../CHANGELOG.md)
 under Fixed, with the reasoning.
 
@@ -433,7 +432,7 @@ under Fixed, with the reasoning.
   prose mentions without demonstrating.
 - Every fixed bug lands with a regression test (one file per area under
   `tests/`).
-- The examples — real programs — run end-to-end via
+- The examples, real programs, run end-to-end via
   `examples/run_all.ol` and `example_programs_test`.
 - Tier agreement is tested two ways. `bytecode_tier_test` and
   `bytecode_differential_test` call individual functions on both tiers;

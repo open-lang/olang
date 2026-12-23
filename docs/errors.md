@@ -10,7 +10,7 @@ are the exception: each carries a class name, listed
 The wording of a message is not part of olang's compatibility promise
 and may be improved in any release ([Stability](stability.md)); the
 kinds and the `olang check` classes are stable. The messages below are
-those of olang 1.0.0.
+those of olang 1.2.0.
 
 Part of [the olang book](README.md) · [Common pitfalls](pitfalls.md) ·
 [olang for LLMs](llms.md).
@@ -75,12 +75,14 @@ another language's syntax.
 
 | Message | Usual cause | Write instead |
 |---|---|---|
-| `expected an operator or a function call` | `if x > 0 { ... }`, `c ? a : b`, `a and b` | `if x > 0 => ...`, `if c => a else => b`, `a && b` |
+| `expected an operator, a function call or slice open` | `if x > 0 { ... }` | `if x > 0 => ...` |
+| `expected the end of the file, a statement, an operator or a function call` | `c ? a : b` | `if c => a else => b` |
 | `expected param pattern` | `fn f(x) { ... }` | `fn f(x) = { ... }` |
 | `expected unary expr` | `p.n += 1` (a field is not assigned) | `p = { ...p, n: p.n + 1 }` |
-| `expected argument` | `map(xs, fn(x) => x)` | `map(xs, (x) => x)` |
+| `expected an expression, parameter or argument` | `map(xs, fn(x) => x)` | `map(xs, (x) => x)` |
 | `expected fn kw` | trait methods separated by `;` | one method per line |
-| `expected an operator or a function call — a backtick inside ${...} ends the template (templates do not nest)` | a template inside `${...}` | bind the inner template to a name first |
+| the same, ending `a backtick inside ${...} ends the template (templates do not nest)` | a template inside `${...}` | bind the inner template to a name first |
+| `olang has no inherent impl blocks: methods come from a trait` | `impl P { ... }` | `trait Name { ... }` and `impl Name for P { ... }` ([why](pitfalls.md#methods-come-only-from-a-trait)) |
 | `a spread ... is not supported in a declared struct's literal` | `P { ...p, x: 1 }` | `map_merge(p, #{ "x": 1 })`, or each field |
 
 ## Undefined variable
@@ -91,14 +93,12 @@ it is read. The usual causes:
 - A misspelling, or a `let` value read above the line that binds it.
   (Functions can be called from anywhere in the file; values cannot.)
 - `None`, `null` or `nil`, which olang does not have. Absence is `()`.
+- `and`, `or` or `not`. The operators are `&&`, `||` and `!`.
 - A Python or Rust builtin that olang spells differently: `int(x)` is
   `to_int(x)`, `sqrt(x)` is `math.sqrt(x)`, `set(xs)` is `col.unique(xs)`.
-- A bare `impl Type { ... }` block used to fail here as `Undefined
-  variable: impl`. It is now refused before the program runs, at the
-  `impl`: olang has no inherent impl blocks: methods come from a trait,
-  so declare one (`trait Name { fn method(self) }`) and write `impl Name
-  for P { ... }`, with your type's name for `P` ([Methods come only from a
-  trait](pitfalls.md#methods-come-only-from-a-trait)).
+- A name the program has and a module does not. A module sees its own
+  file, its imports and the standard library
+  ([lookup](language.md#where-a-name-is-looked-up)).
 
 ## Type errors
 
@@ -107,14 +107,16 @@ it is read. The usual causes:
 | Message | Usual cause | Write instead |
 |---|---|---|
 | `cannot add String and Int; use to_string(...) to convert` | `"n = " + n` | `"n = " + show(n)` or `` `n = ${n}` `` |
-| `cannot iterate over a Map — iterate its pairs with for (k, v) in entries(m)` | `for (k, v) in m` | `for (k, v) in entries(m)` |
+| `cannot iterate over a Map`, naming the fix | `for (k, v) in m` | `for (k, v) in entries(m)` |
 | `Cannot access field 'len' on non-struct value` | `xs.len()`, `s.split(",")`, `xs.push(v)` | `len(xs)`, `str.split(s, ",")`, `xs = xs + [v]` |
 | `P has no field or method 'y'` | a field the struct does not declare, or a method no trait gave it | check the declaration and the `impl` |
 | `struct 'P' is missing field 'x' (declared fields: x)` | a struct literal without every field | give every field |
 | `a condition must be a Bool, got Int: say what is meant` | `if xs => ...` on a number, list or string | `if len(xs) > 0 => ...` |
 | `parameter 'x' of f expects Int, got String` | an argument that contradicts an annotation | convert it, or fix the annotation |
 | `unwrap_or: first argument must be a Result type (Ok or Err)` | `unwrap_or(m.key, 0)` on a map read | `m.key ?? 0` |
-| `Index must be an integer` | slicing, `xs[1..3]` | `take(skip(xs, 1), 2)` |
+| `return value of f expects Int, got String` | a path through the function that ends in something else, often an `if` without an `else`, which is `()` | return the declared type on every path, or declare the union (`Int \| ()`) |
+| `Index must be an integer` | a list read with a key, `xs["a"]`, or a slice assigned to, `xs[0..2] = ys` | read by position; build the new list from slices, `ys + xs[2..]` |
+| `[a..b] slices a list, a string or Bytes, got Tuple` | a slice of something else | name the parts, `let (a, b, c) = t` |
 | `Only lists, tuples, and strings can be indexed` | `[i]` on a number or `()` | check the value first |
 | ``Cannot call a module that has no `new` `` | a package's function called without its import, where a stdlib module has the name (`cancel("k")` with no `cancel` imported); `olang check` reports it before the run | import it (`use mylib { cancel }`), or call the module's function (`cancel.token()`) |
 | `module 'str' has no member 'upper'` | a function the module does not have | look it up in [the reference](stdlib.md) (`str.to_upper`) |
@@ -130,10 +132,13 @@ or asked to stop.
 |---|---|---|
 | `Division by zero`, `Modulo by zero` | `/` or `%` by zero, for floats too | check the divisor |
 | `Index 5 out of bounds for list of length 2` | an index past the end, or a negative one | `last(xs)`, or check `len(xs)` |
+| `a slice's start -1 is negative: a position counts from 0` | `xs[-1..]` | `xs[len(xs) - 1..]`. An end past the length is fine: the slice stops there |
+| `function 'a' is already declared at line 1` | two top-level functions of one name in a file | rename one |
 | `Integer overflow in addition (bigint.of gives arbitrary precision)` | an Int past 64 bits | `bigint`, or Floats |
 | `cannot assign to 'x': it is not declared mutable` | `x = ...` after a plain `let x` | `let mut x = ...`, or a fresh `let x = ...` |
 | `cannot assign to 'n': it is captured from an enclosing scope, and functions capture by value` | a lambda assigning to an outer name | return the new value, or use a `cell` |
 | `Missing required argument: y` | a call with too few arguments | pass it, or give the parameter a default |
+| `Arity mismatch: expected 1, got 2` | a call with too many arguments | drop the extra one |
 | `Unwrap failed on error: "bad"` | `unwrap` of an `Err` | `match`, `unwrap_or` or `?` |
 | `head: cannot get head of empty list` | `head` or `tail` of `[]` | `first(xs)`, which answers `()` |
 | `Assertion failed: 1 != 2` | a failed `assert_eq` (each assertion has its own wording) | the test caught something |
@@ -170,7 +175,7 @@ and the class names are stable. The errors are `syntax`, `macro`,
 `scope`, `runtime`, `type` and `manifest` (an `olang.toml` problem).
 The advisory classes, which warn but let the program run, are
 `exhaustiveness`, `shape`, `keys`, `result`, `shadow`, `copy`,
-`no_effect` and `tier`; `unused` marks a name nothing reads, and
+`no_effect`, `pattern` and `tier`; `unused` marks a name nothing reads, and
 `allow` an allow comment that names no class. [Promoting
 advisories](tooling.md#promoting-advisories) says what each advisory
 class finds and how a project turns one into an error, and [Allowing

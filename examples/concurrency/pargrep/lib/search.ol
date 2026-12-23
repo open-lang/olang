@@ -7,7 +7,7 @@ share type FileHits = struct { file: String, lines: List, count: Int }
 
 // Search one file: the matching line numbers (1-based) for a regex pattern.
 // Unreadable files count as zero hits rather than failing the worker.
-share fn search_file(path, pattern) = {
+share fn search_file(path: String, pattern: String) -> FileHits = {
     let text = unwrap_or(fs.read_file(path), "")
     let mut lines = []
     for (i, line) in enumerate(str.lines(text)) {
@@ -20,7 +20,7 @@ share fn search_file(path, pattern) = {
 
 // The chunk body a worker executes: search every file, keep the ones with
 // hits.
-share fn search_chunk(paths, pattern) = {
+share fn search_chunk(paths: [String], pattern: String) -> [FileHits] = {
     paths
         |> map((p) => search_file(p, pattern))
         |> filter((h) => h.count > 0)

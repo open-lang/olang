@@ -11,7 +11,7 @@ share use prelude { pct, money }
 
 // ── Group-by via fold: sum a numeric field per key ──────────────────
 // No group_by builtin needed — fold into a map is the idiom.
-share fn total_by(records, key_fn, amount_fn) =
+share fn total_by(records: [Map], key_fn: (Map) -> String, amount_fn: (Map) -> Float) -> Map<String, Float> =
     records |> fold(#{}, (acc, r) => {
         let k = key_fn(r)
         let prior = if map_has_key(acc, k) => map_get(acc, k) else => 0.0
@@ -19,7 +19,7 @@ share fn total_by(records, key_fn, amount_fn) =
     })
 
 // The largest entry of a keyed total map: [key, value].
-share fn top_entry(m) = {
+share fn top_entry(m: Map<String, Float>) -> [String | Float] = {
     let keys = map_keys(m)
     if len(keys) == 0 => ["", 0.0]
     else => keys |> fold([head(keys), map_get(m, head(keys))], (best, k) => {
@@ -29,7 +29,7 @@ share fn top_entry(m) = {
 }
 
 // Share-of-total per key, one decimal, as a sorted list of lines.
-share fn share_lines(m) = {
+share fn share_lines(m: Map<String, Float>) -> [String] = {
     let total = map_keys(m) |> fold(0.0, (acc, k) => acc + map_get(m, k))
     sort(map_keys(m)) |> map((k) =>
         `${k}: ${money(map_get(m, k))} (${pct(map_get(m, k), total)}%)`)
@@ -37,7 +37,7 @@ share fn share_lines(m) = {
 
 // ── Descriptive statistics, two ways ────────────────────────────────
 // The honest fold-based stddev...
-share fn stddev(xs) = {
+share fn stddev(xs: [Float]) -> Float = {
     let n = to_float(len(xs))
     let mean = (xs |> fold(0.0, (a, x) => a + x)) / n
     let variance = (xs |> fold(0.0, (a, x) => a + (x - mean) * (x - mean))) / n
@@ -47,7 +47,7 @@ share fn stddev(xs) = {
 // ...and the columnar route: an ods Series and the stats module. The
 // self-check below proves both agree — the demo's tiers-of-abstraction
 // invariant.
-share fn describe_series(xs) = {
+share fn describe_series(xs: [Float]) -> Map = {
     let s = ods.series(xs)
     let d = stats.describe(s)
     {
@@ -61,7 +61,7 @@ share fn describe_series(xs) = {
 
 // Dwell times: how long each departed vessel spent in harbor, from its
 // movement rows (arrived tick -> departed tick).
-share fn dwell_hours(movement_rows) = {
+share fn dwell_hours(movement_rows: [Map]) -> Int = {
     let arrivals = movement_rows |> filter((m) => m.event == "arrived")
     let departures = movement_rows |> filter((m) => m.event == "departed")
     if len(arrivals) == 0 || len(departures) == 0 => 0

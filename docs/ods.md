@@ -12,7 +12,7 @@ heavy lifting runs as native code, so it is fast on large data.
 This chapter walks through each part with examples: columns and tables,
 expressions over them, matrices, statistics and time series, machine
 learning, and charts. [The standard library
-reference](stdlib.md#ods--series-and-frames) lists every function and
+reference](stdlib.md#ods-series-and-frames) lists every function and
 option, and [Writing fast olang](performance.md#bulk-data-belongs-in-ods)
 has the measurements.
 
@@ -37,14 +37,14 @@ plain `olang` block in this chapter runs as written; blocks marked
 ## Table of contents
 
 - [The columnar model](#the-columnar-model)
-- [Series — the typed column](#series--the-typed-column)
-- [Frames — tables of named columns](#frames--tables-of-named-columns)
-- [Expressions — `ods.col`](#expressions--odscol)
-- [Matrices — `ods.matrix` and `mat`](#matrices--odsmatrix-and-mat)
-- [`stats` — from description to inference](#stats--from-description-to-inference)
-- [`learn` — machine learning](#learn--machine-learning)
-- [`plot` — charts as SVG text](#plot--charts-as-svg-text)
-- [`gg` — a grammar of graphics](#gg--a-grammar-of-graphics)
+- [Series: the typed column](#series-the-typed-column)
+- [Frames: tables of named columns](#frames-tables-of-named-columns)
+- [Expressions: `ods.col`](#expressions-odscol)
+- [Matrices: `ods.matrix` and `mat`](#matrices-odsmatrix-and-mat)
+- [`stats`: from description to inference](#stats-from-description-to-inference)
+- [`learn`: machine learning](#learn-machine-learning)
+- [`plot`: charts as SVG text](#plot-charts-as-svg-text)
+- [`gg`: a grammar of graphics](#gg-a-grammar-of-graphics)
 - [The stack and the language](#the-stack-and-the-language)
 
 ## The columnar model
@@ -65,13 +65,13 @@ Two rules follow from that, and the rest of the chapter builds on them:
 - **Operators are vectorized.** Arithmetic and comparison on a column
   run native kernels over the whole buffer; a comparison yields a mask
   for filtering.
-- **Nulls are values of their own.** Missing data — an empty CSV cell,
-  an absent JSON key, a `()` in a source list — becomes a null that
+- **Nulls are values of their own.** Missing data (an empty CSV cell,
+  an absent JSON key, a `()` in a source list) becomes a null that
   propagates through arithmetic and is skipped by reductions. Nothing
   is coerced to zero.
 
 
-## Series — the typed column
+## Series: the typed column
 
 A **Series** is a one-dimensional, typed, null-aware column of `Int`,
 `Float`, `Bool`, `String`, `Date`, `Datetime` or `Category` values
@@ -86,21 +86,21 @@ defers to the rest.
 
 ```olang
 let a = ods.series([1, 2, 3])            // Int
-let b = ods.series([1, 2.5, 3])          // Float — ints widen
+let b = ods.series([1, 2.5, 3])          // Float: ints widen
 let c = ods.series(1..6)                 // ranges work directly
 let d = ods.series(["east", "west"])     // String
 println(`${typeof(a)} of length ${ods.len(c)}`)
 ```
 
-Mixing strings with numbers, or booleans with numbers, is an error —
+Mixing strings with numbers, or booleans with numbers, is an error:
 a column has one type; that is the point of a column. Two more
 constructors cover numeric scaffolding: `ods.zeros(n)` is `n` float
 zeros, and `ods.linspace(a, b, n)` is `n` evenly spaced floats from
-`a` to `b` inclusive — the usual x-axis for a chart.
+`a` to `b` inclusive, the usual x-axis for a chart.
 
 ```olang
 let x = ods.linspace(0.0, 1.0, 5)
-println(to_string(ods.to_list(x)))       // [0.0, 0.25, 0.5, 0.75, 1.0]
+println(ods.to_list(x))   // [0.0, 0.25, 0.5, 0.75, 1.0]
 ```
 
 The rest of the scaffolding is NumPy's. `ods.full(n, v)` is `n` copies
@@ -114,10 +114,10 @@ times in a row (or as many times as a list of counts says, element by
 element), and `ods.tile(s, k)` repeats the whole column end to end:
 
 ```olang
-println(to_string(ods.to_list(ods.arange(0, 10, 3))))                 // [0, 3, 6, 9]
-println(to_string(ods.series(["a", "b"]).repeat(2).to_list()))          // ["a", "a", "b", "b"]
-println(to_string(ods.series([1, 2]).tile(2).to_list()))               // [1, 2, 1, 2]
-println(to_string(ods.to_list(ods.full(2, "x"))))                       // ["x", "x"]
+println(ods.to_list(ods.arange(0, 10, 3)))            // [0, 3, 6, 9]
+println(ods.series(["a", "b"]).repeat(2).to_list())   // ["a", "a", "b", "b"]
+println(ods.series([1, 2]).tile(2).to_list())         // [1, 2, 1, 2]
+println(ods.to_list(ods.full(2, "x")))                // ["x", "x"]
 ```
 
 ### Arithmetic is elementwise
@@ -130,12 +130,12 @@ is one native kernel over the buffer, not an interpreted loop:
 let prices = ods.series([12.5, 8.0, 15.25, 4.0])
 let taxed = prices * 1.07
 let spread = prices - ods.mean(prices)
-println(to_string(ods.mean(taxed)))
-println(to_string(ods.sum(spread) < 0.0000001))   // centered: ~0
+println(ods.mean(taxed))
+println(ods.sum(spread) < 0.0000001)   // centered: ~0
 ```
 
 **Division is true division.** `/` between two Int Series, or between
-an Int Series and an Int, yields a Float Series — unlike the scalar
+an Int Series and an Int, yields a Float Series, unlike the scalar
 `/`, where `7 / 2` is `3`. A ratio of measure columns (`deaths /
 population`) is the usual meaning in data work, and a truncated one
 would be a wrong answer with no error. `ods.cast(a / b, "Int")` gives
@@ -144,12 +144,12 @@ stay Int, and checked. Division by zero raises, as everywhere.
 
 ```olang
 let counts = ods.series([1, 2, 3])
-println(to_string(ods.to_list(counts / 2)))                      // [0.5, 1.0, 1.5]
-println(to_string(ods.to_list(counts / ods.series([2, 4, 4]))))  // [0.5, 0.5, 0.75]
-println(to_string(ods.to_list(ods.cast(counts / 2, "Int"))))     // [0, 1, 1]
+println(ods.to_list(counts / 2))                       // [0.5, 1.0, 1.5]
+println(ods.to_list(counts / ods.series([2, 4, 4])))   // [0.5, 0.5, 0.75]
+println(ods.to_list(ods.cast(counts / 2, "Int")))      // [0, 1, 1]
 ```
 
-**`+` joins text.** On a String Series, `+` concatenates elementwise —
+**`+` joins text.** On a String Series, `+` concatenates elementwise,
 with another String Series, or with a String on either side, which every
 row takes. A null cell stays null, as it does in arithmetic. It is the
 way to build a composite key or a label column:
@@ -157,8 +157,8 @@ way to build a composite key or a label column:
 ```olang
 let f = ods.read_csv("city,state\nAustin,TX\nReno,NV\n")
 let key = f["city"] + ", " + f["state"]
-println(to_string(ods.to_list(key)))           // ["Austin, TX", "Reno, NV"]
-println(to_string(ods.to_list("<" + f["state"])))   // ["<TX", "<NV"]
+println(ods.to_list(key))                // ["Austin, TX", "Reno, NV"]
+println(ods.to_list("<" + f["state"]))   // ["<TX", "<NV"]
 ```
 
 Anything else beside a String Series (`s + 1`) is an error naming the
@@ -172,13 +172,13 @@ is: `ods.series([7, -7]) % 3` is `[1, -1]`, and a zero divisor raises
 
 **Operators and column functions fuse.** `a * b + c`, `ods.exp(x) *
 2.0`, `ods.where(m, a, b) - 1.0`: nothing is computed while the
-expression is built, and the first time the result is observed — a
-reduction, an index, a display, any verb — the whole expression runs
+expression is built, and the first time the result is observed (a
+reduction, an index, a display, any verb) the whole expression runs
 in one pass, a couple of thousand rows at a time, so the intermediate
 columns live in the processor's cache instead of main memory. Nulls,
 Int columns and every elementwise function take part. An operation
-that can raise — a division, a remainder, checked Int arithmetic, a
-function with a restricted domain like `ln` — is evaluated where it is
+that can raise (a division, a remainder, checked Int arithmetic, a
+function with a restricted domain like `ln`) is evaluated where it is
 written (fused with everything before it), so its error is raised by
 the line that causes it. A reduction of an expression (`ods.sum(a *
 b)`, `ods.mean(mask)`) reads the columns once and makes no column at
@@ -206,9 +206,9 @@ hundreds), and `ods.clip`, below.
 ```olang
 let t = ods.linspace(0.0, 6.28, 8)
 let wave = t.sin() * 2.0 + 1.0                       // one fused pass
-println(to_string(wave.mean()))
-let p = ods.sigmoid(ods.series([-2.0, 0.0, 2.0]))    // the module form is the same call
-println(to_string(p.round(digits: 3).to_list()))     // [0.119, 0.5, 0.881]
+println(wave.mean())
+let p = ods.sigmoid(ods.series([-2.0, 0.0, 2.0]))   // the module form is the same call
+println(p.round(digits: 3).to_list())               // [0.119, 0.5, 0.881]
 ```
 
 Two details matter in data work. A function whose answer is a whole
@@ -227,13 +227,13 @@ also knows `fract`, `degrees` and `radians`.
 ### Comparisons make masks
 
 `< <= > >=` between a Series and a scalar (or another Series) produce
-a Bool series — a **mask**. Masks are how selection works:
+a Bool series: a **mask**. Masks are how selection works:
 `ods.filter(s, mask)` keeps the elements where the mask is true.
 
 ```olang
 let prices = ods.series([12.5, 8.0, 15.25, 4.0])
 let expensive = ods.filter(prices, prices > 10.0)
-println(to_string(ods.to_list(expensive)))        // [12.5, 15.25]
+println(ods.to_list(expensive))   // [12.5, 15.25]
 ```
 
 Equality needs one distinction. Between two Series, `==` is
@@ -244,9 +244,9 @@ against a *scalar* produce masks:
 
 ```olang
 let s = ods.series([1, 2, 2, 3])
-println(to_string(s == ods.series([1, 2, 2, 3])))       // true (structural)
-println(to_string(ods.to_list(s == 2)))                 // mask vs a scalar
-println(to_string(ods.to_list(ods.eq(s, ods.series([1, 0, 2, 0])))))
+println(s == ods.series([1, 2, 2, 3]))   // true (structural)
+println(ods.to_list(s == 2))             // mask vs a scalar
+println(ods.to_list(ods.eq(s, ods.series([1, 0, 2, 0]))))
 ```
 
 ### Choosing values: `where`, `select`, `clip`, `between`
@@ -261,8 +261,8 @@ holding, and the default (`()` if omitted) fills the rest:
 ```olang
 let temp = ods.series([10.0, 18.0, 25.0, ()])
 let kind = ods.select([temp < 15.5, temp > 22.0], ["heating", "cooling"], default: "neither")
-println(to_string(ods.to_list(kind)))     // ["heating", "neither", "cooling", "neither"]
-println(to_string(ods.to_list(ods.where(temp < 15.5, 15.5 - temp, 0.0))))   // [5.5, 0.0, 0.0, ()]
+println(ods.to_list(kind))                                       // ["heating", "neither", "cooling", "neither"]
+println(ods.to_list(ods.where(temp < 15.5, 15.5 - temp, 0.0)))   // [5.5, 0.0, 0.0, ()]
 ```
 
 `ods.clip(s, lo, hi)` limits a column to a range; either bound may be
@@ -271,22 +271,22 @@ println(to_string(ods.to_list(ods.where(temp < 15.5, 15.5 - temp, 0.0))))   // [
 mask of values in the range, both ends included; `closed`, one of
 `"both"` (the default), `"left"`, `"right"` or `"neither"`, says which
 ends are. A `()` bound is open there too, and so
-the range may come as one value — a `[lo, hi]` pair, or `()` for no
+the range may come as one value: a `[lo, hi]` pair, or `()` for no
 range at all, which is what a `ui.brush` answers before anything is
 dragged:
 
 ```olang
 let s = ods.series([-3.0, 0.5, 8.0])
-println(to_string(s.clip(0.0, 5.0).to_list()))                  // [0.0, 0.5, 5.0]
-println(to_string(s.clip(hi: 1.0).to_list()))                   // [-3.0, 0.5, 1.0]
-println(to_string(s.between(0.0, ()).to_list()))                // [false, true, true]
-println(to_string(s.between([0.0, 8.0], closed: "left").to_list()))   // [false, true, false]
-println(to_string(ods.to_list(ods.between(s, ()))))             // [true, true, true]
+println(s.clip(0.0, 5.0).to_list())                        // [0.0, 0.5, 5.0]
+println(s.clip(hi: 1.0).to_list())                         // [-3.0, 0.5, 1.0]
+println(s.between(0.0, ()).to_list())                      // [false, true, true]
+println(s.between([0.0, 8.0], closed: "left").to_list())   // [false, true, false]
+println(ods.to_list(ods.between(s, ())))                   // [true, true, true]
 ```
 
 ### Nulls
 
-A null enters a Series wherever a source value was `()` — which is
+A null enters a Series wherever a source value was `()`, which is
 exactly what reading an absent key (`m.absent`), an empty CSV cell, or a
 missing JSON key produces. From there, two rules govern its life:
 
@@ -296,10 +296,10 @@ missing JSON key produces. From there, two rules govern its life:
   computed over the two values that exist.
 
 ```olang
-let s = ods.series([1.0, (), 3.0])                // () becomes a null
-println(to_string(ods.null_count(s)))             // 1
-println(to_string(ods.null_count(s * 2.0)))       // propagates: still 1
-println(to_string(ods.mean(s)))                   // skips the null: 2.0
+let s = ods.series([1.0, (), 3.0])   // () becomes a null
+println(ods.null_count(s))           // 1
+println(ods.null_count(s * 2.0))     // propagates: still 1
+println(ods.mean(s))                 // skips the null: 2.0
 ```
 
 Three tools manage them. `ods.null_count(s)` counts, `ods.is_null(s)`
@@ -309,16 +309,16 @@ copy with every null replaced:
 ```olang
 let s = ods.series([1.0, (), 3.0])
 let filled = ods.fill_null(s, 0.0)
-println(to_string(ods.to_list(filled)))           // [1.0, 0.0, 3.0]
-println(to_string(ods.to_list(ods.is_null(s))))   // [false, true, false]
+println(ods.to_list(filled))           // [1.0, 0.0, 3.0]
+println(ods.to_list(ods.is_null(s)))   // [false, true, false]
 ```
 
 `ods.not_null(s)` is the mask the other way round, and `ods.is_nan(s)`
 marks the NaNs of a Float column (a NaN is a value, not a null: it is
 what `0.0 / 0.0` gives in a column, and reductions do not skip it).
 
-The fill can be a column as well as a value — each null takes the
-other column's value at that row — and `ods.coalesce(a, b, …)` takes
+The fill can be a column as well as a value: each null takes the
+other column's value at that row, and `ods.coalesce(a, b, …)` takes
 the first non-null of any number of columns and values. A value of the
 other numeric type widens the column (an Int column filled with `2.5`
 becomes Float). Or the fill can be a method, named by a String:
@@ -338,10 +338,10 @@ just one:
 
 ```olang
 let gaps = ods.series([1.0, (), (), 4.0, ()])
-println(to_string(gaps.fill_null("ffill").to_list()))            // [1.0, 1.0, 1.0, 4.0, 4.0]
-println(to_string(gaps.fill_null("ffill", limit: 1).to_list()))  // [1.0, 1.0, (), 4.0, 4.0]
-println(to_string(gaps.interpolate().to_list()))                 // [1.0, 2.0, 3.0, 4.0, ()]
-println(to_string(ods.to_list(ods.coalesce(gaps, ods.series([9.0, 8.0, 7.0, 6.0, 5.0])))))
+println(gaps.fill_null("ffill").to_list())             // [1.0, 1.0, 1.0, 4.0, 4.0]
+println(gaps.fill_null("ffill", limit: 1).to_list())   // [1.0, 1.0, (), 4.0, 4.0]
+println(gaps.interpolate().to_list())                  // [1.0, 2.0, 3.0, 4.0, ()]
+println(ods.to_list(ods.coalesce(gaps, ods.series([9.0, 8.0, 7.0, 6.0, 5.0]))))
 ```
 
 (A method name is always a method: to fill a text column with the word
@@ -361,13 +361,13 @@ is the inner product.
 ```olang
 let s = ods.series([4.0, 1.0, 7.0, 2.0])
 println(`${ods.min(s)} .. ${ods.max(s)}`)
-println(to_string(ods.median(s)))                 // 3.0
-println(to_string(ods.to_list(ods.cumsum(s))))    // [4.0, 5.0, 12.0, 14.0]
-println(to_string(ods.dot(s, s)))                 // 4²+1²+7²+2²
+println(ods.median(s))                // 3.0
+println(ods.to_list(ods.cumsum(s)))   // [4.0, 5.0, 12.0, 14.0]
+println(ods.dot(s, s))                // 4²+1²+7²+2²
 ```
 
 A Bool mask sums to its count of true, so `ods.mean(mask)` is the share
-of rows where it holds — `ods.mean(s > 2.0)` is a rate, with no cast.
+of rows where it holds: `ods.mean(s > 2.0)` is a rate, with no cast.
 `ods.count(s)` counts the values that are not null, `ods.first(s)` and
 `ods.last(s)` are the ends (null included), `ods.mode(s)` is the most
 frequent value (the smallest on a tie), and `ods.any(mask)` and
@@ -399,10 +399,10 @@ running product, the shape `ods.cumsum` has:
 
 ```olang
 let s = ods.series([4, 1, 7, 1, 9])
-println(to_string(ods.to_list(ods.shift(s, 1))))       // [(), 4, 1, 7, 1]
-println(to_string(s.diff().to_list()))                 // [(), -3, 6, -6, 8]
-println(to_string(s.diff(lag: 2).to_list()))           // [(), (), 3, 0, 2]
-println(to_string(ods.series([1, 2, 3]).cumprod().to_list()))   // [1, 2, 6]
+println(ods.to_list(ods.shift(s, 1)))                // [(), 4, 1, 7, 1]
+println(s.diff().to_list())                          // [(), -3, 6, -6, 8]
+println(s.diff(lag: 2).to_list())                    // [(), (), 3, 0, 2]
+println(ods.series([1, 2, 3]).cumprod().to_list())   // [1, 2, 6]
 ```
 
 `ods.cum_max(s)` and `ods.cum_min(s)` are the running maximum and
@@ -414,11 +414,11 @@ The method decides what happens to values that tie, and defaults to
 
 | method | ties among four values |
 |---|---|
-| `"min"` (default) | 1, 2, 2, 4 — competition ranking |
-| `"max"` | 1, 3, 3, 4 — ties take the last position they span |
-| `"average"` | 1, 2.5, 2.5, 4 — ties share the mean of their positions |
-| `"ordinal"` | 1, 2, 3, 4 — broken by row order, every rank distinct |
-| `"dense"` | 1, 2, 2, 3 — the next distinct value gets the next integer |
+| `"min"` (default) | 1, 2, 2, 4: competition ranking |
+| `"max"` | 1, 3, 3, 4: ties take the last position they span |
+| `"average"` | 1, 2.5, 2.5, 4: ties share the mean of their positions |
+| `"ordinal"` | 1, 2, 3, 4: broken by row order, every rank distinct |
+| `"dense"` | 1, 2, 2, 3: the next distinct value gets the next integer |
 
 Only `"average"` can produce a half, so every other method returns an
 Int column that can be used as indices without a cast.
@@ -432,10 +432,10 @@ gives the mean of two:
 
 ```olang
 let s = ods.series([1.0, 2.0, 3.0, 4.0, 5.0])
-println(to_string(ods.to_list(ods.rolling(s, 3, "mean"))))    // [(), (), 2.0, 3.0, 4.0]
-println(to_string(ods.to_list(ods.rolling(s, 3, "max"))))     // [(), (), 3.0, 4.0, 5.0]
-println(to_string(s.rolling(2, "sum", center: true).to_list()))   // [(), 3.0, 5.0, 7.0, 9.0]
-println(to_string(s.rolling(3, "mean", min_periods: 1).to_list()))  // [1.0, 1.5, 2.0, 3.0, 4.0]
+println(ods.to_list(ods.rolling(s, 3, "mean")))           // [(), (), 2.0, 3.0, 4.0]
+println(ods.to_list(ods.rolling(s, 3, "max")))            // [(), (), 3.0, 4.0, 5.0]
+println(s.rolling(2, "sum", center: true).to_list())      // [(), 3.0, 5.0, 7.0, 9.0]
+println(s.rolling(3, "mean", min_periods: 1).to_list())   // [1.0, 1.5, 2.0, 3.0, 4.0]
 ```
 
 Three options, all named:
@@ -444,20 +444,20 @@ Three options, all named:
   so an even window leans back by half a row. (A trailing window moved
   up with `shift` leans the other way, and is a row off for an even
   window.)
-- `min_periods: k` reports a window — a partial one at either edge
-  included — once it holds `k` valid values. Without it a window must be
+- `min_periods: k` reports a window, a partial one at either edge
+  included, once it holds `k` valid values. Without it a window must be
   whole and hold one valid value.
 - `exact: true` computes each window afresh.
 
 By default a window slides: each step adds the row entering and
-subtracts the row leaving, so a window of any width costs the same —
-O(n) for the column — where a fresh reduction per row costs O(n ×
+subtracts the row leaving, so a window of any width costs the same,
+O(n) for the column, where a fresh reduction per row costs O(n ×
 window). Sums, means, variances and standard deviations keep running
 totals with Neumaier compensation (a NaN or an infinity counted apart,
 so it leaves the window with its row), the extremes a monotone queue,
 and the median a sorted window. A running sum can differ from a fresh
-one in the last few bits of the window's sum — far below any measured
-quantity's own precision — and `exact: true` is the fresh sum, equal to
+one in the last few bits of the window's sum, far below any measured
+quantity's own precision, and `exact: true` is the fresh sum, equal to
 `ods.sum` of the same rows, at O(n × window). An Int column's sum is
 exact either way (its running total is a 128-bit integer).
 
@@ -465,15 +465,15 @@ exact either way (its running total is a 128-bit integer).
 
 `ods.unique(s)` gives the distinct values in first-seen order,
 `ods.n_unique(s)` counts them without building the column, and
-`ods.value_counts(s)` returns a two-column Frame — `value` and
-`count` — with the most frequent first, ties breaking by first
+`ods.value_counts(s)` returns a two-column Frame, `value` and
+`count`, with the most frequent first, ties breaking by first
 appearance so the result is deterministic:
 
 ```olang
 let s = ods.series(["west", "east", "east", "north", "east"])
-println(to_string(ods.to_list(ods.unique(s))))    // ["west", "east", "north"]
-println(to_string(ods.n_unique(s)))               // 3
-println(to_string(ods.to_list(ods.value_counts(s)["count"])))    // [3, 1, 1]
+println(ods.to_list(ods.unique(s)))                  // ["west", "east", "north"]
+println(ods.n_unique(s))                             // 3
+println(ods.to_list(ods.value_counts(s)["count"]))   // [3, 1, 1]
 ```
 
 All three identify values the way `ods.group_by` identifies keys, which
@@ -485,7 +485,7 @@ value**.
 
 `ods.cast(s, type)` converts a column, where `type` is one of
 `"Float"`, `"Int"`, `"Bool"`, `"String"`, `"Date"`, `"Datetime"` or
-`"Category"` — the names `ods.schema` reports. Nulls stay null. Text
+`"Category"`: the names `ods.schema` reports. Nulls stay null. Text
 casts to a Date or a Datetime as ISO 8601, a Date's Int is its days
 since 1970-01-01 and a Datetime's its microseconds.
 
@@ -496,8 +496,8 @@ not a wrong number, so one unparseable row does not fail a load, and
 ```olang
 let text = ods.series(["1", " 2 ", "oops", "4"])
 let ints = ods.cast(text, "Int")
-println(to_string(ods.to_list(ints)))       // [1, 2, (), 4]
-println(to_string(ods.null_count(ints)))    // 1
+println(ods.to_list(ints))      // [1, 2, (), 4]
+println(ods.null_count(ints))   // 1
 ```
 
 Float to Int truncates toward zero, and a float too large for an Int,
@@ -512,7 +512,7 @@ Float to Bool raises and points at writing the comparison instead
 ### Taking a sample
 
 `ods.sample(s, n)` draws `n` rows at random, and works the same way on
-a Frame — `ods.sample(f, n)` samples whole rows, keeping the columns
+a Frame: `ods.sample(f, n)` samples whole rows, keeping the columns
 aligned.
 
 Sampling is **without replacement**, so `n` draws are `n` distinct
@@ -526,7 +526,7 @@ let f = ods.read_csv("id,v\n1,a\n2,b\n3,c\n4,d\n5,e\n")
 random.seed(20260817)
 let first = ods.to_list(ods.sample(f, 3)["id"])
 random.seed(20260817)
-println(to_string(first == ods.to_list(ods.sample(f, 3)["id"])))    // true
+println(first == ods.to_list(ods.sample(f, 3)["id"]))   // true
 ```
 
 That stream is shared by the whole process, so the global seed does
@@ -534,7 +534,7 @@ That stream is shared by the whole process, so the global seed does
 several threads drawing from one stream interleave in whatever order
 they reach it. For that, give the sample its own seed or generator:
 `ods.sample(f, n, seed: 7)`, or `ods.sample(f, n, rng: g)` with a
-[`random.rng`](stdlib.md#generators-randomrng) — and inside `par_map`
+[`random.rng`](stdlib.md#generators-randomrng), and inside `par_map`
 one child of `g.spawn(k)` per task.
 
 ```olang
@@ -548,7 +548,7 @@ println(len(picks))   // 3
 ### Order and selection
 
 `ods.sort(s)` returns an ascending copy, nulls last. `ods.argsort(s)`
-returns the *indices* that would sort — an Int series — and
+returns the *indices* that would sort, an Int series, and
 `ods.take(s, idx)` gathers by index (an Int Series or a list of Ints,
 `ods.take(s, [2, 0])`). Together they sort one column by another:
 
@@ -563,16 +563,16 @@ puts the largest first, and `s.argsort(descending: true)` gives the
 order that does,
 ties keeping their row order. Nulls go last either way.
 `ods.searchsorted(s, v)` is where `v` would go in a sorted column to keep
-it sorted — the first position whose value is not less than `v`, or
+it sorted: the first position whose value is not less than `v`, or
 with `side: "right"`, greater than `v`; `v` may be a list
 or a Series, giving a position for each:
 
 ```olang
 let edges = ods.series([0.0, 10.0, 20.0, 50.0])
-println(to_string(edges.searchsorted(15.0)))                    // 2
-println(to_string(edges.searchsorted(20.0, side: "right")))     // 3
-println(to_string(ods.searchsorted(edges, [5.0, 60.0])))        // [1, 4]
-println(to_string(ods.series([3, 9, 1]).sort(descending: true).to_list()))   // [9, 3, 1]
+println(edges.searchsorted(15.0))                                 // 2
+println(edges.searchsorted(20.0, side: "right"))                  // 3
+println(ods.searchsorted(edges, [5.0, 60.0]))                     // [1, 4]
+println(ods.series([3, 9, 1]).sort(descending: true).to_list())   // [9, 3, 1]
 ```
 
 ### Recoding values
@@ -587,24 +587,24 @@ million rows of a dozen spellings costs a dozen lookups:
 ```olang
 let raw = ods.series(["N", "s", "S", "x"])
 let names = { N: "North", s: "South", S: "South" }
-println(to_string(ods.to_list(ods.recode(raw, names))))            // ["North", "South", "South", "x"]
-println(to_string(raw.recode(names, default: "Other").to_list()))  // ["North", "South", "South", "Other"]
-println(to_string(ods.to_list(ods.recode(ods.series([1, 2]), [[1, 10]]))))   // [10, 2]
+println(ods.to_list(ods.recode(raw, names)))                      // ["North", "South", "South", "x"]
+println(raw.recode(names, default: "Other").to_list())            // ["North", "South", "South", "Other"]
+println(ods.to_list(ods.recode(ods.series([1, 2]), [[1, 10]])))   // [10, 2]
 ```
 
 ### Text
 
 A String column's methods are its text kernels. Each runs over the
-column's buffer and writes a new one — no `String` a row — and a null
+column's buffer and writes a new one, no `String` a row, and a null
 stays null:
 
 ```olang
 let raw = ods.series(["  Old Town ", "riverside", "OLD TOWN", ()])
-println(to_string(raw.trim().lower().to_list()))   // ["old town", "riverside", "old town", ()]
+println(raw.trim().lower().to_list())   // ["old town", "riverside", "old town", ()]
 let s = ods.series(["L103773", "L108142"])
-println(to_string(s.substring(1).to_int().to_list()))        // [103773, 108142]
-println(to_string(ods.series(["a,b,c"]).split_n(",", -1).to_list()))   // ["c"]
-println(to_string(ods.series(["7"]).pad_start(3, "0").to_list()))     // ["007"]
+println(s.substring(1).to_int().to_list())                  // [103773, 108142]
+println(ods.series(["a,b,c"]).split_n(",", -1).to_list())   // ["c"]
+println(ods.series(["7"]).pad_start(3, "0").to_list())      // ["007"]
 ```
 
 `lower`, `upper`, `trim` (and `trim_start`, `trim_end`), `replace(from,
@@ -616,19 +616,19 @@ negative `i` counting from the end), `pad_start(width, fill)` and
 agree with them cell for cell. `format(spec)` of a number column is the
 column as text by a number spec (`str.fmt`'s, Python's mini-language:
 `".2f"`, `",.0f"`, `".1%"`, `"$,.0f"`, `"02d"` zero-padded, `"#x"`),
-one pass into one buffer — the table and label
+one pass into one buffer, the table and label
 form of a measure:
 
 ```olang
 let share = ods.series([0.1234, 0.5, ()])
-println(to_string(share.format(".1%").to_list()))   // ["12.3%", "50.0%", ()]
-println(to_string(ods.series([1234567.0]).format("$,.0f").to_list()))   // ["$1,234,567"]
+println(share.format(".1%").to_list())                       // ["12.3%", "50.0%", ()]
+println(ods.series([1234567.0]).format("$,.0f").to_list())   // ["$1,234,567"]
 ```
 
 The same spec reads in prose and on a scalar: `str.fmt(x, ".2f")`,
 `str.pct(x)`, `str.money(x)`. `to_int()` and `to_float()` read numbers,
 and a cell that is not one is null, as `cast` makes it. What only narrows
-a cell — a trim, a substring, a piece — writes no text at all: its cells
+a cell (a trim, a substring, a piece) writes no text at all: its cells
 point into the column's own buffer.
 
 ### Dates and datetimes
@@ -643,13 +643,13 @@ let days = ods.series(["2024-03-01", "2024/03/02", ()]).replace("/", "-").to_dat
 println(days)                                       // Series[Date; 3] [2024-03-01, 2024-03-02, null]
 let raw = ods.series(["21/05/2024 13:45", "01/06/2024 08:00"])
 let ts = raw.to_datetime("%d/%m/%Y %H:%M")
-println(to_string(ts.hour().to_list()))             // [13, 8]
+println(ts.hour().to_list())                            // [13, 8]
 println(ods.series([unwrap(dates.date(2026, 8, 7))]))   // Series[Date; 1] [2026-08-07]
 ```
 
-Without a format, `to_date()` and `to_datetime()` read ISO 8601 —
-`2024-03-01`, and `2024-03-01T13:45`, with seconds, a fraction and `Z` or
-an offset if it has them — through a fixed-width path that is a few
+Without a format, `to_date()` and `to_datetime()` read ISO 8601
+(`2024-03-01`, and `2024-03-01T13:45`, with seconds, a fraction and `Z` or
+an offset if it has them) through a fixed-width path that is a few
 nanoseconds a cell. With one they read `strptime`'s directives (`%Y %y %m
 %d %e %j %H %k %I %l %p %P %M %S %f %z %Z %s %b %B %h %a %A %u %w %F %T
 %D %R %c %x %X`; a month's or a day's name in full or its first three
@@ -705,15 +705,15 @@ A Date or Datetime column sorts, groups, joins, takes `unique` and
 
 ### Categories
 
-A **Category** is a column of small codes into a list of levels — a
+A **Category** is a column of small codes into a list of levels: a
 handful of neighbourhoods over a million rows stored as a code a row and
 six strings. Its levels are its order: sorted, unless given.
 
 ```olang
 let size = ods.series(["m", "s", "l", "m", ()]).to_category(levels: ["s", "m", "l"])
-println(to_string(size.codes().to_list()))   // [1, 0, 2, 1, ()]
-println(to_string(size.sort().to_list()))    // ["s", "m", "m", "l", ()]
-println(to_string((size >= "m").to_list()))  // [true, false, true, true, ()]
+println(size.codes().to_list())              // [1, 0, 2, 1, ()]
+println(size.sort().to_list())               // ["s", "m", "m", "l", ()]
+println((size >= "m").to_list())             // [true, false, true, true, ()]
 println(ods.dummies(size, prefix: "size"))   // size_m, size_l: 0.0 or 1.0 a row
 ```
 
@@ -722,7 +722,7 @@ none of them is null. Without them a column's distinct values are the
 levels: text sorted, numbers by value, dates by date. `levels()` and
 `codes()` read them back. A Category sorts and compares by its levels'
 order, and is equal by text, so `size == "m"` and `ods.is_in(size,
-["m", "l"])` read as they would on text — the same in an expression
+["m", "l"])` read as they would on text: the same in an expression
 (`ods.filter(f, col("size") >= "m")`, `ods.between(col("size"), "s",
 "m")`) and in `ods.eq` and `ods.ne`. Ordering against text that is not
 a level is an error naming the levels; `==` against it is false. Text methods run once per level.
@@ -736,13 +736,13 @@ merges) and the native file format.
 convention; `drop_first: false` keeps it), a null row 0 in all of them.
 Given a Frame it replaces each String and Category column (or each one
 named) by its indicators, where it stands. `ods.interact(a, b)` is the
-Category of each row's pair, `a:b`, its levels the pairs that occur — an
+Category of each row's pair, `a:b`, its levels the pairs that occur: an
 interaction's dummies in one call:
 
 ```olang
 let calendar = ods.frame([["daytype", ["workday", "sunday", "workday"]], ["hour", [8, 8, 18]]])
 let slot = ods.interact(calendar["daytype"], calendar["hour"])
-println(to_string(slot.levels().to_list()))   // ["sunday:8", "workday:8", "workday:18"]
+println(slot.levels().to_list())   // ["sunday:8", "workday:8", "workday:18"]
 println(ods.columns(ods.dummies(slot, prefix: "slot")))
 ```
 
@@ -752,22 +752,22 @@ is the dropped baseline, and the coefficients come out in level order.
 ### Back to language values
 
 `ods.to_list(s)` converts a Series back to an ordinary list (nulls
-become `()`), `ods.get(s, i)` reads one element — a negative index is
-out of range, as a list's is — and `ods.len(s)` is the length:
+become `()`), `ods.get(s, i)` reads one element (a negative index is
+out of range, as a list's is) and `ods.len(s)` is the length:
 
 ```olang
 let s = ods.series([10, 20, 30])
 println(`${ods.get(s, 0)} ${ods.get(s, ods.len(s) - 1)}`)
-println(to_string(ods.len(s)))
+println(ods.len(s))
 ```
 
 The conversion functions mark the boundary of the columnar world:
 cross it at the edges of a computation, not inside a loop. A pipeline
 that calls `to_list`, maps a lambda, and rebuilds a Series has paid
-the per-element cost the stack exists to avoid — prefer the vectorized
+the per-element cost the stack exists to avoid: prefer the vectorized
 operators wherever they express the computation.
 
-## Frames — tables of named columns
+## Frames: tables of named columns
 
 A **Frame** is a table: named, equal-length Series. Its verbs all take
 the frame first, so they chain with `|>` like everything else in the
@@ -791,7 +791,7 @@ the columns in order:
 
 ```olang
 let f = ods.frame({ region: ["east", "west", "east"], amount: ods.series([25.5, 320.0, 80.0]) })
-println(to_string(ods.columns(f)))    // ["region", "amount"]
+println(ods.columns(f))   // ["region", "amount"]
 ```
 
 `ods.read_csv` parses CSV *text*, inferring each column's type:
@@ -804,18 +804,17 @@ in a one-column file a null is written `""` (which `ods.to_csv` does):
 
 ```olang
 let sales = ods.read_csv("region,amount,qty\neast,25.5,10\nwest,320.0,3\neast,,4\n")
-println(to_string(ods.columns(sales)))
-println(to_string(ods.null_count(sales["amount"])))   // 1
+println(ods.columns(sales))
+println(ods.null_count(sales["amount"]))   // 1
 ```
 
 Four options change how it reads. `sep` is the separator (one
 character), `nulls` the cells that read as null (`[""]` unless given),
-`dtypes` an object naming a column's type — `"String"` keeps zero-padded
-codes as text, which inference would read as numbers — and `dates` names
+`dtypes` an object naming a column's type (`"String"` keeps zero-padded
+codes as text, which inference would read as numbers) and `dates` names
 the columns that hold ISO dates, or `"auto"` takes every text column
 whose cells all are. A column `dates` names that holds a cell that is no
-ISO date is an error naming the cell, rather than a column quietly half
-null:
+ISO date is an error naming the cell:
 
 ```olang
 let text = "zip;opened;flag
@@ -856,7 +855,7 @@ unwrap(ods.write_csv(by_region, "summary.csv"))
 ```
 
 `ods.to_csv` is the serializer on its own, returning the text rather than
-writing it — for a Frame that is going into an HTTP response, a database,
+writing it, for a Frame that is going into an HTTP response, a database,
 or a pipe rather than a file. It cannot fail, so it returns the string
 outright:
 
@@ -869,20 +868,20 @@ It is the exact inverse of `ods.read_csv`: a null becomes an empty cell,
 which is what `read_csv` reads back as null, and a value containing a
 comma or a quote is quoted so the column count survives the trip.
 
-`ods.frame_from_records` takes a list of maps or objects — what
-`json.parse` yields for a JSON array of objects — with columns formed
+`ods.frame_from_records` takes a list of maps or objects, what
+`json.parse` yields for a JSON array of objects, with columns formed
 from the union of keys in the order first met (the first record's, then
 each new key where it first appears) and missing keys becoming nulls:
 
 ```olang
 let records = unwrap(json.parse("[{\"name\": \"ada\", \"score\": 99}, {\"name\": \"bob\"}]"))
 let f = ods.frame_from_records(records)
-println(to_string(ods.columns(f)))                                // ["name", "score"]
-println(to_string(ods.null_count(f["score"])))        // 1
+println(ods.columns(f))               // ["name", "score"]
+println(ods.null_count(f["score"]))   // 1
 ```
 
 The inverse, `ods.to_records(f)`, turns a Frame back into a list of
-maps — the exit ramp for row-at-a-time output like printing a report
+maps: the exit ramp for row-at-a-time output like printing a report
 or serializing JSON.
 
 ### Files larger than memory
@@ -900,7 +899,7 @@ loop {
     if ods.n_rows(chunk) == 0 => break
     total = total + ods.sum(chunk["amount"])
 }
-println(to_string(total))
+println(total)
 ```
 
 Only the current chunk is resident, so the memory a program uses is set
@@ -914,8 +913,8 @@ many rows have been delivered so far and `ods.at_end(r)` whether the file
 is exhausted; asking for fewer than one row per chunk is refused, since a
 zero-row chunk is the loop's own stopping signal.
 
-A reader is not a value like a Frame. It holds a position in a file —
-mutable state — and so it belongs to the thread that opened it. Reaching
+A reader is not a value like a Frame. It holds a position in a file,
+mutable state, and so it belongs to the thread that opened it. Reaching
 one from a `spawn`ed task or sending one down a channel is refused, as
 it is for a [`cell`](language.md#cells-mutable-state-within-a-thread). To
 process chunks in parallel, read on one thread and send the chunks:
@@ -941,8 +940,8 @@ missing one gets a null, as in `frame_from_records`:
 
 ```olang
 let f = unwrap(ods.read_jsonl("{\"name\": \"ada\", \"score\": 99}\n{\"name\": \"bob\"}\n"))
-println(to_string(ods.columns(f)))                            // ["name", "score"]
-println(to_string(ods.null_count(f["score"])))    // 1
+println(ods.columns(f))               // ["name", "score"]
+println(ods.null_count(f["score"]))   // 1
 ```
 
 Blank lines are skipped. A malformed line, or one holding something
@@ -978,7 +977,7 @@ written to CSV comes back as integers, with the padding gone.
 
 ```olang
 let codes = ods.frame([["zip", ["007", "042", "100"]]])
-println(to_string(ods.to_list(ods.read_csv(ods.to_csv(codes))["zip"])))   // [7, 42, 100]
+println(ods.to_list(ods.read_csv(ods.to_csv(codes))["zip"]))   // [7, 42, 100]
 ```
 
 `ods.write_frame` and `ods.read_frame` are the pair to use when the
@@ -1009,13 +1008,13 @@ data
 ```
 
 `ods.frame_info(path)` reads exactly that much and returns it as a Frame,
-so a program can ask what is in a file — its columns, their types, how
-many nulls each holds, and how many bytes each occupies — without loading
+so a program can ask what is in a file (its columns, their types, how
+many nulls each holds, and how many bytes each occupies) without loading
 any of it.
 
 A Date is four bytes a row and a Datetime eight, and a Category is
-written as its dictionary — its levels in their order, then a code a
-row — so the file keeps a category's order as well as its values.
+written as its dictionary (its levels in their order, then a code a
+row) so the file keeps a category's order as well as its values.
 
 `enc` is how a String column is stored: `plain`, each row's text, or
 `dict`, a dictionary of its distinct values and a small code per row.
@@ -1028,7 +1027,7 @@ column's type, and the rows:
 
 ```olang
 let sales = ods.read_csv("region,amount,qty\neast,25.5,10\nwest,320.0,3\n")
-println(to_string(sales))
+println(sales)
 ```
 
 ```text
@@ -1044,23 +1043,23 @@ Frame[2 x 3]
 
 Numeric columns are right-aligned and text columns left-aligned, so a
 column of numbers can be read down its last digit; nulls print as `—`.
-A Frame larger than the terminal is capped four ways — twenty rows,
+A Frame larger than the terminal is capped four ways (twenty rows,
 twenty-eight characters per cell, a hundred characters of width, and
-however many columns fit in it — and every cap that bites is reported
+however many columns fit in it) and every cap that bites is reported
 under the table. A long Frame keeps both ends and elides the middle.
 
 `ods.head(f, n)` takes the first `n` rows (`n` defaults to 10).
 `ods.columns(f)` lists the column
 names, and `ods.n_rows` and `ods.n_cols` give the dimensions.
 
-`ods.describe(f)` summarizes every column at once — count, nulls, mean,
+`ods.describe(f)` summarizes every column at once: count, nulls, mean,
 standard deviation, and the five-number summary. It returns a *Frame*,
 not a map, so it prints as a table and can itself be sorted, filtered, or
 written to a file:
 
 ```olang
 let f = ods.read_csv("region,amount,qty\neast,25.5,10\nwest,320.0,3\n")
-println(to_string(ods.describe(f)))
+println(ods.describe(f))
 ```
 
 A Bool column is summarized as its 0s and 1s (its mean is the share
@@ -1068,8 +1067,8 @@ true, and `mean * count` the number true); the numeric statistics are
 null for a String column, so the summary has the same shape whatever
 the input. A Bool Series widens in arithmetic the same way: `12.0 * b`
 is 12 where `b` is true and 0 where it is false, as are its `sum`,
-`mean`, `std` and `var`. `ods.schema(f)` is the same thing without the arithmetic — name, type,
-and null count per column — for a Frame too wide to summarize
+`mean`, `std` and `var`. `ods.schema(f)` is the same thing without the arithmetic (name, type,
+and null count per column) for a Frame too wide to summarize
 comfortably.
 
 ### Reaching a column
@@ -1091,10 +1090,10 @@ A Frame also takes a mask, which is how filtering reads:
 ```olang
 let sales = ods.read_csv("region,amount\neast,25.5\nwest,320.0\neast,80.0\n")
 let big = sales[sales["amount"] > 50.0]
-println(to_string(ods.to_list(big["region"])))
+println(ods.to_list(big["region"]))
 ```
 
-A list of names selects those columns, in that order —
+A list of names selects those columns, in that order:
 `f[["region", "amount"]]` is `ods.select(f, ["region", "amount"])`.
 
 The subscript's meaning follows the key's *type*: a String selects a
@@ -1119,9 +1118,9 @@ a *list* of masks, for a filter built up as data:
 ```olang
 let f = ods.read_csv("quality,kwh\nok,5.0\nfail,7.0\nok,-1.0\nok,9.0\n")
 let usable = f[ods.eq(f.quality, "ok") & (f.kwh > 0.0)]
-println(to_string(usable.kwh.to_list()))                     // [5.0, 9.0]
-println(to_string(f[!(f.kwh > 0.0) | (f.kwh > 8.0)].kwh.to_list()))   // [-1.0, 9.0]
-println(to_string(ods.all_of([ods.ne(f.quality, "fail"), f.kwh > 0.0]).sum()))   // 2
+println(usable.kwh.to_list())                                         // [5.0, 9.0]
+println(f[!(f.kwh > 0.0) | (f.kwh > 8.0)].kwh.to_list())              // [-1.0, 9.0]
+println(ods.all_of([ods.ne(f.quality, "fail"), f.kwh > 0.0]).sum())   // 2
 ```
 
 `ods.eq` and `ods.ne` are equality as a *mask*, taking either another
@@ -1138,7 +1137,7 @@ Two more masks name the conditions a chain of `eq`s spells badly.
 `ods.is_in(s, values)` is true where the element is one of `values` (a
 list or a Series; a number matches either kind of number, so `2` finds
 `2.0`), and `ods.contains(s, text)` is true where a String element
-contains `text`, case-sensitive — a column of any other type is an
+contains `text`, case-sensitive: a column of any other type is an
 error naming it. Both compose with `&`, `filter` and a Frame's mask
 subscript like any comparison:
 
@@ -1147,7 +1146,7 @@ let f = ods.read_csv("region,product,amount\neast,gadget,120.0\nnorth,gadget,300
 let picked = f[f.region.is_in(["east", "west"])
                & (f.amount >= 100.0)
                & f["product"].contains("gad")]
-println(to_string(ods.to_list(picked["amount"])))            // [120.0]
+println(ods.to_list(picked["amount"]))   // [120.0]
 ```
 
 A null element is unknown to both, as it is to a comparison, so a
@@ -1162,7 +1161,7 @@ partial results of a streamed aggregation:
 ```olang
 let a = ods.read_csv("x,y\n1,a\n")
 let b = ods.read_csv("x,y\n2,b\n")
-println(to_string(ods.to_list(ods.concat([a, b])["x"])))     // [1, 2]
+println(ods.to_list(ods.concat([a, b])["x"]))   // [1, 2]
 ```
 
 Columns are matched by *name*, not position. A missing or extra column
@@ -1173,7 +1172,7 @@ meeting a Float one widens to Float.
 
 `ods.select(f, names)` keeps named columns; `ods.with_column(f, name,
 col)` returns a Frame with one column added or replaced, and
-[`ods.with`](#expressions--odscol) adds several from expressions:
+[`ods.with`](#expressions-odscol) adds several from expressions:
 
 ```olang
 let sales = ods.read_csv("region,amount,qty\neast,25.5,10\nwest,320.0,3\neast,80.0,4\n")
@@ -1224,11 +1223,11 @@ the Frame, so a loop of lookups against one table hashes it once:
 
 ```olang
 let hoods = ods.frame({ hood: ["Old Town", "Hillcrest"], km: [1.5, 6.0] })
-println(to_string(ods.lookup(hoods, "hood", "Hillcrest", "km")))      // 6.0
-println(to_string(ods.lookup(hoods, "hood", "Nowhere", "km")))        // ()
-println(to_string(hoods.lookup("hood", ["Old Town", "x"], "km").to_list()))   // [1.5, ()]
-println(to_string(ods.row(hoods, -1)))
-println(to_string(ods.slice(hoods, 1, 1)["hood"].to_list()))           // ["Hillcrest"]
+println(ods.lookup(hoods, "hood", "Hillcrest", "km"))              // 6.0
+println(ods.lookup(hoods, "hood", "Nowhere", "km"))                // ()
+println(hoods.lookup("hood", ["Old Town", "x"], "km").to_list())   // [1.5, ()]
+println(ods.row(hoods, -1))
+println(ods.slice(hoods, 1, 1)["hood"].to_list())   // ["Hillcrest"]
 ```
 
 ### Duplicates and missing rows
@@ -1241,8 +1240,8 @@ consider instead of every column:
 
 ```olang
 let f = ods.read_csv("region,day,amount\neast,mon,1.0\neast,tue,2.0\nwest,mon,3.0\n")
-println(to_string(ods.n_rows(ods.distinct(f))))              // 3 — no exact repeats
-println(to_string(ods.to_list(ods.distinct(f, ["region"])["day"])))    // ["mon", "mon"]
+println(ods.n_rows(ods.distinct(f)))                       // 3: no exact repeats
+println(ods.to_list(ods.distinct(f, ["region"])["day"]))   // ["mon", "mon"]
 ```
 
 Restricting `distinct` to a subset keeps the *first whole row* for each
@@ -1296,7 +1295,7 @@ An aggregation is a reduction of a column expression: `count` (its
 valid values; `ods.count()` alone counts the group's rows), `sum`,
 `mean`, `min`, `max`, `median`, `quantile(q)`, `std`, `var`, `first`,
 `last`, `n_unique`, `any`, `all`, and `argmax`/`argmin` (the row
-position, in the whole Frame, of the group's extreme — `ods.take(f,
+position, in the whole Frame, of the group's extreme: `ods.take(f,
 …)` fetches those rows). The column can be any expression
 (`(col("price") * col("qty")).sum()`), and arithmetic over aggregations
 is computed per group, as `per_unit` is above. A key column stands for
@@ -1305,18 +1304,18 @@ together, in one fused pass over the rows, and each group's reduction
 then runs over the group ids already made.
 
 The GroupBy answers more than `agg`:
-- `by.sum()`, `by.mean()`, `by.median()`, `by.std()`, … — the reduction
+- `by.sum()`, `by.mean()`, `by.median()`, `by.std()`, …, the reduction
   of every numeric column (`count`, `first`, `last` and `n_unique`: of
   every column; `any` and `all`: of every Bool column), keys first;
-- `by.size()` — the rows in each group, as a `size` column;
-- `by.transform(expr)` — the aggregation given back to every row, the
+- `by.size()`: the rows in each group, as a `size` column;
+- `by.transform(expr)`: the aggregation given back to every row, the
   same as `expr.over(keys)` (an object of them gives a Frame);
-- `by.apply((g) => …)` — the function called once per group with the
+- `by.apply((g) => …)`: the function called once per group with the
   group's rows as a Frame. Frames that come back are stacked under their
   group's keys; records (an object or map) become one row each beside
   the keys; plain values a `value` column; anything else, the list of
   results;
-- `by.groups()` — a list of `(key, frame)` pairs, in group order (a
+- `by.groups()`: a list of `(key, frame)` pairs, in group order (a
   key of several columns is a tuple), for a loop over the groups.
 
 ```olang
@@ -1375,9 +1374,9 @@ has the measurements.
 value of `a`, one column per value of `b`, both in ascending order
 (nulls left out), and 0 where a pair never occurs. `values:` and `agg:`
 aggregate a third column instead of counting (null where a pair never
-occurs), `normalize:` makes the counts shares — `"all"` (or `true`) of
-the table's total, `"rows"` of each row's, `"columns"` of each column's
-— and `name:` names the first column (default `row`):
+occurs), `normalize:` makes the counts shares, `"all"` (or `true`) of
+the table's total, `"rows"` of each row's, `"columns"` of each column's,
+and `name:` names the first column (default `row`):
 
 ```olang
 let cluster = ods.series([0, 1, 0, 1, 1])
@@ -1391,9 +1390,9 @@ println(shares["regular"].to_list())    // [1.0, 0.333333…]
 `ods.runs(mask)` finds the runs of consecutive true rows of a Bool
 column: a Frame with each run's `start` and `end` row (inclusive) and
 `length`. Of any other column it gives every run of equal values, with
-its `value`. `ods.run_id(s)` numbers the runs instead — 0 for the first
+its `value`. `ods.run_id(s)` numbers the runs instead, 0 for the first
 row, one more wherever the value changes (wherever any of several
-columns changes, given a list) — which is the key a `group_by` of
+columns changes, given a list), which is the key a `group_by` of
 consecutive rows needs:
 
 ```olang
@@ -1426,9 +1425,9 @@ that share both, computed as `group_by` computes it.
 let sales = ods.read_csv(
     "region,quarter,amount\neast,Q1,10.0\neast,Q2,20.0\nwest,Q1,5.0\neast,Q1,3.0\n")
 let wide = ods.pivot(sales, "region", "quarter", "amount", "sum")
-println(to_string(ods.columns(wide)))          // ["region", "Q1", "Q2"]
-println(to_string(ods.to_list(wide["Q1"])))    // [13.0, 5.0] — east's two Q1 rows summed
-println(to_string(ods.to_list(wide["Q2"])))    // [20.0, ()] — west never reported Q2
+println(ods.columns(wide))         // ["region", "Q1", "Q2"]
+println(ods.to_list(wide["Q1"]))   // [13.0, 5.0]: east's two Q1 rows summed
+println(ods.to_list(wide["Q2"]))   // [20.0, ()]: west never reported Q2
 ```
 
 The aggregation is required. A cell no row reached is null unless
@@ -1446,8 +1445,8 @@ not an id.
 ```olang
 let wide = ods.frame([["region", ["east", "west"]], ["Q1", [13.0, 5.0]], ["Q2", [20.0, 1.0]]])
 let long = ods.unpivot(wide, "region")
-println(to_string(ods.columns(long)))            // ["region", "name", "value"]
-println(to_string(ods.to_list(long["name"])))    // ["Q1", "Q1", "Q2", "Q2"]
+println(ods.columns(long))           // ["region", "name", "value"]
+println(ods.to_list(long["name"]))   // ["Q1", "Q1", "Q2", "Q2"]
 ```
 
 The value columns stack into one column, so they share a type: Int
@@ -1464,11 +1463,11 @@ never occurred present as nulls; `ods.drop_null` removes them.
 time bucket each falls in and aggregates them, sorted by time: the
 `group_by` of a floored time column. `on` is a Date or Datetime column
 (its buckets come back as its own type), or ISO dates or date-times as
-text (`2024-03-01`, `2024-03-01T13:45`, `2024-03-01 13:45:10`); `every` is a count and a unit — `"30s"`,
+text (`2024-03-01`, `2024-03-01T13:45`, `2024-03-01 13:45:10`); `every` is a count and a unit: `"30s"`,
 `"15m"`, `"1h"`, `"1d"`, `"1w"` (weeks start on Monday), `"1mo"`,
 `"1q"`, `"1y"`; `aggs` is what `by.agg` takes. `by:` adds keys to group
 by before the time. The bucket column keeps the name `on` and is
-written in the input's shape — a date for a bucket of a day or more,
+written in the input's shape: a date for a bucket of a day or more,
 the date and time otherwise:
 
 ```olang
@@ -1483,14 +1482,14 @@ println(ods.resample(hourly, "ts", "1mo", { energy: col("mw").sum() }, by: "site
 ```
 
 `ods.floor(s, every)` (or `col("ts").floor("1w")`) is the bucket
-column itself, each value's bucket start in the same shape — the key a
+column itself, each value's bucket start in the same shape: the key a
 join on weeks or months needs (a Date or Datetime column's `floor` is
 the same buckets, as dates):
 
 ```olang
 let days = ods.series(["2024-03-14", "2024-03-17", "2024-03-18"])
-println(to_string(days.floor("1w").to_list()))     // ["2024-03-11", "2024-03-11", "2024-03-18"]
-println(to_string(days.floor("1mo").to_list()))    // ["2024-03-01", "2024-03-01", "2024-03-01"]
+println(days.floor("1w").to_list())    // ["2024-03-11", "2024-03-11", "2024-03-18"]
+println(days.floor("1mo").to_list())   // ["2024-03-01", "2024-03-01", "2024-03-01"]
 ```
 
 Text timestamps are parsed once into integer buckets; a Date or Datetime
@@ -1527,9 +1526,9 @@ rows and a semi join one:
 ```olang
 let orders = ods.frame([["customer", ["ada", "bob"]], ["total", [10.0, 20.0]]])
 let payments = ods.frame([["customer", ["ada", "ada"]], ["paid", [4.0, 6.0]]])
-println(to_string(ods.n_rows(ods.join(orders, payments, "customer"))))       // 2
-println(to_string(ods.n_rows(ods.join_semi(orders, payments, "customer"))))  // 1
-println(to_string(ods.to_list(ods.join_anti(orders, payments, "customer")["customer"])))
+println(ods.n_rows(ods.join(orders, payments, "customer")))        // 2
+println(ods.n_rows(ods.join_semi(orders, payments, "customer")))   // 1
+println(ods.to_list(ods.join_anti(orders, payments, "customer")["customer"]))
 ```
 
 An inner or left join keeps the left Frame's row order (a left row
@@ -1542,15 +1541,15 @@ null-keyed left row appears in a left, full, or anti join and never in
 an inner or semi one, and semi and anti always partition the left frame
 between them.
 
-`ods.join` takes the kind by name as well — `how:` one of `"inner"`
-(the default), `"left"`, `"full"`, `"semi"` or `"anti"` — and every join
+`ods.join` takes the kind by name as well, `how:` one of `"inner"`
+(the default), `"left"`, `"full"`, `"semi"` or `"anti"`, and every join
 takes these:
 - `on` a list of names joins on several keys at once (`right_on` a list
   of the same length when the right side calls them otherwise);
 - `suffix:` replaces `_right` on a colliding right column;
-- `validate:` says which side holds each key once — `"many_to_one"` (the
+- `validate:` says which side holds each key once, `"many_to_one"` (the
   right: a lookup table), `"one_to_many"` (the left) or `"one_to_one"`
-  (both) — and raises, naming the key, when it does not, so a duplicated
+  (both), and raises, naming the key, when it does not, so a duplicated
   key in a lookup table is an error rather than multiplied rows.
 
 ```olang
@@ -1566,7 +1565,7 @@ println(attempt(() => ods.join(sales, dup, ["region", "week"], validate: "many_t
 rather than an equal one: each left row takes the right row whose `on`
 is the last at or before its own (`direction: "forward"` the first at or
 after, `"nearest"` the closer), among the right rows with the same `by`
-keys — the reading in force at each event, the last quote before each
+keys, the reading in force at each event, the last quote before each
 trade. `on` is numbers, Dates or Datetimes, or ISO text on both sides;
 `tolerance:` (numbers: days for a Date, seconds for a Datetime) bounds
 the distance, and every left row stays, in order, with nulls
@@ -1583,7 +1582,7 @@ A join on several keys costs little more than a join on one. On a large
 left Frame the probe runs across every core, and the result is the
 same as a one-thread run.
 
-## Expressions — `ods.col`
+## Expressions: `ods.col`
 
 `ods.col(name)` is an expression (an Expr) for a column of whatever
 Frame it is given to: the Frame verbs below resolve it against their
@@ -1624,11 +1623,11 @@ The verbs that resolve expressions:
 ### Within groups: `over`
 
 `ods.over(agg, keys)` computes an aggregation within each group of the
-key columns and gives it back to every row of the group — pandas'
+key columns and gives it back to every row of the group: pandas'
 `transform`, Polars' `over`. The aggregation is any that `by.agg` takes
-(see [Grouped aggregation](#grouped-aggregation)) — `ods.sum`,
+(see [Grouped aggregation](#grouped-aggregation)) (`ods.sum`,
 `ods.mean`, `ods.quantile(e, q)`, `ods.count()` for the group's rows,
-or arithmetic over several — and the keys are a column name or a list
+or arithmetic over several) and the keys are a column name or a list
 of them. A group-wise fill is one line (the
 filled column is Float, since a group's mean is):
 
@@ -1642,7 +1641,7 @@ let filled = homes.with({
     built: col("built").fill_null(col("built").mean().over("hood").round()),
     share: col("built") / ods.over(ods.sum(col("built")), "hood"),   // the module form
 })
-println(to_string(ods.to_list(filled["built"])))   // [1990.0, 2004.0, 1995.0, 2004.0, 2000.0]
+println(ods.to_list(filled["built"]))   // [1990.0, 2004.0, 1995.0, 2004.0, 2000.0]
 ```
 
 The groups are the ones `ods.group_by` forms (a null key is a group of
@@ -1654,8 +1653,8 @@ An expression is a description until a verb resolves it, so building
 one costs nothing and printing one shows what it says
 (`to_string(col("a") * 2)` is `(col("a") * 2)`). An Expr is not a lazy
 Frame: the verb it is given to resolves it at once. The elementwise
-parts — operators, math, `where`, `coalesce`, `clip`, `between`, the
-null masks, casts — compile into one plan with the rest of the verb's
+parts (operators, math, `where`, `coalesce`, `clip`, `between`, the
+null masks, casts) compile into one plan with the rest of the verb's
 expressions, which runs chunk by chunk and across cores on large
 Frames. A function that is not elementwise (a rank, a shift, a
 reduction, `over`) runs once on its own column and joins the plan as an
@@ -1663,7 +1662,7 @@ input. Errors name the column that is missing and the columns there
 are. [The expression engine](performance.md#the-expression-engine)
 describes the cost model.
 
-## Matrices — `ods.matrix` and `mat`
+## Matrices: `ods.matrix` and `mat`
 
 A `Matrix` is a dense table of Floats addressed by position rather than
 by name: what `X @ b`, a Gram matrix, a table of distances or an
@@ -1737,7 +1736,7 @@ and the Gram matrix are summed in a fixed order, so a parallel result is
 the one-thread result bit for bit; the timings against NumPy are in
 [Matrices and formulas](performance.md#matrices-and-formulas).
 
-## `stats` — from description to inference
+## `stats`: from description to inference
 
 The `stats` module covers description and inference. Its statistics,
 p-values, distributions and coefficients are pinned against SciPy and
@@ -1756,14 +1755,14 @@ println(`n=${d.count} nulls=${d.null_count} median=${d.median}`)
 ```
 
 `stats.corr(a, b)` and `stats.cov(a, b)` measure how two columns move
-together — Pearson correlation and sample covariance, computed over
+together: Pearson correlation and sample covariance, computed over
 pairwise-complete observations (a row drops when either side is null).
 
 ### Hypothesis tests
 
 `stats.t_test` has two forms, selected by its second argument. With
-two Series it is Welch's two-sample test — "do these two groups have
-the same mean?" — which does not assume equal variances and is the
+two Series it is Welch's two-sample test: "do these two groups have
+the same mean?" which does not assume equal variances and is the
 form to reach for by default. With a number it is the one-sample test
 against that null mean. Both return `t`, `df`, and `p_value`:
 
@@ -1777,7 +1776,7 @@ println(`means: ${t.mean_a} vs ${t.mean_b}`)
 
 The map also carries the effect, not only its test: `diff` (the
 difference of the means), its standard error `se`, `ci` (its interval
-at `level`, 0.95 by default) and `d`, Cohen's d — the difference in
+at `level`, 0.95 by default) and `d`, Cohen's d, the difference in
 pooled standard deviations, the effect size power is planned in.
 `alternative: "greater"` or `"less"` makes the test, and the interval,
 one-sided.
@@ -1803,14 +1802,14 @@ expected distribution?
 let observed = ods.series([18.0, 22.0, 20.0])
 let expected = ods.series([20.0, 20.0, 20.0])
 let r = stats.chi2_test(observed, expected)
-println(to_string(r.p_value > 0.05))   // consistent with uniform
+println(r.p_value > 0.05)   // consistent with uniform
 ```
 
 ### Power: how big must a study be?
 
 `stats.power_t(effect, n)` is the chance a two-sample t-test at `alpha`
 (0.05) detects a true standardized difference `effect` (Cohen's d) with
-`n` in each group — computed from the noncentral t distribution, as
+`n` in each group: computed from the noncentral t distribution, as
 statsmodels does, not simulated. `stats.n_for_power(effect, power:
 0.8)` inverts it. `kind: "one-sample"` (or `"paired"`) and
 `alternative:` cover the other designs, `ratio:` unequal groups:
@@ -1839,8 +1838,8 @@ println(x.filter(x > hi).to_list() |> to_string)          // [48.0]
 println(stats.zscore(x, robust: true).max() > 10.0)        // true
 ```
 
-`stats.bootstrap(s, stat)` resamples natively — `"mean"`, `"median"`,
-`"std"`, a quantile — and gives the percentile interval; a list of two
+`stats.bootstrap(s, stat)` resamples natively (`"mean"`, `"median"`,
+`"std"`, a quantile) and gives the percentile interval; a list of two
 samples compares them (`compare: "diff"` or `"ratio"`). Each resample
 draws from a stream of its own seed, so the answer does not depend on
 the thread count:
@@ -1852,7 +1851,7 @@ let (lo, hi) = b.ci
 println(`mean ${b.estimate |> str.fmt(".1f")}, 95% CI [${lo |> str.fmt(".1f")}, ${hi |> str.fmt(".1f")}]`)
 ```
 
-### Regression — a complete workflow
+### Regression: a complete workflow
 
 `stats.lm(y, xs)` fits ordinary least squares with an intercept, where
 `xs` is one predictor Series or a list of them. The example below fits
@@ -1874,9 +1873,9 @@ println(`b2 ≈ ${math.round(ods.get(coef, 2))}`)          // true value: -1
 println(`r2 = ${fit.r2 > 0.5}`)
 ```
 
-The result map carries the full coefficient table as parallel Series —
+The result map carries the full coefficient table as parallel Series,
 `coef`, `se` (standard errors), `t`, and `p_value`, with the intercept
-at index 0 and predictors following in the order given — plus `r2`,
+at index 0 and predictors following in the order given, plus `r2`,
 `adj_r2`, `n`, and `df_resid`. Rows containing any null drop before
 fitting.
 
@@ -1884,15 +1883,15 @@ A coefficient's `p_value` tests whether it is zero, not whether the
 effect is large. `r2` is the share of the variance in `y` the
 predictors explain in this sample, and `adj_r2` adjusts it for the
 number of predictors. For formulas, categorical terms and prediction,
-use [`learn`](#learn--machine-learning).
+use [`learn`](#learn-machine-learning).
 
 ### Distributions
 
-Nine families — `stats.norm` (parameters `mean, std`), `stats.t`
+Nine families, `stats.norm` (parameters `mean, std`), `stats.t`
 (`df`), `stats.chi2` (`df`), `stats.f` (`d1, d2`), `stats.lognorm`
 (`mu, sigma`), `stats.beta` (`a, b`), `stats.gamma` (`shape, scale`),
-and the counts `stats.poisson` (`lam`) and `stats.binom` (`trials, p`)
-— each with four functions (a count's density is its `pmf`):
+and the counts `stats.poisson` (`lam`) and `stats.binom` (`trials, p`),
+each with four functions (a count's density is its `pmf`):
 
 | Function | Question it answers |
 |---|---|
@@ -1904,11 +1903,11 @@ and the counts `stats.poisson` (`lam`) and `stats.binom` (`trials, p`)
 `cdf` and `ppf` are inverses, and `ppf` gives critical values:
 
 ```olang
-println(to_string(stats.norm.ppf(0.975, 0.0, 1.0)))    // 1.9599...
-println(to_string(stats.norm.cdf(1.96, 0.0, 1.0)))     // ≈ 0.975
+println(stats.norm.ppf(0.975, 0.0, 1.0))   // 1.9599...
+println(stats.norm.cdf(1.96, 0.0, 1.0))    // ≈ 0.975
 ```
 
-Each takes a Series as well as a number, and answers a Series — one
+Each takes a Series as well as a number, and answers a Series, one
 native pass over the column, in parallel when it is large:
 
 ```olang
@@ -1926,7 +1925,7 @@ Without one, sampling draws from the `random` module's seeded stream, so
 random.seed(42)
 let first = stats.norm.sample(5, 0.0, 1.0)
 random.seed(42)
-println(to_string(first == stats.norm.sample(5, 0.0, 1.0)))   // true
+println(first == stats.norm.sample(5, 0.0, 1.0))   // true
 ```
 
 ### Time series: `stats.ts`
@@ -1951,7 +1950,7 @@ let corr = stats.ts.acf(demand - demand.rolling(7, "mean").fill_null("bfill"), 1
 println(corr.filter(ods.col("lag") == 7)["acf"][0] > 0.9)   // true
 ```
 
-## `learn` — machine learning
+## `learn`: machine learning
 
 `stats.lm` answers an inference question about one regression. `learn`
 is for predictive modelling: split the data, fit a model, predict
@@ -1959,7 +1958,7 @@ held-out rows, and measure the result. The models are named values
 rather than coefficient vectors. A fit knows its inputs by name and
 encodes a new Frame the way it encoded the training one, so a String
 column, a new category or a reordered frame cannot shift a coefficient.
-The [reference](stdlib.md#learn-and-ml--machine-learning) lists every
+The [reference](stdlib.md#learn-and-ml-machine-learning) lists every
 function. This section walks through one workflow.
 
 ### A classification workflow
@@ -2041,7 +2040,7 @@ println(fit.predict(homes.head(2)).to_list())         // [200.0, 176.77966101694
 A categorical term is coded with the first level as the baseline, and
 `fit.predict(new)` encodes new rows with the training levels. The full
 notation (nesting, powers, the response as an expression) is in the
-[reference](stdlib.md#learn-and-ml--machine-learning).
+[reference](stdlib.md#learn-and-ml-machine-learning).
 
 ### What the models are
 
@@ -2071,7 +2070,7 @@ so `learn` is pure Rust and ships in the browser build.
 [Against scikit-learn](performance.md#against-scikit-learn) compares fit
 times and scores.
 
-## `plot` — charts as SVG text
+## `plot`: charts as SVG text
 
 A `plot` function returns a complete, standalone SVG document as a
 String: `fs.write_file` puts it on disk, an `http.serve` handler serves
@@ -2083,25 +2082,25 @@ it, and `dom.set_html` puts it on a page.
 | `plot.scatter(x, y, opts)` | one point cloud |
 | `plot.area(x, y, opts)` | a line with the region beneath it filled |
 | `plot.lines(x, pairs, opts)` | several lines with a legend; `pairs` is `[[label, y], ...]` (up to 8) |
-| `plot.xy(entries, opts)` | layered marks over shared scales; each entry is `[label, mark, x, y]` with mark `"line"`, `"area"`, or `"scatter"` — the multi-series form (shared axes, one legend) |
+| `plot.xy(entries, opts)` | layered marks over shared scales; each entry is `[label, mark, x, y]` with mark `"line"`, `"area"`, or `"scatter"`: the multi-series form (shared axes, one legend) |
 | `plot.bar(labels, values, opts)` | one bar per category; `labels` is a Series or list |
 | `plot.bars(labels, pairs, opts)` | grouped (side-by-side) bars, one group per category |
-| `plot.stacked(labels, pairs, opts)` | stacked bars — non-negative values only (a negative part misleads) |
+| `plot.stacked(labels, pairs, opts)` | stacked bars: non-negative values only (a negative part misleads) |
 | `plot.hist(s, bins, opts)` | binned counts of one numeric Series |
 | `plot.heatmap(x_labels, y_labels, rows, opts)` | a matrix of values as colored cells on a sequential scale |
 | `plot.box(pairs, opts)` | five-number-summary boxes: whiskers to min/max, quartile box, median line |
 
-Options are named, or ride in a single trailing map — `title`, `x_label`, `y_label`, `width`,
+Options are named, or ride in a single trailing map (`title`, `x_label`, `y_label`, `width`,
 `height`, `theme`, `paper`, `ink`, `responsive`, `interactive`,
-`colors`, `vary`, `scale` — and leaving them out accepts the defaults, which follow a
+`colors`, `vary`, `scale`) and leaving them out accepts the defaults, which follow a
 colorblind-validated ten-hue palette assigned in fixed series order.
 `theme: "dark"` re-tunes every color for a dark surface (mint leads);
 `responsive: true` drops the fixed pixel size so the SVG fills its
-container (the browser case — the viewBox keeps the aspect ratio).
+container (the browser case: the viewBox keeps the aspect ratio).
 `paper` and `ink` take the frame's colors from the page instead of the
 theme: `paper` is the background as any CSS color (`"transparent"` lets
 the page show through), and `ink` is the color of every label, tick,
-axis, and grid line — the lines at reduced opacity — so `ink:
+axis, and grid line, the lines at reduced opacity, so `ink:
 "currentColor"` with a transparent paper gives one chart that sits
 correctly on a light and a dark page. An unknown option key is an
 error.
@@ -2153,7 +2152,7 @@ that carries none; a `viz` chart, compiled to `plot`, carries one too.
 | `edges`, `counts` (hist) | the bins' `k + 1` edges and their `k` counts |
 | `xl`, `yl`, `rows`, `scale` (heatmap) | the column and row labels, the cells by row, the ramp's name |
 | `series` (box) | `[#{ name, min, q1, median, q3, max }]` |
-| `plot` | `#{ left, top, w, h }`: where the plot stands in the chart's own units (an `x` extent's `lo` drawn at `left`, its `hi` at `left + w`) — what a page's brush maps the pointer through |
+| `plot` | `#{ left, top, w, h }`: where the plot stands in the chart's own units (an `x` extent's `lo` drawn at `left`, its `hi` at `left + w`), what a page's brush maps the pointer through |
 
 ```olang
 let d = unwrap(plot.describe(plot.line(ods.series([1, 2, 3]), ods.series([2.0, 4.0, 3.0]), title: "t")))
@@ -2167,18 +2166,18 @@ In the browser the same charts land on the page with
 ### The `viz` grammar
 
 `use viz` is an embedded olang package where a chart is a *value*: a spec map holding data,
-a mark, and column-name encodings. Data is records (a list of maps or objects —
+a mark, and column-name encodings. Data is records (a list of maps or objects:
 what `dom.fetch_json` or `ods.to_records` delivers) or a Frame;
 `color` names a column whose distinct values split the rows into one
 series per value; bar marks sum rows sharing a category (`"stack":
 true` stacks them); `layers` lists several xy marks over shared
-scales. `viz.chart(spec)` compiles a spec to plot SVG — pure and
-testable natively — and `viz.draw(canvas, spec)` compiles the same xy
+scales. `viz.chart(spec)` compiles a spec to plot SVG, pure and
+testable natively, and `viz.draw(canvas, spec)` compiles the same xy
 specs to canvas instead, for point counts that would drown a DOM in
 SVG nodes. On the canvas target, point and line marks ride
-[`dom.draw_points`](wasm.md#graphics-the-draw-list) — one packed
-binary buffer per series with the data→pixel affine applied host-side
-— and a spec whose data is a **Frame** (with no `color` split) keeps
+[`dom.draw_points`](wasm.md#graphics-the-draw-list), one packed
+binary buffer per series with the data→pixel affine applied host-side,
+and a spec whose data is a **Frame** (with no `color` split) keeps
 its columns as Series end to end, so a 50,000-row frame renders with
 no per-row olang work:
 
@@ -2214,9 +2213,9 @@ scatter mark carries, so tooltips and mark events work on a line chart
 without overlaying a scatter of the same series.
 
 **Interactive charts are event delegation.** With `"interactive":
-true`, every mark carries its datum as `data-*` attributes — scatter
+true`, every mark carries its datum as `data-*` attributes, scatter
 points (`s`/`x`/`y`), bars (`s`/`label`/`value`), heatmap cells
-(`xl`/`yl`/`value`), boxes (the five-number summary) — and dom events
+(`xl`/`yl`/`value`), boxes (the five-number summary), and dom events
 deliver the target's data map. In the browser, three helpers package
 the common moves:
 `viz.tooltip(el)` shows the hovered mark's datum in a floating tip;
@@ -2226,7 +2225,7 @@ and `viz.brush(el, handler)` reports a pressed-dragged-released
 horizontal range as width fractions, to map onto the data domain and
 re-render for brush-to-zoom.
 
-## `gg` — a grammar of graphics
+## `gg`: a grammar of graphics
 
 `use gg` builds a chart the way ggplot2 does: data, aesthetic mappings
 from columns to x, y, colour and the rest, then layers (geoms with
@@ -2259,7 +2258,7 @@ order on an axis, in a legend and across facet panels, and text that
 reads as ISO dates makes a date axis. The statistics behind the geoms
 (densities, smoothers, bins, summaries) run natively. The reference
 lists every geom, position, scale and theme:
-[`gg` — a grammar of graphics](stdlib.md#gg--a-grammar-of-graphics).
+[`gg`, a grammar of graphics](stdlib.md#gg-a-grammar-of-graphics).
 
 `plot` draws one chart from one call with fixed defaults; `gg` composes
 layered, faceted charts.
@@ -2283,17 +2282,17 @@ let sales = ods.read_csv("region,amount\neast,25.5\nwest,320.0\neast,80.0\nwest,
 let a = ods.head(ods.sort_by(sales, "amount", true), 2)
 let b = sales |> ods.sort_by("amount", descending: true) |> ods.head(2)
 let c = sales.sort_by("amount", descending: true).head(2)
-println(to_string(a == b && b == c))                          // true
-println(to_string(sales.amount.rolling(2, agg: "mean").to_list()))
-println(to_string(len(sales)))                                // 4 rows
+println(a == b && b == c)   // true
+println(sales.amount.rolling(2, agg: "mean").to_list())
+println(len(sales))   // 4 rows
 ```
 
 - **Names.** `ods`, `stats`, `plot` and `learn` register their
   parameters, so a call names what it means and skips what it does not:
   `stats.norm.cdf(x, std: 2.0)` takes the mean's default.
-  The options a function keeps in a trailing map are names too —
-  `learn.split(f, test: 0.25, seed: 7)`, `plot.hist(s, bins: 30,
-  title: "draws")` — and a chart's options map may be left off
+  The options a function keeps in a trailing map are names too
+  (`learn.split(f, test: 0.25, seed: 7)`, `plot.hist(s, bins: 30,
+  title: "draws")`) and a chart's options map may be left off
   altogether. An unknown name raises, listing the ones the function
   takes; `olang check` reports it before the run.
 - **Methods.** A Series has the column functions and borrows `stats`
@@ -2307,7 +2306,7 @@ println(to_string(len(sales)))                                // 4 rows
   the method: a column called `sum` is `f["sum"]`.
 - **`len`** counts a Series' values and a Frame's rows.
 - **Operators.** `-s` negates a column, `!m` inverts a mask, and `m1 &
-  m2`, `m1 | m2`, `m1 ^ m2` combine masks with nulls as unknowns — on
+  m2`, `m1 | m2`, `m1 ^ m2` combine masks with nulls as unknowns, on
   Series and on expressions alike.
 - **`@`** is the dot product of two Series (and a Matrix's product).
 
@@ -2332,11 +2331,11 @@ println(len(means))   // 4
 
 Two complete worked programs extend these patterns to full scale:
 
-- [`examples/data-processing/dataproc/`](../examples/data-processing/dataproc/) — the CSV → Frame →
+- [`examples/data-processing/dataproc/`](../examples/data-processing/dataproc/): the CSV → Frame →
   `group_by` → JSON pipeline, with the opening section's representation
   comparison shipped as two runnable programs (`main.ol` and
   `records.ol`) and a seeded data generator (`gen.ol`).
-- [`examples/data-processing/statlab/`](../examples/data-processing/statlab/) — a full statistical
+- [`examples/data-processing/statlab/`](../examples/data-processing/statlab/): a full statistical
   study: 10,000 simulated subjects, a Welch t-test checked by a
   permutation test and a bootstrap CI, a three-predictor regression,
   and charts of the results, with a `test` block pinning every
@@ -2344,6 +2343,6 @@ Two complete worked programs extend these patterns to full scale:
 
 ---
 
-Next: [the standard library reference](stdlib.md#ods--series-and-frames)
+Next: [the standard library reference](stdlib.md#ods-series-and-frames)
 for every function of these modules, or [Writing fast
 olang](performance.md#bulk-data-belongs-in-ods) for the measurements.

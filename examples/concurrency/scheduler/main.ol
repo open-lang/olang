@@ -29,7 +29,7 @@ for spec in [("fast", 40), ("slow", 250)] {
 // ── A failed task is a value, not a crash ───────────────────────────
 // `task.join` reports failure as `Err(e)`, so one bad worker cannot take
 // the program down with it.
-fn faulty() = 1 + "not a number"
+fn faulty() -> Int = 1 + "not a number"
 match task.join(spawn faulty()) {
     Err(e) => println("faulty worker: reported, not fatal")
     Ok(v) => println("unexpected: " + show(v))

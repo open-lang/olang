@@ -41,6 +41,8 @@ top to bottom; there is no `main` function to write.
 olang app.ol arg1 arg2    # run it; os.args() is ["app.ol", "arg1", "arg2"]
 olang test                # run every test block under the current folder
 olang check               # report mistakes it can prove, without running
+olang fmt app.ol          # lay the file out in the standard style
+olang build app.ol        # one executable that needs no olang installed
 ```
 
 ## What differs from Rust, Go and Python
@@ -53,7 +55,9 @@ The sections after the table show each one working.
 | `if x > 0 { a } else { b }` | `if x > 0 => a else => b` | `if` takes `=>` arms; `if c => { ... }` for several statements |
 | `c ? a : b` | `if c => a else => b` | there is no ternary operator; `if` is an expression |
 | `and`, `or`, `not` | `&&`, `\|\|`, `!` | a condition must be a Bool: no truthiness |
-| `fn f(x) { ... }` | `fn f(x) = { ... }` or `fn f(x) = expr` | the body follows `=` |
+| `fn f(x: i64) -> i64 { ... }` | `fn f(x: Int) -> Int = { ... }` or `= expr` | the body follows `=` |
+| `def f(x):` with no types | `fn f(x: Int) -> Int = ...` | type every parameter and every return |
+| `Optional[int]`, `Option<i64>` | `Int \| ()` | |
 | `return x` at the end | `x` | a block's last expression is its value; `return` leaves early |
 | `p.x += 1` | `p = { ...p, x: p.x + 1 }` | `+=` assigns a name or an element (`x += 1`, `xs[i] += 1`), not a field |
 | `let x = 0` then `x = 1` | `let mut x = 0` then `x = 1` | a plain `let` cannot be reassigned |
@@ -64,7 +68,8 @@ The sections after the table show each one working.
 | `xs.len()`, `s.split(",")` | `len(xs)`, `str.split(s, ",")` | lists, strings and maps have no methods |
 | `xs.map(f)` | `map(xs, f)` or `xs \|> map(f)` | data goes first, so calls chain with `\|>` |
 | `xs.push(v)`, `append` | `xs = xs + [v]` | lists never change in place |
-| `xs[1:3]`, `xs[-1]` | `take(skip(xs, 1), 2)`, `last(xs)` | no slicing; a negative index raises |
+| `xs[1:3]`, `xs[2:]` | `xs[1..3]`, `xs[2..]` | strings slice too, by character; `..=` includes the end |
+| `xs[-1]` | `last(xs)` | a negative index raises |
 | `m[k] = v` | `m = map_set(m, k, v)` | maps never change in place |
 | `for k, v in m.items()` | `for (k, v) in entries(m)` | `for (k, v) in m` is a type error |
 | `impl Point { fn ... }` | `trait T { ... }` and `impl T for Point { ... }` | methods come only from traits |
@@ -72,6 +77,7 @@ The sections after the table show each one working.
 | `try`/`except`, `throw` | `Result`, `match`, `?`, `raise` | expected failures are values |
 | `int("4")`, `"4".parse()` | `str.parse_int("4")` | answers `Ok(4)` or `Err(...)` |
 | `int(2.7)`, `str(x)` | `to_int(2.7)`, `to_string(x)` | `show(x)` is the same text |
+| `P { x, y }` | `P { x, y }`; for one field, `{ x, }` | `{ x }` alone is a block |
 | `lambda x: x + 1`, `\|x\| x + 1` | `(x) => x + 1` | |
 | `print(x)` | `println(x)` | `print` writes without a newline |
 
@@ -84,14 +90,14 @@ a wrap.
 ```olang
 let name = "ada"                      // immutable
 let mut count = 0                     // can be pointed at a new value
-count = count + 1
+count += 1                            // the same as count = count + 1
 
-fn square(x) = x * x                  // one expression
-fn describe(n) = {                    // a block: its last line is the value
+fn square(x: Int) -> Int = x * x      // one expression
+fn describe(n: Int) -> String = {     // a block: its last line is the value
     let kind = if n % 2 == 0 => "even" else => "odd"
     `${n} is ${kind}`
 }
-fn greet(who, greeting = "hello") = `${greeting}, ${who}`   // a default
+fn greet(who: String, greeting: String = "hello") -> String = `${greeting}, ${who}`   // a default
 
 println(square(4))                    // 16
 println(describe(7))                  // 7 is odd
@@ -99,7 +105,17 @@ println(greet(name))                  // hello, ada
 println(greet(name, greeting: "hi"))  // hi, ada
 let add = (a, b) => a + b             // a lambda
 println(add(count, 1))                // 2
+let seen: [String] = []               // an empty list says what it will hold
+println(len(seen))                    // 0
 ```
+
+Write the type of every parameter and every return of a named function.
+olang checks them as the program runs, and `olang check` checks them
+before. The names are `Int`, `Float`, `String`, `Bool`, `()`, `Any`,
+`[T]` for a list, `(A, B)` for a tuple, `Map<String, T>` or plain `Map`,
+`(A) -> B` for a function, `Result<T, E>`, `A | B`, and your own structs
+and enums. An `Int` is not accepted where a `Float` is declared; convert
+with `to_float`. [Types](types.md) has the rules.
 
 Values are `Int`, `Float`, `String`, `Bool`, `()`, lists `[1, 2]`,
 tuples `(1, "a")`, maps `#{ "k": v }`, objects `{ name: v }`, and the
@@ -123,7 +139,7 @@ println(label)                        // many
 let mut total = 0
 for i in 0..5 {                       // 0, 1, 2, 3, 4
     if i == 3 => continue
-    total = total + i
+    total += i
 }
 println(total)                        // 7
 
@@ -149,7 +165,7 @@ println(sort(xs))                                 // [1, 3, 5, 8]
 println(xs |> filter((x) => x > 2) |> map((x) => x * 10))   // [50, 30, 80]
 println(fold(xs, 0, (acc, x) => acc + x))         // 17
 println(sum(xs))                                  // 17
-println(take(skip(xs, 1), 2))                     // [3, 8]
+println(xs[1..3])                                 // [3, 8]
 println(contains(xs, 8))                          // true
 println(xs + [9])                                 // [5, 3, 8, 1, 9]
 for (i, x) in enumerate(["a", "b"]) { println(`${i}: ${x}`) }
@@ -176,7 +192,7 @@ println(str.contains(t, "World"))         // true
 println(str.starts_with(t, "Hell"))       // true
 println(str.ends_with(t, "!"))            // false
 println(str.replace(t, "World", "olang")) // Hello, olang
-println(str.substring(t, 0, 5))           // Hello
+println(t[..5])                           // Hello
 println(str.index_of(t, "W"))             // 7
 println(str.index_of(t, "z"))             // ()
 println(len(t))                           // 12
@@ -241,16 +257,16 @@ receives the value as `self` and cannot change it, so a method that
 type Account = struct { owner: String, balance: Int }
 
 trait Banking {
-    fn deposit(self, amount) -> Account
+    fn deposit(self, amount: Int) -> Account
     fn describe(self) -> String
 }
 
 impl Banking for Account {
-    fn deposit(self, amount) = Account { owner: self.owner, balance: self.balance + amount }
-    fn describe(self) = `${self.owner} has ${self.balance}`
+    fn deposit(self, amount: Int) -> Account = Account { owner: self.owner, balance: self.balance + amount }
+    fn describe(self) -> String = `${self.owner} has ${self.balance}`
 }
 
-fn open(owner) = Account { owner: owner, balance: 0 }
+fn open(owner: String) -> Account = Account { owner: owner, balance: 0 }
 
 let acct = open("ada").deposit(50).deposit(25)
 println(acct.describe())              // ada has 75
@@ -269,7 +285,7 @@ variants are used by their bare names:
 ```olang
 type Shape = enum { Circle(Float), Rect(Float, Float), Dot }
 
-fn area(s) = match s {
+fn area(s: Shape) -> Float = match s {
     Circle(r) => 3.14159 * r * r,
     Rect(w, h) => w * h,
     Dot => 0.0
@@ -286,7 +302,7 @@ or parses text: `fs.read_file`, `str.parse_int`, `json.parse`,
 `?`, which inside a function returns an `Err` to the caller at once.
 
 ```olang
-fn parse_age(text) = {
+fn parse_age(text: String) -> Result<Int, String> = {
     let n = str.parse_int(str.trim(text))?          // an Err returns here
     if n < 0 => return Err("age cannot be negative")
     Ok(n)
@@ -314,7 +330,7 @@ error LookupError {
     Invalid: { reason: String }
 }
 
-fn find(id) = {
+fn find(id: Int) -> Result<String, LookupError> = {
     if id < 0 => return Err(Invalid("ids are positive"))
     if id > 100 => return Err(NotFound)
     Ok(`user-${id}`)
@@ -335,7 +351,7 @@ error, a division by zero, an index out of range, or your own
 stack. `attempt(f)` turns one into an `Err` at a boundary you choose:
 
 ```olang
-fn checked(n) = if n > 10 => raise(`too big: ${n}`) else => n
+fn checked(n: Int) -> Int = if n > 10 => raise(`too big: ${n}`) else => n
 println(attempt(() => checked(3)))                  // Ok(3)
 println(attempt(() => checked(30)))                 // Err("too big: 30")
 ```
@@ -379,10 +395,11 @@ each block, reports each one, and exits with status 1 if any failed.
 Running the file with plain `olang file.ol` skips its test blocks.
 
 ```olang
-fn mean(xs) = if len(xs) == 0 => Err("mean of an empty list") else => Ok(sum(xs) / len(xs))
+fn mean(xs: [Float]) -> Result<Float, String> =
+    if len(xs) == 0 => Err("mean of an empty list") else => Ok(sum(xs) / to_float(len(xs)))
 
-test "mean of whole numbers" {
-    assert_eq(mean([2, 4, 6]), Ok(4))
+test "mean of three numbers" {
+    assert_eq(mean([2.0, 4.0, 6.0]), Ok(4.0))
 }
 
 test "mean of floats" {
@@ -398,7 +415,7 @@ Saved as `stats.ol`, `olang test stats.ol` prints:
 
 ```text
 stats.ol
-  ✓ mean of whole numbers
+  ✓ mean of three numbers
   ✓ mean of floats
   ✓ an empty list is an error
 ────────────────────────────────────────
@@ -418,7 +435,7 @@ names by path from the project root, with dots for folders:
 
 ```olang no-run
 // lib/geometry.ol
-share fn area(w, h) = w * h
+share fn area(w: Int, h: Int) -> Int = w * h
 
 // main.ol
 use lib.geometry { area }
@@ -426,8 +443,10 @@ println(area(3, 4))
 ```
 
 The standard library's modules (`str`, `fs`, `json`, `math`, `col`,
-`os`, `http`, `db` and the rest) need no `use`. [Packages and
-dependencies](packages.md) covers projects and `olang.toml`.
+`os`, `http`, `db`, `pg` and the rest) need no `use`. `db` is SQLite and
+`pg` is PostgreSQL. `otc new` makes a project to start from, and
+[Packages and dependencies](packages.md) covers projects and
+`olang.toml`.
 
 ## Five complete programs
 
@@ -456,12 +475,12 @@ type Rect = struct { w: Float, h: Float }
 
 trait Shape {
     fn area(self) -> Float
-    fn scaled(self, k) -> Rect
+    fn scaled(self, k: Float) -> Rect
 }
 
 impl Shape for Rect {
-    fn area(self) = self.w * self.h
-    fn scaled(self, k) = Rect { w: self.w * k, h: self.h * k }
+    fn area(self) -> Float = self.w * self.h
+    fn scaled(self, k: Float) -> Rect = Rect { w: self.w * k, h: self.h * k }
 }
 
 let r = Rect { w: 2.0, h: 3.0 }
@@ -493,20 +512,22 @@ println(cheap)                        // ["tea", "cake"]
 Handling errors:
 
 ```olang
-fn parse_point(text) = {
+type Point = struct { x: Int, y: Int }
+
+fn parse_point(text: String) -> Result<Point, String> = {
     let parts = str.split(text, ",")
     if len(parts) != 2 => return Err(`expected x,y but got '${text}'`)
     let x = str.parse_int(str.trim(parts[0]))?
     let y = str.parse_int(str.trim(parts[1]))?
-    Ok((x, y))
+    Ok(Point { x, y })
 }
 
 let inputs = ["1,2", "3, 4", "5", "a,6"]
 let good = inputs |> map(parse_point) |> filter(is_ok) |> map(unwrap)
-println(good)                         // [(1, 2), (3, 4)]
+println(good)                         // [Point { x: 1, y: 2 }, Point { x: 3, y: 4 }]
 for input in inputs {
     match parse_point(input) {
-        Ok((x, y)) => println(`${x} + ${y} = ${x + y}`),
+        Ok(p) => println(`${p.x} + ${p.y} = ${p.x + p.y}`),
         Err(e) => println(`error: ${e}`)
     }
 }
@@ -515,7 +536,7 @@ for input in inputs {
 A tested function, run with `olang test`:
 
 ```olang
-fn fizz(n) = match (n % 3, n % 5) {
+fn fizz(n: Int) -> String = match (n % 3, n % 5) {
     (0, 0) => "FizzBuzz",
     (0, _) => "Fizz",
     (_, 0) => "Buzz",

@@ -12,11 +12,11 @@
 // list. Everything is reachable by keyboard and named for a screen reader.
 
 let args = os.args()
-fn arg_after(flag) = {
+fn arg_after(flag: String) -> String = {
     let i = index_of(args, flag)
     if i >= 0 && i + 1 < len(args) => args[i + 1] else => ""
 }
-fn index_of(xs, x) = fold(range(0, len(xs)), -1, (found, i) => if found < 0 && xs[i] == x => i else => found)
+fn index_of(xs: [String], x: String) -> Int = fold(range(0, len(xs)), -1, (found, i) => if found < 0 && xs[i] == x => i else => found)
 
 let headless_png = arg_after("--headless")
 let quit_after = if arg_after("--quit-after") == "" => -1 else => to_int(arg_after("--quit-after"))
@@ -46,7 +46,7 @@ let MUTED = "#71717a"
 let LINE = "#e4e4e7"
 let ACCENT = "#2563eb"
 
-fn view(m) = {
+fn view(m: Map) -> [Map] = {
     let width = m.width
     let height = m.height
     let name = m.name
@@ -90,13 +90,13 @@ fn view(m) = {
               "text": m.status, "style": #{ "size": 13, "color": MUTED } }]
 }
 
-fn select(m, i) = {
+fn select(m: Map, i: Int) -> Map = {
     let people = m.people
     let m2 = map_set(m, "at", i)
     map_set(m2, "status", people[i] + " selected.")
 }
 
-fn add_person(m) = {
+fn add_person(m: Map) -> Map = {
     let name = m.name
     if name == "" => m
     else => {
@@ -108,7 +108,7 @@ fn add_person(m) = {
 }
 
 /// One event in, the next model out.
-fn update(m, e) = {
+fn update(m: Map, e: Map) -> Map = {
     let kind = e.kind
     if kind == "resize" => map_set(map_set(m, "width", e.width), "height", e.height)
     else if kind == "changed" && e.key == "name" =>
@@ -124,7 +124,7 @@ fn update(m, e) = {
     else => m
 }
 
-fn drain() = {
+fn drain() -> [Map] = {
     let mut out = []
     let mut more = true
     while more {

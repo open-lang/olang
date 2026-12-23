@@ -12,7 +12,7 @@ use manifest { render, digest_filename }
 use schedule { date_of, day_of }
 
 // ── The digest text ─────────────────────────────────────────────────
-share fn build_digest(tick: Int, charge_rows, served: Int, queue_len: Int) = {
+share fn build_digest(tick: Int, charge_rows: [Map], served: Int, queue_len: Int) -> Map = {
     let by_kind = total_by(charge_rows,
         (r) => r.kind, (r) => r.amount)
     let revenue = map_keys(by_kind) |> fold(0.0, (a, k) => a + map_get(by_kind, k))
@@ -38,7 +38,7 @@ share fn build_digest(tick: Int, charge_rows, served: Int, queue_len: Int) = {
 }
 
 // ── The chart: revenue by kind, as SVG on disk ──────────────────────
-share fn revenue_chart(by_kind) = {
+share fn revenue_chart(by_kind: Map<String, Float>) -> String = {
     let kinds = sort(map_keys(by_kind))
     if len(kinds) == 0 => ""
     else => plot.bar(kinds, ods.series(kinds |> map((k) => map_get(by_kind, k))), #{
@@ -48,7 +48,7 @@ share fn revenue_chart(by_kind) = {
 }
 
 // ── Writing the day out ─────────────────────────────────────────────
-share fn write_digest(out_dir: String, tick: Int, digest) = {
+share fn write_digest(out_dir: String, tick: Int, digest: Map) -> String = {
     unwrap(fs.create_dir_all(out_dir))
     let date = date_of(tick)
     let txt_path = out_dir + "/" + digest_filename(date)

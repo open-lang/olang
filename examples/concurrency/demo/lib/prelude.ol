@@ -9,49 +9,47 @@
 // ── Option: the classic optional sum type ───────────────────────────
 share type Option = enum { Some(Int), None }
 
-share fn opt_map(o, f) = match o {
+share fn opt_map(o: Option, f: (Int) -> Int) -> Option = match o {
     Some(v) => Some(f(v)),
     None    => None
 }
 
-share fn opt_or(o, default) = match o {
+share fn opt_or(o: Option, default: Int) -> Int = match o {
     Some(v) => v,
     None    => default
 }
 
-share fn opt_filter(o, pred) = match o {
+share fn opt_filter(o: Option, pred: (Int) -> Bool) -> Option = match o {
     Some(v) => if pred(v) => Some(v) else => None,
     None    => None
 }
 
 // Safe search that returns an Option instead of crashing on absence.
-share fn find_first(list, pred) = fold(reverse(list), None, (acc, x) =>
+share fn find_first(list: [Int], pred: (Int) -> Bool) -> Option = fold(reverse(list), None, (acc, x) =>
     if pred(x) => Some(x) else => acc)
 
 // ── Higher-order tools ──────────────────────────────────────────────
-share fn compose(f, g) = (x) => f(g(x))
+share fn compose<A, B, C>(f: (B) -> C, g: (A) -> B) -> (A) -> C = (x) => f(g(x))
 
-share fn count_where(xs, pred) = xs |> fold(0, (acc, x) => if pred(x) => acc + 1 else => acc)
+share fn count_where<T>(xs: [T], pred: (T) -> Bool) -> Int = xs |> fold(0, (acc, x) => if pred(x) => acc + 1 else => acc)
 
-share fn product(xs) = xs |> fold(1, (a, b) => a * b)
+share fn product(xs: [Int]) -> Int = xs |> fold(1, (a, b) => a * b)
 
-share fn maximum(xs) = xs |> fold(head(xs), (a, b) => if b > a => b else => a)
+share fn maximum<T>(xs: [T]) -> T = xs |> fold(head(xs), (a, b) => if b > a => b else => a)
 
 // ── Comparator-driven sorting: the strategy pattern ─────────────────
 // Insertion sort steered by a caller-supplied `better` closure. Used by
 // the berth scheduler to order the waiting queue by whatever policy the
 // harbormaster configures.
-share fn sort_with(xs, better) = {
-    fn insert(sorted, x) = {
-        if len(sorted) == 0 => [x]
-        else => if better(x, head(sorted)) => concat([x], sorted)
-                else => concat([head(sorted)], insert(tail(sorted), x))
-    }
-    xs |> fold([], (acc, x) => insert(acc, x))
-}
+fn insert_by<T>(sorted: [T], x: T, better: (T, T) -> Bool) -> [T] =
+    if len(sorted) == 0 => [x]
+    else => if better(x, head(sorted)) => concat([x], sorted)
+        else => concat([head(sorted)], insert_by(tail(sorted), x, better))
+share fn sort_with<T>(xs: [T], better: (T, T) -> Bool) -> [T] =
+    xs |> fold([], (acc, x) => insert_by(acc, x, better))
 
 // Quicksort for plain numeric lists (recursion + partition via filter).
-share fn quicksort(xs) = {
+share fn quicksort(xs: [Int]) -> [Int] = {
     if len(xs) <= 1 => xs
     else => {
         let pivot = head(xs)
@@ -63,8 +61,8 @@ share fn quicksort(xs) = {
 }
 
 // Binary search over a sorted list; -1 when absent.
-share fn binary_search(xs, target) = {
-    fn go(lo, hi) = {
+share fn binary_search(xs: [Int], target: Int) -> Int = {
+    fn go(lo: Int, hi: Int) -> Int = {
         if lo > hi => -1
         else => {
             let mid = (lo + hi) / 2
@@ -80,20 +78,20 @@ share fn binary_search(xs, target) = {
 }
 
 // ── Numeric helpers ─────────────────────────────────────────────────
-share fn clamp(x, lo, hi) = if x < lo => lo else => if x > hi => hi else => x
+share fn clamp<T>(x: T, lo: T, hi: T) -> T = if x < lo => lo else => if x > hi => hi else => x
 
-share fn gcd(a, b) = if b == 0 => a else => gcd(b, a % b)
+share fn gcd(a: Int, b: Int) -> Int = if b == 0 => a else => gcd(b, a % b)
 
 // Round to one decimal for display.
-share fn round1(x: Float) = to_float(to_int(x * 10.0)) / 10.0
+share fn round1(x: Float) -> Float = to_float(to_int(x * 10.0)) / 10.0
 
 // Percent share, one decimal.
-share fn pct(part: Float, whole: Float) = if whole == 0.0 => 0.0 else => round1(part / whole * 100.0)
+share fn pct(part: Float, whole: Float) -> Float = if whole == 0.0 => 0.0 else => round1(part / whole * 100.0)
 
 // Money formatting: two decimals, always — negative-safe, via str.fixed:
 // the sign goes before the currency mark, and an amount that rounds to
 // zero carries no sign.
-share fn money(x: Float) = {
+share fn money(x: Float) -> String = {
     let text = str.fixed(if x < 0.0 => 0.0 - x else => x, 2)
     if x < 0.0 && text != "0.00" => "-$" + text else => "$" + text
 }
@@ -103,7 +101,7 @@ share fn money(x: Float) = {
 // closure writes to a snapshot and is provably dead (`olang check`
 // warns). The working idiom is functional — pass the cache in, return
 // [value, cache'] out. The tide model in lib.schedule leans on this.
-share fn memo_fib(n, cache) = {
+share fn memo_fib(n: Int, cache: Map) -> [Int | Map] = {
     let key = to_string(n)
     if map_has_key(cache, key) => [map_get(cache, key), cache]
     else => if n < 2 => [n, cache]

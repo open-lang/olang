@@ -256,7 +256,7 @@ order, so read whichever subject interests you.
   you walk with the same `map`/`filter`/`fold` as any data. It reports a
   program's imports and every bare `unwrap(...)` grouped by enclosing
   function — a linter as a script rather than a compiler change (see
-  [`meta`](../docs/stdlib.md#meta--the-program-as-data-the-open-ast))
+  [`meta`](../docs/stdlib.md#meta-the-program-as-data-the-open-ast))
 - [`macros/`](language/macros/) — the macro system in use
   ([the Macros chapter](../docs/macros.md)): `@bake` evaluates an
   expression at expansion time and splices the result as a literal —

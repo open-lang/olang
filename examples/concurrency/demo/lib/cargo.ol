@@ -19,7 +19,7 @@ share type Cargo = enum {
     Hazmat(Int, Float)
 }
 
-share fn describe_cargo(c) = match c {
+share fn describe_cargo(c: Cargo) -> String = match c {
     Container(teu)   => `${teu} TEU containers`,
     Bulk(t)          => `${round1(t)}t bulk`,
     Reefer(teu)      => `${teu} TEU reefer`,
@@ -27,7 +27,7 @@ share fn describe_cargo(c) = match c {
 }
 
 // Unload effort in crew-minutes — the quantity the worker crews consume.
-share fn unload_effort(c) = match c {
+share fn unload_effort(c: Cargo) -> Int = match c {
     Container(teu)   => teu * 3,
     Bulk(t)          => to_int(t * 2.0),
     Reefer(teu)      => teu * 4,
@@ -35,7 +35,7 @@ share fn unload_effort(c) = match c {
 }
 
 // Hazmat above class 5 needs the sealed berth; guards express policy.
-share fn needs_sealed_berth(c) = match c {
+share fn needs_sealed_berth(c: Cargo) -> Bool = match c {
     Hazmat(class, t) if class > 5 => true,
     _ => false
 }
@@ -53,7 +53,7 @@ share type Tariff = enum {
 }
 
 // Evaluate a tariff tree against a unit count (TEU or tonnes).
-share fn eval_tariff(t, units: Float) = match t {
+share fn eval_tariff(t: Tariff, units: Float) -> Float = match t {
     Flat(amount)        => amount,
     PerUnit(rate)       => rate * units,
     Surcharge(inner, f) => eval_tariff(inner, units) * f,
@@ -66,7 +66,7 @@ share fn eval_tariff(t, units: Float) = match t {
 
 // Pretty-print the tree the same way it is evaluated: one recursion,
 // two interpretations.
-share fn show_tariff(t) = match t {
+share fn show_tariff(t: Tariff) -> String = match t {
     Flat(amount)        => `flat(${amount})`,
     PerUnit(rate)       => `${rate}/unit`,
     Surcharge(inner, f) => `(${show_tariff(inner)} x${f})`,
@@ -76,7 +76,7 @@ share fn show_tariff(t) = match t {
 
 // The harbor's published tariff schedule, one tree per cargo kind.
 // Rates come from config; the trees encode structure.
-share fn tariff_for(c, rates) = match c {
+share fn tariff_for(c: Cargo, rates: Map) -> Tariff = match c {
     Container(teu)   => AtLeast(PerUnit(rates.container), 80.0),
     Reefer(teu)      => Sum(AtLeast(PerUnit(rates.container), 80.0),
                             PerUnit(rates.reefer_power)),
@@ -86,7 +86,7 @@ share fn tariff_for(c, rates) = match c {
 }
 
 // Units the tariff meters: TEU for boxes, tonnes for loose cargo.
-share fn tariff_units(c) = match c {
+share fn tariff_units(c: Cargo) -> Float = match c {
     Container(teu)   => to_float(teu),
     Reefer(teu)      => to_float(teu),
     Bulk(t)          => t,
@@ -94,10 +94,10 @@ share fn tariff_units(c) = match c {
 }
 
 // Price one cargo item under the schedule.
-share fn price_cargo(c, rates) = eval_tariff(tariff_for(c, rates), tariff_units(c))
+share fn price_cargo(c: Cargo, rates: Map) -> Float = eval_tariff(tariff_for(c, rates), tariff_units(c))
 
 // A cargo kind label for ledger rows and reports.
-share fn kind_of(c) = match c {
+share fn kind_of(c: Cargo) -> String = match c {
     Container(teu)   => "container",
     Bulk(t)          => "bulk",
     Reefer(teu)      => "reefer",
@@ -105,14 +105,14 @@ share fn kind_of(c) = match c {
 }
 
 // ── Self-checks ─────────────────────────────────────────────────────
-fn test_rates() = #{
+fn test_rates() -> Map = #{
     "container": 2.5, "reefer_power": 1.25, "bulk": 1.1, "hazmat_step": 0.4
 }
 
 // Float expectations compare within epsilon — 1.1 * 100.0 is
 // 110.00000000000001 in IEEE arithmetic, and a robust test suite never
 // pretends otherwise.
-fn near(a: Float, b: Float) = math.abs(a - b) < 0.000001
+fn near(a: Float, b: Float) -> Bool = math.abs(a - b) < 0.000001
 
 test "tariff trees evaluate structurally" {
     // 40 TEU at 2.5/unit = 100, above the 80 floor

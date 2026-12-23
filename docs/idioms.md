@@ -2,15 +2,13 @@
 
 Part of [the olang book](README.md) · [Language reference](language.md) · [Common pitfalls](pitfalls.md).
 
-Most olang that is hard to read is not hard because of the language.
-It is hard because it reaches for the general tool when a better one is
-there: a `#{ "k": v }` map where a record would do, `map_set` nested
-three deep where one spread says it, a long `if` chain where a `match`
-lines the cases up. This chapter is the habits that make olang read
-well. Each section says what to write, shows it next to what it
-replaces, and says why. [Writing fast olang](performance.md) covers the
-habits that make it fast, and the two agree almost everywhere; where
-they part, this chapter says so.
+Most hard-to-read olang uses a general tool where a better one exists: a
+`#{ "k": v }` map where a record would do, `map_set` nested three deep
+where one spread says it, a long `if` chain where a `match` lines the
+cases up. Each section of this chapter says what to write, shows it next
+to what it replaces, and says why. [Writing fast olang](performance.md)
+covers the habits that make a program fast. The two agree almost
+everywhere, and where they part, this chapter says so.
 
 ## Table of contents
 
@@ -26,7 +24,7 @@ they part, this chapter says so.
 10. [Fixed values get a name at the top of the file](#fixed-values-get-a-name-at-the-top-of-the-file)
 11. [Functions, comments and files](#functions-comments-and-files)
 12. [Letting the tools hold you to it](#letting-the-tools-hold-you-to-it)
-13. [What 1.0 cannot say yet](#what-10-cannot-say-yet)
+13. [What olang cannot say yet](#what-olang-cannot-say-yet)
 
 ## Records for fixed fields, maps for data
 
@@ -47,12 +45,12 @@ let wait_m = #{ "kind": "wait", "on": "server", "deadline": 20000 }
 // what it is
 let wait = { kind: "wait", on: "server", deadline: 20000 }
 println(wait.on)                              // server
-println(show(wait == wait_m))                 // true
+println(wait == wait_m)                       // true
 
 // a map, because its keys are data
 let mut seen = #{}
 for w in str.split("a b a c b a", " ") { seen = map_update(seen, w, (n) => (n ?? 0) + 1) }
-println(show(seen.a))                         // 3
+println(seen.a)                               // 3
 ```
 
 A record's key may be any string; one that is not a name, or is one of
@@ -80,10 +78,10 @@ it.
 type Task = { title: String, done: Bool }
 
 fn finish(t: Task) -> Task = { ...t, done: true }
-fn open_titles(ts: [Task]) = ts |> filter((t) => !t.done) |> map((t) => t.title)
+fn open_titles(ts: [Task]) -> [String] = ts |> filter((t) => !t.done) |> map((t) => t.title)
 
 let tasks = [{ title: "write", done: false }, { title: "ship", done: false }]
-println(show(open_titles([finish(tasks[0]), tasks[1]])))   // ["ship"]
+println(open_titles([finish(tasks[0]), tasks[1]]))         // ["ship"]
 ```
 
 Reach for a `struct` when construction itself should be checked: a
@@ -102,7 +100,7 @@ forgot.
 ```olang
 type Page = enum { Diff(String, Bool), History(Int), Closed }
 
-fn reload(p) = match p {
+fn reload(p: Page) -> String = match p {
     Diff(root, big_ok) => "diff of " + root + (if big_ok => " (large files too)" else => ""),
     History(from) => "history from " + to_string(from),
     Closed => "nothing to reload",
@@ -128,12 +126,12 @@ let rec = { role: "item", key: "a", selected: false, index: 0 }
 let a = map_set(map_set(map_set(rec, "role", "listitem"), "selected", true), "index", 3)
 // after
 let b = { ...rec, role: "listitem", selected: true, index: 3 }
-println(show(a == b))                          // true
+println(a == b)                                // true
 
 // a nested update
 let model = { sel: 1, view: { top: 9, height: 30 } }
 let scrolled = { ...model, view: { ...model.view, top: 0 } }
-println(show(scrolled.view.top))               // 0
+println(scrolled.view.top)                     // 0
 ```
 
 Spread a value into a literal of its own kind: a record into `{ }`, a
@@ -151,7 +149,9 @@ An `if … else if` chain that tests the same thing in every branch is a
 and a guard says the rest.
 
 ```olang
-fn describe(msg) = match msg {
+type Message = { tag: String, arg: Any }
+
+fn describe(msg: Message) -> String = match msg {
     { tag: "open", arg: path } => "open " + path,
     { tag: "close" } => "close",
     { tag: t } if str.starts_with(t, "pane.") => "a pane's " + str.substring(t, 5, str.length(t)),
@@ -165,7 +165,7 @@ Keep `if … =>` for one or two conditions on different things, and for
 an early return at the top of a function:
 
 ```olang
-fn reload(page, shown) = {
+fn reload(page: String | (), shown: Bool) -> String = {
     if !shown => return "not shown"
     if page == () => return "no page"
     "reloading " + page
@@ -190,7 +190,7 @@ let kept2 = files
     |> sort
     |> map((f) => "src/" + f)
     |> filter((p) => !str.contains(p, "/_"))
-println(show(kept == kept2))                   // true
+println(kept == kept2)                         // true
 ```
 
 A pipe of one step (`x |> f`) is no clearer than `f(x)`, and a lambda
@@ -201,14 +201,16 @@ When an update function returns `(model, effects)` and runs several
 steps, a two-line helper threads the pair so each step is one line:
 
 ```olang
-fn then((m, fx), step) = {
+type Model = { count: Int }
+
+fn then((m, fx): (Model, [String]), step: (Model) -> (Model, [String])) -> (Model, [String]) = {
     let (m2, more) = step(m)
     (m2, fx + more)
 }
 let (m, fx) = ({ count: 0 }, [])
     |> then((m) => ({ ...m, count: m.count + 1 }, ["saved"]))
     |> then((m) => (m, if m.count > 0 => ["notify"] else => []))
-println(show((m.count, fx)))                   // (1, ["saved", "notify"])
+println((m.count, fx))                         // (1, ["saved", "notify"])
 ```
 
 ## One idea a line
@@ -228,7 +230,7 @@ let head = if len(rows) == 0 => "No bench ran" else => "olang bench" + (if has_b
 let against = if has_baseline => " against the baseline" else => " (no baseline yet)"
 let slower = if regressed => " · SLOWER" else => ""
 let head2 = if len(rows) == 0 => "No bench ran" else => `olang bench${against}${slower}`
-println(show(head == head2))                   // true
+println(head == head2)                         // true
 ```
 
 - A long record, list, argument list or `use` list goes one item a line,
@@ -246,13 +248,13 @@ the code that can say something about it instead of turning into an
 empty string at the first step.
 
 ```olang
-fn port_of(text) = {
+fn port_of(text: String) -> Result<Int, String> = {
     let n = str.parse_int(str.trim(text))?
     if n < 1 || n > 65535 => return Err("a port is 1 to 65535, got " + to_string(n))
     Ok(n)
 }
-println(show(port_of(" 8080 ")))               // Ok(8080)
-println(show(is_err(port_of("eighty"))))       // true
+println(port_of(" 8080 "))                     // Ok(8080)
+println(is_err(port_of("eighty")))             // true
 ```
 
 When a default really is the right answer, say so in one call:
@@ -262,13 +264,13 @@ When a default really is the right answer, say so in one call:
 let home_m = match os.get_env("OLANG_IDIOMS_HOME") { Ok(h) => h, Err(e) => "" }
 // after
 let home = unwrap_or(os.get_env("OLANG_IDIOMS_HOME"), "")
-println(show(home == home_m))                  // true
+println(home == home_m)                        // true
 ```
 
 - `Err(_)`, not `Err(e)`, when the error is ignored on purpose.
 - `attempt(f)` is a boundary, not a `try`: put one around a request
   handler, a plugin's call or one record of a batch, where a bug must
-  not end the program — not around ordinary calls.
+  not end the program, not around ordinary calls.
 - `raise(text)` is for a caller who used your code wrongly (a bug), not
   for a condition a caller should handle.
 - An `error` declaration gives callers errors they can match on,
@@ -279,7 +281,7 @@ error StoreError {
     Locked,
     Missing: { path: String }
 }
-fn open_store(path) = if fs.exists(path) => Ok(path) else => Err(Missing(path))
+fn open_store(path: String) -> Result<String, StoreError> = if fs.exists(path) => Ok(path) else => Err(Missing(path))
 println(match open_store("/no/such/store.db") {
     Ok(p) => "opened " + p,
     Err(Locked) => "locked",
@@ -320,19 +322,19 @@ first line. One letter is fine for the argument of a one-line lambda
 
 ```olang
 // before
-fn rdeps(d, k) = fold(map_values(d.memo), [], (acc, e) => if contains(e[3], k) => acc + [e[4]] else => acc)
+fn rdeps(d: Map, k: String) -> [String] = fold(map_values(d.memo), [], (acc, e) => if contains(e[3], k) => acc + [e[4]] else => acc)
 
 // after
 let ENTRY_DEPENDENCIES = 3
 let ENTRY_QUERY_NAME = 4
 
-fn queries_reading(database, input_key) = fold(map_values(database.memo), [], (readers, entry) =>
+fn queries_reading(database: Map, input_key: String) -> [String] = fold(map_values(database.memo), [], (readers, entry) =>
     if contains(entry[ENTRY_DEPENDENCIES], input_key) => readers + [entry[ENTRY_QUERY_NAME]]
     else => readers)
 
 let database = { memo: #{ "a": (1, 1, 0, ["i.x"], "count"), "b": (2, 1, 0, ["i.y"], "lines") } }
-println(show(queries_reading(database, "i.x")))      // ["count"]
-println(show(rdeps(database, "i.x")))                // ["count"]
+println(queries_reading(database, "i.x"))            // ["count"]
+println(rdeps(database, "i.x"))                      // ["count"]
 ```
 
 A run of numbered rebinds (`m0`, `m1`, `m2`) tells the reader nothing.
@@ -354,7 +356,7 @@ project.open(root)
 ```
 
 `use m {}` binds the module's namespace and nothing else. To take a
-single function under another name, write `use m { f as g }`. 1.0 has
+single function under another name, write `use m { f as g }`. There is
 no alias for a whole module (`use m as x`), and two modules whose paths
 end in the same name (`core.search` and `face.search`) bind the same
 namespace, the later one winning; give one of them its own file name.
@@ -375,20 +377,22 @@ the comment on the constant explains the layout once for every line
 that uses it.
 
 ```olang
+type Row = (String, Int, String, Int)
+
 // before: what are 3, 86400 and "i"?
-fn is_stale_before(row, now) = now - row[3] > 86400
-fn input_key_before(name) = "i" + name
+fn is_stale_before(row: Row, now: Int) -> Bool = now - row[3] > 86400
+fn input_key_before(name: String) -> String = "i" + name
 
 // after
 let ROW_SAVED_AT = 3
 let SECONDS_A_DAY = 86400
 let INPUT_PREFIX = "i"
 
-fn is_stale(row, now) = now - row[ROW_SAVED_AT] > SECONDS_A_DAY
-fn input_key(name) = INPUT_PREFIX + name
+fn is_stale(row: Row, now: Int) -> Bool = now - row[ROW_SAVED_AT] > SECONDS_A_DAY
+fn input_key(name: String) -> String = INPUT_PREFIX + name
 
 let row = ("notes.md", 12, "text", 1000)
-println(show(is_stale(row, 90000)))           // true
+println(is_stale(row, 90000))                 // true
 println(input_key("notes.md"))                // inotes.md
 ```
 
@@ -418,6 +422,11 @@ lookup was a third slower and each stored entry 200 bytes larger. Build
 that value inside the function that hands it out.
 
 ## Functions, comments and files
+
+**A function says its types.** Write the type of every parameter and of
+the result, and `()` for a function that returns nothing. The signature
+then tells a reader what to pass, and olang stops a wrong call at the
+call. [Types](types.md#what-to-annotate) has the whole convention.
 
 **A function does one thing and fits on a screen.** An update function
 that handles every message is a router: it names the handler for each
@@ -471,9 +480,9 @@ tooling](tooling.md) has the details). This one finds nested
 
 ```olang no-run
 // tools/rules.ol
-fn chained(n) = n.kind == "call" && n.target == "map_set" && len(n.args) == 3
+fn chained(n: Map) -> Bool = n.kind == "call" && n.target == "map_set" && len(n.args) == 3
     && n.args[0].kind == "call" && n.args[0].target == "map_set"
-share fn rule_map_set_chain(nodes) = nodes
+share fn rule_map_set_chain(nodes: [Map]) -> [Map] = nodes
     |> filter(chained)
     |> map((n) => { message: "nested map_set: write one spread", line: n.line })
 ```
@@ -482,13 +491,14 @@ A deliberate exception says `// allow: rule_map_set_chain` on its line.
 olang's own source tree keeps rules for the habits in this chapter, and
 a rewrite for the record and `unwrap_or` forms, in `tools/idioms/`.
 
-## What 1.0 cannot say yet
+## What olang cannot say yet
 
 A few things this chapter would like to recommend need the language to
-change, so they wait for a release after 1.0. The
-[roadmap](roadmap.md) lists them: an update form for nested fields,
-enum cases with named fields, string-prefix patterns in `match`, a
-placeholder in pipes (`map(_.name)`), an alias for a whole module, and
-an `olang fmt` that re-wraps long lines. Field shorthand in a record
-literal (`{ holes, depth }`), slices (`xs[a..b]`) and compound
-assignment (`n += 1`) arrived in 1.2.0.
+change first. The [roadmap](roadmap.md) lists them: an update form for
+nested fields, enum cases with named fields, string-prefix patterns in
+`match`, a placeholder in pipes (`map(_.name)`), an alias for a whole
+module, and an `olang fmt` that re-wraps long lines.
+
+olang 1.2.0 added three that older code works around: field shorthand in
+a record literal (`{ holes, depth }`), slices (`xs[a..b]`) and compound
+assignment (`n += 1`). Use them when you touch such code.

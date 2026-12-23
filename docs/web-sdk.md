@@ -84,13 +84,13 @@ let routes = [
 serve({ title: "todos", routes: routes, client: "client.ol", port: 7500 })
 ```
 
-The client — served bundled, so `use web` works in the browser:
+The client: served bundled, so `use web` works in the browser:
 
 ```olang no-run
 use web { mount, action, apply, call, input_value,
           stack, card, btn_primary, div, input, h1 }
 
-fn view(s) = stack([
+fn view(s: Map) -> Map = stack([
     h1(#{}, ["todos"]),
     card([div({ class: "row" }, [
         input({ id: "title", class: "field-input" }),
@@ -99,7 +99,7 @@ fn view(s) = stack([
     stack(map(s.todos, (t) => card([t.title])))
 ])
 
-fn refresh() = call("todos.list", #{}, (r) =>
+fn refresh() -> () = call("todos.list", #{}, (r) =>
     match r { Ok(ts) => { apply((s) => map_set(s, "todos", ts)) }, Err(m) => () })
 
 action("add", (ev) =>
@@ -110,8 +110,8 @@ refresh()
 ```
 
 `serve` provides the rest: the HTML shell, the design system
-(`web.css`, tokens first — dark mode follows the system), the dom
-shim, the wasm, request logging, and one JSON envelope everywhere —
+(`web.css`, tokens first; dark mode follows the system), the dom
+shim, the wasm, request logging, and one JSON envelope everywhere:
 `{ "data": ... }` on success, `{ "error": { "code", "message",
 "details?" } }` on failure, because the browser's fetch surfaces no
 status codes and the body must carry the whole truth.
@@ -125,7 +125,7 @@ name is satisfied by the expansion that already happened.
 
 Two small forms beside `el`: `void_el(tag, attrs)` for an element with
 no children (`img`, `br`, `input` written through `el`), and `@when(cond,
-node)`, a macro — the node is built only when the condition holds, so
+node)`, a macro, the node is built only when the condition holds, so
 `@when(t != (), span([t.id]))` cannot raise on the case it
 exists to skip, which a function `when` would.
 
@@ -139,8 +139,8 @@ testing.assert_eq(escape("<b>"), "&lt;b&gt;") |> unwrap
 Children may be nodes, strings, or lists (spliced), so `map(...)`
 results drop straight in. Text and attribute values escape on render;
 boolean attributes render bare (`disabled`), `false`/Unit render
-absent. A node keeps its children as they were given — nested lists,
-bare strings, fragments — and the two readers of a tree, `render` and
+absent. A node keeps its children as they were given (nested lists,
+bare strings, fragments) and the two readers of a tree, `render` and
 the browser's patcher, flatten as they walk; code that inspects a tree
 reads `children_of(node)`, the flat list of nodes.
 
@@ -205,8 +205,8 @@ testing.assert_eq(str.contains(out, "<time datetime=\"2026-10-24\">24 October</t
 ```
 
 `page(title, head_extra, body)` is the short form: a head with the
-charset, the viewport and the title, then `head_extra` — nodes, or
-markup as a string — and the body node. A page whose `html` or `body`
+charset, the viewport and the title, then `head_extra` (nodes, or
+markup as a string) and the body node. A page whose `html` or `body`
 needs attributes is a `document`.
 
 ### Keeping what did not change
@@ -218,51 +218,51 @@ with a key, which becomes the element's `data-key`.
 |---|---|
 | `memo(key, inputs, build)` | when `inputs` differ, by value, from the last repaint's |
 | `memo_list(key, items, key_of, inputs_of, row)` | the rows whose own `inputs_of(item)` changed; answers the row nodes, to splice into any container |
-| `volatile(key, build)` | always, leaving no stamp a later `memo` of the key could match — "rebuild while this holds" as a call: `if editing => volatile("row", build) else => memo("row", inputs, build)` |
+| `volatile(key, build)` | always, leaving no stamp a later `memo` of the key could match: "rebuild while this holds" as a call: `if editing => volatile("row", build) else => memo("row", inputs, build)` |
 
 A kept subtree crosses to the page as a marker, and the browser leaves
 the element exactly as it is, moving it if the order changed. A
 `memo_list` that moved nothing costs one comparison and one marker for
 all its rows. `memo` with `inputs` of `()` is `volatile`. Rendered to
-markup — the server, a static preview — every form builds.
+markup (the server, a static preview) every form builds.
 
 Whether a kept element is still on the page is the patcher's question:
 `dom.patch` answers `#{ "missing": [keys], "nodes", "bytes",
-"serialize_ms", "patch_ms" }`, and a `keep` it could not honor — a memo
-stamped while its subtree was off the page — is named in `missing`.
+"serialize_ms", "patch_ms" }`, and a `keep` it could not honor, a memo
+stamped while its subtree was off the page, is named in `missing`.
 `rerender` drops those stamps and paints once more, so a stale memo
 costs one extra pass rather than a subtree that never appears, and no
 repaint pays a selector scan per memo.
 
 ## The route table
 
-A handler answers a missing row with `not_found(what)` — the 404 with
-the row named — beside `invalid(problems)` for a 422. `Err(message)` is
+A handler answers a missing row with `not_found(what)`, the 404 with
+the row named, beside `invalid(problems)` for a 422. `Err(message)` is
 the 500, and it is for failures: an absent row is an answer, not a
 crash. `req.remote_addr` is the peer (`ip:port`); with `"trust_proxy":
 true` in the config it is the first entry of `X-Forwarded-For` instead.
 
 A path no route has answers the JSON envelope `{"error": {"code":
 "not_found", …}}` with status 404. `"not_found": (req) => response` in
-the config answers it instead — a site's HTML 404 page, a static file
+the config answers it instead: a site's HTML 404 page, a static file
 when one exists. A path that has routes for other methods is a 405 with
 `Allow` either way, and the configured headers and compression apply to
 the answer as to any other.
 
 `serve` wraps every response, the static routes included: `"headers"`
-in its config is a map added to each one — the `Content-Security-Policy`,
-`X-Content-Type-Options`, and `Referrer-Policy` a `<meta>` cannot carry —
+in its config is a map added to each one (the `Content-Security-Policy`,
+`X-Content-Type-Options`, and `Referrer-Policy` a `<meta>` cannot carry)
 and `"head"` may be a function of the request, `(req) => html`, so a
 per-response CSP nonce is possible (the shell is then built per
 request). The configured headers are set on the response as it is, so a
 route that streams a file (`body_file`) keeps streaming. `"drain": true` registers a shutdown handler: on SIGINT or
 SIGTERM the server stops accepting, answers what is in flight with
 `Connection: close`, reads nothing more off a kept-alive connection, and
-after `"drain_ms"` (5000) cuts the rest — a long poll a tab keeps
+after `"drain_ms"` (5000) cuts the rest, a long poll a tab keeps
 re-issuing cannot hold the process open. `serve` then returns `Ok(())`.
 
 A long poll should not hold a worker either: a handler that waits
-returns `http.defer()` — a ticket — and the worker moves on, the parked
+returns `http.defer()`, a ticket, and the worker moves on, the parked
 connection costing a socket rather than an interpreter. Whatever
 produces the answer calls `http.respond(ticket, response)`, from a
 spawned task or a channel service, with the same values a handler
@@ -277,12 +277,12 @@ through). `"compress": false` turns it off.
 
 The app's routes come before `serve`'s own: a page declared at `/`, or
 an asset the app serves itself, wins over the SDK's static route for
-that path, and the table is indexed once at start — an exact path is
+that path, and the table is indexed once at start, an exact path is
 one lookup however many routes there are; only `:param` routes are
 walked. `route("GET", "/todos/:id", handler)` matches with `:param` capture;
 `rpc("todos.create", handler)` mounts at `POST /api/rpc/todos.create`.
-Handlers return a response — what `http.response` builds, or a
-`{ status, body }` / `{ status, body_file }` record — a plain value
+Handlers return a response (what `http.response` builds, or a
+`{ status, body }` / `{ status, body_file }` record) a plain value
 (wrapped in the envelope; a map is data whatever its keys, so a ticket
 whose `status` field is "new" is an answer, not a response), or
 `Err(message)` (a clean 500). Dispatch answers 404 with the
@@ -291,20 +291,20 @@ envelope, 405 with an `Allow` header, and `HEAD` rides `GET`.
 ## The browser side
 
 `mount(selector, view_fn, initial)` wires the loop. A first paint the
-server rendered with its state is adopted as it stands — the state is
-what the page shows, so no render runs at boot — unless the caller's
+server rendered with its state is adopted as it stands (the state is
+what the page shows, so no render runs at boot) unless the caller's
 defaults add keys the server did not render from. Events use
-delegation — one set of listeners on the root, dispatching by each
+delegation, one set of listeners on the root, dispatching by each
 element's `data-action`, so re-rendered markup never re-binds. An
 action named `"toggle:7"` fires the registered `"toggle"` handler,
 which reads its argument with `action_arg(ev)`; `actions(#{ name:
 handler, … })` registers a table of them in one step.
 
 Which events fire an action: a click on a button or a link (a link
-carrying an action is prevented from following its `href` — the action
+carrying an action is prevented from following its `href`, the action
 was the intent; `data-follow` on the anchor opts back in); Enter in a
-text box; `change` on a control whose value is the argument — a select,
-checkbox, radio, date, number, range, color, or file — but not on a text
+text box; `change` on a control whose value is the argument (a select,
+checkbox, radio, date, number, range, color, or file) but not on a text
 box, so leaving the first of two boxes does not submit the form.
 `data-on="change enter click"` names the events explicitly. The event
 carries `input_type`, and `checked` only for a checkbox or radio.
@@ -317,28 +317,28 @@ malformed selector) raises an olang error the handler can `attempt`;
 the session lives on either way. `api.call(name,
 payload, k)` posts to the rpc route and hands `k` the unwrapped
 `Result`; it rides `dom.request`, which carries the status code, so a
-response that is not the envelope — a proxy's HTML page, a bare
-"internal server error" — arrives as `Err(#{ "message": "HTTP 502:
+response that is not the envelope (a proxy's HTML page, a bare
+"internal server error") arrives as `Err(#{ "message": "HTTP 502:
 …", "status": 502, "details": [] })` rather than as a JSON parse
 failure inside the handler.
 
 The event contract, stated once: a click resolves its action from the
 nearest `data-action` ancestor, so styled children of a button still
 name it; a click *on* a form control (input, select, textarea) is a
-focus or open gesture, never an action — controls fire on `change`, and
+focus or open gesture, never an action: controls fire on `change`, and
 text inputs also on Enter, with the `change` that follows an Enter
 within the same beat recognized as the same intent and not dispatched
 twice; and a handled event repaints only when the store changed, so a
 click into an action-carrying input never wipes its own text.
 
-Repainting is `apply` (the whole view) or `patch(id, node)` — one
+Repainting is `apply` (the whole view) or `patch(id, node)`, one
 subtree rendered into the element with that id, leaving the rest of
 the page and its focused input alone: the toast, the counter, the
 chart that should not cost a full render on every store write.
 
 A state change repaints only when it moves something a view reads.
 `watch(keys)` names the top-level state keys the view depends on;
-`unwatch(keys)` names keys no view reads — a heartbeat, a presence
+`unwatch(keys)` names keys no view reads: a heartbeat, a presence
 ping, a poll's bookkeeping, what a runtime over the SDK keeps for
 itself. With neither, every key counts. A handled action is judged
 once: a handler that went through `apply` is not painted again, one
@@ -347,8 +347,8 @@ is not painted.
 
 `paint_stats()` reports what repainting has cost since the page
 loaded: `repaints`, `skipped` (a change that moved no watched key),
-`healed` (a second pass after a `keep` the page could not honor), and —
-summed over every pass, with the latest alone under `last` — `view_ms`
+`healed` (a second pass after a `keep` the page could not honor), and
+(summed over every pass, with the latest alone under `last`) `view_ms`
 in the view function, `serialize_ms` and `patch_ms` inside `dom.patch`,
 the `nodes` handed over, and `memo_hits` / `memo_misses`. The tree
 crosses as JSON: 0.16 ms for a thousand nodes, measured in the dom
@@ -365,7 +365,7 @@ multi-select.
 A reply says what it cost. Inside a `call` or `fetch` callback,
 `last_timing()` is `#{ "network_ms", "queue_ms" }`: the time from the
 send to the response's last byte (from the browser's resource timing),
-and the time the reply then waited for the runtime to be free — a
+and the time the reply then waited for the runtime to be free, a
 repaint in progress, a handler still running. A client-side timer
 around the call measures their sum and blames the server for the
 page's own work. The same two fields arrive on every `dom.request`
@@ -373,13 +373,13 @@ response. Requests leave from a microtask, so the browser's own report
 of a refused fetch names the shim, not two hundred frames of the
 runtime.
 
-`on_error(handler)` hears every handler that fails — `#{ "error",
-"output", "trap" }`, after the failed dispatch has ended — so an app can
+`on_error(handler)` hears every handler that fails (`#{ "error",
+"output", "trap" }`, after the failed dispatch has ended) so an app can
 show the failure where a console would have hidden it; the page-side
 twin is `window.olangOnError`.
 
-A request header rides every call once configured — `configure(#{
-"headers": #{ "Authorization": "Bearer " + token } })` — so a bearer
+A request header rides every call once configured, `configure(#{
+"headers": #{ "Authorization": "Bearer " + token } })`, so a bearer
 token is the same shape in the browser as in the CLI. An element that
 may be absent is a `dom.find(selector)`, which answers `()` on a miss
 where `dom.query` raises; `dom.query_all` lists every match.
@@ -394,7 +394,7 @@ The page's own state is readable: `dom.active_id()` says what has
 focus (a liveness poll re-syncing the store can leave an in-progress
 edit alone), `dom.prefers_dark()` says which palette a themed chart
 should pick, and `dom.read_file(el, k)` hands a file input's first
-file to `k` as `#{ "name", "size", "type", "base64" }` — browser-side
+file to `k` as `#{ "name", "size", "type", "base64" }`: browser-side
 uploads over an ordinary rpc body. The design system's tokens follow
 the system scheme and also an explicit `data-theme="light"` or
 `"dark"` on `<html>`, so a light/dark/system toggle is one attribute
@@ -417,20 +417,20 @@ truth.
 ## The data layer
 
 `open_db(path, migrations)` applies versioned migrations exactly once,
-each inside a transaction, recording `schema_version` — appending a
+each inside a transaction, recording `schema_version`: appending a
 migration is how capability arrives. `rows`/`one`/`exec`/`insert_row`/
 `update_row` keep parameters positional, and `one` (the single-row
-query — exported under that name because `row` is the layout helper)
+query: exported under that name because `row` is the layout helper)
 returns Unit for absence. `tx(conn, f)` commits on Ok and rolls back on
 Err. `try_rows` and `try_exec` are the same calls as `Result`s, for a
-query built from user text — an FTS5 `MATCH` that may not parse — where
+query built from user text, an FTS5 `MATCH` that may not parse, where
 failure is an answer rather than a bug.
 
 ## The store
 
 `lib/store.ol` grows the one-store contract into a declarative,
 persistence-aware store. The whole shape is a single `@store`
-declaration — a prefix and a field table — validated and normalized
+declaration, a prefix and a field table, validated and normalized
 while the program loads:
 
 ```olang no-run
@@ -451,7 +451,7 @@ where the user was, links deep-link, and back/forward walk app
 history; `local` fields persist in localStorage under
 `<prefix>-<name>` (defaults are stored as absent, so users who never
 chose keep following new defaults). `url`/`local` values are strings
-by contract — parse at the use site.
+by contract: parse at the use site.
 
 The lifecycle is four calls: `hydrate(SPEC)` builds the initial state
 (defaults ⊕ URL ⊕ storage), `persist(SPEC, current())` after any
@@ -463,7 +463,7 @@ single source of defaults.
 The macro is the checked front door: duplicate fields, unknown
 classes, non-identifier names, and non-string persisted defaults are
 load-time errors naming the `@store` site, and the normalized spec is
-baked as a literal — `olang expand` shows exactly what the runtime
+baked as a literal; `olang expand` shows exactly what the runtime
 receives.
 
 ## The first paint
@@ -475,13 +475,13 @@ shows the data as it stands), renders the view into the mount point on
 the server, and places the state beside it in a JSON `<script>` the
 mount point names by `data-olang-state`. The browser shows that HTML
 before the runtime has downloaded. When `mount` runs, it starts the
-store from that state — the server's keys over the caller's defaults —
+store from that state, the server's keys over the caller's defaults,
 and the first client render reproduces what is already on screen. No
 boot fetch is needed: the data came with the page. What the browser
 already holds is the exception: a `url` field `hydrate` read from the
 address bar or a `local` field it read from storage keeps the browser's
 value even when the server's state carries that key, and where the two
-differ the first paint is not adopted — the view repaints once with the
+differ the first paint is not adopted: the view repaints once with the
 preference the user chose.
 
 ```olang no-run
@@ -500,7 +500,7 @@ serve({
 Two rules follow. The view is a module both halves import
 (`lib/pages.ol` in `otc new --web`), bundled ahead of the client. And
 the view runs on a server worker thread, so it must be a pure function
-of the state — no cells, no DOM — and the state must be JSON data
+of the state (no cells, no DOM) and the state must be JSON data
 (maps, lists, strings, numbers, booleans).
 
 ## The bundle
@@ -508,7 +508,7 @@ of the state — no cells, no DOM — and the state must be JSON data
 The browser loads one program. `serve` builds it: the SDK's browser
 modules spliced ahead of the app's client code, `use` lines and
 `share` markers stripped, test blocks removed, macros expanded, and
-the result parse-checked at boot — a broken client fails loudly at the
+the result parse-checked at boot, a broken client fails loudly at the
 server, never as a blank page. `"client"` may be a list of paths,
 bundled in order, so browser helpers live in tested lib modules that
 server code can import too.
@@ -517,7 +517,7 @@ Each module keeps its own scope in the bundle, as it has when it runs
 natively. Every top-level `fn` and `let` a module declares, shared or
 not, is renamed to a name only that module has (`meta.rename`), and
 every name it imports from another module of the bundle to that
-module's name for it — so two modules' like-named functions stay two
+module's name for it, so two modules' like-named functions stay two
 (the SDK's `code` element and an app's own `code`), and a module reaches
 only what it imports: a name it uses without importing fails in the
 browser as it would natively. An import finds its module by the name it
@@ -547,33 +547,33 @@ HTTP cache is the cross-visit cache.
 
 The image also carries a hot list: the functions the browser's
 runtime compiles at declaration instead of at their first call, so the
-boot render — the one call of `view` and its actions a page makes
-before anything is hot — runs on the VM rather than the tree-walker.
+boot render, the one call of `view` and its actions a page makes
+before anything is hot, runs on the VM rather than the tree-walker.
 By default the list is every function the app's own client files
 declare; `"hot": [names]` names them explicitly, and `"hot": []` sends
 no hint.
 
 `serve` also takes `"log": (req, response, ms) => …` to own the
-access line — `"log": ()` silences it, and absent the option the
+access line, `"log": ()` silences it, and absent the option the
 environment levels it: `OLANG_ACCESS_LOG` is `all` (the default),
 `errors` (400 and up), or `off`, and the same level governs `dispatch`
-run in process (a stdio child whose protocol is on stdout sets `off`) — `"bind"` for the address to listen on (`"0.0.0.0"` for
+run in process (a stdio child whose protocol is on stdout sets `off`), `"bind"` for the address to listen on (`"0.0.0.0"` for
 other machines; the default stays `127.0.0.1`), and `"sdk_dir"` to say
-where the SDK's assets are read from — by default `WEB_SDK_DIR`, then
+where the SDK's assets are read from, by default `WEB_SDK_DIR`, then
 the directory the project's own `olang.lock` resolved `web` to (a path
 entry or a shelf entry), then the machine's shelf. A shelf entry is
-looked up in the shelf `otc` and the resolver use — `OLANG_SHELF` (the
+looked up in the shelf `otc` and the resolver use, `OLANG_SHELF` (the
 path to the `shelf.toml` itself), else `$OLANG_HOME/shelf.toml`, else
-`~/.olang/shelf.toml` — so the assets come from the same SDK `use web`
+`~/.olang/shelf.toml`, so the assets come from the same SDK `use web`
 resolved. The runtime it
 serves is the one the `olang` binary embeds (`runtime.wasm()`): no file
 on disk, no copy to keep in step, the same build as the server that
 encodes the image. It is served two ways: `/olang.<hash>.wasm`, the
 content-addressed URL the shell references (immutable, cached for a
-year — a new build is a new URL), and `/olang.wasm`, revalidated by
+year, a new build is a new URL), and `/olang.wasm`, revalidated by
 ETag. Both negotiate `Accept-Encoding`: the brotli or gzip form,
 computed once at boot, is served with its `Content-Encoding`. The
-runtime is the browser profile — no `re` module and no RSA, which a
+runtime is the browser profile, no `re` module and no RSA, which a
 page never calls and which are a third of the code: 4.9 MB, 1.4 MB
 gzipped, 1.2 MB brotli. The full profile with the whole stdlib is a
 separate build ([The wasm build](wasm.md#the-wasm-build)). A binary built without
@@ -581,11 +581,11 @@ the runtime serves the shell and answers the runtime's URLs with a 503
 that names the build. The shim yields to the browser between instantiating the
 runtime and running the bundle, so the shell paints first, and records
 the boot phases in `window.olangBoot`: `fetch_instantiate_ms`,
-`session_start_ms`, `total_ms`, and the split of the session start —
+`session_start_ms`, `total_ms`, and the split of the session start:
 `program` ("image" or "source"), `load_ms` (decoding or parsing), and
 `run_ms` (the bundle's top level, the first render included). Where a
 repaint spends its time is `window.olangProfile`: `start()`, act,
-`table()` — every olang function that ran, with its tier and exact
+`table()`: every olang function that ran, with its tier and exact
 self and total milliseconds (see the tooling chapter's `olang profile`).
 The report also carries `repaints`, the number of `rerender` calls
 since `start()`, and `refused`, the functions the bytecode tier refused
@@ -623,22 +623,22 @@ with one `notify`.
 ## Testing
 
 Under `olang test`, a direct `dispatch` runs each handler on a task
-thread, the way `serve`'s workers do — so a handler that captured a
+thread, the way `serve`'s workers do, so a handler that captured a
 cell fails in the test that exercises it, with the same "cell escaped
 its thread" the real server would raise, instead of passing every
 in-process test and failing every request. `serve` itself never hops:
-its worker is already the thread, so a served test — the real server
-on a task, driven over a socket — runs handlers where production runs
+its worker is already the thread, so a served test (the real server
+on a task, driven over a socket) runs handlers where production runs
 them, and a handler that defers (`http.defer`) holds a ticket for a
 real connection without any `OLANG_TEST` juggling.
 
-The SDK's tests are olang tests — more than eighty of them, `olang test
+The SDK's tests are olang tests: more than eighty of them, `olang test
 frameworks/web-sdk`. The route table and envelope are exercised
 in-process by constructing request values and calling `dispatch`
-directly; the data layer runs against `:memory:`; the demo (`demo/`
-— *shipit*, a project pulse board with inline validation, filters,
+directly; the data layer runs against `:memory:`; the demo (`demo/`:
+*shipit*, a project pulse board with inline validation, filters,
 and a `viz` chart) doubles as the living example; and
 `tests/live_server.ol` spawns the real server on a task thread and
-drives it over a socket with the `http` client — shell, assets,
+drives it over a socket with the `http` client: shell, assets,
 bundle, rpc round-trips, and the error envelope, end to end, in the
 language itself.

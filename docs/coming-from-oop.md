@@ -5,7 +5,8 @@ Part of [the olang book](README.md) · [A tour of olang](tour.md) · [Writing id
 olang has no classes. If you write Python, Java, C# or TypeScript, the
 first thing you look for is where to put a class, and this chapter
 answers that. Each section takes one thing a class gives you and shows
-what olang has in its place. Every example runs as it stands.
+what olang has in its place. Every example runs as it stands, and each has types on its
+functions, as olang code should ([Types](types.md)).
 
 ## Table of contents
 
@@ -30,7 +31,7 @@ method calls does.
 type Account = { owner: String, balance: Int }
 
 fn deposit(account: Account, amount: Int) -> Account = { ...account, balance: account.balance + amount }
-fn describe(account: Account) = account.owner + " has " + to_string(account.balance)
+fn describe(account: Account) -> String = account.owner + " has " + to_string(account.balance)
 
 let account = { owner: "Ola", balance: 0 }
 println(account |> deposit(50) |> deposit(20) |> describe())   // Ola has 70
@@ -39,8 +40,8 @@ println(account |> deposit(50) |> deposit(20) |> describe())   // Ola has 70
 `account.deposit(50)` is not olang: a dot reads a field. Write
 `deposit(account, 50)` or `account |> deposit(50)`.
 
-The `type` line is optional. It names the shape, so `olang check` can
-tell you when a function reads a field the record does not have.
+The `type` line names the shape, so `olang check` can tell
+you when a function reads a field the record does not have.
 
 ## A constructor is a function
 
@@ -49,12 +50,14 @@ is a constructor, and it can check its arguments and answer an error
 the caller has to deal with.
 
 ```olang
-fn new_account(owner, opening_balance = 0) =
+type Account = { owner: String, balance: Int }
+
+fn new_account(owner: String, opening_balance: Int = 0) -> Result<Account, String> =
     if opening_balance < 0 => Err("an account cannot open below zero")
     else => Ok({ owner: owner, balance: opening_balance })
 
-println(show(new_account("Ola", 10)))   // Ok({ owner: "Ola", balance: 10 })
-println(show(new_account("Ola", -5)))   // Err("an account cannot open below zero")
+println(new_account("Ola", 10))         // Ok({ owner: "Ola", balance: 10 })
+println(new_account("Ola", -5))         // Err("an account cannot open below zero")
 ```
 
 When a value is built in many places and all of them must agree, use a
@@ -101,11 +104,11 @@ file.
 
 ```olang no-run
 // account.ol
-share fn new_account(owner) = { owner: owner, balance: 0 }
-share fn deposit(account, amount) = with_balance(account, account.balance + amount)
+share fn new_account(owner: String) -> Account = { owner: owner, balance: 0 }
+share fn deposit(account: Account, amount: Int) -> Account = with_balance(account, account.balance + amount)
 
 // not shared: only this file can call it
-fn with_balance(account, balance) = { ...account, balance: balance }
+fn with_balance(account: Account, balance: Int) -> Account = { ...account, balance: balance }
 ```
 
 ```olang no-run
@@ -131,7 +134,7 @@ does.
 ```olang
 type Shape = enum { Circle(Float), Rectangle(Float, Float) }
 
-fn area(shape) = match shape {
+fn area(shape: Shape) -> Float = match shape {
     Circle(radius) => 3.14159 * radius * radius,
     Rectangle(width, height) => width * height,
 }
@@ -154,7 +157,7 @@ implements anything.
 ```olang
 type Store = { get: (String) -> String, name: String }
 
-fn greeting_from(store: Store) = "From " + store.name + ": " + (store.get)("greeting")
+fn greeting_from(store: Store) -> String = "From " + store.name + ": " + (store.get)("greeting")
 
 let english = { name: "english", get: (key) => if key == "greeting" => "hello" else => "" }
 let yoruba = { name: "yoruba", get: (key) => if key == "greeting" => "bawo" else => "" }
@@ -205,7 +208,9 @@ counter, a cache, a connection. A function can hold a `cell`, and the
 functions it answers share it.
 
 ```olang
-fn new_counter() = {
+type Counter = { next: () -> Int }
+
+fn new_counter() -> Counter = {
     let count = cell(0)
     { next: () => { cell.set(count, cell.get(count) + 1); cell.get(count) } }
 }

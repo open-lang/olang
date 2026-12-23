@@ -6,7 +6,7 @@
 // state. Every write is parameterized — SQL is never string-spliced.
 
 // ── Schema ──────────────────────────────────────────────────────────
-share fn open_ledger(path: String) = {
+share fn open_ledger(path: String) -> Connection = {
     let conn = unwrap(db.open(path))
     unwrap(db.execute(conn, "
         CREATE TABLE IF NOT EXISTS movements (
@@ -31,17 +31,17 @@ share fn open_ledger(path: String) = {
     conn
 }
 
-share fn close_ledger(conn) = unwrap(db.close(conn))
+share fn close_ledger(conn: Connection) -> () = unwrap(db.close(conn))
 
 // ── Writes (all parameterized) ──────────────────────────────────────
-share fn record_movement(conn, tick: Int, v, event: String, berth: Int) =
+share fn record_movement(conn: Connection, tick: Int, v: Vessel, event: String, berth: Int) -> Int =
     unwrap(db.execute(conn,
         "INSERT INTO movements (tick, callsign, vessel, event, berth) VALUES (?, ?, ?, ?, ?)",
         [tick, v.callsign, v.name, event, berth]))
 
 // A departed vessel settles all her cargo charges atomically: the whole
 // invoice lands, or none of it does.
-share fn settle_charges(conn, tick: Int, callsign: String, items) = {
+share fn settle_charges(conn: Connection, tick: Int, callsign: String, items: [Map]) -> Int = {
     unwrap(db.begin(conn))
     for item in items {
         unwrap(db.execute(conn,
@@ -53,25 +53,25 @@ share fn settle_charges(conn, tick: Int, callsign: String, items) = {
 }
 
 // ── Reads ───────────────────────────────────────────────────────────
-share fn revenue_by_kind(conn) = unwrap(db.query(conn, "
+share fn revenue_by_kind(conn: Connection) -> [Map] = unwrap(db.query(conn, "
     SELECT kind, COUNT(*) AS n, SUM(amount) AS revenue
     FROM charges GROUP BY kind ORDER BY revenue DESC
 "))
 
-share fn busiest_berths(conn) = unwrap(db.query(conn, "
+share fn busiest_berths(conn: Connection) -> [Map] = unwrap(db.query(conn, "
     SELECT berth, COUNT(*) AS visits FROM movements
     WHERE event = 'berthed' GROUP BY berth ORDER BY visits DESC
 "))
 
-share fn movements_for(conn, callsign: String) = unwrap(db.query(conn,
+share fn movements_for(conn: Connection, callsign: String) -> [Map] = unwrap(db.query(conn,
     "SELECT tick, event, berth FROM movements WHERE callsign = ? ORDER BY tick", [callsign]))
 
-share fn charges_between(conn, from_tick: Int, to_tick: Int) = unwrap(db.query(conn,
+share fn charges_between(conn: Connection, from_tick: Int, to_tick: Int) -> [Map] = unwrap(db.query(conn,
     "SELECT callsign, kind, units, amount FROM charges WHERE tick >= ? AND tick < ? ORDER BY id",
     [from_tick, to_tick]))
 
 // One-row totals for the dashboard and the invariant checks.
-share fn ledger_totals(conn) = unwrap(db.query_one(conn, "
+share fn ledger_totals(conn: Connection) -> Map = unwrap(db.query_one(conn, "
     SELECT (SELECT COUNT(*) FROM movements)                          AS movements,
            (SELECT COUNT(*) FROM movements WHERE event = 'departed') AS departures,
            (SELECT COUNT(*) FROM charges)                            AS charge_rows,
@@ -84,7 +84,7 @@ share fn ledger_totals(conn) = unwrap(db.query_one(conn, "
 // chain — the chain is the archive; the live tables are a window.
 // Returns what was dropped so the caller can keep cumulative counters
 // (the invariants compare world totals against live + archived).
-share fn prune_before(conn, tick: Int) = {
+share fn prune_before(conn: Connection, tick: Int) -> Map = {
     let dropped = unwrap(db.query_one(conn, "
         SELECT (SELECT COUNT(*) FROM movements WHERE tick < ?1)                          AS movements,
                (SELECT COUNT(*) FROM movements WHERE tick < ?1 AND event = 'departed')   AS departures,
@@ -101,7 +101,8 @@ share fn prune_before(conn, tick: Int) = {
 // ── Self-checks ─────────────────────────────────────────────────────
 test "the ledger records, settles atomically, and aggregates" {
     let conn = open_ledger(":memory:")
-    let v = { name: "MV Test", callsign: "TEST-100", draft: 6.0, hold: [], eta_tick: 0 }
+    use vessels { Vessel }
+    let v = Vessel { name: "MV Test", callsign: "TEST-100", draft: 6.0, hold: [], eta_tick: 0 }
     record_movement(conn, 1, v, "arrived", -1)
     record_movement(conn, 2, v, "berthed", 0)
     record_movement(conn, 9, v, "departed", 0)

@@ -2,11 +2,10 @@
 
 Part of [the olang book](README.md) · [Language reference](language.md).
 
-Every language has a few habits that catch people out at first, and
-olang is no exception. Most of them trip up programmers who know Rust,
-Python or JavaScript, where something that looks the same behaves a
-little differently. This chapter gathers them in one place. Each entry
-says what happens, why, and what to write instead. The [Language
+Most of the mistakes people make in olang come from Rust, Python or
+JavaScript, where something that looks the same behaves a little
+differently. This chapter gathers them in one place. Each entry says
+what happens, why, and what to write instead. The [Language
 reference](language.md) has the full rules.
 
 ## Table of contents
@@ -20,10 +19,10 @@ reference](language.md) has the full rules.
 7. [Functions can't be compared with `==`, even inside a list](#functions-cant-be-compared-with--even-inside-a-list)
 8. [Closures capture by value, at creation](#closures-capture-by-value-at-creation)
 9. [Definition order: functions are hoisted, values are not](#definition-order-functions-are-hoisted-values-are-not)
-10. [Indexing: a negative index raises, and `[]` does not slice or write a map](#indexing-a-negative-index-raises-and--does-not-slice-or-write-a-map)
+10. [Indexing: a negative index raises, and `m[k]` only reads](#indexing-a-negative-index-raises-and-mk-only-reads)
 11. [`ods.read_csv` takes text; `ods.read_csv_file` takes a path](#odsread_csv-takes-text-odsread_csv_file-takes-a-path)
 12. [Empty-collection builtins raise](#empty-collection-builtins-raise)
-13. [`to_string` and `show` agree — a string is already its text](#to_string-and-show-agree--a-string-is-already-its-text)
+13. [`to_string` and `show` agree: a string is already its text](#to_string-and-show-agree-a-string-is-already-its-text)
 14. [`_` discards; it never binds](#_-discards-it-never-binds)
 15. [A bare name in a `match` pattern is a binding](#a-bare-name-in-a-match-pattern-is-a-binding)
 16. [A block's bindings end with the block](#a-blocks-bindings-end-with-the-block)
@@ -48,8 +47,8 @@ unwrap_or(m.z, 0)     // TYPE ERROR: unwrap_or's first arg must be a Result
 ```
 
 `unwrap_or` is for `Result`, so passing it a `Unit` is a type error. The
-lookup-with-default is `??` — `m.z ?? 0` is `map_get_or(m, "z", 0)`,
-evaluating its default only when it is used — and `map_has_key` guards
+lookup-with-default is `??` (`m.z ?? 0` is `map_get_or(m, "z", 0)`,
+evaluating its default only when it is used) and `map_has_key` guards
 the rare case where absent and stored-null must be told apart:
 
 ```olang
@@ -75,13 +74,13 @@ are easy to conflate.
 `/` between two integers does integer (truncating) division. For a
 fractional result, at least one operand must be a float. Integer division
 or modulo **by zero is a runtime error** (not `NaN`/infinity), and integer
-arithmetic is **checked** — overflow raises rather than wrapping.
+arithmetic is **checked**: overflow raises rather than wrapping.
 
 ```olang
-println(show(7 / 2))       // 3     (integer division)
-println(show(7.0 / 2.0))   // 3.5   (float division)
-println(show(7 / 2.0))     // 3.5   (one float is enough)
-println(show(7 % 3))       // 1     (remainder)
+println(7 / 2)             // 3     (integer division)
+println(7.0 / 2.0)         // 3.5   (float division)
+println(7 / 2.0)           // 3.5   (one float is enough)
+println(7 % 3)             // 1     (remainder)
 ```
 
 Series are the exception: `/` between two Int Series (or an Int Series
@@ -107,7 +106,7 @@ adds separators.
 println(str.fixed(12.5, 2))              // 12.50
 println(str.fixed(-0.001, 2))            // 0.00
 println(str.thousands(1234567.891, 2))   // 1,234,567.89
-println("$" + str.thousands(-4.5, 2))    // $-4.50 — put the sign first yourself
+println("$" + str.thousands(-4.5, 2))    // $-4.50: put the sign first yourself
 ```
 
 ## A condition is a Bool
@@ -126,8 +125,8 @@ println(if name != () => "named" else => "anonymous")      // anonymous
 ## A line starting with `-x` is a new statement
 
 A binary operator at the start of a line continues the expression above
-it — `|>`, `&&`, `||`, `??`, the comparisons, `+`, `*`, `/` and the
-bitwise operators — so a long pipeline, condition or sum breaks before
+it (`|>`, `&&`, `||`, `??`, the comparisons, `+`, `*`, `/` and the
+bitwise operators) so a long pipeline, condition or sum breaks before
 its operator. `-` continues only when it is written as a binary
 operator, with a space after it. A `-` glued to its operand is a
 negation, and starts a statement of its own:
@@ -154,21 +153,21 @@ ranges and pipelines), and the bitwise operators take Rust's order:
 ordering.
 
 ```olang
-println(show(true || false && false))    // true — && binds tighter, as expected
+println(true || false && false)          // true: && binds tighter
 let xs = [10, 20, 30]
 for i in 0..len(xs)-1 { print(show(xs[i]) + " ") }   // 10 20
 println("")
-println(show(1 << 4 * 2))                // 256 — 1 << (4 * 2)
+println(1 << 4 * 2)                      // 256: 1 << (4 * 2)
 ```
 
 ## Parsing returns a `Result`
 
 Unlike a map read (`m.key`), the `str.parse_*` family returns a `Result` you must
-consume — `unwrap`, `unwrap_or`, `?`, or `match`.
+consume: `unwrap`, `unwrap_or`, `?`, or `match`.
 
 ```olang
-println(show(unwrap_or(str.parse_int("42"), 0)))    // 42
-println(show(unwrap_or(str.parse_int("oops"), -1))) // -1
+println(unwrap_or(str.parse_int("42"), 0))          // 42
+println(unwrap_or(str.parse_int("oops"), -1))       // -1
 match str.parse_float("3.14") {
     Ok(f) => println("got " + show(f)),
     Err(e) => println("bad: " + e)
@@ -207,16 +206,16 @@ fields first, or test the type in a guard
 
 A lambda snapshots the *values* of the local variables it uses when it
 is created. Reassigning one of those variables afterward does **not**
-change what the closure sees — it kept its own copy.
+change what the closure sees: it kept its own copy.
 
 ```olang
-fn counter_view() = {
+fn counter_view() -> Int = {
     let mut n = 1
     let get = () => n
     n = 99
     get()
 }
-println(show(counter_view()))    // 1, not 99 — the closure captured n's value
+println(counter_view())          // 1: the closure kept its own copy of n
 ```
 
 A top-level name is not captured: a function reads it when it runs, so
@@ -233,16 +232,16 @@ capture by value — the outer 'n' would not change. Return the new value, or
 hold the state in a cell (`let n = cell(...)`, then `cell.set(n, ...)`)
 ```
 
-Return the new value where you can. Where you cannot — state updated
-from deep in a call chain, or from a callback whose shape is fixed —
-use a [cell](stdlib.md#cell--mutable-locations):
+Return the new value where you can. Where you cannot (state updated
+from deep in a call chain, or from a callback whose shape is fixed)
+use a [cell](stdlib.md#cell-mutable-locations):
 
 ```olang
 let hits = cell(0)
 let record = () => cell.update(hits, (n) => n + 1)
 record()
 record()
-println(to_string(cell.get(hits)))   // 2
+println(cell.get(hits))   // 2
 ```
 
 A `par for` body is refused for the same reason with a different remedy:
@@ -259,14 +258,14 @@ let tally = sum(par_map(xs, (x) => 1)) // one value per item, then combine
 
 ## Definition order: functions are hoisted, values are not
 
-A function *body* may call a function defined **later** in the file — call
+A function *body* may call a function defined **later** in the file: call
 resolution happens when the call runs, by which point everything is
 defined:
 
 ```olang
-fn a() = b() + 1        // b is defined below; fine
-fn b() = 10
-println(show(a()))      // 11
+fn a() -> Int = b() + 1        // b is defined below; fine
+fn b() -> Int = 10
+println(a())                   // 11
 ```
 
 Top-level `fn` declarations are hoisted: `let g = f` or `let x = f()`
@@ -282,30 +281,39 @@ let h = 1
 Rule of thumb: functions can be referenced from anywhere in the file;
 `let` values must be bound before they are read.
 
-## Indexing: a negative index raises, and `[]` does not slice or write a map
+## Indexing: a negative index raises, and `m[k]` only reads
 
 `[i]` indexing works on lists, tuples, and strings, from 0, and an
-index outside them raises — a **negative index included**: it does not
+index outside them raises, a **negative index included**: it does not
 count from the end, as it does in Python, so `xs[i - 1]` at `i = 0`
 stops the program instead of reading the last element. `last(xs)` and
 `first(xs)` read the ends, answering `()` for an empty list.
 
 ```olang
 let xs = [10, 20, 30]
-println(show(last(xs)))           // 30
-println(show(xs[len(xs) - 2]))    // 20
-println(show(last([]) ?? 0))      // 0
+println(last(xs))                 // 30
+println(xs[len(xs) - 2])          // 20
+println(last([]) ?? 0)            // 0
 ```
 
-Three limits of `[]`:
+A slice, `xs[1..3]`, is more forgiving at its far end: one that runs past
+the list stops where the list does. A negative position still raises.
 
-- **No slicing.** `xs[1..3]` is a runtime type error — use `take`/`skip`
-  (`take(skip(xs, 1), 2)`).
-- **`m[k]` reads, never writes.** On a map, an object, a struct or a
+```olang
+let xs = [10, 20, 30]
+println(xs[1..3])      // [20, 30]
+println(xs[1..99])     // [20, 30]
+println(xs[..2])       // [10, 20]
+println("olang"[1..])  // lang
+```
+
+Two limits of `[]`:
+
+- `m[k]` reads and never writes. On a map, an object, a struct or a
   parsed JSON object, `m[k]` is `map_get(m, k)` (`()` when absent);
   `m[k] = v` is refused. Write a key with `#{ ...m, "k": v }` or
   `map_set`.
-- **Element assignment only; no field assignment.** `xs[i] = v` on a
+- Elements can be assigned, fields and slices cannot. `xs[i] = v` on a
   `let mut` list and `m.k[i] = v` one level into a map work
   ([Lists](language.md#lists)). `p.x = 5`, `m.k = v` and deeper paths do
   not parse; write `#{ ...m, "k": v }`, `map_set`, or `map_set_in`.
@@ -331,7 +339,7 @@ parsers reach nothing and need no grant.
 ## Empty-collection builtins raise
 
 `head`, `tail`, `min`, `max`, and `average` raise on an empty list rather
-than returning a `Result` — guard the length first.
+than returning a `Result`: guard the length first.
 
 ```olang
 let xs = [3, 1, 2]
@@ -339,7 +347,7 @@ let smallest = if len(xs) > 0 => show(min(xs)) else => "none"
 println(smallest)   // 1
 ```
 
-## `to_string` and `show` agree — a string is already its text
+## `to_string` and `show` agree: a string is already its text
 
 `to_string("ada")` is `ada`, exactly what `show("ada")` and `${...}`
 interpolation produce. Strings inside a container print quoted in
@@ -350,17 +358,17 @@ printed shape: `to_string(["a", "b"])` and `show(["a", "b"])` are both
 ```olang
 let name = "ada"
 println(to_string(name) == show(name))   // true
-println(to_string(["a", "b"]))           // ["a", "b"]
+println(["a", "b"])                      // ["a", "b"]
 ```
 
-When the quoted, escaped literal form of a string is wanted — a debug
-dump, generated source — `meta.lit` renders it (`meta.lit("ada")` is
+When the quoted, escaped literal form of a string is wanted (a debug
+dump, generated source) `meta.lit` renders it (`meta.lit("ada")` is
 `"ada"`), and `json.stringify` does the same in JSON terms.
 
 ## `_` discards; it never binds
 
-`_` is the discard everywhere it is accepted — `for _ in ...`, `let _ =
-...`, and a `match` arm — and in every case it means *there is no name
+`_` is the discard everywhere it is accepted (`for _ in ...`, `let _ =
+...`, and a `match` arm) and in every case it means *there is no name
 here*. Referring to `_` in the body that follows is a parse error, not a
 lookup of some anonymous value:
 
@@ -368,24 +376,24 @@ lookup of some anonymous value:
 for _ in range(0, 3) { print("x") }   // fine: the element is discarded
 println("")
 let _unused = 41                       // a name: bound, and readable
-println(show(_unused + 1))
+println(_unused + 1)
 ```
 
 A name that *begins* with an underscore and continues (`_unused`,
-`_tmp`, `__gen0`) is an ordinary identifier — the convention for a
+`_tmp`, `__gen0`) is an ordinary identifier: the convention for a
 deliberately unused binding, and the namespace macro-introduced
 temporaries use. Only the lone `_` is the wildcard.
 
 ## A bare name in a `match` pattern is a binding
 
 In a `match` arm, a lowercase bare name is a **fresh binding that matches
-anything** — *unless* it is the name of a declared unit enum variant. So a
+anything**, *unless* it is the name of a declared unit enum variant. So a
 mistyped variant name silently becomes a catch-all instead of a no-match,
 and later arms become unreachable.
 
 ```olang
 type Color = enum { Red, Green, Blue }
-fn name(c) = match c {
+fn name(c: Color) -> String = match c {
     Red => "red",
     Green => "green",
     other => "other: " + show(other)   // `other` binds; a typo like `Gren` would too
@@ -396,12 +404,12 @@ println(name(Blue))   // other: Blue
 ## A block's bindings end with the block
 
 Every `{ ... }` introduces a scope, so a `let` inside one is not visible
-after it. The block still *evaluates* to its last expression — that is
+after it. The block still *evaluates* to its last expression: that is
 how you get the value out:
 
 ```olang
 let y = { let hidden = 41; hidden + 1 }
-println(show(y))        // 42 — `hidden` itself is gone
+println(y)              // 42: `hidden` itself is gone
 ```
 
 The trap is a name you meant to keep. Declare it before the block, and
@@ -420,7 +428,7 @@ than a silent wrong answer.
 ## `os.args()` includes the program path
 
 `os.args()` returns the full process argv, with the program (or script)
-path at index `0` — real arguments start at `[1]`, exactly like C's
+path at index `0`: real arguments start at `[1]`, exactly like C's
 `argv`. The `cli` package's `cli.args()` already drops it; by hand,
 `skip(os.args(), 1)`.
 
@@ -433,8 +441,8 @@ let args = skip(all, 1)  // ["arg1", "arg2"]
 
 Backtick strings interpolate with `${...}` but, like raw strings,
 process no backslash escapes: `` `a\nb` `` contains a backslash and an
-`n`, not a newline. Code that prints control characters — a carriage
-return for an in-place progress line, a tab separator — must take them
+`n`, not a newline. Code that prints control characters (a carriage
+return for an in-place progress line, a tab separator) must take them
 from a double-quoted string:
 
 ```olang no-run
@@ -450,7 +458,7 @@ println(`the answer starts with ${inner}`)
 ```
 
 `olang check` warns on an escape-looking `\n`, `\t`, or `\r` inside a
-template (spell it `\\n` to mark the two characters deliberate — same
+template (spell it `\\n` to mark the two characters deliberate: same
 output, no warning), and the parse error a nested backtick produces
 says that templates do not nest.
 
@@ -461,7 +469,7 @@ If an earlier `use lib.x { name }` imported the same name, the later
 bare `use` rebinds it, and the failure appears at run time inside
 whichever function the wrong binding reaches. `olang check` warns when
 it can resolve the module and see the collision. The fix that keeps
-both names is an alias — `use lib.x { name as other }` — or referring
+both names is an alias, `use lib.x { name as other }`, or referring
 to the wildcard module's members qualified (`module.name`).
 
 ## Methods come only from a trait
@@ -475,13 +483,13 @@ methods that nothing else shares, declare a trait for that one type:
 type Point = struct { x: Int, y: Int }
 
 trait Geometry {
-    fn moved(self, dx, dy) -> Point
+    fn moved(self, dx: Int, dy: Int) -> Point
     fn describe(self) -> String
 }
 
 impl Geometry for Point {
-    fn moved(self, dx, dy) = Point { x: self.x + dx, y: self.y + dy }
-    fn describe(self) = `(${self.x}, ${self.y})`
+    fn moved(self, dx: Int, dy: Int) -> Point = Point { x: self.x + dx, y: self.y + dy }
+    fn describe(self) -> String = `(${self.x}, ${self.y})`
 }
 
 println(Point { x: 1, y: 2 }.moved(3, 4).describe())   // (4, 6)
@@ -490,7 +498,7 @@ println(Point { x: 1, y: 2 }.moved(3, 4).describe())   // (4, 6)
 Inside a method, `self` is the value it was called on, and its fields
 are read with `self.x`. A method cannot change `self`; one that
 "updates" the value returns a new one, as `moved` does. A plain
-function, `fn describe(p) = ...`, is just as good when you have no use
+function, `fn describe(p: Point) -> String = ...`, is as good when you have no use
 for dispatch.
 
 ## A map is walked with `entries(m)`
@@ -540,14 +548,14 @@ Lists never grow in place either: `xs + [4]` is a new list, and
 
 ## Small syntax reminders
 
-A few things that are easy to forget rather than truly surprising:
+A few rules that are easy to forget:
 
-- **A block's last expression is its value** — no `return` keyword is
+- **A block's last expression is its value**: no `return` keyword is
   needed at the end of a function or block.
 
   ```olang
-  fn area(w, h) = { let a = w * h; a }   // `a` is the result
-  println(show(area(3, 4)))              // 12
+  fn area(w: Int, h: Int) -> Int = { let a = w * h; a }   // `a` is the result
+  println(area(3, 4))                                     // 12
   ```
 
 - **The `=>` of an `if` or `match` arm may start on a new line**, so a long
@@ -569,12 +577,14 @@ A few things that are easy to forget rather than truly surprising:
   `if x > 0 => { ... }` for several statements. There is no `? :`,
   and the logical operators are `&&`, `||` and `!`, not `and`, `or`
   and `not`.
-- **A function's body follows `=`.** `fn f(x) { ... }` is a parse
-  error; write `fn f(x) = { ... }`.
+- **A function's body follows `=`.** `fn f(x: Int) -> Int { ... }` is a
+  parse error; write `fn f(x: Int) -> Int = { ... }`.
+- **`{ x }` is a block.** Field shorthand, `{ x, y }`, needs a comma when
+  there is one field: `{ x, }`.
 - **There is no `null`, `None` or `nil`.** Absence is `()`, compared
   with `x == ()`.
-- **Escapes work in string literals** — `\n`, `\t`, `\"`, `\\`, and
-  `\x1b` for control characters (handy for terminal color) — but **not in
+- **Escapes work in string literals**: `\n`, `\t`, `\"`, `\\`, and
+  `\x1b` for control characters (handy for terminal color), but **not in
   character literals**: `'\n'` is a parse error, use `"\n"`.
 - **Assignment is not a declaration, and plain `let` is immutable.**
   `x = 1` for an unbound `x` is an error, and so is assigning to a

@@ -23,12 +23,12 @@ let h = unwrap(tty.enter(#{ "alt_screen": alt, "mouse": alt, "paste": true, "foc
 let events = tty.events(h)
 
 // Raw mode: "\n" only moves down a line, so every line ends "\r\n".
-fn say(h, line) = { let _ = tty.write(h, line + "\r\n"); () }
+fn say(h: Tty, line: String) -> () = { let _ = tty.write(h, line + "\r\n"); () }
 
 // Events are maps: read them with map_get.
-fn f(ev, k) = map_get(ev, k)
+fn f(ev: Map, k: String) -> Any = map_get(ev, k)
 
-fn describe(ev) = match f(ev, "kind") {
+fn describe(ev: Map) -> String = match f(ev, "kind") {
     "key" => "key    " + f(ev, "chord") + (if f(ev, "text") != "" && f(ev, "text") != f(ev, "chord") => "  text " + show(f(ev, "text")) else => ""),
     "paste" => "paste  " + show(f(ev, "text")),
     "mouse" => "mouse  " + f(ev, "action") + " " + f(ev, "button") + " at " + show(f(ev, "x")) + "," + show(f(ev, "y")),

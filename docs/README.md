@@ -1,17 +1,17 @@
 # The olang book
 
 This book is the guide to olang, a general-purpose programming language
-with a large standard library. It starts with what olang is and why it exists, teaches the language
-through one worked example, and then goes as deep as you like: the full
-language, the standard library, the tools, olang in the browser, and how
-the engines underneath work.
+with a large standard library. It starts with what olang is and why it
+exists, teaches the language through one worked example, and then covers
+the full language, the standard library, the tools, olang in the browser,
+and how the engines underneath work. It describes olang 1.2.0.
 
 You don't have to read it in order. If you are new, the first three
 chapters are the place to start. The rest is easier to dip into when you
 need something.
 
-Every olang example in the book is run by the test suite, so the
-examples do what the text says they do.
+The test suite runs the book's olang examples and compares the results
+printed beside them, so they do what the text says they do.
 
 ## Contents
 
@@ -26,14 +26,14 @@ examples do what the text says they do.
 | [Writing idiomatic olang](idioms.md) | The habits that make olang read well: records, spreads, `match`, pipes, errors that travel, and modules instead of name prefixes. |
 | [Coming from object-oriented languages](coming-from-oop.md) | Where a class goes: records and functions, modules, enums, records of functions, spreads and closures, each beside what it replaces. |
 | [olang for LLMs](llms.md) | The rules that differ from Rust, Go and Python, the usual mistakes, and a working program for each everyday task, for a model or a person writing olang from the docs alone. |
-| [Stability and compatibility](stability.md) | What 1.0 promises: which parts are stable, which are still experimental, which platforms are covered, and what a version number means. |
+| [Stability and compatibility](stability.md) | What olang 1.x promises: which parts are stable, which are still experimental, which platforms are covered, and what a version number means. |
 
 ### The language
 
 | Chapter | Contents |
 |---|---|
 | [Language reference](language.md) | The precise rules for every part of the language, from values and operators to pattern matching, types, errors, concurrency and modules. |
-| [Types and gradual typing](types.md) | Adding types when you want them: how annotations are checked as the program runs, and how `olang check` catches mistakes before it does. |
+| [Types](types.md) | What to annotate, how olang holds a running program to its types, how `olang check` finds mistakes before it runs, and how to type an existing program. |
 | [Macros](macros.md) | Writing olang code that writes olang code: `meta fn`, `@` calls, decorators, and the rules they follow. |
 | [Error messages](errors.md) | The errors olang reports, what usually causes each one, and what to write instead. |
 
@@ -41,7 +41,7 @@ examples do what the text says they do.
 
 | Chapter | Contents |
 |---|---|
-| [Standard library reference](stdlib.md) | Every built-in function and module, with what each one takes and returns. |
+| [Standard library reference](stdlib.md) | Every built-in function and module, with what each one takes and returns: text, files, JSON, HTTP, SQLite, PostgreSQL, threads, windows and the rest. |
 | [The data stack](ods.md) | Working with data: columns and tables, grouping and joins, dates, matrices, statistics, machine learning, and charts. |
 
 ### Tools
@@ -53,7 +53,7 @@ examples do what the text says they do.
 | [Packages and dependencies](packages.md) | Projects and `otc`: dependencies, your personal shelf of libraries, capabilities, and binaries that carry their own source. |
 | [Notebooks](notebooks.md) | Notebooks as plain Markdown files with olang cells that run, take parameters, and keep their output. |
 | [Writing fast olang](performance.md) | How to write code the fast engines like, how to see what they decided, and how olang measures up. |
-| [Rust extensions](extensions.md) | Adding modules written in Rust or Zig to a project: `[extensions]`, `olang ext build`, and writing one with `olang-ext` or `olang_ext.zig`. |
+| [Extensions in Rust and Zig](extensions.md) | Adding modules written in Rust or Zig to a project: `[extensions]`, `olang ext build`, and writing one with `olang-ext` or `olang_ext.zig`. |
 | [Compiling to machine code](native.md) | `olang build --native`: one executable that runs without olang, which functions compile to fast code, and how to read `olang check --native`. Experimental. |
 | [Editor support](editors.md) | Setting up VS Code, Zed or any other editor that speaks the language server protocol. |
 
@@ -85,19 +85,19 @@ olang](tour.md) and [Common pitfalls](pitfalls.md), and then keep the
 
 If you are here to analyse data, go to [The data stack](ods.md), and use
 the tables in the [Standard library
-reference](stdlib.md#ods--series-and-frames) as you go.
+reference](stdlib.md#ods-series-and-frames) as you go.
 
 To build a project of your own, read [Packages and
 dependencies](packages.md) and [Command-line tooling](tooling.md), and
 [Writing idiomatic olang](idioms.md) for how to write it so it reads
-well. For
-the web, start with [olang in the browser](wasm.md) and then [The web
+well. For the web, start with [olang in the browser](wasm.md) and then [The web
 SDK](web-sdk.md).
 
-To make a program faster, read [Writing fast olang](performance.md) and
-then [The execution model](ovm.md). And if you want to work on olang
-itself, [Architecture and internals](internals.md) and [The execution
-model](ovm.md) are where to begin.
+To make a program faster, read [Writing fast olang](performance.md),
+then [Compiling to machine code](native.md) and [The execution
+model](ovm.md). If you want to work on olang itself, begin with
+[Architecture and internals](internals.md) and the
+[Roadmap](roadmap.md), the list of work that is open.
 
 ## Conventions
 
@@ -105,6 +105,10 @@ A block marked ` ```olang ` is run by the test suite and works exactly
 as written. A block marked ` ```olang no-run ` is checked for syntax but
 not run, usually because it needs files, a network, a browser or several
 modules at once.
+
+Every function in the examples has types on its parameters and its
+result. olang 1.2 runs code without them too, but we write them
+everywhere and suggest you do ([Types](types.md#what-to-annotate)).
 
 Operations that can fail return a `Result`, which holds either a value
 or an error. To keep them short, the examples often call `unwrap` to

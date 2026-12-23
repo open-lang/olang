@@ -53,7 +53,7 @@ for e in entries {
 // nest one more level (language/packages/demo). A directory with a
 // main.ol is a target; one without is walked one level deeper, to a
 // depth of three from the root.
-fn discover(rel, depth) = {
+fn discover(rel: String, depth: Int) -> [Map] = {
     let dir = root + "/" + rel
     if fs.exists(dir + "/main.ol") =>
         return [{ label: rel + "/", dir: dir, file: "main.ol" }]
@@ -75,7 +75,7 @@ for e in entries {
 let harness_args = #{
     "concurrency/demo/": ["--ticks", "48", "--fast", "--quiet", "--seed", "7"]
 }
-fn args_for(label) =
+fn args_for(label: String) -> [String] =
     if map_has_key(harness_args, label) => map_get(harness_args, label) else => []
 
 let runnable = targets |> filter((t) => !map_has_key(long_running, t.label))
@@ -87,7 +87,7 @@ for t in targets {
 let targets = runnable
 
 // Show the tail of captured output, indented, so a failure is diagnosable.
-fn show_tail(text) = {
+fn show_tail(text: String) -> () = {
     let lines = str.lines(str.trim(text))
     let n = len(lines)
     let from = if n > 8 => n - 8 else => 0

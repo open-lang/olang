@@ -17,7 +17,7 @@ let root = if len(args) > 2 => args[2] else => ".."
 let workers = if len(args) > 3 => unwrap(str.parse_int(args[3])) else => 6
 
 // ── collect the searchable files ──
-fn is_text(path) =
+fn is_text(path: String) -> Bool =
     ends_with(path, ".ol") || ends_with(path, ".md") || ends_with(path, ".rs")
         || ends_with(path, ".toml")
 

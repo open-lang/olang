@@ -1,13 +1,13 @@
 // Simulated work: each "fetch" takes `ms` milliseconds and returns a result
 // tagged by name. `spawn` puts it on its own thread, so several run at once.
-share fn fetch(name, ms) = {
+share fn fetch(name: String, ms: Int) -> Map = {
     time.sleep(ms)
     { name: name, ms: ms }
 }
 
 // Start a fetch in the background. The caller gets a task handle, and
 // nothing has blocked yet — the work is already running.
-share fn start(name, ms) = spawn fetch(name, ms)
+share fn start(name: String, ms: Int) -> Task = spawn fetch(name, ms)
 
 // Wait for a fetch, but no longer than `limit`.
 //
@@ -16,7 +16,7 @@ share fn start(name, ms) = spawn fetch(name, ms)
 // the same handle later. To stop it instead, call `task.interrupt(t)`: the
 // task raises "interrupted" at its next step, and its sleep ends at once.
 // Naming it `join_timeout` rather than `race` is the point.
-share fn with_timeout(name, ms, limit) = {
+share fn with_timeout(name: String, ms: Int, limit: Int) -> Map = {
     let t = start(name, ms)
     match task.join_timeout(t, #{ "timeout_ms": limit }) {
         Ok(Ok(r)) => r

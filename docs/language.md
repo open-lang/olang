@@ -37,7 +37,7 @@ when you want the precise rules. Every `olang` block runs as written.
 ## Source structure
 
 An olang program is a sequence of statements. **Newlines separate
-statements** — there is no required terminator. A semicolon `;` is accepted
+statements**: there is no required terminator. A semicolon `;` is accepted
 as an optional separator, and comments run from `//` to the end of the line.
 
 ```olang
@@ -107,8 +107,8 @@ produce values.
 
 ## Values and runtime types
 
-olang is dynamically typed at runtime. Every value has a type name that
-`typeof` reports:
+Every value carries its type while the program runs, and `typeof` gives
+that type's name:
 
 | Value | `typeof` |
 |---|---|
@@ -149,15 +149,15 @@ and `map_get`, compare with `==`, match the same record pattern
 (`{ kind: "a" }` matches all three) and satisfy the same annotation
 (`m: Map` accepts all three). A map's keys are strings: an Int, a Float
 or a Bool key is its text, and because `1 == 1.0`, a whole Float is the
-Int's text — `#{ 1: "a", 1.0: "b" }` is one key, `"1"`, holding `"b"`
+Int's text; `#{ 1: "a", 1.0: "b" }` is one key, `"1"`, holding `"b"`
 (the later entry wins), and `map_get(m, 1.0)` finds `m`'s `"1"`. Any
 other Float is its printed form (`#{ 1.5: x }` has the key `"1.5"`).
 
-olang is gradually typed: [type annotations](#type-annotations) are
-optional, and every annotation you write is enforced at runtime.
-Unannotated code is fully dynamic. The full story — enforcement,
-the static checker, adoption strategy — has
-[its own chapter](types.md).
+Write the types of a function's parameters and result, as every example
+in this book does. olang checks each [annotation](#type-annotations) as
+the program runs, and `olang check` reports a mismatch it can prove
+before that. A value without an annotation is not checked. [Types](types.md)
+says what to annotate and how the checks work.
 
 ## Literals
 
@@ -167,9 +167,9 @@ Decimal, binary (`0b`), octal (`0o`), and hexadecimal (`0x`), with optional
 sign and `_` separators for readability:
 
 ```olang
-println(to_string(1_000_000))
+println(1_000_000)
 println(`${0xff} ${0b1010} ${0o17}`)
-println(to_string(-42))
+println(-42)
 ```
 
 Integers are 64-bit signed. Overflow in arithmetic is a runtime error, not a
@@ -177,15 +177,15 @@ silent wraparound.
 
 ### Floats
 
-A float literal is digits with a decimal point, an exponent, or both —
+A float literal is digits with a decimal point, an exponent, or both:
 `3.14`, `1e20`, `2.5e-3`, `1E+6`. Underscores group digits as they do in
 integers:
 
 ```olang
-println(to_string(3.14))
-println(to_string(1.5e3))     // 1500.0
-println(to_string(2.5e-1))    // 0.25
-println(to_string(1e20))      // 1e20
+println(3.14)
+println(1.5e3)    // 1500.0
+println(2.5e-1)   // 0.25
+println(1e20)     // 1e20
 ```
 
 Printing round-trips: `to_string` of any finite float is itself a valid
@@ -198,13 +198,13 @@ and negative zero prints `-0.0`.
 A Float is always a finite number. Operations whose IEEE result would
 be `NaN` or infinite raise a runtime error instead: `0.0 / 0.0`,
 `math.sqrt(-1.0)`, `math.ln(-1.0)`, division by zero (exactly as for
-integers), and overflow — `1e308 * 10.0` is `Float overflow in
+integers), and overflow; `1e308 * 10.0` is `Float overflow in
 multiplication`, as `math.exp(1000.0)` and `math.pow(10.0, 400.0)` are
 errors, and `str.parse_float("1e999")` is an `Err` ("out of range").
 A literal beyond the range, `1e400`, is a syntax error. The rule holds
 on all three tiers: the bytecode and JIT tiers check every float
 result and raise the same message. `inf` and `NaN` have printed forms
-(`to_string` renders them for values that arrive from outside — a
+(`to_string` renders them for values that arrive from outside: a
 Series computed by the data stack's IEEE kernels, see the ods chapter)
 but no literal and no arithmetic path produces them.
 
@@ -213,7 +213,7 @@ but no literal and no arithmetic path produces them.
 ```olang
 let yes = true
 let no = false
-println(to_string(yes && !no))
+println(yes && !no)
 ```
 
 ### Strings
@@ -240,8 +240,8 @@ println(r"C:\path\no\newlines")
 ```
 
 **Template strings** (backticks) interpolate expressions with `${...}`.
-Like raw strings, they take no escape sequences — `\n` inside backticks
-is a backslash and an `n`, not a newline — and an interpolation cannot
+Like raw strings, they take no escape sequences (`\n` inside backticks
+is a backslash and an `n`, not a newline) and an interpolation cannot
 contain another template string. Control characters come from a
 double-quoted string, and a nested interpolation is written by binding
 the inner template to a name first:
@@ -253,13 +253,13 @@ println("line one\n" + `line ${n}`)
 ```
 
 Both mistakes are caught before they print: `olang check` warns on an
-escape-looking `\n`, `\t`, or `\r` inside a template (write `\\n` — the
-same two output characters — to mark the backslash deliberate; escapes
+escape-looking `\n`, `\t`, or `\r` inside a template (write `\\n`, the
+same two output characters, to mark the backslash deliberate; escapes
 inside a `${...}`'s own double-quoted strings are real syntax and draw
 no warning), and the parse error from a backtick inside `${...}` names
 the nesting rule.
 
-**Character literals** (`'a'`) are one-character strings — olang has no
+**Character literals** (`'a'`) are one-character strings: olang has no
 separate character type:
 
 ```olang
@@ -305,7 +305,7 @@ reassigned:
 let fixed = 10
 let mut counter = 0
 counter = counter + 1
-println(to_string(fixed + counter))
+println(fixed + counter)
 ```
 
 Assignment is not a declaration. A bare `counter = 1` for a name that
@@ -323,7 +323,7 @@ cannot assign to 'n': it is not declared mutable. Declare it with
 `let mut n = ...`, or bind a new value with `let n = ...` to shadow it
 ```
 
-Shadowing — a fresh `let` of the same name — is always available and
+Shadowing, a fresh `let` of the same name, is always available and
 is often the better answer, because it produces a new binding rather
 than a mutable one:
 
@@ -366,13 +366,13 @@ olang separates two things: *bindings* are reassignable when declared
 
 - A **binding** is a name-to-value association. Assignment (`counter =
   counter + 1`) points the name at a different value. This is allowed
-  when the binding was declared `let mut` — and always for function
+  when the binding was declared `let mut`, and always for function
   parameters, which are the function's own locals initialized from the
   arguments: rebinding one never touches the caller. Parameter rebinding
   is also the collections' calling convention (`h = heap.push(h, ...)`
   inside a structure's own operations), where a shadow would pin a
   second reference to the handle and cost the in-place optimization.
-- A **value** — a list, map, struct, string — is immutable. No
+- A **value** (a list, map, struct, string) is immutable. No
   operation modifies a value in place; operations like `map_set`,
   list `+`, and `str.replace` build and return *new* values, sharing
   structure with the old ones where possible (which keeps the copies
@@ -380,14 +380,14 @@ olang separates two things: *bindings* are reassignable when declared
 
 The consequence: aliasing is always safe. Two names bound to the same
 list can never observe each other's "changes", because there is no such
-thing as changing a list — only rebinding a name to a new one:
+thing as changing a list, only rebinding a name to a new one:
 
 ```olang
 let a = [1, 2]
 let mut b = a
 b = b + [3]
-println(to_string(a))   // [1, 2] — a never changes
-println(to_string(b))   // [1, 2, 3]
+println(a)   // [1, 2]
+println(b)   // [1, 2, 3]
 ```
 
 Closures snapshot their environment cheaply because of it, and `spawn`
@@ -397,7 +397,7 @@ Assignment (`name = expr`) only updates an existing `let mut` binding;
 it never creates one.
 
 An initializer is optional; an uninitialized binding is `Unit` until
-assigned. An uninitialized `let` must end its statement — a forgotten `=`
+assigned. An uninitialized `let` must end its statement: a forgotten `=`
 (as in `let scores #{ "ada": 99 }`) is a parse error, not a silent
 Unit binding:
 
@@ -409,13 +409,13 @@ println(typeof(pending))   // Unit
 `()` is also a literal, which is how a Unit is written down rather than
 arrived at. It is the value a function with nothing to return gives
 back, what reading a missing key yields, and what a null becomes
-when it crosses in from JSON or a data column — so being able to write
+when it crosses in from JSON or a data column, so being able to write
 it is what makes those comparable:
 
 ```olang
 let nothing = ()
-println(to_string(nothing == ()))                  // true
-println(to_string({ a: 1 }.zz == ()))   // true
+println(nothing == ())       // true
+println({ a: 1 }.zz == ())   // true
 ```
 
 ### Destructuring
@@ -434,7 +434,7 @@ A tuple pattern reads a list of its length too, so `let (a, b) = [1,
 2]` and `map([[1, 2], [3, 4]], ((a, b)) => a + b)` bind as the list
 pattern `[a, b]` would; a list of another length does not match it.
 
-A function's or a lambda's parameter destructures the same way — a
+A function's or a lambda's parameter destructures the same way, a
 tuple, a list or an object pattern where a name goes:
 [Parameters](#parameters-annotations-defaults-named-arguments).
 
@@ -444,22 +444,22 @@ Struct patterns work in `let` too:
 type Point = struct { x: Int, y: Int }
 let p = Point { x: 1, y: 2 }
 let Point { x, y } = p
-println(to_string(x + y))
+println(x + y)
 ```
 
 ### Scope
 
-Every block introduces a scope. A `let` inside a block — a function or
+Every block introduces a scope. A `let` inside a block (a function or
 lambda body, a `match` arm, a loop body, an `if` branch, or a bare
-`{ ... }` — is gone when the block ends, as is a `for` loop's iteration
+`{ ... }`) is gone when the block ends, as is a `for` loop's iteration
 variable. Referring to such a name afterward is an error.
 
 ```olang
-fn f() = {
+fn f() -> Int = {
     let inner = 5      // scoped: gone when f returns
     inner
 }
-println(to_string(f()))
+println(f())
 
 for i in 0..3 { }      // i is scoped to the loop
 let msg = match 1 { n => "arm bindings are scoped too" }
@@ -467,12 +467,12 @@ println(msg)
 
 {
     let staged = 10    // scoped to this block
-    println(to_string(staged))
+    println(staged)
 }
 ```
 
 Reading `staged` after that block is an error: `'staged' is not in scope
-here`. Assignment reaches outward, though — a block may write to a
+here`. Assignment reaches outward, though: a block may write to a
 mutable binding declared outside it, which is how a loop accumulates:
 
 ```olang
@@ -480,7 +480,7 @@ let mut total = 0
 for n in [1, 2, 3] {
     total = total + n   // `total` is declared outside, and is `mut`
 }
-println(to_string(total))
+println(total)
 ```
 
 Shadowing is allowed and idiomatic: a new `let` for the same name binds
@@ -529,14 +529,14 @@ ordered; and a nested `fn` sees its sibling nested functions, including
 those declared after it in the same body.
 
 ```olang
-fn page_head(req) = head_for(1)          // resolves to the head_for below
-fn head_for(n) = "app " + to_string(n)
-fn serve(head) = {
-    fn head_for(req) = head(req)         // a local of serve: invisible to page_head
+fn page_head(req: Int) -> String = head_for(1)     // resolves to the head_for below
+fn head_for(n: Int) -> String = "app " + to_string(n)
+fn serve(head: (Int) -> String) -> String = {
+    fn head_for(req: Int) -> String = head(req)    // a local of serve: invisible to page_head
     let t = spawn { head_for(0) }
     show(task.join(t))
 }
-println(serve(page_head))                // Ok("app 1")
+println(serve(page_head))                          // Ok("app 1")
 ```
 
 A library that calls back into the program takes the callback as a
@@ -559,27 +559,27 @@ Three rules follow, and they affect how olang programs are structured.
 **Rule one: later rebinding of a local does not reach into a closure.**
 
 ```olang
-fn make_adder() = {
+fn make_adder() -> (Int) -> Int = {
     let base = 10
     let add_base = (n) => n + base
     let base = 99             // rebinding does not affect the closure
     add_base
 }
-println(to_string(make_adder()(5)))   // 15
+println(make_adder()(5))   // 15
 ```
 
 **Rule two: a top-level name is read when the function runs.** A
 top-level `let mut` the program reassigns, or a name a later top-level
-`let` binds again, is seen as it stands at each call — by a function
+`let` binds again, is seen as it stands at each call (by a function
 declared above it, a lambda made at the top level, a module's functions
-reading their module's names — on every tier:
+reading their module's names) on every tier:
 
 ```olang
 let mut limit = 1
-fn over(x) = x > limit
-println(to_string(over(5)))   // true
+fn over(x: Int) -> Bool = x > limit
+println(over(5))   // true
 limit = 10
-println(to_string(over(5)))   // false: the binding as it is now
+println(over(5))   // false: the binding as it is now
 ```
 
 A task (`spawn`) and an `http.serve` worker run on a copy of the
@@ -603,17 +603,17 @@ closure reads captured values freely, and writes its own locals and
 parameters freely. Only a write that would cross the boundary outward
 is refused.
 
-The same rule governs a [`par for`](#par-for--parallel-iteration) body,
+The same rule governs a [`par for`](#par-for-parallel-iteration) body,
 for the same reason and with a different fix: each worker thread runs
 the body against its own snapshot of the environment, so a write to an
 enclosing binding is refused there too. A cell does not help across that
-boundary — cells are thread-confined — so results come back as values
+boundary, cells are thread-confined, so results come back as values
 from `par_map` or over a channel.
 
 Because a closure owns an immutable snapshot, a closure handed to
 another thread (`spawn`, `par_map`, `par for`) cannot see another
 thread's writes to the bindings it captured. Threads share data only
-through a [`shared`](stdlib.md#shared--one-value-every-thread)
+through a [`shared`](stdlib.md#shared-one-value-every-thread)
 reference or a channel, and there are no locks.
 
 **Programming without shared mutable state.** The idiom that replaces
@@ -625,11 +625,11 @@ and let each function return the new state:
 let events = ["add", "add", "remove", "add"]
 let count = events |> fold(0, (n, e) =>
     if e == "add" => n + 1 else => n - 1)
-println(to_string(count))   // 2
+println(count)   // 2
 ```
 
-When a program is *built around* callbacks — a browser frontend is the
-clearest case — the same principle scales up to an architecture: keep
+When a program is *built around* callbacks, a browser frontend is the
+clearest case, the same principle scales up to an architecture: keep
 no state in the program at all, and treat an external store as the one
 source of truth. An event handler that tried `let mut items = [...]`
 would lose every write to its own snapshot; instead, each handler asks
@@ -639,10 +639,10 @@ writes back:
 ```olang no-run
 // The stateless frontend pattern (see the dom chapter of the stdlib).
 // State lives on the server; every handler re-renders from it.
-fn render(items) =
+fn render(items: [Map]) -> () =
     dom.set_html(dom.query("#rows"), items |> map(row_html) |> join(""))
 
-fn reload() =
+fn reload() -> () =
     dom.fetch("GET", "/api/items", "", (resp) => {
         render(unwrap(json.parse(resp)).items)
     })
@@ -654,14 +654,14 @@ reload()
 ```
 
 No handler holds state, so capture-by-value costs nothing. The
-[dom chapter](stdlib.md#dom--the-browser) develops this pattern in
+[dom chapter](stdlib.md#dom-the-browser) develops this pattern in
 full with a working application.
 
 ### Cells: mutable state within a thread
 
 Returning the new value is the right answer most of the time. It is a
 poor one when the state is updated from deep inside a call chain, or
-from a callback whose signature you do not control — threading an
+from a callback whose signature you do not control: threading an
 accumulator through six functions that have no other interest in it
 obscures what each of them is for.
 
@@ -672,13 +672,13 @@ in place.
 let total = cell(0)
 let add = (n) => cell.update(total, (t) => t + n)
 for n in [1, 2, 3, 4] { add(n) }
-println(to_string(cell.get(total)))   // 10
+println(cell.get(total))   // 10
 ```
 
 `cell(v)` makes one; `cell.get(c)` reads it; `cell.set(c, v)` replaces
 the contents; `cell.update(c, f)` applies `f` to the current value,
 stores the result, and returns it. (`cell(v)` and `cell.new(v)` are the
-same function — the module is callable, so the common case reads as a
+same function: the module is callable, so the common case reads as a
 noun.)
 
 A cell is a *location*, not a value. Two cells holding equal contents
@@ -689,8 +689,8 @@ location rather than copying it:
 let a = cell(1)
 let b = a
 cell.set(b, 5)
-println(to_string(cell.get(a)))       // 5 — one location, two names
-println(to_string(cell(1) == cell(1)))  // false — different locations
+println(cell.get(a))          // 5: one location, two names
+println(cell(1) == cell(1))   // false: different locations
 ```
 
 The same holds inside a collection: a list, tuple or map holding a cell
@@ -705,7 +705,7 @@ closure that captured a cell can still be sent; reading the cell from
 the other task is the error. A cell created *inside* a
 task, and used only there, is ordinary: the rule is about crossing, not
 about tasks. For state that several threads read and replace, use
-[`shared`](stdlib.md#shared--one-value-every-thread) instead: it holds
+[`shared`](stdlib.md#shared-one-value-every-thread) instead: it holds
 one immutable value any thread can read, and replaces it whole.
 
 Looking for a cell costs nothing while no cell is alive in the program:
@@ -722,7 +722,7 @@ let worker = spawn {
     cell.get(local)
 }
 cell.set(readings, [unwrap(task.join(worker))])
-println(to_string(cell.get(readings)))   // [6]
+println(cell.get(readings))   // [6]
 ```
 
 Finally, `cell.update(c, f)` refuses re-entrant access: touching the
@@ -737,11 +737,11 @@ form a loop. A cell can: a cell holding a list that holds the cell, or
 a closure that reads the cell it is stored in, still holds itself after
 every name for it is gone. The cycle collector finds such loops as
 cells are made and frees them; `runtime.collect()` does it at once. A
-[`shared`](stdlib.md#shared--one-value-every-thread) reference is the
+[`shared`](stdlib.md#shared-one-value-every-thread) reference is the
 same.
 
-Reach for a cell when the alternative is genuinely worse. Most olang
-programs need none.
+Reach for a cell when the alternative is worse. Most olang programs need
+none.
 
 ## Operators and precedence
 
@@ -773,7 +773,7 @@ ordering follows the conventional readings:
 - **`&&` binds tighter than `||`.** `a || b && c` is `a || (b && c)`,
   as in C, Rust, and Python.
 - **Arithmetic feeds a pipeline, and a pipeline feeds a comparison.**
-  `x + 1 |> f` pipes the sum — it is `f(x + 1)` — while
+  `x + 1 |> f` pipes the sum, it is `f(x + 1)`, while
   `xs |> len == 3` compares the pipeline's result. (This is the
   pipeline placement Elixir uses.)
 - **`??` defaults what the operators below it compute, and feeds a
@@ -790,16 +790,16 @@ ordering follows the conventional readings:
   0`.
 
 ```olang
-fn double(x) = x * 2
-println(to_string(true || false && false))   // true: && binds tighter
+fn double(x: Int) -> Int = x * 2
+println(true || false && false)   // true: && binds tighter
 let n = 5
-println(to_string(2 + 1 |> double))          // 6: the sum is piped
+println(2 + 1 |> double)   // 6: the sum is piped
 let mut hits = 0
 for i in 0..n-1 { hits = hits + 1 }
-println(to_string(hits))                     // 4: 0..(n-1)
+println(hits)   // 4: 0..(n-1)
 ```
 
-When in doubt, parenthesize — especially comparisons feeding `&&`, which
+When in doubt, parenthesize, especially comparisons feeding `&&`, which
 read best fully grouped: `(a >= lo) && (a <= hi)`. See
 [Common pitfalls](pitfalls.md) for worked examples.
 
@@ -814,13 +814,13 @@ left settles the answer, `??` evaluates its right operand only when the
 left is `()`, and `if`/`match` evaluate only the taken arm.
 
 ```olang
-fn side(tag, v) = {
+fn side(tag: String, v: Int) -> Int = {
     println(tag)
     v
 }
 let sum = side("left", 1) + side("right", 2)     // prints left, right
 let xs = [side("first", 10), side("second", 20)] // prints first, second
-println(to_string(sum + xs[0] + xs[1]))
+println(sum + xs[0] + xs[1])
 ```
 
 A pipeline `a |> f(b)` evaluates like the call it desugars to,
@@ -838,7 +838,7 @@ raises as the multiplication by 2ⁿ would, and a shift count outside
 
 ```olang
 println(`${7 / 2} ${7 % 3} ${7.0 / 2}`)
-println(to_string(2 + 0.5))
+println(2 + 0.5)
 ```
 
 ### Comparison and equality
@@ -848,12 +848,12 @@ strings**, which order lexicographically by Unicode scalar value, and
 **on tuples and lists**, which order lexicographically by element:
 
 ```olang
-println(to_string("apple" < "banana"))
+println("apple" < "banana")
 let c = "7"
-println(to_string((c >= "0") && (c <= "9")))   // character-range check
-println((2026, "mar") < (2026, "may"))         // true: the first unequal elements decide
-println(sort([(2, "b"), (1, "z"), (2, "a")]))  // [(1, "z"), (2, "a"), (2, "b")]
-println([1, 2] < [1, 3])                       // true: lists order the same way
+println((c >= "0") && (c <= "9"))               // character-range check
+println((2026, "mar") < (2026, "may"))          // true: the first unequal elements decide
+println(sort([(2, "b"), (1, "z"), (2, "a")]))   // [(1, "z"), (2, "a"), (2, "b")]
+println([1, 2] < [1, 3])                        // true: lists order the same way
 ```
 
 An Int and a Float order **exactly**, as `==` compares them: the two
@@ -872,15 +872,15 @@ way to sort by several keys: `sort(map(rows, (r) => (r.year, r.name)))`,
 or `col.sort_by(rows, (r) => (r.year, r.name))`.
 
 Equality is **structural** for lists, tuples, maps, structs, and enum
-values — two values are equal when they have the same shape and equal
+values: two values are equal when they have the same shape and equal
 parts, not when they are the same object. Identity never affects `==`;
 [`same(a, b)`](stdlib.md#global-builtins) asks it directly when you
 need it:
 
 ```olang
-println(to_string([1, 2] == [1, 2]))
-println(to_string((1, "a") == (1, "a")))
-println(to_string(#{ "a": 1 } == #{ "a": 1 }))
+println([1, 2] == [1, 2])
+println((1, "a") == (1, "a"))
+println(#{ "a": 1 } == #{ "a": 1 })
 ```
 
 The precise rules:
@@ -889,14 +889,14 @@ The precise rules:
   exactly**: `1 == 1.0` is `true`, and `9007199254740993 ==
   9007199254740992.0` is `false` (the Float is not that integer, though
   it is the f64 nearest it). Inside a *structural* comparison kinds are
-  strict — `[1] == [1.0]` is `false`, because the elements are an Int
+  strict: `[1] == [1.0]` is `false`, because the elements are an Int
   and a Float. `contains` and `col.index_of` find an element by `==`, so
   `contains([1, 2], 1.0)` is `true`.
 - **Struct equality includes the type name**: two structs with the same
   fields but different declared types are not equal.
 - **Equality across unrelated kinds answers rather than raising.** `1 ==
   "1"` is `false` and `true != 1` is `true`, so `x == ()`
-  asks "is this nothing?" of any value — Unit is the absence value (a
+  asks "is this nothing?" of any value: Unit is the absence value (a
   missing map key, an absent substring, a JSON null). Ordering is
   stricter: `<`, `<=`, `>`, `>=` between kinds they cannot order (`1 <
   "a"`, `x < ()`) raise a type error. Convert explicitly (`to_string`,
@@ -907,7 +907,7 @@ The precise rules:
   Two lists, tuples, maps, records, enum values or `Result`s that differ
   somewhere are unequal; two that agree everywhere except where one
   holds a function, builtin or range have no answer, and `==` raises
-  (`[f] == [g]`, at any depth) — while `[1, f] == [2, f]` is `false`,
+  (`[f] == [g]`, at any depth), while `[1, f] == [2, f]` is `false`,
   since the data already differs. Compare the parts that hold data. One
   collection compared with itself is equal without being walked, and a
   comparison stops at the first difference.
@@ -920,9 +920,9 @@ The precise rules:
 ```olang
 type A = struct { x: Int }
 type B = struct { x: Int }
-println(to_string(A { x: 1 } == A { x: 1 }))   // true
-println(to_string(A { x: 1 } == B { x: 1 }))   // false: type names differ
-println(to_string(1 == 1.0))                   // true: numeric comparison
+println(A { x: 1 } == A { x: 1 })   // true
+println(A { x: 1 } == B { x: 1 })   // false: type names differ
+println(1 == 1.0)                   // true: numeric comparison
 ```
 
 On the right of a comparison, a parenthesized group followed by `=>` is
@@ -931,7 +931,7 @@ compares `pos` with the tuple, and the `=>` is the `if`'s. A function
 literal compared with is written in parentheses of its own.
 
 ```olang
-fn at_origin(p) = {
+fn at_origin(p: (Int, Int)) -> String = {
     if p == (0, 0) => return "origin"
     "elsewhere"
 }
@@ -948,7 +948,7 @@ the left does not settle the result. This makes bounds-check guards safe:
 let xs = [1, 2, 3]
 let i = 5
 let ok = (i < len(xs)) && (xs[i] > 0)   // xs[5] is never evaluated
-println(to_string(ok))
+println(ok)
 ```
 
 `!` negates a boolean.
@@ -957,18 +957,18 @@ println(to_string(ok))
 
 `a ?? b` is `b` when `a` is `()`, and `a` otherwise; `b` is evaluated
 only when it is needed, as `&&`'s right side is. With `.` on a map it
-is the lookup-with-default — `opts.pad ?? 0` is
-`map_get_or(opts, "pad", 0)` — and it folds the presence test
+is the lookup-with-default, `opts.pad ?? 0` is
+`map_get_or(opts, "pad", 0)`, and it folds the presence test
 `if x == () => d else => x` into one expression. Only `()` is replaced:
 `false`, `0` and `""` are values.
 
 ```olang
 let opts = { pad: 2, label: "" }
-println(to_string(opts.pad ?? 0))          // 2
-println(to_string(opts.width ?? 80))       // 80: absent
-println("[" + (opts.label ?? "none") + "]") // []: "" is a value
-let first = opts.margin ?? opts.pad ?? 0   // chains: the first that is not ()
-println(to_string(first))                  // 2
+println(opts.pad ?? 0)                        // 2
+println(opts.width ?? 80)                     // 80: absent
+println("[" + (opts.label ?? "none") + "]")   // []: "" is a value
+let first = opts.margin ?? opts.pad ?? 0      // chains: the first that is not ()
+println(first)                                // 2
 ```
 
 ### Bitwise operators
@@ -999,24 +999,24 @@ a decorator.
 ```olang
 let w = ods.series([0.5, 0.25, 0.25])
 let x = ods.series([4.0, 8.0, 12.0])
-println(to_string(w @ x))          // 7.0
-println(to_string(w @ x * 2.0))    // 14.0: `@` binds like `*`
-println(to_string((-x).to_list()))                     // [-4.0, -8.0, -12.0]
-println(to_string(((x > 5.0) & !(x > 10.0)).to_list()))  // [false, true, false]
+println(w @ x)                                 // 7.0
+println(w @ x * 2.0)                           // 14.0: `@` binds like `*`
+println((-x).to_list())                        // [-4.0, -8.0, -12.0]
+println(((x > 5.0) & !(x > 10.0)).to_list())   // [false, true, false]
 ```
 
 ### String and list `+`
 
 `+` concatenates two strings and concatenates two lists. Mixing a number
-and a string is a type error, not a silent coercion — convert the number
+and a string is a type error, not a silent coercion: convert the number
 with `to_string(...)` first:
 
 ```olang
 println(`count: ${42}`)
-println(to_string([1, 2] + [3]))
+println([1, 2] + [3])
 let mut acc = []
 acc = acc + ["grown"]        // the idiomatic append
-println(to_string(acc))
+println(acc)
 ```
 
 ### Ranges
@@ -1030,24 +1030,24 @@ and iterate:
 let mut sum = 0
 for i in 1..4 { sum = sum + i }        // 1+2+3
 for i in 1..=4 { sum = sum + i }       // 1+2+3+4
-println(to_string(sum))
+println(sum)
 ```
 
 ## Strings
 
 Strings are immutable. Global builtins cover the basics (`len`,
 `starts_with`, `ends_with`, `split`, `join`), and the `str` module has the
-full toolkit — `str.contains` (the global `contains` searches a list),
+full toolkit: `str.contains` (the global `contains` searches a list),
 `str.substring`, `str.index_of`, `str.char_at`, `str.trim`,
 `str.pad_start/pad_end`, `str.to_upper/to_lower`, `str.replace`,
 `str.parse_int/parse_float`, and more (see the
-[stdlib reference](stdlib.md#str--strings)).
+[stdlib reference](stdlib.md#str-strings)).
 
 ```olang
 let s = "  olang  "
 println("[" + str.trim(s) + "]")
-println(str.substring("hello", 1, 4))          // ell
-println(to_string(str.index_of("abc", "z")))   // () when absent — test with != ()
+println(str.substring("hello", 1, 4))   // ell
+println(str.index_of("abc", "z"))       // () when absent; test with != ()
 println(join(split("a,b,c", ","), " + "))
 ```
 
@@ -1071,26 +1071,26 @@ Strings iterate by character with `for` (each a 1-character string), and
 ```olang
 for c in "abc" { print(c + ".") }
 println("")
-println(to_string(str.chars("abc")))
+println(str.chars("abc"))
 ```
 
 ### Codepoints and graphemes
 
 Indexing counts Unicode codepoints: `len`, `str.length`, `str.char_at`,
 `str.substring`, and iteration all agree on that unit, and it never
-loses information. A *visible* character can span several codepoints —
-an emoji with a skin-tone modifier, a letter with a combining accent, a
-flag — and `str.graphemes` is the view for those cases: the string's
+loses information. A *visible* character can span several codepoints
+(an emoji with a skin-tone modifier, a letter with a combining accent, a
+flag) and `str.graphemes` is the view for those cases: the string's
 grapheme clusters (UAX #29) as a list of strings. Count what a reader
 sees with `len(str.graphemes(s))`, take the nth visible character by
 index, slice with list operations and join back with `str.join(gs,
 "")`. `str.reverse` works on graphemes, because reversing is a visual
-request — clusters stay whole.
+request: clusters stay whole.
 
 ```olang
-println(to_string(len(str.graphemes("abc"))))     // 3
-println(str.join(str.graphemes("olang"), "."))    // o.l.a.n.g
-println(str.reverse("abc"))                       // cba
+println(len(str.graphemes("abc")))               // 3
+println(str.join(str.graphemes("olang"), "."))   // o.l.a.n.g
+println(str.reverse("abc"))                      // cba
 ```
 
 ## Collections
@@ -1103,14 +1103,14 @@ concatenate with `+`, and transform with the higher-order builtins:
 ```olang
 let xs = [3, 1, 4, 1, 5]
 println(`${xs[0]} len=${len(xs)}`)
-println(to_string(sort(xs)))
-println(to_string(xs |> map((x) => x * 2) |> filter((x) => x > 4)))
-println(to_string(xs |> fold(0, (acc, x) => acc + x)))
+println(sort(xs))
+println(xs |> map((x) => x * 2) |> filter((x) => x > 4))
+println(xs |> fold(0, (acc, x) => acc + x))
 ```
 
 `xs[i] = v` replaces one element of a list held in a `let mut`
-binding. A list is a value, so this is an assignment of `xs` — the list
-with element `i` replaced — and follows every rule an assignment has:
+binding. A list is a value, so this is an assignment of `xs`, the list
+with element `i` replaced, and follows every rule an assignment has:
 the binding must be `mut`, and it cannot be a variable captured by a
 closure. Another binding of the same list keeps its old elements. An
 index outside the list, a negative one included, is the error a read
@@ -1164,19 +1164,19 @@ let langs = [
     "olang",
     "rust",
 ]
-println(to_string(len(langs)))
+println(len(langs))
 ```
 
 ### Subscripting beyond the built-in collections
 
-`[i]` is not limited to the types above. A native value — one supplied by
-a module implemented in Rust — may define what its own subscript means,
+`[i]` is not limited to the types above. A native value, one supplied by
+a module implemented in Rust, may define what its own subscript means,
 and the data stack's do:
 
 ```olang
 let sales = ods.read_csv("region,amount\neast,25.5\nwest,320.0\n")
-println(sales["amount"].to_list())                 // a Frame takes a column name
-println(to_string(sales["amount"][1]))             // a Series takes a position
+println(sales["amount"].to_list())   // a Frame takes a column name
+println(sales["amount"][1])          // a Series takes a position
 ```
 
 A value that defines no subscript reports that it cannot be indexed,
@@ -1195,18 +1195,18 @@ println(to_string(pair[0]) + " is " + pair[1])
 ```
 
 Tuples destructure in `let`, `for`, and `match`, and are what `zip`,
-`enumerate`, `entries`, and `group_by` produce — so paired data flows
+`enumerate`, `entries`, and `group_by` produce, so paired data flows
 naturally:
 
 ```olang
 let (lo, hi) = (3, 9)
-println(to_string(hi - lo))
+println(hi - lo)
 
 for (name, score) in zip(["ada", "bob"], [99, 82]) {
     println(`${name}: ${score}`)
 }
 
-fn quadrant(p) = match p {
+fn quadrant(p: (Int, Int)) -> String = match p {
     (0, 0) => "origin",
     (x, y) if x > 0 && y > 0 => "first",
     _ => "elsewhere"
@@ -1222,9 +1222,9 @@ number scales a tuple on either side of `*`, and on the left of `/` and
 ```olang
 let pos = (10.0, 4.0)
 let vel = (2.0, -1.0)
-println(show(pos + vel * 0.5))     // (11.0, 3.5)
-println(show((1, 2) + (3, 4)))     // (4, 6)
-println(show((255, 128, 0) / 255.0))
+println(pos + vel * 0.5)           // (11.0, 3.5)
+println((1, 2) + (3, 4))           // (4, 6)
+println((255, 128, 0) / 255.0)
 ```
 
 Each element follows the rules of its numbers (`Int` stays `Int`, an
@@ -1233,7 +1233,7 @@ overflow is an error), on every tier.
 ### Maps
 
 `#{ key: value }` builds a hash map. Keys are strings (integers, floats, and
-booleans are converted to their string form). Maps are immutable — `map_set`
+booleans are converted to their string form). Maps are immutable: `map_set`
 returns a new map.
 
 A map **keeps its keys in the order they were first set**, as a Python
@@ -1245,37 +1245,37 @@ the same way. Equality ignores the order:
 
 ```olang
 let m = #{ "zeta": 1, "alpha": 2 } |> map_set("mid", 3) |> map_set("zeta", 9)
-println(to_string(map_keys(m)))                       // ["zeta", "alpha", "mid"]
-println(m)                                             // #{"zeta": 9, "alpha": 2, "mid": 3}
-println(to_string(#{ "a": 1, "b": 2 } == #{ "b": 2, "a": 1 }))   // true
+println(map_keys(m))                                  // ["zeta", "alpha", "mid"]
+println(m)                                            // #{"zeta": 9, "alpha": 2, "mid": 3}
+println(#{ "a": 1, "b": 2 } == #{ "b": 2, "a": 1 })   // true
 ```
 
 
 ```olang
 let scores = #{ "ada": 99, "bob": 82 }
-println(to_string(scores.ada))
+println(scores.ada)
 let scores2 = #{ ...scores, "cyn": 91 }
 println(`${map_len(scores)} then ${map_len(scores2)}`)
 println(`${map_has_key(scores, "cyn")}/${map_has_key(scores2, "cyn")}`)
-println(to_string(sort(map_keys(scores2))))
+println(sort(map_keys(scores2)))
 ```
 
 **`m.key` reads a key** whose name is an identifier: it is exactly
 `map_get(m, "key")`. A missing key is `Unit`, and a chain reads nested
 maps. A key that is not an identifier (`"content-type"`,
 `"log_price:product_x"`), or one computed at run time, is read with
-**`m[k]`**, which is exactly `map_get(m, k)` too — `Unit` when the key
+**`m[k]`**, which is exactly `map_get(m, k)` too: `Unit` when the key
 is absent, an Int, Float or Bool key read as its text:
 
 ```olang
 let p = #{ "running": true, "pp": #{ "cur": 3 }, "content-type": "csv" }
-println(to_string(p.running))              // true
-println(to_string(p.pp.cur))               // 3
-println(to_string(p.live_id == ()))        // true: absent is ()
+println(p.running)         // true
+println(p.pp.cur)          // 3
+println(p.live_id == ())   // true: absent is ()
 let key = "running"
-println(to_string(p[key]))                 // true
+println(p[key])                                                // true
 println(p["content-type"] + " " + to_string(p["pp"]["cur"]))   // csv 3
-println(to_string(p["gone"] ?? 0))         // 0
+println(p["gone"] ?? 0)                                        // 0
 ```
 
 `[]` reads; it does not write (`m[k] = v` is refused, saying so). A key
@@ -1286,15 +1286,15 @@ as `().k` is.
 `Unit`, and distinguishing absent from stored-null takes `map_has_key`.
 The lookup-with-default is [`??`](#the-default-operator-), or
 `map_get_or(m, key, default)` for a key that is not an identifier; both
-yield the default for a missing key *and* for a stored `Unit` — absence
-is one rule, not two — and `??` evaluates the default only when it is
+yield the default for a missing key *and* for a stored `Unit` (absence
+is one rule, not two) and `??` evaluates the default only when it is
 used:
 
 ```olang
 let m = #{ "a": 1 }
-println(to_string(m.a ?? 0))                // 1
-println(to_string(m.z ?? 0))                // 0
-println(to_string(map_get_or(m, "z", 0)))   // 0
+println(m.a ?? 0)                // 1
+println(m.z ?? 0)                // 0
+println(map_get_or(m, "z", 0))   // 0
 ```
 
 A literal **spreads** another map or object with `...`: `#{ ...m, "k": v }`
@@ -1311,14 +1311,14 @@ let base = #{ "pad": 2, "pp": #{ "cur": 1 } }
 let next = #{ ...base, "pad": 4, "title": "x" }
 println(to_string(next.pad) + " " + to_string(base.pad))   // 4 2
 let moved = map_set_in(base, ["pp", "cur"], 9)
-println(to_string(moved.pp.cur))                           // 9
+println(moved.pp.cur)   // 9
 let counted = map_update(base, "hits", (n) => (n ?? 0) + 1)
-println(to_string(counted.hits))                           // 1
+println(counted.hits)   // 1
 ```
 
 A spread belongs to the two literals only: a list joins with `+`, a
 declared struct's literal names every field, and a call takes its
-arguments one by one — the parser says so where one is written.
+arguments one by one, the parser says so where one is written.
 
 A key wins over a trait method of the same name, as a struct's field
 does ([Traits](#traits)): `m.name()` calls the function stored under
@@ -1327,15 +1327,15 @@ not. `.` reads a key; `m.k = v` is not an assignment form, so a key is
 written with a spread (`#{ ...m, "k": v }`) or `map_set`. The one write
 through `.` is an element of a list held at a key, `m.k[i] = v`.
 
-The `map_*` accessors, and `[]`, also read **any struct-like value** —
-anonymous objects, structs, and parsed JSON objects — so dynamic key access
+The `map_*` accessors, and `[]`, also read **any struct-like value**
+(anonymous objects, structs, and parsed JSON objects) so dynamic key access
 works uniformly:
 
 ```olang
 let obj = { a: 1, b: 2 }
 let key = "b"
-println(to_string(map_get(obj, key)))
-println(to_string(obj[key]))       // 2
+println(map_get(obj, key))
+println(obj[key])   // 2
 ```
 
 ### Anonymous objects
@@ -1368,8 +1368,8 @@ as does a declared struct's missing field.
 
 ```olang
 let s = { name: "ada" }
-println(to_string(s.pp.cur))          // (): s.pp is absent
-println(to_string(s.pp.cur ?? 0))     // 0
+println(s.pp.cur)        // (): s.pp is absent
+println(s.pp.cur ?? 0)   // 0
 ```
 
 `r?.f` is reserved and refused by the parser (it would read as optional
@@ -1379,7 +1379,7 @@ chaining); a field of what `?` unwraps is written `(r?).f`.
 let o = { name: "ada" }
 let j = unwrap(json.parse("{\"name\": \"ada\"}"))
 println(o.name + " " + j.name)
-println(to_string(o.email == () && j.email == ()))   // true: absent is ()
+println(o.email == () && j.email == ())   // true: absent is ()
 ```
 
 A misspelt key is reported by `olang check` before the program runs.
@@ -1440,8 +1440,8 @@ println(grade)
 A block evaluates its statements and yields the last expression's
 value. A block whose last statement is a `let`, or ends in `;`, has no
 last expression, and its value is `()`, as an empty block's is; so is a
-function whose body is `{}` (`fn noop() = {}` answers `()`, not an
-empty object — write `#{}` for an empty map):
+function whose body is `{}` (`fn noop() -> () = {}` answers `()`, not an
+empty object: write `#{}` for an empty map):
 
 ```olang
 let result = {
@@ -1449,19 +1449,19 @@ let result = {
     let b = 7
     a * b
 }
-println(to_string(result))
+println(result)
 ```
 
 ```olang
-println(to_string({ let a = 1 }))   // ()
-println(to_string({ 1; }))          // ()
-fn noop() = {}
-println(to_string(noop()))          // ()
+println({ let a = 1 })   // ()
+println({ 1; })          // ()
+fn noop() -> () = {}
+println(noop())   // ()
 ```
 
 `a` and `b` are gone after the block; `result` is what survives. That is
 the idiom for a multi-step computation whose intermediates should not
-outlive it — a block is the smallest unit of encapsulation the language
+outlive it: a block is the smallest unit of encapsulation the language
 has, smaller than a function and free of a call.
 
 ### `while`
@@ -1469,7 +1469,7 @@ has, smaller than a function and free of a call.
 ```olang
 let mut n = 1
 while n < 100 { n = n * 2 }
-println(to_string(n))   // 128
+println(n)   // 128
 ```
 
 ### `for`
@@ -1481,13 +1481,13 @@ element:
 let mut total = 0
 for x in [10, 20, 30] { total = total + x }
 for i in 0..3 { total = total + i }
-println(to_string(total))   // 63
+println(total)   // 63
 
 for ch in "abc" { print(ch) }
 println("")
 ```
 
-The binding may be a tuple of names, destructuring each element — the
+The binding may be a tuple of names, destructuring each element: the
 natural shape for `enumerate` (index pairs) and `entries` (key/value pairs
 of a map or object):
 
@@ -1504,20 +1504,20 @@ A map, an object or a parsed JSON object is walked only through
 `entries` (or `map_keys` and `map_values`): `for (k, v) in m` on the map
 itself is a type error, `cannot iterate over a Map`.
 
-### `par for` — parallel iteration
+### `par for`: parallel iteration
 
 `par for` fans iterations across OS worker threads (one interpreter,
 with its own bytecode tier and JIT, per worker) and waits for all of
-them — an implicit barrier. It iterates lists, ranges, and strings, with
+them: an implicit barrier. It iterates lists, ranges, and strings, with
 the same tuple destructuring as `for`. `par` is not a reserved word; it
 only means something directly before `for`.
 
 Semantics match `spawn` and `par_map`: the body runs against worker
 snapshots. Reading an enclosing binding is how the body gets its inputs,
-but **assigning to one is refused before the program runs** — the write
+but **assigning to one is refused before the program runs**: the write
 could only reach a snapshot. Use `par for` for real per-element effects
 and heavy computation; when you want values back, use `par_map`, or send
-them over a [channel](stdlib.md#chan--channels). A `let mut` declared
+them over a [channel](stdlib.md#chan-channels). A `let mut` declared
 inside the body is local to one iteration and is unaffected.
 
 If several iterations fail, the error reported is the one the sequential
@@ -1532,7 +1532,7 @@ rather than reaching the outer 'tally'. Produce a value per item and combine
 them — `sum(par_map(xs, (x) => ...))` — or send results over a `chan`
 ```
 
-A [cell](stdlib.md#cell--mutable-locations) is not the answer here,
+A [cell](stdlib.md#cell-mutable-locations) is not the answer here,
 unlike the closure case: cells are confined to the thread
 that created them, so one made outside the loop is unreachable from a
 worker.
@@ -1540,8 +1540,8 @@ worker.
 Any value holding a mutable location is confined to its thread the
 same way: reading one from a `spawn`ed task fails, and `chan.send`
 refuses to carry it. A streaming
-[CSV or JSON-lines reader](ods.md#files-larger-than-memory) is one — it
-holds a file position — so read on the thread that opened it and send
+[CSV or JSON-lines reader](ods.md#files-larger-than-memory) is one, it
+holds a file position, so read on the thread that opened it and send
 the *rows*.
 
 ```olang no-run
@@ -1565,10 +1565,10 @@ loop {
     if n % 2 == 0 => continue
     odds = odds + 1
 }
-println(to_string(odds))   // 5
+println(odds)   // 5
 ```
 
-`break value` makes the loop evaluate to that value — the idiomatic
+`break value` makes the loop evaluate to that value: the idiomatic
 search-until-found shape:
 
 ```olang
@@ -1577,7 +1577,7 @@ let first_big_square = loop {
     n = n + 1
     if n * n > 50 => break n * n
 }
-println(to_string(first_big_square))   // 64
+println(first_big_square)   // 64
 ```
 
 ## Pattern matching
@@ -1590,7 +1590,7 @@ the arms are not exhaustive (`olang check` warns on a `match` over an
 enum that leaves a variant out).
 
 ```olang
-fn describe(n) = match n {
+fn describe(n: Int) -> String = match n {
     0 => "zero",
     1 | 2 | 3 => "a few",          // or-patterns
     4..10 => "several",            // range pattern (half-open)
@@ -1614,26 +1614,26 @@ println(describe(0) + ", " + describe(2) + ", " + describe(7) + ", " + describe(
 | Enum variant | `Some(v)`, `Node(l, r)` | that variant, binding payloads |
 | Result | `Ok(v)`, `Err(e)` | result values |
 | Struct | `Point { x, y }` | a struct having those fields (shorthand or `field: pat`); the type's name is not compared, so `Point { x, y }` also matches a `Coord` with an `x` and a `y` (test `typeof(v) == "Point"` in a guard; comparing the name is proposed for 2.0.0) |
-| Record | `{ kind: k }`, `{}` | a record — a map, an object, a parsed JSON object or a struct — having those keys; `{}` names none and matches any record, never a List, a String, `()` or a number |
+| Record | `{ kind: k }`, `{}` | a record (a map, an object, a parsed JSON object or a struct) having those keys; `{}` names none and matches any record, never a List, a String, `()` or a number |
 | Guard | `pat if cond` | pattern plus condition |
 
 ```olang
-fn area(shape) = match shape {
+fn area(shape: Map) -> Float = match shape {
     { kind: "circle", r: r } => 3.14159 * r * r,
     { kind: "rect", w: w, h: h } => w * h,
     _ => 0.0
 }
-println(to_string(area({ kind: "rect", w: 3.0, h: 4.0 })))
+println(area({ kind: "rect", w: 3.0, h: 4.0 }))
 ```
 
 List patterns with rest:
 
 ```olang
-fn sum(xs) = match xs {
+fn sum(xs: [Int]) -> Int = match xs {
     [] => 0,
     [head, ...tail] => head + sum(tail)
 }
-println(to_string(sum([1, 2, 3, 4])))
+println(sum([1, 2, 3, 4]))
 ```
 
 A pattern binds each name once: `(x, x)` is an error (compare two parts
@@ -1644,27 +1644,27 @@ error. Both are reported before the program runs.
 
 ### Identifier patterns vs unit variants
 
-A bare name in a pattern is a **fresh binding** — unless the name is a
+A bare name in a pattern is a **fresh binding**, unless the name is a
 *declared unit variant* of an enum, in which case it matches that variant by
 equality. This is what makes `match dir { North => ..., South => ... }` work
 while keeping ordinary bindings safe:
 
 ```olang
 type Dir = enum { North, South }
-fn flip(d) = match d { North => South, South => North }
-println(to_string(flip(North) == South))
+fn flip(d: Dir) -> Dir = match d { North => South, South => North }
+println(flip(North) == South)
 ```
 
 ## Functions
 
 ### Declarations
 
-`fn name(params) = expression`. The body is a single expression — which can
+`fn name(params) = expression`. The body is a single expression, which can
 be a block, so `fn f(x) = { ... }` is the multi-statement form:
 
 ```olang
-fn double(x) = x * 2
-fn describe(n) = {
+fn double(x: Int) -> Int = x * 2
+fn describe(n: Int) -> String = {
     let d = double(n)
     `double of ${n} is ${d}`
 }
@@ -1680,20 +1680,20 @@ Parameters may carry optional type annotations and default values; calls may
 pass arguments by name in any order:
 
 ```olang
-fn greet(name: String, greeting = "hello") = greeting + ", " + name
+fn greet(name: String, greeting: String = "hello") -> String = greeting + ", " + name
 println(greet("ada"))
 println(greet("lin", "hey"))
 println(greet(greeting: "yo", name: "sam"))
 ```
 
-A default is evaluated **at call time, in the function's own scope** —
+A default is evaluated **at call time, in the function's own scope**,
 as if it were the first statement of the body. It sees the function's
 closure and every parameter to its left, and it never sees the
 caller's locals. Defaults evaluate left to right, once per call that
 omits them:
 
 ```olang
-fn window(lo, hi = lo + 10, label = `${lo}..${hi}`) = label
+fn window(lo: Int, hi: Int = lo + 10, label: String = `${lo}..${hi}`) -> String = label
 println(window(5))          // 5..15
 println(window(5, 8))       // 5..8
 println(window(5, label: "custom"))
@@ -1711,9 +1711,9 @@ would. An annotation and a default apply to the whole argument:
 ```olang
 let pairs = [(1, 2.0), (2, 3.0)]
 println(map(pairs, ((i, w)) => i * w))   // [2.0, 6.0]
-fn dot((a, b), (c, d)) = a * c + b * d
-fn first_and_rest([h, ...rest]) = `${h} then ${len(rest)}`
-fn area({ w, h }: { w: Int, h: Int }) = w * h
+fn dot((a, b): (Int, Int), (c, d): (Int, Int)) -> Int = a * c + b * d
+fn first_and_rest([h, ...rest]: [Int]) -> String = `${h} then ${len(rest)}`
+fn area({ w, h }: { w: Int, h: Int }) -> Int = w * h
 println(`${dot((1, 2), (3, 4))} ${first_and_rest([5, 6, 7])} ${area({ w: 2, h: 3 })}`)   // 11 5 then 2 6
 ```
 
@@ -1730,10 +1730,10 @@ map given by position. `:help` and the editor show each signature:
 
 ```olang
 let s = ods.series([3.0, 1.0, 4.0, 1.0, 5.0])
-println(to_string(ods.rolling(s, window: 2, agg: "max")))
-println(to_string(stats.norm.cdf(1.0, std: 2.0)))     // mean defaults to 0.0
+println(ods.rolling(s, window: 2, agg: "max"))
+println(stats.norm.cdf(1.0, std: 2.0))   // mean defaults to 0.0
 let chart = plot.line(s, s, title: "doubled", width: 400)
-println(to_string(str.contains(chart, "<svg")))
+println(str.contains(chart, "<svg"))
 ```
 
 An unknown name raises, naming the ones the function takes; a builtin
@@ -1741,19 +1741,19 @@ with no registered parameters (`map`, `str.pad_start`) takes its
 arguments by position, and a name given to one is an error naming it. Functions with
 defaults run on every tier: a compiled call site fills literal
 defaults as constants, and any other omitted default is evaluated by
-the reference semantics — the two are indistinguishable by
+the reference semantics, the two are indistinguishable by
 observation, like every other tier boundary.
 
 ### Return type annotation
 
 ```olang
 fn square(x: Int) -> Int = x * x
-println(to_string(square(9)))
+println(square(9))
 ```
 
 ### Lambdas
 
-`(params) => expression` — anonymous functions, the workhorses of the
+`(params) => expression`: anonymous functions, the workhorses of the
 higher-order builtins. Zero-parameter and block-bodied lambdas work too:
 
 ```olang
@@ -1772,7 +1772,7 @@ captures, as it captures any name). The name is the lambda's own
 wherever it is later called, as a nested `fn`'s is:
 
 ```olang
-fn countdown_from(n) = {
+fn countdown_from(n: Int) -> (Int) -> String = {
     let go = (k) => if k == 0 => "liftoff" else => go(k - 1)
     go
 }
@@ -1785,11 +1785,11 @@ object fields; pass and return them freely:
 ```olang
 let ops = #{ "inc": (x) => x + 1, "dbl": (x) => x * 2 }
 let f = ops.dbl
-println(to_string(f(21)))
+println(f(21))
 
-fn compose(f, g) = (x) => f(g(x))
+fn compose<A, B, C>(f: (B) -> C, g: (A) -> B) -> (A) -> C = (x) => f(g(x))
 let add1_then_double = compose((x) => x * 2, (x) => x + 1)
-println(to_string(add1_then_double(5)))   // 12
+println(add1_then_double(5))   // 12
 ```
 
 ### Early return
@@ -1799,18 +1799,18 @@ with the value; a bare `return` yields `Unit`. Guards at the top of a
 function read naturally:
 
 ```olang
-fn classify(n) = {
+fn classify(n: Int) -> String = {
     if n < 0 => return "negative"
     if n == 0 => return "zero"
     "positive"
 }
 println(classify(-3) + " " + classify(0) + " " + classify(7))
 
-fn first_even(xs) = {
+fn first_even(xs: [Int]) -> Int = {
     for x in xs { if x % 2 == 0 => return x }   // escapes the loop too
     -1
 }
-println(to_string(first_even([3, 5, 8])))
+println(first_even([3, 5, 8]))
 ```
 
 `return` outside any function is an error. For Result-returning functions,
@@ -1822,8 +1822,8 @@ Functions can call themselves and each other (declaration order does not
 matter for top-level functions):
 
 ```olang
-fn fib(n) = if n < 2 => n else => fib(n - 1) + fib(n - 2)
-println(to_string(fib(10)))
+fn fib(n: Int) -> Int = if n < 2 => n else => fib(n - 1) + fib(n - 2)
+println(fib(10))
 ```
 
 ### Nested functions
@@ -1834,37 +1834,37 @@ lambda), is scoped to the body, and may call itself and its sibling nested
 functions:
 
 ```olang
-fn bullet_list(items, marker) = {
-    fn line(x) = marker + " " + show(x)       // captures `marker`
+fn bullet_list(items: [String], marker: String) -> String = {
+    fn line(x: String) -> String = marker + " " + show(x)   // captures `marker`
     items |> map(line) |> join("\n")
 }
 println(bullet_list(["read", "write"], "-"))
 
-fn sum_list(xs) = {
-    fn go(rest, acc) = match rest {
+fn sum_list(xs: [Int]) -> Int = {
+    fn go(rest: [Int], acc: Int) -> Int = match rest {
         [] => acc,
         [h, ...t] => go(t, acc + h)           // self-recursive nested fn
     }
     go(xs, 0)
 }
-println(to_string(sum_list([1, 2, 3, 4])))
+println(sum_list([1, 2, 3, 4]))
 ```
 
-Use a nested `fn` where a lambda would need a name — recursive helpers,
+Use a nested `fn` where a lambda would need a name: recursive helpers,
 or a step function shared by several call sites in the same body.
 
 ### Generics and trait bounds
 
-Type parameters parse and are erased at runtime (olang is dynamically
-typed); trait bounds are enforced at call time — passing a value whose type
-lacks the required trait is a runtime error:
+A type parameter such as `T` is not checked as the program runs. A trait
+bound on it is, at the call: passing a value whose type lacks the
+required trait is a runtime error:
 
 ```olang
 trait Show { fn show(self) -> String }
 type Tag = struct { name: String }
-impl Show for Tag { fn show(self) = "#" + self.name }
+impl Show for Tag { fn show(self) -> String = "#" + self.name }
 
-fn display<T: Show>(x: T) = x.show()
+fn display<T: Show>(x: T) -> String = x.show()
 println(display(Tag { name: "olang" }))
 ```
 
@@ -1879,24 +1879,24 @@ let result = [1, 2, 3, 4, 5, 6]
     |> filter((x) => x % 2 == 0)
     |> map((x) => x * x)
     |> fold(0, (acc, x) => acc + x)
-println(to_string(result))   // 4 + 16 + 36
+println(result)   // 4 + 16 + 36
 ```
 
 The right side may be a bare function name (called with one argument), a
 call with extra arguments (the piped value is prepended), or any other
-expression that evaluates to a function — a lambda in parentheses, or an
+expression that evaluates to a function: a lambda in parentheses, or an
 element of a list or map of handlers:
 
 ```olang
-fn add(a, b) = a + b
-println(to_string(5 |> add(3)))
-println(to_string(5 |> ((x) => x * 2)))
+fn add(a: Int, b: Int) -> Int = a + b
+println(5 |> add(3))
+println(5 |> ((x) => x * 2))
 let steps = [(x) => x + 1, (x) => x * 10]
-println(to_string(5 |> steps[1]))
+println(5 |> steps[1])
 ```
 
 Note the asymmetry: `x |> f(a)` is `f(x, a)`, a call with the piped value
-prepended — so to pipe into the *result* of a call, bind it first
+prepended, so to pipe into the *result* of a call, bind it first
 (`let f = pick(mode)` then `x |> f`).
 
 A lambda may also be a stage without parentheses. An unparenthesized
@@ -1906,7 +1906,7 @@ lambda's body. This holds when the body ends with an `if` whose last
 branch is not a block:
 
 ```olang
-fn wrap(x) = [x]
+fn wrap(x: Int) -> [Int] = [x]
 println(5 |> (v) => if v > 3 => v else => 0 |> wrap)   // [5]
 println(1 |> (v) => if v > 3 => v else => 0 |> wrap)   // [0]
 let total = #{}
@@ -1928,7 +1928,7 @@ its whole expression as its body.
 ```olang
 type Point = struct { x: Int, y: Int }
 let p = Point { x: 3, y: 4 }
-println(to_string(p.x * p.x + p.y * p.y))
+println(p.x * p.x + p.y * p.y)
 println(typeof(p))   // Point
 ```
 
@@ -1937,7 +1937,7 @@ A field taken from a variable of the same name can be written as the
 name alone: `Point { x, y }` is `Point { x: x, y: y }`.
 
 **Construction is validated against the declaration.** A struct literal
-must name a declared struct type and supply exactly the declared fields —
+must name a declared struct type and supply exactly the declared fields:
 a missing or surprise field is an error naming it, and an undeclared
 struct-literal name is an error (use an anonymous `{ ... }` object for
 free-form records).
@@ -1991,7 +1991,7 @@ type Shape = enum {
     Unknown
 }
 
-fn area(s) = match s {
+fn area(s: Shape) -> Float = match s {
     Circle(r) => 3.14159 * r * r,
     Rect(w, h) => w * h,
     Unknown => 0.0
@@ -1999,23 +1999,23 @@ fn area(s) = match s {
 println(`${area(Rect(3.0, 4.0))} ${area(Unknown)}`)
 ```
 
-Enums are recursive — a variant can hold values of its own type — which is
+Enums are recursive, a variant can hold values of its own type, which is
 how trees and other inductive structures are written:
 
 ```olang
 type Tree = enum { Leaf(Int), Node(Tree, Tree) }
-fn total(t) = match t {
+fn total(t: Tree) -> Int = match t {
     Leaf(n) => n,
     Node(l, r) => total(l) + total(r)
 }
-println(to_string(total(Node(Node(Leaf(1), Leaf(2)), Leaf(3)))))
+println(total(Node(Node(Leaf(1), Leaf(2)), Leaf(3))))
 ```
 
 Generic type parameters on enums (`type Option<T> = enum { ... }`) parse and
 are erased at runtime.
 
 When an enum is shared from a module, importing the type also imports its
-variant constructors — see [Modules](#modules-and-sharing).
+variant constructors: see [Modules](#modules-and-sharing).
 
 ### Record shape aliases
 
@@ -2029,14 +2029,14 @@ declaration:
 type Task = { title: String, done: Bool }
 type Tasks = [Task]
 fn title_of(t: Task) -> String = t.title
-fn first_title(ts: Tasks) = title_of(head(ts))
+fn first_title(ts: Tasks) -> String = title_of(head(ts))
 let t: Task = { title: "ship", done: false }
 println(first_title([t]))
 ```
 
 An alias is not a runtime type: `t: Task` is checked as `{ title:
-String, done: Bool }` is — a record shape is the checker's, unchecked
-at runtime, while `Tasks` enforces "a List" at the call — and `typeof`
+String, done: Bool }` is (a record shape is the checker's, unchecked
+at runtime, while `Tasks` enforces "a List" at the call) and `typeof`
 never answers the alias. The checker reads the shape through the alias
 at every `map_get`, field, and index site with a literal key, in a
 macro's output too, so a macro that splices `type Task = { ... }`
@@ -2066,7 +2066,7 @@ is the only type that implements it.
 ```olang
 type Counter = struct { n: Int }
 trait Counting { fn bumped(self) -> Counter }
-impl Counting for Counter { fn bumped(self) = Counter { n: self.n + 1 } }
+impl Counting for Counter { fn bumped(self) -> Counter = Counter { n: self.n + 1 } }
 println(Counter { n: 1 }.bumped().n)   // 2
 ```
 
@@ -2081,10 +2081,10 @@ trait Greet {
 type Robot = struct { id: Int }
 type Human = struct {}
 
-impl Greet for Robot { fn name(self) = `unit-${self.id}` }
+impl Greet for Robot { fn name(self) -> String = `unit-${self.id}` }
 impl Greet for Human {
-    fn name(self) = "friend"
-    fn hello(self) = "hey there"                         // override
+    fn name(self) -> String = "friend"
+    fn hello(self) -> String = "hey there"               // override
 }
 
 println(Robot { id: 7 }.hello())
@@ -2098,11 +2098,11 @@ sharing a trait dispatches correctly per element:
 trait Area { fn area(self) -> Int }
 type Sq = struct { s: Int }
 type Rc = struct { w: Int, h: Int }
-impl Area for Sq { fn area(self) = self.s * self.s }
-impl Area for Rc { fn area(self) = self.w * self.h }
+impl Area for Sq { fn area(self) -> Int = self.s * self.s }
+impl Area for Rc { fn area(self) -> Int = self.w * self.h }
 
 let shapes = [Sq { s: 3 }, Rc { w: 2, h: 5 }]
-println(to_string(shapes |> fold(0, (acc, s) => acc + s.area())))
+println(shapes |> fold(0, (acc, s) => acc + s.area()))
 ```
 
 `implements(value, "TraitName")` asks whether a value's type implements a
@@ -2111,8 +2111,8 @@ trait:
 ```olang
 trait Show { fn show(self) -> String }
 type P = struct {}
-impl Show for P { fn show(self) = "p" }
-println(to_string(implements(P {}, "Show")))
+impl Show for P { fn show(self) -> String = "p" }
+println(implements(P {}, "Show"))
 ```
 
 Field access wins over methods: if a struct has a field `value`, `x.value`
@@ -2124,7 +2124,7 @@ key `"value"` when the map has it, and the method otherwise.
 
 A native value's methods are its module's functions: `s.fill_null(0.0)`
 is `ods.fill_null(s, 0.0)`, `d.weekday()` is `dates.weekday(d)`. One
-function, three spellings — `ods.sum(s)`, `s |> ods.sum`, `s.sum()` —
+function, three spellings (`ods.sum(s)`, `s |> ods.sum`, `s.sum()`)
 so the reference, `:help` and the checker describe one thing. A
 function is a method of the values its first parameter takes (a
 Series' methods are the column functions, a Frame's the table verbs),
@@ -2133,14 +2133,14 @@ and a Series also borrows `stats` and `plot` (`s.describe()`,
 
 ```olang
 let f = ods.read_csv("city,price\nOslo,4.0\nLima,2.5\nRome,3.5\n")
-println(to_string(f.sort_by("price", descending: true).head(2).n_rows()))
-println(to_string(f["price"].mean()))
+println(f.sort_by("price", descending: true).head(2).n_rows())
+println(f["price"].mean())
 ```
 
 The order a method resolves in:
 
 1. a struct's field or a map's key of the name (as above);
-2. an `impl` for the value's type — `impl Summary for Series` wins over
+2. an `impl` for the value's type: `impl Summary for Series` wins over
    the module's function of the same name;
 3. the value's module, then the modules it borrows from.
 
@@ -2156,9 +2156,9 @@ column named like one (`sum`, `head`) is read with `f["sum"]`, and
 
 ```olang
 let f = ods.read_csv("price,sum\n4.0,1\n2.5,2\n")
-println(to_string(f.price.max()))     // the column
-println(to_string(f["sum"].max()))    // a column named like a method
-println(to_string(len(f)))            // len counts a Frame's rows, a Series' values
+println(f.price.max())    // the column
+println(f["sum"].max())   // a column named like a method
+println(len(f))           // len counts a Frame's rows, a Series' values
 ```
 
 ## Error handling
@@ -2168,7 +2168,7 @@ function that can fail returns either `Ok(v)`, carrying its value, or
 `Err(e)`, carrying the error.
 
 ```olang
-fn safe_div(a, b) = if b == 0 => Err("division by zero") else => Ok(a / b)
+fn safe_div(a: Int, b: Int) -> Result<Int, String> = if b == 0 => Err("division by zero") else => Ok(a / b)
 
 let good = safe_div(10, 2)
 let bad = safe_div(1, 0)
@@ -2180,7 +2180,7 @@ println(`${is_ok(good)} ${is_err(bad)}`)
 Pattern match, or use the helper builtins:
 
 ```olang
-fn safe_div(a, b) = if b == 0 => Err("division by zero") else => Ok(a / b)
+fn safe_div(a: Int, b: Int) -> Result<Int, String> = if b == 0 => Err("division by zero") else => Ok(a / b)
 
 let msg = match safe_div(10, 3) {
     Ok(v) => `got ${v}`,
@@ -2188,44 +2188,44 @@ let msg = match safe_div(10, 3) {
 }
 println(msg)
 
-println(to_string(unwrap(safe_div(8, 2))))          // panics on Err
-println(to_string(unwrap_or(safe_div(1, 0), -1)))   // default on Err
-println(to_string(unwrap_or_else(safe_div(1, 0), (e) => 0 - len(e))))
-println(to_string(result_map(safe_div(6, 2), (v) => v * 10)))
+println(unwrap(safe_div(8, 2)))          // panics on Err
+println(unwrap_or(safe_div(1, 0), -1))   // default on Err
+println(unwrap_or_else(safe_div(1, 0), (e) => 0 - len(e)))
+println(result_map(safe_div(6, 2), (v) => v * 10))
 ```
 
 ### The `?` operator
 
 Inside a function, `expr?` unwraps an `Ok` or returns the `Err` to the
-caller immediately — the concise way to propagate failures:
+caller immediately: the concise way to propagate failures:
 
 ```olang
-fn parse_both(a, b) = {
+fn parse_both(a: String, b: String) -> Result<Int, String> = {
     let x = str.parse_int(a)?
     let y = str.parse_int(b)?
     Ok(x + y)
 }
-println(to_string(parse_both("2", "40")))
-println(to_string(is_err(parse_both("2", "oops"))))
+println(parse_both("2", "40"))
+println(is_err(parse_both("2", "oops")))
 ```
 
 ### Where failure stops: the boundaries
 
-`Result` covers *expected* failure — the file that might be missing, the
+`Result` covers *expected* failure: the file that might be missing, the
 input that might be malformed. A **runtime error** is different: a type
 error, a failed assertion, a division by zero. Those are bugs, and olang
 has no construct that catches one mid-expression.
 
 What exists instead is a boundary you place yourself: `attempt(f)` calls
 `f()` and answers `Ok(value)`, or `Err(message)` when a runtime error
-ended the call. Control flow is not failure — a `return` or a `?` inside
-`f` passes through — so `attempt` is for the request handler that must
+ended the call. Control flow is not failure, a `return` or a `?` inside
+`f` passes through, so `attempt` is for the request handler that must
 answer 500 rather than end the process, and the loop that must survive
 one bad record.
 
 ```olang
-println(show(attempt(() => map_get(5, "k"))))   // Err("map_get: first argument must be a map or object")
-println(show(attempt(() => 41 + 1)))            // Ok(42)
+println(attempt(() => map_get(5, "k")))         // Err("map_get: first argument must be a map or object")
+println(attempt(() => 41 + 1))                  // Ok(42)
 ```
 
 The same boundary holds for a bug in olang itself. A Rust panic inside
@@ -2237,19 +2237,19 @@ report.
 
 A library raises one of its own with `raise(message)`: a runtime error
 whose message is `message`, word for word. It is for the caller that
-used the library wrongly — an unknown option, a missing node in a test
-driver — which, by the rule above, is a bug and not a condition to
+used the library wrongly (an unknown option, a missing node in a test
+driver) which, by the rule above, is a bug and not a condition to
 handle; a failure the caller could handle is a `Result`. `attempt`
 answers it as `Err(message)`, and uncaught it is reported as any
 runtime error is (`Runtime error: message`).
 
 ```olang
-fn widget(kind) = if kind == "button" || kind == "label" => { kind: kind } else => raise("widget: no kind " + show(kind))
-println(show(widget("label")))                     // { kind: "label" }
-println(show(attempt(() => widget("dial"))))       // Err("widget: no kind dial")
+fn widget(kind: String) -> { kind: String } = if kind == "button" || kind == "label" => { kind: kind } else => raise("widget: no kind " + show(kind))
+println(widget("label"))                           // { kind: "label" }
+println(attempt(() => widget("dial")))             // Err("widget: no kind dial")
 ```
 
-What olang does have is **structural boundaries** — places where a
+What olang does have is **structural boundaries**: places where a
 failing unit is already isolated from the rest of the program, so the
 failure becomes a value on the far side without any construct at the
 failure site:
@@ -2261,9 +2261,9 @@ failure site:
 | one `par_map` / `par_filter` element | the error propagates out of the call |
 
 ```olang
-fn risky(n) = if n > 2 => 1 + "not a number" else => n * 10
+fn risky(n: Int) -> Int = if n > 2 => [n][9] else => n * 10
 let jobs = [spawn risky(1), spawn risky(9)]
-println(to_string(jobs |> map((j) => match task.join(j) { Ok(v) => v, Err(e) => -1 })))
+println(jobs |> map((j) => match task.join(j) { Ok(v) => v, Err(e) => -1 }))
 ```
 
 Anywhere else, a runtime error stops the program.
@@ -2273,7 +2273,7 @@ Anywhere else, a runtime error stops the program.
 `error Name { ... }` declares a family of error values: bare variants are
 singleton values, and variants with a payload (`Invalid: { msg: String }`)
 become constructors taking the payload fields positionally. Wrap them in
-`Err(...)` and match them like any enum — this is the structured
+`Err(...)` and match them like any enum: this is the structured
 alternative to string errors:
 
 ```olang
@@ -2282,13 +2282,13 @@ error AppError {
     Invalid: { msg: String }
 }
 
-fn lookup(id) = {
+fn lookup(id: Int) -> Result<String, AppError> = {
     if id == 0 => return Err(NotFound)
     if id < 0 => return Err(Invalid("id must be positive"))
     Ok("user-" + show(id))
 }
 
-fn describe(r) = match r {
+fn describe(r: Result<String, AppError>) -> String = match r {
     Ok(user) => user,
     Err(NotFound) => "no such user",
     Err(Invalid(msg)) => "bad request: " + msg
@@ -2304,8 +2304,8 @@ name in patterns.
 
 ### Runtime errors carry a stack trace
 
-When a program aborts on a genuine runtime error — division by zero,
-an out-of-bounds index, an arity mismatch — the report carries the
+When a program aborts on a genuine runtime error (division by zero,
+an out-of-bounds index, an arity mismatch) the report carries the
 innermost located statement's span *and the call stack live at that
 point*:
 
@@ -2328,7 +2328,7 @@ deoptimization ([the execution tiers](ovm.md#correctness-policy)). One
 shape note:
 statements inside block bodies pinpoint the failing statement, while a
 single-expression function body (`fn f(x) = ...`) attributes the error
-to the nearest enclosing located statement — its call site. A call with
+to the nearest enclosing located statement, its call site. A call with
 the wrong number of arguments never enters its function, so its frames end
 at the caller: too few says `Missing required argument: b` (the first
 parameter left without one), too many `Arity mismatch: expected 2, got 3`.
@@ -2361,39 +2361,39 @@ finishes and answers a `Result`: `Ok(value)` with what it produced
 raised:
 
 ```olang
-fn heavy(n) = {
+fn heavy(n: Int) -> Int = {
     time.sleep(20)
     n * 2
 }
 let a = spawn heavy(10)
 let b = spawn heavy(11)
-println(to_string(unwrap(task.join(a)) + unwrap(task.join(b))))   // both ran concurrently
+println(unwrap(task.join(a)) + unwrap(task.join(b)))   // both ran concurrently
 ```
 
 Both calls above overlap: the second `spawn` does not wait for the
 first. Only `task.join` blocks, and by the time it runs the work is
-already underway — which is why joining several is just `map`:
+already underway, which is why joining several is just `map`:
 
 ```olang
-fn heavy(n) = {
+fn heavy(n: Int) -> Int = {
     time.sleep(20)
     n * 2
 }
 let jobs = [spawn heavy(1), spawn heavy(2), spawn heavy(3)]
-println(to_string(jobs |> map((j) => unwrap(task.join(j)))))   // [2, 4, 6]
+println(jobs |> map((j) => unwrap(task.join(j))))   // [2, 4, 6]
 ```
 
-A spawned thread sees a **snapshot** of the bindings at spawn time —
-capture by value, exactly like a closure — so no two threads share a
+A spawned thread sees a **snapshot** of the bindings at spawn time
+(capture by value, exactly like a closure) so no two threads share a
 binding. The one way they share state is a `shared` reference, which
 hands out whole immutable values, and there are no locks. Joining the same
 handle twice returns the memoized result rather than running the work
 again:
 
 ```olang
-fn heavy(n) = { time.sleep(20); n * 2 }
+fn heavy(n: Int) -> Int = { time.sleep(20); n * 2 }
 let p = spawn heavy(21)
-println(to_string(task.join(p) == task.join(p)))   // memoized: true
+println(task.join(p) == task.join(p))   // memoized: true
 ```
 
 A join wakes the moment the task's thread ends: it does not look again
@@ -2410,14 +2410,14 @@ and one bad task never kills the batch. A task that *returns* an `Err` joins as 
 two are never confused:
 
 ```olang
-fn work(n) = if n == 1 => raise("task died") else => n * 10
+fn work(n: Int) -> Int = if n == 1 => raise("task died") else => n * 10
 let jobs = [spawn work(0), spawn work(1), spawn work(2)]
 let results = jobs |> map((j) => match task.join(j) { Ok(v) => v, Err(e) => -1 })
-println(to_string(results))   // [0, -1, 20]
+println(results)   // [0, -1, 20]
 ```
 
 A failure no join collects is never silent: `task olang-spawn-N failed:
-…` goes to stderr once nothing can join the task any more — its last
+…` goes to stderr once nothing can join the task any more, its last
 handle is dropped, the stall detector reports a deadlock, or the program
 ends. A failure a `task.join` (or a `task.join_timeout` that sees the
 end) collects is the program's to handle, and prints nothing.
@@ -2434,10 +2434,10 @@ timed-out task runs on, and its result stays collectible from the same
 handle:
 
 ```olang
-fn slow(n) = { time.sleep(80); n }
+fn slow(n: Int) -> Int = { time.sleep(80); n }
 let t = spawn slow(7)
-println(show(task.join_timeout(t, 5)))                      // Err("timed out")
-println(show(task.join_timeout(t, { timeout_ms: 5000 })))   // Ok(Ok(7)) — it kept running
+println(task.join_timeout(t, 5))                            // Err("timed out")
+println(task.join_timeout(t, { timeout_ms: 5000 }))         // Ok(Ok(7)): it kept running
 ```
 
 ### Stopping a task
@@ -2450,11 +2450,11 @@ or a `proc` read stops waiting at once. The answer is `true` when the
 task was running and has been asked, `false` when it had already ended.
 
 ```olang
-fn worker() = { let mut n = 0; while true { n = n + 1 }; n }
+fn worker() -> Int = { let mut n = 0; while true { n = n + 1 }; n }
 let t = spawn worker()
 time.sleep(20)
 task.interrupt(t, "restart")
-println(show(task.join(t)))   // Err("interrupted: restart")
+println(task.join(t))         // Err("interrupted: restart")
 ```
 
 The error unwinds like any other, so the task's `attempt` can catch it
@@ -2479,10 +2479,10 @@ re-reads each iteration.
 
 A channel is a queue of values with a sending and a receiving end.
 Where `task.join` collects one result at the end, a channel streams
-results as they are produced — which is what you want for a worker pool,
+results as they are produced, which is what you want for a worker pool,
 a pipeline stage, or any producer whose output the consumer should start
 handling immediately. The full API is in
-[the stdlib chapter](stdlib.md#chan--channels).
+[the stdlib chapter](stdlib.md#chan-channels).
 
 ```olang
 let ch = chan.new()
@@ -2504,17 +2504,17 @@ println(to_string(total) + " (" + show(unwrap(task.join(worker))) + ")")
 
 ### Data parallelism
 
-For the common case — the same function over every element — reach for
+For the common case, the same function over every element, reach for
 `par_map`, `par_filter`, or `par for` instead of spawning by hand. They
 run on a worker pool, carry the same snapshot semantics as `spawn`, and
 give the results their sequential counterparts give, in the same order:
 
 ```olang
 let squares = par_map([1, 2, 3, 4, 5], (n) => n * n)
-println(to_string(sum(squares)))
+println(sum(squares))
 ```
 
-See [`par for`](#par-for--parallel-iteration) for the loop form.
+See [`par for`](#par-for-parallel-iteration) for the loop form.
 
 The worker pool behind these, and behind the automatic parallelism in
 `sort`, `sum`, `contains`, `flatten` and `fs.search` on large inputs,
@@ -2543,14 +2543,14 @@ println(restored > 0)                                     // true
 | A handful of distinct jobs, results at the end | `spawn` + `task.join` |
 | Results as they arrive, or tasks talking to each other | `chan` |
 | Mutable state within one thread | [`cell`](#cells-mutable-state-within-a-thread) |
-| One value many threads read, replaced now and then | [`shared`](stdlib.md#shared--one-value-every-thread) |
-| Telling running work it is no longer wanted | [`cancel`](stdlib.md#cancel--cancellation-tokens) or `task.interrupt` |
+| One value many threads read, replaced now and then | [`shared`](stdlib.md#shared-one-value-every-thread) |
+| Telling running work it is no longer wanted | [`cancel`](stdlib.md#cancel-cancellation-tokens) or `task.interrupt` |
 
 ### Sharing state under `http.serve`
 
 Cells are pinned to the thread that created them, and every request
-`http.serve` handles runs on a worker thread. The natural first draft —
-a module-level cell as a cache, read and written from handlers — is
+`http.serve` handles runs on a worker thread. The natural first draft
+(a module-level cell as a cache, read and written from handlers) is
 therefore refused at run time ("cell escaped its thread"), correctly and
 with a hint pointing at channels. The pattern that replaces it is a
 **channel service**: one task owns the state, the workers talk to it
@@ -2575,7 +2575,7 @@ spawn {
 }
 
 // Workers never touch the cell; they ask.
-fn cached_value() = {
+fn cached_value() -> Int = {
     let reply = chan.new()
     chan.send(asks, { kind: "get", reply: reply })
     unwrap(chan.recv(reply))
@@ -2587,7 +2587,7 @@ http.serve(8080, (req) => http.response(200, show(cached_value())))
 The owner task is the only place the state changes, so no two workers
 ever rebuild it at once, and a slow rebuild queues the askers rather
 than duplicating the work. The same shape serves a rate limiter, a
-session table, or an in-memory index — anything that would be a
+session table, or an in-memory index: anything that would be a
 module-level mutable in a single-threaded server.
 
 When the state is read on every request and replaced only now and
@@ -2599,7 +2599,7 @@ it read for as long as it needs.
 
 ```olang
 let config = shared.new({ rev: 1, greeting: "hello" })
-fn handle(name) = {
+fn handle(name: String) -> String = {
     let c = shared.get(config)
     `${c.greeting}, ${name} (rev ${c.rev})`
 }
@@ -2613,21 +2613,21 @@ println(handle("ada"))                                      // hi, ada (rev 2)
 
 A module is a `.ol` file. `share` marks what a module exports; `use` imports
 from another module. These examples are `no-run` because they need multiple
-files — see [`examples/`](../examples/) for complete working packages.
+files: see [`examples/`](../examples/) for complete working packages.
 
 ### Exporting with `share`
 
 ```olang no-run
 // lib/geometry.ol
-share fn area(w, h) = w * h            // shared function
-share let ORIGIN = (0, 0)              // shared constant
+share fn area(w: Int, h: Int) -> Int = w * h        // shared function
+share let ORIGIN: (Int, Int) = (0, 0)               // shared constant
 share type Shape = enum { Sq(Int), Rc(Int, Int) }   // shared type
-share trait Drawable { fn draw(self) -> String }     // traits register globally
-fn helper(x) = x + 1                   // private: not shared
+share trait Drawable { fn draw(self) -> String }    // traits register globally
+fn helper(x: Int) -> Int = x + 1                    // private: not shared
 ```
 
 Shared functions may call the module's private helpers regardless of
-declaration order — the module's whole scope is visible to its exports.
+declaration order: the module's whole scope is visible to its exports.
 A private function is visible nowhere else, and a shared one only in a
 file that imports it. A module's code sees its own names, its imports
 and the stdlib, never the program's: what it needs from the program is
@@ -2651,14 +2651,14 @@ use lib.geometry {
 ```
 
 An aliased item looks up the export under its source name and binds
-only the alias — `area` itself is not brought into scope by
+only the alias: `area` itself is not brought into scope by
 `area as region`. `as` is contextual: it is a keyword only inside a
 `use` list.
 
 Importing a shared **enum type also imports its variant constructors**,
 so `Sq(2)` constructs in the importer. A `use` also binds the module's
 name as a namespace (`geometry.area(3, 4)`), and the bare form imports
-everything shared *and* binds the namespace — except for a stdlib module
+everything shared *and* binds the namespace, except for a stdlib module
 (`use gg`, `use ml`, `use term`, `use str`), whose bare form binds the
 namespace alone (`gg.plot(...)`), as `use m {}` does for any module:
 a stdlib module's short names (`plot`, `summary`, `folds`, `table`)
@@ -2666,23 +2666,23 @@ would otherwise land on the program's own and on other modules'.
 
 An import never replaces what it was not asked for:
 
-- **A wildcard skips a stdlib module's name** — `use lib.charts { * }`
+- **A wildcard skips a stdlib module's name**: `use lib.charts { * }`
   sharing a `plot` leaves `plot` the plot module (reach the export as
-  `charts.plot`) — unless what it binds is itself that kind of module.
+  `charts.plot`), unless what it binds is itself that kind of module.
 - **A wildcard skips a name the program already binds** in that scope:
   after `let folds = 3` (or a notebook param `folds`), `use lib.cv { * }`
   leaves `folds` as 3. A name an earlier import bound is the import's,
   and a later import (or the same `use` run again) rebinds it.
 - **A listed name the program already binds is an error** naming it:
-  `let x = 1` then `use lib.m { x }` raises — list it under another name
+  `let x = 1` then `use lib.m { x }` raises; list it under another name
   (`x as m_x`). A listed stdlib module name binds: listing it is the
   choice (`use lib.effects { task }` is how a library can wrap `task`).
 
 `olang check` says each of these where it can see both sides: a wildcard
 export it skips (a warning) and a listed name that would replace the
 file's own (an error). It also knows each stdlib module's members: a
-member a module lacks — lowercase `pi` read off `math`, whose constant
-is `PI`; a `trimm` called on `str` — is an error naming the nearest.
+member a module lacks (lowercase `pi` read off `math`, whose constant
+is `PI`; a `trimm` called on `str`) is an error naming the nearest.
 
 A member a namespace does not have raises, read or called, on every
 tier, naming the module and the nearest member: `math.pi` raises
@@ -2707,17 +2707,17 @@ Paths are dot-separated. The first segment decides where the search
 goes, in this order:
 
 1. **Embedded stdlib modules and packages** (`colx`, `mathx`; `cli`,
-   `term`, `ui`, `viz`, `dash`) — olang source shipped
+   `term`, `ui`, `viz`, `dash`): olang source shipped
    inside the binary.
-2. **Package dependencies** — if the first segment names a dependency
+2. **Package dependencies**: if the first segment names a dependency
    from `olang.toml`, resolution continues inside that package (see
    [Packages](packages.md#how-use-finds-a-package)). Dependency names
    win over local files, so a dependency can never be shadowed by a
    sibling `.ol` file.
-3. **The importing file's directory** — `use lib.geometry` from
+3. **The importing file's directory**: `use lib.geometry` from
    `tools/gen.ol` tries `tools/lib/geometry.ol`.
-4. **The project root** — then `lib/geometry.ol` from the root.
-5. **The native stdlib** — `use str` (or `use std.str`) resolves the
+4. **The project root**: then `lib/geometry.ol` from the root.
+5. **The native stdlib**: `use str` (or `use std.str`) resolves the
    built-in module, though the native modules are in scope without any
    `use`.
 
@@ -2735,11 +2735,11 @@ file that defines the function would: against that file's folder and
 its package's dependencies, wherever the function is called from.
 
 Native stdlib modules (`str`, `col`, `math`, `json`, ...) are always in
-scope — no `use` needed. Embedded olang-source modules and packages
+scope: no `use` needed. Embedded olang-source modules and packages
 (`colx`, `mathx`, `cli`, `term`, `ui`, `viz`, `dash`) are imported with `use colx` and ship inside the binary.
 
-For dependencies on other packages — manifests, versioning, lockfiles, the
-registry — see [Packages](packages.md).
+For dependencies on other packages (manifests, versioning, lockfiles, the
+registry) see [Packages](packages.md).
 
 ## Testing
 
@@ -2748,7 +2748,7 @@ error when they fail (so a failing test aborts the run); passing assertions
 are silent:
 
 ```olang
-fn add(a, b) = a + b
+fn add(a: Int, b: Int) -> Int = a + b
 
 test "addition works" {
     assert_eq(add(2, 2), 4)
@@ -2772,28 +2772,28 @@ the `fs` module for the blocks that follow.
 
 These assertions (`assert`, `assert_eq`, `assert_ne`, `assert_true`,
 `assert_false`, and `assert_close(actual, expected, tolerance)` for
-numeric comparisons within a tolerance — each with an optional trailing
+numeric comparisons within a tolerance, each with an optional trailing
 message) are language-level forms: they raise on failure, which is what
 makes a failing test abort. `assert_close` accepts `Int` and `Float`
 freely, fails when either side is `NaN`, and rejects a negative
 tolerance.
-The `testing` stdlib module offers a related but different tool —
+The `testing` stdlib module offers a related but different tool,
 assertion *functions* that return `Result` values for building custom
-harnesses — see the [stdlib reference](stdlib.md#testing--assertions)
+harnesses, see the [stdlib reference](stdlib.md#testing-assertions)
 for the distinction.
 
 ## Type annotations
 
 This section lists the forms a type annotation can take. [The Types
 chapter](types.md) tells the rest of the story: how annotations are
-enforced, what the static checker proves, and how to add types to a
-program a little at a time.
+enforced, what the static checker proves, which ones to write, and how
+to add types to an existing program.
 
 Annotations may appear on `let` bindings, parameters, and return types,
-and each one is a promise the runtime keeps. A parameter annotation
+and olang checks each one as the program runs. A parameter annotation
 checks the argument at the call boundary, a return annotation checks the
 value the function produces, and a `let` annotation checks the bound
-value — with the same clear error on every execution tier:
+value, with the same clear error on every execution tier:
 
 ```olang no-run
 fn label(n: Int) -> String = `#${n}`
@@ -2801,7 +2801,7 @@ label("seven")
 // Type error: parameter 'n' of label expects Int, got String
 ```
 
-Unannotated code is fully dynamic. Container annotations check
+Container annotations check
 shallowly at runtime (`List<Int>` promises "a List"; element types are
 [`olang check`](tooling.md#olang-check)'s), a tuple annotation checks
 the length, `()` accepts only Unit, `Int` and `Float` are strict (an
@@ -2814,7 +2814,7 @@ let count: Int = 3
 let names: [String] = ["a", "b"]
 let table: Map<String, Int> = #{ "k": 1 }
 fn apply(f: (Int) -> Int, x: Int) -> Int = f(x)
-println(to_string(apply((n) => n + count, 39)))
+println(apply((n) => n + count, 39))
 ```
 
 Annotation forms: `Int`, `Float`, `String`, `Bool`, `Map`, custom type
@@ -2825,7 +2825,7 @@ names, `[T]` lists, `(A, B)` tuples, `Map<K, V>`, `(A, B) -> R` functions
 `{ name: Type, ... }`, generic applications `Name<T>`, and `()` unit.
 
 A record shape names the keys a map or anonymous record carries. The
-runtime does not enforce it — a map's keys are data — but
+runtime does not enforce it, a map's keys are data, but
 [`olang check`](tooling.md#olang-check) reads it at every `map_get`,
 field, and index site with a literal key, so `r.summry`
 against `r: { summary: String, count: Int }` is reported with the key
@@ -2858,7 +2858,7 @@ reserved**: `share`, `error`, `test`, `type`, `trait`, `impl`, `use`,
 and `meta` (which introduces a [macro declaration](macros.md) only when
 directly followed by `fn`). Each only ever appears at the start of its
 declaration form, and
-the token after it settles the reading — so a declaration and a variable
+the token after it settles the reading, so a declaration and a variable
 of the same name coexist:
 
 ```olang
@@ -2876,7 +2876,7 @@ Each keyword and contextual word, in one line:
 | `fn` | Declare a function (`fn name(params) = expr`) |
 | `let` | Bind a name; `let mut` makes the binding reassignable |
 | `type` | *(contextual)* Declare a `struct`, `enum`, or alias type |
-| `if` / `else` | Conditional *expression* — `if cond => a else => b` |
+| `if` / `else` | Conditional *expression*: `if cond => a else => b` |
 | `match` | Pattern-match an expression over arms |
 | `for` | Iterate over a list, tuple, range, or string (for a map, iterate `entries(m)`) |
 | `while` | Loop while a condition holds |
@@ -2900,7 +2900,7 @@ reserved words, as are `try`, `catch` and `Promise`.
 `spawn`, `assert`, `assert_eq` and `assert_ne` are **statement-position
 keywords**: at the start of an expression they are the language's own
 form (`spawn expr`, `assert(cond)`), whatever a program binds to the
-name — `fn spawn(x) = x` then `spawn(3)` starts a task. Elsewhere they
+name: `fn spawn(x) = x` then `spawn(3)` starts a task. Elsewhere they
 are ordinary names. Avoid binding them.
 
 `@name(args)` invokes a [macro](macros.md) in expression position, and

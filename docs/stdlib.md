@@ -28,59 +28,60 @@ the sentence that documents the function in its module's section.
 
 - [Conventions](#conventions)
 - [Global builtins](#global-builtins)
-- [`str` — strings](#str--strings)
-- [`col` / `colx` — collections](#col--colx--collections)
-- [`math` / `mathx` — mathematics](#math--mathx--mathematics)
-- [`vec` — vectors over lists](#vec--vectors-over-lists)
-- [`bigint` — arbitrary precision](#bigint--arbitrary-precision)
-- [`asset` — a package's files](#asset--a-packages-files)
+- [`str`: strings](#str-strings)
+- [`col` / `colx`: collections](#col--colx-collections)
+- [`math` / `mathx`: mathematics](#math--mathx-mathematics)
+- [`vec`: vectors over lists](#vec-vectors-over-lists)
+- [`bigint`: arbitrary precision](#bigint-arbitrary-precision)
+- [`asset`: a package's files](#asset-a-packages-files)
 - [Collections, in olang](#collections-in-olang)
-- [`json` — JSON](#json--json)
-- [`value` — values as bytes](#value--values-as-bytes)
-- [`toml` — TOML](#toml--toml)
-- [`csv` — CSV](#csv--csv)
-- [`md` — Markdown](#md--markdown)
-- [`re` — regular expressions](#re--regular-expressions)
-- [`peg` — grammars for structured text](#peg--grammars-for-structured-text)
-- [`dates` — dates and times](#dates--dates-and-times)
-- [`time` — clocks and sleeping](#time--clocks-and-sleeping)
-- [`task` — background threads](#task--background-threads)
-- [`cell` — mutable locations](#cell--mutable-locations)
-- [`chan` — channels](#chan--channels)
-- [`cancel` — cancellation tokens](#cancel--cancellation-tokens)
-- [`shared` — one value, every thread](#shared--one-value-every-thread)
-- [`weak` — weak references](#weak--weak-references)
-- [`pmap`, `pvec`, `psorted` — persistent collections](#pmap-pvec-psorted--persistent-collections)
-- [`random` — randomness](#random--randomness)
-- [`crypto` — hashing and encryption](#crypto--hashing-and-encryption)
-- [`bytes` — binary data](#bytes--binary-data)
-- [`compress` — gzip, brotli and deflate](#compress--gzip-brotli-and-deflate)
-- [`base64` — base64](#base64--base64)
-- [`fs` — file system](#fs--file-system)
-- [`meta` — the program as data](#meta--the-program-as-data-the-open-ast)
-- [`runtime` — what this binary carries](#runtime--what-this-binary-carries)
-- [`caps` — what this code was granted](#caps--what-this-code-was-granted)
-- [`os` — operating system](#os--operating-system)
-- [`proc` — child processes and pipelines](#proc--child-processes-and-pipelines)
-- [`pty` — a child on a pseudo-terminal](#pty--a-child-on-a-pseudo-terminal)
-- [`vt` — a terminal's screen](#vt--a-terminals-screen)
-- [`cli` — command-line argument parsing](#cli--command-line-argument-parsing)
-- [`term` — the terminal toolkit](#term--the-terminal-toolkit)
-- [`ui`, `viz` and `dash` — views, charts and dashboards](#ui-viz-and-dash--views-charts-and-dashboards)
-- [`tty` — the terminal as an interactive device](#tty--the-terminal-as-an-interactive-device)
-- [`gui` — windows drawn by olang](#gui--windows-drawn-by-olang)
-- [`http` — HTTP](#http--http)
-- [`db` — SQLite](#db--sqlite)
-- [`pg` — PostgreSQL](#pg--postgresql)
-- [`dom` — the browser](#dom--the-browser)
-- [`testing` — assertions](#testing--assertions)
-- [`sim` — simulated worlds](#sim--simulated-worlds)
-- [`ods` — Series and Frames](#ods--series-and-frames)
-- [`mat` — matrices](#mat--matrices)
-- [`stats` — statistical inference](#stats--statistical-inference)
-- [`learn` and `ml` — machine learning](#learn-and-ml--machine-learning)
-- [`plot` — charts as SVG text](#plot--charts-as-svg-text)
-- [`gg` — a grammar of graphics](#gg--a-grammar-of-graphics)
+- [`json`: JSON](#json-json)
+- [`value`: values as bytes](#value-values-as-bytes)
+- [`toml`: TOML](#toml-toml)
+- [`csv`: CSV](#csv-csv)
+- [`md`: Markdown](#md-markdown)
+- [`re`: regular expressions](#re-regular-expressions)
+- [`peg`: grammars for structured text](#peg-grammars-for-structured-text)
+- [`dates`: dates and times](#dates-dates-and-times)
+- [`time`: clocks and sleeping](#time-clocks-and-sleeping)
+- [`task`: background threads](#task-background-threads)
+- [`cell`: mutable locations](#cell-mutable-locations)
+- [`chan`: channels](#chan-channels)
+- [`cancel`: cancellation tokens](#cancel-cancellation-tokens)
+- [`shared`: one value, every thread](#shared-one-value-every-thread)
+- [`weak`: weak references](#weak-weak-references)
+- [`pmap`, `pvec`, `psorted`: persistent collections](#pmap-pvec-psorted-persistent-collections)
+- [`random`: randomness](#random-randomness)
+- [`crypto`: hashing and encryption](#crypto-hashing-and-encryption)
+- [`bytes`: binary data](#bytes-binary-data)
+- [`compress`: gzip, brotli and deflate](#compress-gzip-brotli-and-deflate)
+- [`base64`: base64](#base64-base64)
+- [`fs`: file system](#fs-file-system)
+- [`meta`: the program as data](#meta-the-program-as-data-the-open-ast)
+- [`runtime`: what this binary carries](#runtime-what-this-binary-carries)
+- [`caps`: what this code was granted](#caps-what-this-code-was-granted)
+- [`os`: operating system](#os-operating-system)
+- [`proc`: child processes and pipelines](#proc-child-processes-and-pipelines)
+- [`pty`: a child on a pseudo-terminal](#pty-a-child-on-a-pseudo-terminal)
+- [`vt`: a terminal's screen](#vt-a-terminals-screen)
+- [`cli`: command-line argument parsing](#cli-command-line-argument-parsing)
+- [`term`: the terminal toolkit](#term-the-terminal-toolkit)
+- [`ui`, `viz` and `dash`: views, charts and dashboards](#ui-viz-and-dash-views-charts-and-dashboards)
+- [`tty`: the terminal as an interactive device](#tty-the-terminal-as-an-interactive-device)
+- [`gui`: windows drawn by olang](#gui-windows-drawn-by-olang)
+- [`toad`: game kernels, swarms and frames](#toad-game-kernels-swarms-and-frames)
+- [`http`: HTTP](#http-http)
+- [`db`: SQLite](#db-sqlite)
+- [`pg`: PostgreSQL](#pg-postgresql)
+- [`dom`: the browser](#dom-the-browser)
+- [`testing`: assertions](#testing-assertions)
+- [`sim`: simulated worlds](#sim-simulated-worlds)
+- [`ods`: Series and Frames](#ods-series-and-frames)
+- [`mat`: matrices](#mat-matrices)
+- [`stats`: statistical inference](#stats-statistical-inference)
+- [`learn` and `ml`: machine learning](#learn-and-ml-machine-learning)
+- [`plot`: charts as SVG text](#plot-charts-as-svg-text)
+- [`gg`: a grammar of graphics](#gg-a-grammar-of-graphics)
 
 ## Conventions
 
@@ -108,7 +109,7 @@ Three rules hold across every module, so a function's shape follows
 from what it does.
 
 **1. An operation that cannot fail returns its value.** `os.args()`,
-`math.sqrt(x)`, `str.trim(s)`, `fs.exists(p)`, `crypto.sha256(s)` — no
+`math.sqrt(x)`, `str.trim(s)`, `fs.exists(p)`, `crypto.sha256(s)`: no
 wrapper, nothing to unwrap:
 
 ```olang
@@ -124,11 +125,11 @@ with `?`:
 ```olang
 let n = unwrap(str.parse_int("42"))          // trust it
 let m = unwrap_or(str.parse_int("nope"), 0)  // with a default
-println(to_string(n + m))
+println(n + m)
 ```
 
 **3. An operation *called wrongly* raises.** A wrong argument count, a
-wrong type, an index outside the collection — these are bugs in the
+wrong type, an index outside the collection: these are bugs in the
 calling program, and no caller can sensibly recover from its own bug.
 Returning `Err` for them would invite exactly that:
 
@@ -143,10 +144,10 @@ a wrong call: a `Result` is always a real condition worth handling.
 
 ### Absence is Unit
 
-A fourth rule covers *lookups* — operations where "not there" is an
+A fourth rule covers *lookups*, operations where "not there" is an
 ordinary answer rather than a failure: **a lookup returns the value, or
 `Unit` when there is nothing there.** `m.k` or `m[k]` on a missing key,
-`str.index_of` on an absent substring, a JSON `null` crossing in — all
+`str.index_of` on an absent substring, a JSON `null` crossing in: all
 produce the same `()`, tested with `== ()` / `!= ()`. A module's
 member is not a lookup: a member it lacks raises, read or called, and
 suggests the nearest (`math.pi` → "module 'math' has no member 'pi'; did
@@ -175,14 +176,14 @@ variable that is not set (a configuration that must be there), and
 The three shapes never mix: a lookup says `Unit`, a parse or I/O
 operation says `Result`, a misused call raises. And because Unit *is*
 absence, a stored Unit and a missing key are deliberately the same
-answer — when the distinction matters, ask `map_has_key`. For the common
+answer, when the distinction matters, ask `map_has_key`. For the common
 lookup-with-fallback, `m.key ?? d` is the one-expression form, and
 `map_get_or(m, k, d)` the form for a computed key:
 
 ```olang
 let m = #{ "a": 1 }
-println(to_string(m.a ?? 0))   // 1
-println(to_string(m.z ?? 0))   // 0
+println(m.a ?? 0)   // 1
+println(m.z ?? 0)   // 0
 ```
 
 **Keys mean one thing everywhere.** A record's and an option's keys
@@ -204,7 +205,7 @@ form that does not wait.)
 A precision or unit variant carries its unit as a suffix
 (`dates.stamp` / `dates.stamp_ms`, `time.sleep` in milliseconds,
 `_bytes` for the binary form of a text function). And a name lives in
-exactly one module — the `col.` prefixes of the global collection
+exactly one module: the `col.` prefixes of the global collection
 helpers are aliases of the same function, never a second definition.
 
 ## Global builtins
@@ -233,7 +234,7 @@ helpers are aliases of the same function, never a second definition.
 
 `to_string` and `show` render the same text: a string is returned as
 itself (`to_string("hi")` is `hi`, never `"hi"`), and every other value
-takes its printed form — the form `println` and template interpolation
+takes its printed form, the form `println` and template interpolation
 use. Strings *inside* a container keep their quotes in that form, so
 `to_string(["hi"])` is `["hi"]`:
 
@@ -290,11 +291,11 @@ println(`${same(xs, ys)} ${same(xs, [1, 2] + [3])} ${xs == [1, 2] + [3]}`)  // t
 | <a id="group_by"></a>`group_by(xs, f)` | list of `(key, [members])` tuples |
 
 ```olang
-println(to_string(range(1, 5)))
+println(range(1, 5))
 println(`${cons(0, [1, 2])} ${flatten([[1], [2, 3]])}`)
-println(to_string(chunk([1, 2, 3, 4, 5], 2)))
-println(to_string(zip([1, 2], ["a", "b"])))
-println(to_string(group_by([1, 2, 3, 4], (x) => x % 2)))
+println(chunk([1, 2, 3, 4, 5], 2))
+println(zip([1, 2], ["a", "b"]))
+println(group_by([1, 2, 3, 4], (x) => x % 2))
 ```
 
 Most list helpers are also reachable under `col.` (`col.take`,
@@ -315,7 +316,7 @@ println(`${col.index_of(xs, 30)} ${col.slice(xs, 1, 3)} ${drop(xs, 3)}`)
 
 | Function | Description |
 |---|---|
-| <a id="sum"></a><a id="min"></a><a id="max"></a>`sum(xs)` / `min(xs)` / `max(xs)` | aggregates over a list — `min` and `max` also take two or more scalars (`max(0, n - 1)`, the clamp idiom). `sum` takes numbers and raises on overflow, an Int's or a Float's, as `+` does; `min` and `max` order as `<` does (numbers, strings, dates, tuples, lists; Bools among Bools) and raise on two values it cannot order (`min([3, "a"])`), as `sort` does |
+| <a id="sum"></a><a id="min"></a><a id="max"></a>`sum(xs)` / `min(xs)` / `max(xs)` | aggregates over a list: `min` and `max` also take two or more scalars (`max(0, n - 1)`, the clamp idiom). `sum` takes numbers and raises on overflow, an Int's or a Float's, as `+` does; `min` and `max` order as `<` does (numbers, strings, dates, tuples, lists; Bools among Bools) and raise on two values it cannot order (`min([3, "a"])`), as `sort` does |
 | <a id="average"></a>`average(xs)` | mean of a numeric list (a Float); raises on a Float overflow, as `sum` does |
 | <a id="clamp"></a>`clamp(v, lo, hi)` | bound a number to a range |
 | <a id="abs"></a>`abs(x)` | absolute value, an Int for an Int (`math.abs`) |
@@ -323,7 +324,7 @@ println(`${col.index_of(xs, 30)} ${col.slice(xs, 1, 3)} ${drop(xs, 3)}`)
 ```olang
 let xs = [4, 1, 7]
 println(`${sum(xs)} ${min(xs)} ${max(xs)}`)
-println(to_string(clamp(15, 0, 10)))
+println(clamp(15, 0, 10))
 println(`${abs(-3)} ${abs(2.5)}`)   // 3 2.5
 ```
 
@@ -348,16 +349,16 @@ let total = [1, 2, 3, 4, 5]
     |> filter((x) => x % 2 == 1)
     |> map((x) => x * x)
     |> fold(0, (a, x) => a + x)
-println(to_string(total))                       // 1 + 9 + 25
-println(to_string(find([3, 8, 2], (x) => x > 5)))       // 8
-println(to_string(find([3, 8, 2], (x) => x > 9) ?? 0))  // 0: none matched
-println(to_string(reduce([3, 9, 4], (a, b) => if a > b => a else => b)))   // 9
+println(total)                                                              // 1 + 9 + 25
+println(find([3, 8, 2], (x) => x > 5))                                      // 8
+println(find([3, 8, 2], (x) => x > 9) ?? 0)                                 // 0: none matched
+println(reduce([3, 9, 4], (a, b) => if a > b => a else => b))               // 9
 println(`${all([2, 4], (x) => x % 2 == 0)} ${any([1, 3], (x) => x > 5)}`)   // true false
 ```
 
 `par_map` and `par_filter` are the parallel twins of `map` and `filter`:
 same arguments, same results in the same order, but the work fans out
-across OS threads — one interpreter (with its own bytecode tier) per
+across OS threads, one interpreter (with its own bytecode tier) per
 worker, no GIL. Use them when `f` does real computation per element;
 `examples/concurrency/parmap/` measures the speedup. One deliberate difference: like
 `spawn`, the function runs against worker snapshots, so mutating enclosing
@@ -365,20 +366,20 @@ state from inside it is not visible to the caller. If several elements
 would fail, the error reported is the one `map` would have hit first.
 For per-element *effects* rather than values, the language has a
 loop-construct twin:
-[`par for`](language.md#par-for--parallel-iteration) — the same
+[`par for`](language.md#par-for-parallel-iteration), the same
 fan-out and snapshot semantics, with an implicit barrier. Assigning to an
 enclosing binding from inside either one is refused before the program
 runs; values come back as results, or over a channel.
 
 ```olang
-fn weight(n) = {
+fn weight(n: Int) -> Int = {
     let mut acc = 0
     for i in 0..200 { acc = acc + (n * i) % 13 }
     acc
 }
 let par = 1..50 |> par_map(weight)
-println(to_string(par == (1..50 |> map(weight))))   // identical results
-println(to_string(par_filter(1..10, (x) => x % 3 == 0)))
+println(par == (1..50 |> map(weight)))   // identical results
+println(par_filter(1..10, (x) => x % 3 == 0))
 ```
 
 ### Strings (global shortcuts)
@@ -391,10 +392,10 @@ println(to_string(par_filter(1..10, (x) => x % 3 == 0)))
 
 ```olang
 println(join(split("a,b,c", ","), " | "))
-println(to_string(starts_with("olang", "o")))
+println(starts_with("olang", "o"))
 ```
 
-The full string toolkit lives in [`str`](#str--strings).
+The full string toolkit lives in [`str`](#str-strings).
 
 ### The `map_*` family
 
@@ -415,12 +416,12 @@ any key as `m[k]` (exactly `map_get(m, k)`).
 |---|---|
 | <a id="map_get"></a>`map_get(m, k)` | value, or `Unit` when absent (and `Unit` when `m` is `()`, as `().k` is) |
 | <a id="map_get_or"></a>`map_get_or(m, k, default)` | value, or `default` when absent (or stored Unit) |
-| <a id="map_get_in"></a>`map_get_in(m, [k1, k2, …])` | a nested read in one call — the value at the end of the key path, or Unit at the first missing hop; every hop reads like `map_get` |
-| <a id="map_set_in"></a>`map_set_in(m, [k1, k2, …], v)` | new value with the end of the key path set — each level a new value of its own kind, a missing level a new map |
+| <a id="map_get_in"></a>`map_get_in(m, [k1, k2, …])` | a nested read in one call: the value at the end of the key path, or Unit at the first missing hop; every hop reads like `map_get` |
+| <a id="map_set_in"></a>`map_set_in(m, [k1, k2, …], v)` | new value with the end of the key path set, each level a new value of its own kind, a missing level a new map |
 | <a id="map_update"></a>`map_update(m, k, f)` | new value with `k` set to `f(m.k)` (`f` is given `()` for an absent key) |
 | <a id="map_has_key"></a>`map_has_key(m, k)` | presence test (distinguishes absent from null) |
 | <a id="map_keys"></a><a id="map_values"></a>`map_keys(m)` / `map_values(m)` | key/value lists, in the map's order (each key where it was first set; the order `entries` uses) |
-| <a id="entries"></a>`entries(m)` | `(key, value)` tuples, in the map's order — for `for (k, v) in` |
+| <a id="entries"></a>`entries(m)` | `(key, value)` tuples, in the map's order, for `for (k, v) in` |
 | <a id="map_len"></a>`map_len(m)` | entry count (an object's or a JSON object's fields) |
 | <a id="map_set"></a>`map_set(m, k, v)` | new value of the same kind with `k` set |
 | <a id="map_remove"></a>`map_remove(m, k)` | new value of the same kind without `k` |
@@ -431,14 +432,14 @@ any key as `m[k]` (exactly `map_get(m, k)`).
 let m = #{ "a": 1, "b": 2 }
 let m2 = #{ ...m, "c": 3 }
 println(show(map_len(m)) + " -> " + show(map_len(m2)))
-println(show(map_get({ x: 42 }, "x")))            // objects read like maps
+println(map_get({ x: 42 }, "x"))                  // objects read like maps
 let d = map_set(unwrap(json.parse("{\"a\": 1}")), "b", 2)
 println(typeof(d) + " " + show(d.b))              // JSON updates stay JSON
 let o = map_merge({ x: 1 }, #{ "y": 2 })
 println(typeof(o) + " " + show(map_len(o)))       // Object 2
 let s = #{ "pp": #{ "cur": 1 } }
-println(show(map_set_in(s, ["pp", "cur"], 2)))    // #{"pp": #{"cur": 2}}
-println(show(map_update(s, "n", (v) => (v ?? 0) + 1)))
+println(map_set_in(s, ["pp", "cur"], 2))          // #{"pp": #{"cur": 2}}
+println(map_update(s, "n", (v) => (v ?? 0) + 1))
 for (k, v) in entries(m2) { print(k + "=" + show(v) + " ") }
 println("")
 ```
@@ -458,24 +459,24 @@ println("")
 
 ```olang
 let r = Ok(10)
-println(to_string(result_map(r, (v) => v * 2)))
-println(to_string(unwrap_or(Err("nope"), -1)))
-println(show(attempt(() => raise("widget: no kind dial"))))   // Err("widget: no kind dial")
+println(result_map(r, (v) => v * 2))
+println(unwrap_or(Err("nope"), -1))
+println(attempt(() => raise("widget: no kind dial")))         // Err("widget: no kind dial")
 ```
 
 ### Assertions
 
 | Function | Description |
 |---|---|
-| <a id="assert"></a><a id="assert_eq"></a><a id="assert_ne"></a><a id="assert_true"></a><a id="assert_false"></a><a id="assert_close"></a>`assert(cond[, msg])` · `assert_eq(a, b[, msg])` · `assert_ne(a, b[, msg])` · `assert_true(x[, msg])` · `assert_false(x[, msg])` · `assert_close(actual, expected, tolerance[, msg])` | language-level assertions: each raises on failure, which is what fails a [`test` block](language.md#testing); the [`testing`](#testing--assertions) module holds the `Result`-returning forms |
+| <a id="assert"></a><a id="assert_eq"></a><a id="assert_ne"></a><a id="assert_true"></a><a id="assert_false"></a><a id="assert_close"></a>`assert(cond[, msg])` · `assert_eq(a, b[, msg])` · `assert_ne(a, b[, msg])` · `assert_true(x[, msg])` · `assert_false(x[, msg])` · `assert_close(actual, expected, tolerance[, msg])` | language-level assertions: each raises on failure, which is what fails a [`test` block](language.md#testing); the [`testing`](#testing-assertions) module holds the `Result`-returning forms |
 
 ### Evaluation helpers
 
 | Function | Description |
 |---|---|
-| <a id="set_parallel"></a>`set_parallel(on)` | `true` or `false`: enable or disable the parallel machinery — explicit (`par_map`) and automatic alike (how many threads: `OLANG_PARALLELISM`) |
+| <a id="set_parallel"></a>`set_parallel(on)` | `true` or `false`: enable or disable the parallel machinery, explicit (`par_map`) and automatic alike (how many threads: `OLANG_PARALLELISM`) |
 
-## `str` — strings
+## `str`: strings
 
 `str` has everything for working with text. One convention does a lot
 of work here: pure transformations (`trim`, `replace`, `to_upper`, ...) return
@@ -519,13 +520,13 @@ every function returns a new string.
 | <a id="str-repeat"></a>`str.repeat(s, n)` | repetition |
 | <a id="str-replace"></a><a id="str-replace_first"></a>`str.replace(s, from, to)` / `str.replace_first` | substitution |
 | <a id="str-to_upper"></a><a id="str-to_lower"></a><a id="str-capitalize"></a>`str.to_upper` / `str.to_lower` / `str.capitalize` | case |
-| <a id="str-reverse"></a>`str.reverse(s)` | reversed by visible character — clusters stay whole |
+| <a id="str-reverse"></a>`str.reverse(s)` | reversed by visible character: clusters stay whole |
 | <a id="str-is_empty"></a>`str.is_empty(s)` | `""` test |
-| <a id="str-is_ascii"></a>`str.is_ascii(s)` | every character ASCII? (true for `""`) — one pass over the bytes |
+| <a id="str-is_ascii"></a>`str.is_ascii(s)` | every character ASCII? (true for `""`), one pass over the bytes |
 | <a id="str-hash"></a>`str.hash(s)` | the XXH3 hash of the string's UTF-8 as an Int, the same in every run (`crypto.xxh3(s)`) |
 | <a id="str-parse_int"></a><a id="str-parse_float"></a>`str.parse_int(s)` / `str.parse_float(s)` | `Result` parses, whitespace around the number trimmed; the text `to_int` / `to_float` read, as an `Err` where they raise |
 | <a id="str-fmt"></a>`str.fmt(template, ...)` | fill `{}` placeholders, display form; `{{`/`}}` escape |
-| <a id="str-fixed"></a>`str.fixed(x, digits)` | exactly `digits` decimals, never exponent form, never `-0.00` — the column form `to_string` is not |
+| <a id="str-fixed"></a>`str.fixed(x, digits)` | exactly `digits` decimals, never exponent form, never `-0.00`: the column form `to_string` is not |
 | <a id="str-thousands"></a>`str.thousands(x, digits)` | `str.fixed` with thousands separators: `1,234,567.89` |
 | `str.fmt(x, spec)` | a number by a format spec, Python's mini-language: `".2f"` (`3.14`), `",.0f"` (`1,234,568`), `".1%"` (`12.3%`), `"$,.0f"` (`-$1,234`), `"e"`, `"g"`, `"n"`, `"d"`, `"x"` `"o"` `"b"` (`"X"` `"E"` `"F"` `"G"` upper case), with `[[fill]align][sign][z][#][0][width][,\|_]`: `">8.1f"`, `"02d"` (`05`: the `0` flag pads with zeros after the sign, `"+05d"` `+0005`, grouped too: `"08,d"` `0,001,234`), `"=+8.1f"`, `"#x"` (`0xff`), `"_d"`; `$` before the digits is ours. A Series of numbers gives a String Series (`ods.format`). In a template, `{:.2f}` formats its argument by the spec |
 | <a id="str-pct"></a>`str.pct(x, digits = 1)` | a fraction as a percentage: `str.pct(0.1234)` is `"12.3%"` |
@@ -535,8 +536,8 @@ every function returns a new string.
 println(str.pad_start("7", 3, "0"))                 // 007
 println(str.substring("olang", 1, 4))               // lan
 println(str.replace("a-b-c", "-", "+"))
-println(to_string(str.chars("ok")))
-println(to_string(unwrap(str.parse_float("2.5")) * 2))
+println(str.chars("ok"))
+println(unwrap(str.parse_float("2.5")) * 2)
 println(str.fmt("{} scored {} ({}%)", "ada", 99, 97.5))
 println(str.fmt(0.0731, ".1%"))                       // 7.3%
 println(str.fmt("{} of {:,d} ({:.1%})", "won", 12500, 0.42))   // won of 12,500 (42.0%)
@@ -583,11 +584,11 @@ println(str.stats("héllo\nwörld").graphemes)                  // 11
 
 **Display width.** `str.length` counts code points and `str.graphemes`
 counts what a reader sees as characters; a terminal lays text out in
-*cells*, and `str.width` counts those — what padding, truncation, and
+*cells*, and `str.width` counts those: what padding, truncation, and
 column layout must use. The unit is the grapheme cluster, and each is
 0, 1, or 2 cells:
 
-- **0** if the cluster contains a control character (C0, DEL, C1 —
+- **0** if the cluster contains a control character (C0, DEL, C1;
   tab and newline included: expand tabs and escape controls before
   measuring);
 - otherwise the width the `unicode-width` crate (0.2, Unicode 17.0
@@ -597,8 +598,8 @@ column layout must use. The unit is the grapheme cluster, and each is
   sequences are 2; a text presentation sequence (VS15) of an emoji is
   1; combining marks, default-ignorables (ZWJ, ZWSP, soft hyphen,
   variation selectors), and Hangul medial vowels and final consonants
-  are 0; everything else — East Asian Ambiguous included, as terminals
-  treat it by default — is 1;
+  are 0; everything else (East Asian Ambiguous included, as terminals
+  treat it by default) is 1;
 - **capped at 2**, so a flag (two regional indicators) or any other
   multi-character cluster takes the two cells a terminal gives it.
 
@@ -611,11 +612,11 @@ println(str.width("e\u{301}"))     // 1
 println(str.cell_width("🇯🇵"))      // 2
 ```
 
-## `col` / `colx` — collections
+## `col` / `colx`: collections
 
 `col` has the higher-order list operations that didn't make it into the
 global builtins. The builtins cover what nearly every program touches (`map`, `filter`, `fold`,
-`sort`); `col` holds the rest — quantifiers, partitions, key-function
+`sort`); `col` holds the rest: quantifiers, partitions, key-function
 variants. `colx` (`use colx`) implements the higher-order core of `col`
 <a id="colx-all"></a><a id="colx-any"></a><a id="colx-count_by"></a>in olang, embedded in the binary: `all`, `any`, `count_by`,
 <a id="colx-drop_while"></a><a id="colx-flat_map"></a><a id="colx-frequencies"></a><a id="colx-last"></a><a id="colx-min_by"></a><a id="colx-max_by"></a>`drop_while`, `flat_map`, `frequencies`, `last`, `max_by`, `min_by`,
@@ -643,29 +644,29 @@ variants. `colx` (`use colx`) implements the higher-order core of `col`
 | <a id="col-last"></a>`col.last(xs)` | final element, `()` when empty (as `last`) |
 
 ```olang
-println(to_string(col.unique([3, 1, 3, 2, 1])))
-println(to_string(col.partition([1, 2, 3, 4], (x) => x % 2 == 0)))
-println(to_string(col.sum_by([{ v: 2 }, { v: 5 }], (r) => r.v)))
-println(to_string(col.frequencies(["a", "b", "a"]).a))
-println(to_string(col.window([1, 2, 3, 4], 2)))
-println(to_string(col.zip_with([1, 2], [10, 20], (a, b) => a + b)))
+println(col.unique([3, 1, 3, 2, 1]))
+println(col.partition([1, 2, 3, 4], (x) => x % 2 == 0))
+println(col.sum_by([{ v: 2 }, { v: 5 }], (r) => r.v))
+println(col.frequencies(["a", "b", "a"]).a)
+println(col.window([1, 2, 3, 4], 2))
+println(col.zip_with([1, 2], [10, 20], (a, b) => a + b))
 ```
 
-The quantifiers short-circuit, and the `_by` family takes a key function —
+The quantifiers short-circuit, and the `_by` family takes a key function,
 so sorting or picking extremes by a projection needs no comparator:
 
 ```olang
-println(to_string(col.all([2, 4, 6], (x) => x % 2 == 0)))
-println(to_string(col.any([1, 3, 5], (x) => x > 4)))
-println(to_string(col.sort_by(["ccc", "a", "bb"], (s) => str.length(s))))
+println(col.all([2, 4, 6], (x) => x % 2 == 0))
+println(col.any([1, 3, 5], (x) => x > 4))
+println(col.sort_by(["ccc", "a", "bb"], (s) => str.length(s)))
 let top = col.max_by([{ name: "a", p: 3 }, { name: "b", p: 9 }], (r) => r.p)
 println(top.name)
-println(to_string(col.take_while([1, 2, 9, 1], (x) => x < 5)))
-println(to_string(col.flat_map([1, 2], (x) => [x, x * 10])))
-println(to_string(col.last([1, 2, 3])))
+println(col.take_while([1, 2, 9, 1], (x) => x < 5))
+println(col.flat_map([1, 2], (x) => [x, x * 10]))
+println(col.last([1, 2, 3]))
 ```
 
-## `math` / `mathx` — mathematics
+## `math` / `mathx`: mathematics
 
 `math` holds plain numeric functions. Every one takes numbers and
 returns a number, with no `Result` to unwrap, which lets them run on
@@ -688,7 +689,7 @@ all the way to native code (see [the OVM chapter](ovm.md#the-jit)).
 println(`${math.pow(2, 10)} ${math.sqrt(2.25)}`)
 println(`${math.gcd(12, 18)} ${math.factorial(5)}`)
 println(`${math.round(2.6)} ${math.fract(2.75)}`)
-println(to_string((math.PI > 3.14159) && (math.TAU > 6.28)))
+println((math.PI > 3.14159) && (math.TAU > 6.28))
 ```
 
 The bit functions treat an Int as its 64 bits. With them, the usual
@@ -696,7 +697,7 @@ hash functions can be written in olang; this is FNV-1a over a list of
 bytes:
 
 ```olang
-fn fnv1a(bytes) = fold(bytes, -3750763034362895579, (h, b) => math.wrapping_mul(h ^ b, 1099511628211))
+fn fnv1a(bytes: [Int]) -> Int = fold(bytes, -3750763034362895579, (h, b) => math.wrapping_mul(h ^ b, 1099511628211))
 println(fnv1a([104, 105]))                               // 628919584683901914
 println(`${math.ushr(-1, 60)} ${math.popcount(255)} ${math.ctz(8)}`)  // 15 8 3
 ```
@@ -707,7 +708,7 @@ What a function answers:
 |---|---|
 | <a id="math-floor"></a><a id="math-ceil"></a><a id="math-trunc"></a><a id="mathx-trunc"></a><a id="mathx-floor"></a><a id="mathx-ceil"></a><a id="mathx-round"></a>`floor` `ceil` `round` `trunc` | an Int: an Int argument is itself, a Float is rounded (a Float outside the Int range, or NaN, raises) |
 | <a id="math-round"></a>`round` | a half away from zero: `math.round(2.5)` is 3, `math.round(-2.5)` is -3. `str.fixed` rounds a half to even (`str.fixed(2.5, 0)` is `"2"`), the way printed decimals usually are |
-| <a id="math-pow"></a>`pow` | an Int for two Ints (an overflow raises, as `*` does; a negative exponent raises — pass a Float), else a Float |
+| <a id="math-pow"></a>`pow` | an Int for two Ints (an overflow raises, as `*` does; a negative exponent raises: pass a Float), else a Float |
 | <a id="math-sign"></a><a id="mathx-sign"></a>`sign` | an Int, -1, 0 or 1, for an Int or a Float |
 | <a id="math-abs"></a><a id="mathx-abs"></a>`abs` | the kind it is given |
 | <a id="math-min"></a><a id="math-max"></a><a id="mathx-min"></a><a id="mathx-max"></a>`min` `max` | as the global `min` and `max`, for numbers: two or more numbers or one list, the first of equal values (`math.min(1, 2.5)` is 1) |
@@ -723,7 +724,7 @@ take two numbers): `abs`, `sign`, `min`, `max`, `sqrt`, `floor`, `ceil`,
 <a id="mathx-PI"></a><a id="mathx-E"></a><a id="mathx-TAU"></a>`degrees`, and the constants `PI`, `E`, and `TAU`. It is smaller in
 scope than `math`, and differential-tested against it.
 
-## `vec` — vectors over lists
+## `vec`: vectors over lists
 
 `vec` does the arithmetic you would otherwise write as index loops over
 <a id="vec-dot"></a><a id="vec-add"></a><a id="vec-sub"></a>lists of Int or Float: `vec.dot(a, b)`, `vec.add(a, b)`, `vec.sub(a, b)`,
@@ -736,16 +737,16 @@ frame's columns to them as a list of Float lists.
 ```olang
 let x = [1.0, 2.0, 3.0]
 let g = [0.5, 0.5, 0.5]
-println(to_string(vec.dot(x, g)))                     // 3.0
-println(to_string(vec.add(x, vec.scale(g, -2.0))))    // [0.0, 1.0, 2.0]
-println(to_string(vec.norm([3.0, 4.0])))              // 5.0
+println(vec.dot(x, g))                    // 3.0
+println(vec.add(x, vec.scale(g, -2.0)))   // [0.0, 1.0, 2.0]
+println(vec.norm([3.0, 4.0]))             // 5.0
 ```
 
-## `bigint` — arbitrary precision
+## `bigint`: arbitrary precision
 
 <a id="bigint-of"></a>A BigInt is an integer with no upper limit. `bigint.of` takes an Int or a string of
-decimal digits; the value then uses the ordinary operators — `+ - * / %`
-and the comparisons — and a plain Int operand promotes to BigInt on
+decimal digits; the value then uses the ordinary operators, `+ - * / %`
+and the comparisons, and a plain Int operand promotes to BigInt on
 contact. The arithmetic follows the Int rules exactly (division
 truncates toward zero, the remainder takes the dividend's sign, the same
 zero-divisor errors), so promoting a computation changes its range and
@@ -756,8 +757,8 @@ points here.
 |---|---|
 | `of(x)` | Int or digit-string → BigInt; raises on a malformed string |
 | <a id="bigint-parse"></a>`parse(s)` | the `Result`-returning twin of `of`, for data you don't control |
-| <a id="bigint-to_int"></a>`to_int(b)` | back to a 64-bit Int, as a `Result` — the value may not fit |
-| `to_float(b)` | to a Float, rounding to 53 bits — the only door to Float |
+| <a id="bigint-to_int"></a>`to_int(b)` | back to a 64-bit Int, as a `Result`: the value may not fit |
+| `to_float(b)` | to a Float, rounding to 53 bits: the only door to Float |
 | <a id="bigint-abs"></a><a id="bigint-neg"></a>`abs(b)` `neg(b)` | absolute value; negation (unary `-` does not apply to BigInt) |
 | <a id="bigint-pow"></a>`pow(b, n)` | `b` to a non-negative Int power |
 | <a id="bigint-mod_pow"></a>`mod_pow(b, e, m)` | `bᵉ mod m` without materializing `bᵉ` |
@@ -765,7 +766,7 @@ points here.
 
 ```olang
 let f = fold(range(1, 51), bigint.of(1), (acc, i) => acc * i)
-println(f)                        // 50! — 65 digits
+println(f)                        // 50!, 65 digits
 println(bigint.of(2) + 1)         // 3: Int promotes on contact
 println(bigint.mod_pow(bigint.of(7), bigint.of(560), bigint.of(561)))
 ```
@@ -775,7 +776,7 @@ Floats never mix implicitly: a Float has 53 bits of mantissa, so
 <a id="bigint-to_float"></a>The operator refuses with a pointer to `bigint.to_float`, the one
 sanctioned, explicitly lossy conversion.
 
-## `asset` — a package's files
+## `asset`: a package's files
 
 A package can ship files beside its code, such as fonts, images or
 data, and `asset` reads them by the package's name: from its directory when the program runs from
@@ -815,7 +816,7 @@ it. (A binding of your own named `collections` always wins.)
 | `collections.bitset` | dense integer set, 64 members per word | sieves, visited-sets, set algebra |
 | `collections.alg` | sort / bisect / select / graphs / Dijkstra | the classic algorithms over the above |
 
-Code that leans on a few submodules imports their short names — the
+Code that leans on a few submodules imports their short names: the
 idiomatic form:
 
 ```olang
@@ -838,7 +839,7 @@ The rebind is load-bearing: it lets the runtime pass the handle *by
 move* and write in place, so pushes, puts, and unions are O(1)–O(log n)
 <a id="collections-heap-size"></a><a id="collections-table-get"></a>memory operations, not copies. Reads (`heap.size`, `table.get`,
 <a id="collections-dsu-connected"></a>`dsu.connected`, ...) take the handle without rebinding. Holding an
-older handle is always legal and always safe — it is a snapshot, and
+older handle is always legal and always safe: it is a snapshot, and
 the next write through either handle pays a one-time copy; the
 language's aliasing guarantee is never suspended, only the speed
 changes.
@@ -848,12 +849,12 @@ rebound; a read answers a value.
 
 | Submodule | Functions |
 |---|---|
-| <a id="collections-heap-new"></a><a id="collections-heap-is_empty"></a><a id="collections-heap-from_lists"></a><a id="collections-deque-new"></a><a id="collections-deque-size"></a><a id="collections-deque-is_empty"></a><a id="collections-bitset-new"></a><a id="collections-dsu-new"></a><a id="collections-dsu-size"></a><a id="collections-table-new"></a><a id="collections-table-size"></a>`heap` | `new()` · `size(h)` · `is_empty(h)` · `top_prio(h)` / `top_item(h)` — the smallest priority and its item · `push(h, prio, item)` · `pop(h)` — without its smallest pair · `from_lists(prios, items)` — built in O(n) from parallel lists |
-| <a id="collections-deque-push_back"></a><a id="collections-deque-push_front"></a><a id="collections-deque-to_list"></a><a id="collections-bitset-to_list"></a>`deque` | `new()` · `size(q)` · `is_empty(q)` · `front(q)` / `back(q)` · `push_back(q, x)` / `push_front(q, x)` · `pop_front(q)` / `pop_back(q)` · `to_list(q)` — front to back |
-| <a id="collections-bitset-has"></a><a id="collections-bitset-remove"></a><a id="collections-table-has"></a><a id="collections-table-get_or"></a><a id="collections-table-put"></a><a id="collections-table-remove"></a><a id="collections-table-keys"></a><a id="collections-table-values"></a>`table` | `new()` · `size(t)` · `has(t, k)` · `get(t, k)` — the value or `()` (a stored `()` reads as absent; `has` answers presence) · `get_or(t, k, fallback)` · `put(t, k, v)` · `remove(t, k)` — a no-op when absent · `keys(t)` / `values(t)` — in slot order, stable between writes |
-| <a id="collections-bitset-union"></a><a id="collections-dsu-find"></a><a id="collections-dsu-union"></a><a id="collections-dsu-groups"></a>`dsu` | `new(n)` — `n` elements, each its own group · `size(d)` — the element count · `find(d, x)` — the group's representative · `connected(d, a, b)` · `union(d, a, b)` · `groups(d)` — the number of groups |
-| <a id="collections-bitset-capacity"></a><a id="collections-bitset-add"></a><a id="collections-bitset-count"></a><a id="collections-bitset-intersect"></a><a id="collections-bitset-difference"></a>`bitset` | `new(n)` — members `0..n-1` · `capacity(b)` · `has(b, i)` · `add(b, i)` · `remove(b, i)` · `count(b)` · `union(a, b)` / `intersect(a, b)` / `difference(a, b)` — of equal capacity · `to_list(b)` — ascending; a position outside the capacity raises |
-| <a id="collections-alg-lower_bound"></a><a id="collections-alg-upper_bound"></a><a id="collections-alg-bin_search"></a><a id="collections-alg-select_kth"></a><a id="collections-alg-graph"></a><a id="collections-alg-wgraph"></a><a id="collections-alg-bfs"></a><a id="collections-alg-topo_sort"></a>`alg` | `sort(xs)` — stable merge sort · `sort_by_key(xs, key_fn)` · `lower_bound(xs, x)` / `upper_bound(xs, x)` — insertion points in a sorted list · `bin_search(xs, x)` — the index or `()` · `select_kth(xs, k)` — the k-th smallest, 0-based · `graph(n, edges)` from `[[u, v], …]` and `wgraph(n, edges)` from `[[u, v, w], …]` — flat adjacency handles · `bfs(g, src)` — hop distances, -1 unreachable · `topo_sort(g)` — `Ok(order)` or `Err("cycle")` · `dijkstra(g, src)` — distances over a `wgraph`, -1 unreachable |
+| <a id="collections-heap-new"></a><a id="collections-heap-is_empty"></a><a id="collections-heap-from_lists"></a><a id="collections-deque-new"></a><a id="collections-deque-size"></a><a id="collections-deque-is_empty"></a><a id="collections-bitset-new"></a><a id="collections-dsu-new"></a><a id="collections-dsu-size"></a><a id="collections-table-new"></a><a id="collections-table-size"></a>`heap` | `new()` · `size(h)` · `is_empty(h)` · `top_prio(h)` / `top_item(h)`, the smallest priority and its item · `push(h, prio, item)` · `pop(h)`, without its smallest pair · `from_lists(prios, items)`: built in O(n) from parallel lists |
+| <a id="collections-deque-push_back"></a><a id="collections-deque-push_front"></a><a id="collections-deque-to_list"></a><a id="collections-bitset-to_list"></a>`deque` | `new()` · `size(q)` · `is_empty(q)` · `front(q)` / `back(q)` · `push_back(q, x)` / `push_front(q, x)` · `pop_front(q)` / `pop_back(q)` · `to_list(q)`: front to back |
+| <a id="collections-bitset-has"></a><a id="collections-bitset-remove"></a><a id="collections-table-has"></a><a id="collections-table-get_or"></a><a id="collections-table-put"></a><a id="collections-table-remove"></a><a id="collections-table-keys"></a><a id="collections-table-values"></a>`table` | `new()` · `size(t)` · `has(t, k)` · `get(t, k)`, the value or `()` (a stored `()` reads as absent; `has` answers presence) · `get_or(t, k, fallback)` · `put(t, k, v)` · `remove(t, k)`, a no-op when absent · `keys(t)` / `values(t)`, in slot order, stable between writes |
+| <a id="collections-bitset-union"></a><a id="collections-dsu-find"></a><a id="collections-dsu-union"></a><a id="collections-dsu-groups"></a>`dsu` | `new(n)`: `n` elements, each its own group · `size(d)`, the element count · `find(d, x)`, the group's representative · `connected(d, a, b)` · `union(d, a, b)` · `groups(d)`, the number of groups |
+| <a id="collections-bitset-capacity"></a><a id="collections-bitset-add"></a><a id="collections-bitset-count"></a><a id="collections-bitset-intersect"></a><a id="collections-bitset-difference"></a>`bitset` | `new(n)`: members `0..n-1` · `capacity(b)` · `has(b, i)` · `add(b, i)` · `remove(b, i)` · `count(b)` · `union(a, b)` / `intersect(a, b)` / `difference(a, b)`, of equal capacity · `to_list(b)`, ascending; a position outside the capacity raises |
+| <a id="collections-alg-lower_bound"></a><a id="collections-alg-upper_bound"></a><a id="collections-alg-bin_search"></a><a id="collections-alg-select_kth"></a><a id="collections-alg-graph"></a><a id="collections-alg-wgraph"></a><a id="collections-alg-bfs"></a><a id="collections-alg-topo_sort"></a>`alg` | `sort(xs)`: stable merge sort · `sort_by_key(xs, key_fn)` · `lower_bound(xs, x)` / `upper_bound(xs, x)`, insertion points in a sorted list · `bin_search(xs, x)`, the index or `()` · `select_kth(xs, k)` (the k-th smallest, 0-based · `graph(n, edges)` from `[[u, v], …]` and `wgraph(n, edges)` from `[[u, v, w], …]`) flat adjacency handles · `bfs(g, src)` (hop distances, -1 unreachable · `topo_sort(g)`) `Ok(order)` or `Err("cycle")` · `dijkstra(g, src)`: distances over a `wgraph`, -1 unreachable |
 
 **Empty structures.** A read of an element that is not there answers
 <a id="collections-heap-top_prio"></a><a id="collections-heap-top_item"></a><a id="collections-deque-front"></a><a id="collections-deque-back"></a>`()`: `heap.top_prio`, `heap.top_item`, `deque.front` and `deque.back`
@@ -865,25 +866,25 @@ drain loop may test `is_empty` or the read, whichever it holds.
 its submodule's functions: its layout is internal, outside the
 [compatibility contract](stability.md), and may change in any release.
 Every handle is one flat list with a
-small metadata prefix — a heap is `[size, p0, i0, p1, i1, ...]`, a
+small metadata prefix (a heap is `[size, p0, i0, p1, i1, ...]`, a
 union-find is `[n, parents..., ranks...]`, a graph is CSR offsets and
-targets — so operations are index arithmetic over contiguous memory.
+targets) so operations are index arithmetic over contiguous memory.
 Each module's source documents its own layout; they read as worked
 examples of writing fast olang.
 
 <a id="collections-alg-sort_by_key"></a>`alg` prefers **keys to comparators**: `alg.sort_by_key(xs, key_fn)`
 calls `key_fn` once per element and sorts on the extracted keys with
-<a id="collections-alg-dijkstra"></a>native comparisons. `alg.dijkstra` is the composed showcase — `heap`
+<a id="collections-alg-dijkstra"></a>native comparisons. `alg.dijkstra` is an example of the packages together: `heap`
 over a flat weighted graph, entirely in olang.
 
-The primitives underneath — `col.set`, `col.swap`, `col.filled`, and
-the by-move calling convention — are ordinary language surface: your
+The primitives underneath (`col.set`, `col.swap`, `col.filled`, and
+the by-move calling convention) are ordinary language surface: your
 own data-structure libraries get the same speed by following the same
 rebind discipline.
 
 **Measured** (release build, M5 Pro, 200k operations): `table` runs a
 put-and-probe workload ~46× faster than driving the builtin persistent
-map through the same loop (5.8s against 269s — flat probing against
+map through the same loop (5.8s against 269s; flat probing against
 per-write structural copies); `dsu` unions cost ~6µs each; `heap`
 push-and-pop ~36µs a pair. Two limits apply. For *plain* sorting of a
 list, the native `sort` builtin remains hundreds of times faster than
@@ -895,7 +896,7 @@ nanosecond ones. Where the builtins already cover a shape natively,
 they stay the fast path; these modules cover the shapes the builtins
 do not.
 
-## `value` — values as bytes
+## `value`: values as bytes
 
 `value.encode(v)` writes a value as `Bytes`, and `value.decode(b)`
 reads it back: `Ok` of a value `==` to the one written. Unlike JSON it
@@ -925,7 +926,7 @@ let y = value.encode({ b: 2, a: 1 }, { canonical: true })
 println(x == y)                                          // true
 ```
 
-## `json` — JSON
+## `json`: JSON
 
 `json.parse` turns text into olang values: objects become dot-accessible
 (and `map_*`-readable) `JsonObject`s, arrays become lists, `null` becomes
@@ -952,19 +953,19 @@ text for a deeper document.
 let doc = unwrap(json.parse("{\"name\": \"ada\", \"tags\": [\"x\", \"y\"], \"age\": 36}"))
 println(`${doc.name} has ${len(doc.tags)} tags`)
 let field = "age"
-println(to_string(doc[field]))                   // a computed key
+println(doc[field])   // a computed key
 let out = unwrap(json.stringify({ ok: true, n: 1 }))
 println(out)                                     // {"ok":true,"n":1}
 let row = unwrap(json.stringify_pairs([("id", 7), ("name", "ada"), ("tags", ["x"])]))
 println(row)                                     // {"id":7,"name":"ada","tags":["x"]}
 ```
 
-## `toml` — TOML
+## `toml`: TOML
 
 TOML is the config format olang's own `olang.toml` files use. The
 <a id="toml-parse"></a><a id="toml-stringify"></a><a id="toml-is_valid"></a>module has the same core functions as `json`: `parse`, `stringify`, `is_valid`. Both modules bridge
 values through the same conversions, so a table parses to the same Map
-shapes JSON objects do — tables become Maps, arrays become Lists,
+shapes JSON objects do: tables become Maps, arrays become Lists,
 datetimes become their string rendering. TOML's `inf` and `nan` have no
 olang value (a Float is always finite), so `parse` answers `Err` naming
 the key rather than reading them as `()`. A TOML document is a table at
@@ -979,15 +980,15 @@ println(show(doc.name) + " on " + show(doc.server.port))
 
 let out = unwrap(toml.stringify({ retries: 3 }))
 println(str.trim(out))
-println(to_string(toml.is_valid("not [ valid")))
+println(toml.is_valid("not [ valid"))
 ```
 
-## `csv` — CSV
+## `csv`: CSV
 
 `csv` handles quoted fields, commas inside fields, and header rows.
 `parse_with_headers` yields rows as maps keyed by the header (`#{ "name":
 "Ada" }`, read `row.name` or `row["first name"]`; all cells
-are strings — convert explicitly).
+are strings: convert explicitly).
 
 | Function | Description |
 |---|---|
@@ -1009,7 +1010,7 @@ let total = rows |> fold(0, (acc, r) => acc + unwrap(str.parse_int(r.score)))
 println(`${rows[0].name}, total ${total}`)
 ```
 
-## `md` — Markdown
+## `md`: Markdown
 
 `md` renders Markdown to HTML. It follows CommonMark with GitHub's
 extensions (tables, task lists, strikethrough, footnotes and bare-URL
@@ -1032,7 +1033,7 @@ and every build includes it, the browser's too.
 | Option | Meaning |
 |---|---|
 | `code: (lang, info, text) => html` | draws a code block: `lang` is the fence's first word, `info` the whole info string (`"olang no-run"`), `text` the code without its last line break. `()` keeps the default, `<pre><code class="language-lang">` |
-| `link: (url) => url` | every link and image target — written links, autolinks, and `href` and `src` inside raw HTML — rewritten. `()` drops the link and keeps its text (an image keeps its alt text) |
+| `link: (url) => url` | every link and image target (written links, autolinks, and `href` and `src` inside raw HTML) rewritten. `()` drops the link and keeps its text (an image keeps its alt text) |
 | `heading: (level, slug, html) => html` | draws a heading; `()` keeps `<hN id="slug">html</hN>` |
 | `shift: n` | every heading `n` levels down (to `h6` at most); `title` still reads the source's level one |
 | `html: "keep" \| "escape" \| "drop"` | raw HTML in the source: written through (the default), shown as text, or left out |
@@ -1043,9 +1044,9 @@ and every build includes it, the browser's too.
 
 A hook is an ordinary function, called on the tier that called
 `render`; one that raises ends the render with its error. Front matter
-is YAML's everyday subset — nested maps and lists by indentation, flow
+is YAML's everyday subset, nested maps and lists by indentation, flow
 lists and maps (`[a, b]`, `{ k: v }`), quoted and plain strings,
-numbers, Bools, `null`, block scalars (`|`, `>`), comments — or TOML,
+numbers, Bools, `null`, block scalars (`|`, `>`), comments, or TOML,
 read as `toml.parse` reads it. A date stays its text, as in `toml`:
 `dates.parse` makes it a `Date`.
 
@@ -1084,12 +1085,12 @@ println(map(events, (e) => e.event + " " + e.kind))
 // ["start paragraph", "leaf text", "start emphasis", "leaf text", "end emphasis", "end paragraph"]
 ```
 
-## `re` — regular expressions
+## `re`: regular expressions
 
 `re` uses Rust's regex syntax. It never backtracks, so a pattern runs in
 time proportional to its input and a hostile input can't hang your
 program. Matching functions return `Result`
-because the *pattern* can be malformed — the usual shape is one
+because the *pattern* can be malformed: the usual shape is one
 `unwrap` around a pattern you wrote yourself, or `re.is_valid` first
 for a pattern that arrives at runtime.
 
@@ -1111,14 +1112,14 @@ that calls `re.*` hears so. The full profile, `runtime.wasm("full")`
 | <a id="re-is_valid"></a>`re.is_valid(pat)` | is the pattern itself well-formed? |
 
 ```olang
-println(to_string(unwrap(re.find_all("\\d+", "a1 b22 c333"))))
-println(to_string(unwrap(re.captures("(\\w+)@(\\w+)", "ada@lovelace"))))
+println(unwrap(re.find_all("\\d+", "a1 b22 c333")))
+println(unwrap(re.captures("(\\w+)@(\\w+)", "ada@lovelace")))
 println(unwrap(re.replace("\\s+", "too   many spaces", " ")))
 ```
 
-## `peg` — grammars for structured text
+## `peg`: grammars for structured text
 
-`use peg` — an embedded olang package — reads text that has a shape (a
+`use peg`: an embedded olang package, reads text that has a shape (a
 query bar, a config line, a formula, a log record, a small notation)
 with a grammar of a few lines. A parse answers a tree whose every node
 has its position, or an error that says what was expected where and
@@ -1127,7 +1128,7 @@ a tree. A grammar is a parsing expression grammar (PEG): ordered choice,
 no ambiguity, left recursion allowed, and a precedence table for
 operators.
 
-`peg` is [Experimental](stability.md#experimental--may-change-in-a-minor-release):
+`peg` is [Experimental](stability.md#experimental-may-change-in-a-minor-release):
 the grammar notation, the tree's shape and an error's fields may still
 change in a minor release.
 
@@ -1152,11 +1153,11 @@ match g.parse("width = wide") {
 | Function | Description |
 |---|---|
 | <a id="peg-grammar"></a>`peg.grammar(text, actions, options)` | `Ok(grammar)` or `Err(error)`; `actions` (optional) maps a rule or label to a function from its node to a value; `options` (optional): `start` (the rule a parse begins with, else the first), `recover` (sync strings, below), `memo` (`"auto"`, `"all"` or `"none"`), `engine` (for testing peg itself, under How fast) |
-| `g.parse(input)` | `Ok(tree)` — or the start rule's value, with actions — or `Err(error)`; the whole input must match, `skip` allowed around it |
+| `g.parse(input)` | `Ok(tree)`: or the start rule's value, with actions, or `Err(error)`; the whole input must match, `skip` allowed around it |
 | <a id="peg-parse"></a>`g.parse_with(input, opts)` · `peg.parse(g, input, opts)` | the same, with `start` or `recover` for this parse only |
 | `g.accepts(input)` | whether the whole input matches, without building a tree |
 | <a id="peg-check"></a>`peg.check(g)` · `g.check()` | problems in a grammar: `[#{ "kind", "rule", "message" }]`, empty when there are none |
-| <a id="peg-examples"></a>`peg.examples(g, n, seed)` · `g.examples(n, seed)` | up to `n` different texts the grammar accepts, generated from its rules — the same texts for the same seed |
+| <a id="peg-examples"></a>`peg.examples(g, n, seed)` · `g.examples(n, seed)` | up to `n` different texts the grammar accepts, generated from its rules: the same texts for the same seed |
 | <a id="peg-dump"></a>`peg.dump(tree)` | a tree as indented text, one node a line, for tests and for looking |
 
 `peg.check` and `peg.examples` also take a grammar's text. A grammar's
@@ -1175,7 +1176,7 @@ ends where the next `name =` begins; `#` and `//` start a comment):
 | `.` | any one character |
 | `a b` | `a` then `b` |
 | `a / b` | `a`, or else `b`: the first alternative that matches wins |
-| `e*` `e+` `e?` | none or more, one or more, one or none — as many as match |
+| `e*` `e+` `e?` | none or more, one or more, one or none, as many as match |
 | `&e` `!e` | looks ahead without consuming: `e` must (or must not) match here |
 | `(e)` | grouping |
 | `key:e` | a label: the node reads `n.key` (below) |
@@ -1194,9 +1195,9 @@ skips it before and after the whole input.
 
 A grammar is usually written in a template string, which keeps it
 readable over several lines. A template takes no escapes but one: `\\`
-is a single backslash. So a grammar's backslashes are written doubled —
-the grammar's `"\n"` is `"\\n"` in the template, its `[^"\\]` is
-`[^"\\\\]` — which is also what `olang check` asks of a template's
+is a single backslash. So a grammar's backslashes are written doubled
+(the grammar's `"\n"` is `"\\n"` in the template, its `[^"\\]` is
+`[^"\\\\]`) which is also what `olang check` asks of a template's
 `\n` and `\t`.
 
 **Left recursion** is allowed, directly or through other rules:
@@ -1224,8 +1225,8 @@ beats `<`.
 ### Trees
 
 Each node is a map: its `kind` (the rule's name), its `text`, its
-`span` — `line` and `column` (from 1), `start` and `end` (character
-offsets, as `str.substring` takes them) — and its `children`, the nodes
+`span`, `line` and `column` (from 1), `start` and `end` (character
+offsets, as `str.substring` takes them), and its `children`, the nodes
 of the rules it used, in order. Literals make no node. A **label**
 names a part: `key:Name` makes `n.key` the `Name` node, a label on a
 repetition (`items:item*`) or used twice holds a list, and a label on
@@ -1261,8 +1262,8 @@ beginning `peg.grammar:` and the caret in the grammar's text: an
 undefined rule (with the nearest name), a class that is not closed, a
 label inside a token, an action for a name the grammar does not have.
 
-With `recover` — a list of sync strings, given as an option to the
-grammar or to one parse — a parse that meets an error skips past the
+With `recover` (a list of sync strings, given as an option to the
+grammar or to one parse) a parse that meets an error skips past the
 next sync string and goes on, so one pass finds every error: the `Err`
 has `errors` (each an error as above), `tree` (what did parse) and a
 `show()` of them all.
@@ -1315,7 +1316,7 @@ println(col.all(xs, (x) => g.accepts(x))) // true
 A grammar is compiled once, by `peg.grammar`: olang reads and checks
 the notation and works out what each rule can start with, which rules
 are left-recursive and which an ordered choice may try twice at one
-place; a native matcher then runs it — recursive descent over the
+place; a native matcher then runs it by recursive descent over the
 compiled rules, an ordered choice that looks at the next character
 before trying an alternative, and the tree built straight as olang
 values. A rule that an ordered choice may try twice at one position
@@ -1329,8 +1330,8 @@ freeing them. An issue tracker's query bar parses to a tree in about
 9 µs a query, a sixth of what its hand-written parser takes.
 `benchmarks/peg.ol` measures both.
 
-The engine peg had before — the grammar written out as olang functions
-and compiled with `meta.eval` — is still there for testing peg itself
+The engine peg had before, the grammar written out as olang functions
+and compiled with `meta.eval`, is still there for testing peg itself
 (`peg.grammar(text, actions, { engine: "olang" })`): it gives the
 same trees and errors, 9 to 25 times slower.
 
@@ -1387,7 +1388,7 @@ match Json.parse(`{"tags": ["a" "b"]}`) {
 
 ```olang
 use peg
-fn power(a, b) = if b == 0 => 1 else => a * power(a, b - 1)
+fn power(a: Int, b: Int) -> Int = if b == 0 => 1 else => a * power(a, b - 1)
 let Calc = unwrap(peg.grammar(`
   expr = precedence(atom) {
     left "+" "-"
@@ -1447,11 +1448,11 @@ match Query.parse("project: OL is:") {
 }
 ```
 
-## `dates` — dates and times
+## `dates`: dates and times
 
-A moment is written in RFC 3339 with its offset —
-`2026-01-02T03:04:05+00:00`, fractional seconds only when the moment
-has them — by `now`, `utc_now`, `datetime`, `parse_datetime` and
+A moment is written in RFC 3339 with its offset
+(`2026-01-02T03:04:05+00:00`, fractional seconds only when the moment
+has them) by `now`, `utc_now`, `datetime`, `parse_datetime` and
 `from_timestamp`, and every one of them reads back what the others
 write (and `2026-01-02 03:04:05`; text without an offset is UTC). A day
 is `2026-01-02`. Fallible operations return `Result`.
@@ -1459,7 +1460,7 @@ is `2026-01-02`. Fallible operations return `Result`.
 The rule for kinds: **what reads the clock answers text** (`now`,
 `utc_now`, `today`, `stamp`, `stamp_ms`: Strings, to store and print),
 **what builds or parses a day answers a `Date`** (`date`, `parse`,
-`from_epoch_day` — each inside a `Result`, since `date(2026, 2, 30)`,
+`from_epoch_day`, each inside a `Result`, since `date(2026, 2, 30)`,
 `parse("soon")` and a day past the calendar's range are no day; and
 `epoch_day`'s Int likewise, for text that names no day), and a function that takes a day takes either and
 <a id="dates-parse"></a>answers in kind. `dates.parse` answers the day a text names, as written:
@@ -1468,21 +1469,21 @@ a time in it is dropped (`dates.parse("2026-01-02T23:30:00-05:00")` is
 
 | Group | Functions |
 |---|---|
-| <a id="dates-utc_now"></a><a id="dates-stamp"></a><a id="dates-stamp_ms"></a><a id="dates-today"></a>Now | `now` `utc_now` `today` · `stamp` — the storage form: UTC, second precision, `Z` suffix (`2026-08-31T23:40:06Z`), sortable as text · `stamp_ms` — the same at millisecond precision (`…06.503Z`), the one to key a row's version on: two edits inside one second are identical under `stamp` |
+| <a id="dates-utc_now"></a><a id="dates-stamp"></a><a id="dates-stamp_ms"></a><a id="dates-today"></a>Now | `now` `utc_now` `today` · `stamp`, the storage form: UTC, second precision, `Z` suffix (`2026-08-31T23:40:06Z`), sortable as text · `stamp_ms`, the same at millisecond precision (`…06.503Z`), the one to key a row's version on: two edits inside one second are identical under `stamp` |
 | <a id="dates-datetime"></a><a id="dates-time"></a>Build | `date(y, m, d)` → `Result` of a `Date` · `datetime(y, m, d, h, mi, s)` → a UTC moment's text · `time(h, mi, s)` |
-| <a id="dates-parse_date"></a><a id="dates-parse_datetime"></a><a id="dates-parse_time"></a><a id="dates-format_date"></a><a id="dates-format_datetime"></a><a id="dates-format_time"></a>Parse/format | `parse(s)` → `Result` of a `Date` · `parse_date` `parse_datetime` `parse_time` · `format_date(d, fmt)` `format_datetime(dt, fmt)` `format_time(t, fmt)` — `fmt` in strftime's `%` form (`"%B %d, %Y"`); a specifier it does not know, a trailing `%`, or a field the value lacks (`%H` of a date) is an `Err` |
-| <a id="dates-year"></a><a id="dates-month"></a><a id="dates-day"></a><a id="dates-hour"></a><a id="dates-minute"></a><a id="dates-second"></a><a id="dates-weekday"></a><a id="dates-iso_weekday"></a>Fields | `year` `month` `day` `hour` `minute` `second` (a moment's own, in its offset) · `weekday` — 0 Sunday, 1 Monday, … 6 Saturday · `iso_weekday` — 1 Monday … 7 Sunday, what a Date column's `weekday()` answers |
-| <a id="dates-add_days"></a><a id="dates-add_weeks"></a><a id="dates-add_months"></a><a id="dates-add_years"></a><a id="dates-diff_days"></a>Arithmetic | `add_days` `add_weeks` `add_months` `add_years` · `diff_days(a, b)` — `a` minus `b` in days, positive when `a` is later (`d2 - d1` the same) |
-| <a id="dates-start_of_week"></a><a id="dates-start_of_month"></a>Calendar | `start_of_week(d)` — the Monday on or before `d` · `start_of_month(d)` — its first day |
+| <a id="dates-parse_date"></a><a id="dates-parse_datetime"></a><a id="dates-parse_time"></a><a id="dates-format_date"></a><a id="dates-format_datetime"></a><a id="dates-format_time"></a>Parse/format | `parse(s)` → `Result` of a `Date` · `parse_date` `parse_datetime` `parse_time` · `format_date(d, fmt)` `format_datetime(dt, fmt)` `format_time(t, fmt)`: `fmt` in strftime's `%` form (`"%B %d, %Y"`); a specifier it does not know, a trailing `%`, or a field the value lacks (`%H` of a date) is an `Err` |
+| <a id="dates-year"></a><a id="dates-month"></a><a id="dates-day"></a><a id="dates-hour"></a><a id="dates-minute"></a><a id="dates-second"></a><a id="dates-weekday"></a><a id="dates-iso_weekday"></a>Fields | `year` `month` `day` `hour` `minute` `second` (a moment's own, in its offset) · `weekday` (0 Sunday, 1 Monday, … 6 Saturday · `iso_weekday`) 1 Monday … 7 Sunday, what a Date column's `weekday()` answers |
+| <a id="dates-add_days"></a><a id="dates-add_weeks"></a><a id="dates-add_months"></a><a id="dates-add_years"></a><a id="dates-diff_days"></a>Arithmetic | `add_days` `add_weeks` `add_months` `add_years` · `diff_days(a, b)`: `a` minus `b` in days, positive when `a` is later (`d2 - d1` the same) |
+| <a id="dates-start_of_week"></a><a id="dates-start_of_month"></a>Calendar | `start_of_week(d)`: the Monday on or before `d` · `start_of_month(d)`, its first day |
 | <a id="dates-epoch_day"></a><a id="dates-from_epoch_day"></a>Day numbers | `epoch_day(d)` → `Result` of the Int days since 1970-01-01 (a stamp's day is the one it is written in; `Err` for text that is no day) · `from_epoch_day(n)` → `Result` of a `Date` (`Err` past the calendar's range) |
-| <a id="dates-timestamp_s"></a><a id="dates-from_timestamp"></a><a id="dates-from_timestamp_s"></a>Epoch | `timestamp(dt)` — `Ok` of Unix milliseconds, the unit of every other clock (`time.now_ms`, `modified_ms`); an offset is honoured, a bare day is its midnight UTC; `Err` for text that is not a moment · `timestamp_s(dt)` — the same in Unix seconds · `from_timestamp(ms)` / `from_timestamp_s(s)` → `Ok` of the UTC moment's text (fractional seconds only when the moment has them), `Err` for a moment past the calendar's range · to move a moment by seconds, minutes or hours, move its milliseconds: `dates.from_timestamp(unwrap(dates.timestamp(dt)) + 30 * 60000)` is thirty minutes later, and text written this way compares in time order with the rest |
+| <a id="dates-timestamp_s"></a><a id="dates-from_timestamp"></a><a id="dates-from_timestamp_s"></a>Epoch | `timestamp(dt)`: `Ok` of Unix milliseconds, the unit of every other clock (`time.now_ms`, `modified_ms`); an offset is honoured, a bare day is its midnight UTC; `Err` for text that is not a moment · `timestamp_s(dt)`, the same in Unix seconds · `from_timestamp(ms)` / `from_timestamp_s(s)` → `Ok` of the UTC moment's text (fractional seconds only when the moment has them), `Err` for a moment past the calendar's range · to move a moment by seconds, minutes or hours, move its milliseconds: `dates.from_timestamp(unwrap(dates.timestamp(dt)) + 30 * 60000)` is thirty minutes later, and text written this way compares in time order with the rest |
 | <a id="dates-is_leap_year"></a><a id="dates-days_in_month"></a>Facts | `is_leap_year(y)` `days_in_month(y, m)` |
 
 <a id="dates-date"></a>A day is a **`Date` value**: `dates.date(y, m, d)` and `dates.parse(s)`
 build one, `typeof` says `Date`, it displays as ISO (`2026-08-07`),
 comparisons order chronologically, `d2 - d1` is the day difference, and
 `d + n` / `d - n` shift by days. Every date-taking function accepts a
-`Date` *or* a date string and answers in kind — string in, string out,
+`Date` *or* a date string and answers in kind: string in, string out,
 `Date` in, `Date` out. A column of days is a Date Series
 ([Dates and datetimes](ods.md#dates-and-datetimes)).
 
@@ -1505,7 +1506,7 @@ epoch, now" (`timestamp` parses its argument, so it returns a
 A stamp's offset is part of it: `…T16:30:00+02:00` and `…T14:30:00Z`
 are the same second.
 
-A **day number** is a day as a coordinate — what a calendar or a
+A **day number** is a day as a coordinate: what a calendar or a
 timeline lays out, pans, and snaps to. `epoch_day` and
 `from_epoch_day` convert, and the week and the month have their edges:
 
@@ -1517,7 +1518,7 @@ println(unwrap(dates.from_epoch_day(d + 30)))    // 2026-11-07, a Date
 println(unwrap(dates.start_of_month("2026-10-08")))  // 2026-10-01
 ```
 
-## `time` — clocks and sleeping
+## `time`: clocks and sleeping
 
 Where `dates` deals with calendars, `time` is for measuring how long
 things take and for pacing a program.
@@ -1525,17 +1526,17 @@ things take and for pacing a program.
 | Function | Description |
 |---|---|
 | <a id="time-now_ms"></a>`time.now_ms()` | milliseconds since the Unix epoch |
-| <a id="time-monotonic_ms"></a>`time.monotonic_ms()` | monotonic milliseconds (never goes backwards) — the clock for durations. Natively it reads from the process's start (as the kernel recorded it), so a program can time its own start |
+| <a id="time-monotonic_ms"></a>`time.monotonic_ms()` | monotonic milliseconds (never goes backwards): the clock for durations. Natively it reads from the process's start (as the kernel recorded it), so a program can time its own start |
 | <a id="time-monotonic"></a>`time.monotonic()` | the same clock as a Float with its fraction, for a duration under a millisecond; in the browser both read the page's `performance.now()`, so a reading and a stamp the page made (a `dom.request` reply's timings) are one clock |
 | <a id="time-sleep"></a>`time.sleep(ms)` | block for `ms` milliseconds |
 
 ```olang
 let t0 = time.monotonic_ms()
 time.sleep(25)
-println(show(time.monotonic_ms() - t0 >= 20))   // true
+println(time.monotonic_ms() - t0 >= 20)         // true
 ```
 
-## `task` — background threads
+## `task`: background threads
 
 `spawn expr` runs the expression on its own OS thread and returns a
 **task handle** immediately; this module is how you collect the result.
@@ -1544,13 +1545,13 @@ The model is covered in
 
 | Function | Returns |
 |---|---|
-| <a id="task-join"></a>`task.join(t)` | `Ok(value)` when the task returned (a value that is itself an `Err` included), `Err(message)` when it raised, the message as `raise` gave it — blocks until it finishes |
+| <a id="task-join"></a>`task.join(t)` | `Ok(value)` when the task returned (a value that is itself an `Err` included), `Err(message)` when it raised, the message as `raise` gave it: blocks until it finishes |
 | <a id="task-join_timeout"></a>`task.join_timeout(t, ms)` / `task.join_timeout(t, #{ timeout_ms })` | `Ok` of what `task.join` answers (`Ok(Ok(v))`, `Ok(Err(e))`) if it finished within `ms`, else `Err("timed out")` |
 | <a id="task-interrupt"></a>`task.interrupt(t, reason?)` | stop the task: it raises `"interrupted"` (`"interrupted: reason"`) at its next statement, loop iteration or call, or at once when it waits (`chan.recv`, `chan.ask`, a full `chan.send`, `task.join`, `time.sleep`, a `proc` read). Asked once, so an `attempt` in the task can catch it. `true` when asked, `false` when the task had already ended |
 | <a id="task-set_qos"></a>`task.set_qos(class)` / `task.set_qos(t, class)` | give the calling thread, or task `t`, a macOS quality-of-service class: `"user-interactive"`, `"user-initiated"`, `"default"`, `"utility"` or `"background"`. A lower class yields the CPU to higher ones under load (on Apple silicon it runs on the efficiency cores). `t` takes it at its next statement, loop iteration or call, or at once in a wait. A task starts with its spawner's class. Answers the class; nothing changes on other systems |
 | <a id="task-qos"></a>`task.qos()` | the calling thread's class; `"default"` on other systems |
 | <a id="task-set_parallelism"></a>`task.set_parallelism(n)` | at most `n` threads for this program's parallel work (`sort`, `sum`, `contains`, `flatten`, `fs.search` and the like on large inputs); `()` gives back the default, `OLANG_PARALLELISM` or else a thread a core. Not passed to the processes the program starts, as `OLANG_PARALLELISM` is. The pool is made by the first parallel operation and ended after a few idle seconds. Answers the count in effect |
-| <a id="task-watch"></a>`task.watch(t, c)` | the channel dies with the task: when `t` ends, however it ends, `c` is closed, so a `chan.recv` on it returns `Err` instead of waiting forever. Ownership is declared here, not inferred — any task may hold either end of a channel |
+| <a id="task-watch"></a>`task.watch(t, c)` | the channel dies with the task: when `t` ends, however it ends, `c` is closed, so a `chan.recv` on it returns `Err` instead of waiting forever. Ownership is declared here, not inferred: any task may hold either end of a channel |
 | <a id="task-list"></a>`task.list()` | every task a live handle still watches: `#{ id, state, elapsed_ms }` |
 | <a id="task-parked"></a>`task.parked()` | threads blocked on unbounded waits: `#{ thread, on, waited_ms }` |
 
@@ -1568,10 +1569,10 @@ behind [the stall detector](#the-stall-detector)'s report: every thread
 currently blocked in an unbounded wait, and what it is waiting on.
 
 ```olang
-fn work(n) = { time.sleep(10); n * n }
+fn work(n: Int) -> Int = { time.sleep(10); n * n }
 
 let jobs = [spawn work(2), spawn work(3), spawn work(4)]
-println(to_string(jobs |> map((j) => unwrap(task.join(j)))))   // [4, 9, 16]
+println(jobs |> map((j) => unwrap(task.join(j))))   // [4, 9, 16]
 ```
 
 **A timeout bounds the wait, not the work.** A timed-out task keeps
@@ -1581,7 +1582,7 @@ handle still collects it. To stop the work itself, call
 statement, loop iteration or call, or at once if it is waiting. Code
 inside the task can catch that with `attempt` and clean up. For work
 that should choose its own stopping point, pass it a
-[`cancel`](#cancel--cancellation-tokens) token to check.
+[`cancel`](#cancel-cancellation-tokens) token to check.
 
 ```olang
 let inbox = chan.new()
@@ -1604,11 +1605,11 @@ task fails, its failure goes to stderr once nothing can join it; a
 failure a `task.join` collects prints nothing
 ([language.md](language.md#spawn-and-taskjoin)).
 
-## `cell` — mutable locations
+## `cell`: mutable locations
 
 A cell holds a value that can be replaced in place. It is the language's
 mutable location within one thread
-([`shared`](#shared--one-value-every-thread) is the one between
+([`shared`](#shared-one-value-every-thread) is the one between
 threads), and exists for the case that returning the new
 value handles badly: state updated from deep in a call chain, or from a
 callback whose signature you do not control. The
@@ -1619,30 +1620,30 @@ the model; this is the API.
 |---|---|
 | <a id="cell-new"></a>`cell(v)` / `cell.new(v)` | a new cell holding `v` (the module is callable, so both spellings are the same function) |
 | <a id="cell-get"></a>`cell.get(c)` | the current value |
-| <a id="cell-set"></a>`cell.set(c, v)` | `()` — replaces the contents |
+| <a id="cell-set"></a>`cell.set(c, v)` | `()`: replaces the contents |
 | <a id="cell-update"></a>`cell.update(c, f)` | the new value, after applying `f` to the current one and storing the result |
-| <a id="cell-take"></a>`cell.take(c)` | the value, moved out: the cell holds `()` until set again. Nothing else holds what it answers, so extending it is in place — `cell.set(c, map_set(cell.take(c), k, v))` grows a table in time proportional to its size, where `map_set(cell.get(c), k, v)` copies it on every insert |
+| <a id="cell-take"></a>`cell.take(c)` | the value, moved out: the cell holds `()` until set again. Nothing else holds what it answers, so extending it is in place: `cell.set(c, map_set(cell.take(c), k, v))` grows a table in time proportional to its size, where `map_set(cell.get(c), k, v)` copies it on every insert |
 
 None of these return `Result`: there is no expected failure to report.
-They raise on misuse — reading a cell from a thread that does not own
+They raise on misuse: reading a cell from a thread that does not own
 it, or touching a cell from inside its own `cell.update`.
 
 ```olang
 let seen = cell(#{})
-fn remember(word) = {
+fn remember(word: String) -> Int = {
     let counts = cell.get(seen)
     let n = counts[word] ?? 0
     cell.set(seen, map_set(counts, word, n + 1))
     n + 1
 }
 for w in ["ok", "err", "ok", "ok"] { remember(w) }
-println(to_string(cell.get(seen).ok))   // 3
+println(cell.get(seen).ok)   // 3
 ```
 
 **Confinement.** A cell belongs to the thread that created it. Reading
 or writing it from another thread raises, and `chan.send` refuses to
 send one (including one nested inside a list, map, struct, or `Result`,
-and one a closure captured) — the language's no-shared-mutable-state guarantee is what makes
+and one a closure captured): the language's no-shared-mutable-state guarantee is what makes
 `spawn` and `par_map` lock-free, and cells do not weaken it. Send the
 *contents* instead:
 
@@ -1650,7 +1651,7 @@ and one a closure captured) — the language's no-shared-mutable-state guarantee
 let ch = chan.new()
 let c = cell(11)
 chan.send(ch, cell.get(c))
-println(show(chan.recv(ch)))   // Ok(11)
+println(chan.recv(ch))         // Ok(11)
 ```
 
 A cell created inside a task and used only there is unremarkable; the
@@ -1661,13 +1662,13 @@ it, a closure that reads it) still holds itself once nothing else
 does. The cycle collector frees such loops as cells are made, and
 [`runtime.collect()`](#runtime-collect) frees them at once.
 
-## `chan` — channels
+## `chan`: channels
 
 Channels let `spawn`ed tasks pass messages to each other. A channel is
 a queue of olang values that any number of tasks can send to and
 receive from. `chan.new()` makes an unbounded channel;
 `chan.bounded(n)` holds at most `n` in-flight messages, and senders
-block when it is full (`chan.bounded(0)` is a rendezvous — a send waits
+block when it is full (`chan.bounded(0)` is a rendezvous: a send waits
 for its receiver). Handles are plain values, so they cross the `spawn`
 boundary like anything else.
 
@@ -1678,8 +1679,8 @@ boundary like anything else.
 | <a id="chan-send"></a>`chan.send(c, v)` | `Ok(())`, or `Err` when the channel is closed |
 | <a id="chan-recv"></a>`chan.recv(c)` | blocks; `Ok(value)`, or `Err` when closed and drained |
 | <a id="chan-try_recv"></a>`chan.try_recv(c)` | `Ok(value)`; `Ok(())` when nothing is waiting; `Err("channel is closed")` once closed and drained. A channel that carries `()` cannot tell it from empty this way: use `chan.recv_timeout` |
-| <a id="chan-recv_timeout"></a>`chan.recv_timeout(c, ms)` / `chan.recv_timeout(c, #{ timeout_ms })` | like `recv`, plus `Err("timed out")` once `ms` pass — receivers on one channel wait side by side, so the bound is this wait's own, never another waiter's |
-| <a id="chan-ask"></a>`chan.ask(service, request)` | the reply pattern in one call: sends `#{ "req": request, "reply": r }` on a fresh reply channel and answers `Ok(reply)` — spinning briefly before it parks, so a service that answers in microseconds costs no thread wake-up |
+| <a id="chan-recv_timeout"></a>`chan.recv_timeout(c, ms)` / `chan.recv_timeout(c, #{ timeout_ms })` | like `recv`, plus `Err("timed out")` once `ms` pass: receivers on one channel wait side by side, so the bound is this wait's own, never another waiter's |
+| <a id="chan-ask"></a>`chan.ask(service, request)` | the reply pattern in one call: sends `#{ "req": request, "reply": r }` on a fresh reply channel and answers `Ok(reply)`, spinning briefly before it parks, so a service that answers in microseconds costs no thread wake-up |
 | <a id="chan-stat"></a>`chan.stat(c)` | a snapshot map: `id`, `queued`, `closed`, `recv_waiting`, `send_waiting` |
 | <a id="chan-close"></a>`chan.close(c)` | closes the sending side (idempotent) |
 | <a id="chan-on_drop"></a>`chan.on_drop(c, msg)` | a guard: when the last copy of it is dropped, `msg` is sent on `c`. Keep the guard in whatever owns a subscription (its model, its record), and the service hears when the owner goes. A guard is dropped once nothing uses it any more, which can be before the end of the block that made it. The send never blocks: on a full bounded channel, or a closed one, the message is lost |
@@ -1693,7 +1694,7 @@ sent.
 
 Closing is cooperative and drains: after `chan.close(c)` new sends
 fail, but messages already queued are still received before `recv`
-starts reporting the close — so a consumer loop can simply `match` on
+starts reporting the close, so a consumer loop can simply `match` on
 `recv` and stop on `Err`. A sender waiting on a full bounded channel,
 or on a rendezvous, wakes with `Err("channel is closed")`, and its
 value is never queued behind the close.
@@ -1706,8 +1707,8 @@ made, as `chan.send` would refuse it.
 
 ```olang
 let gone = chan.new()
-fn open_view(id) = { id: id, guard: chan.on_drop(gone, { closed: id }) }
-fn show_once() = {
+fn open_view(id: Int) -> { id: Int, guard: DropGuard } = { id: id, guard: chan.on_drop(gone, { closed: id }) }
+fn show_once() -> Int = {
     let view = open_view(7)
     view.id
 }
@@ -1727,7 +1728,7 @@ clock until its limit.
 
 A `chan.recv` that no live thread can ever satisfy does not hang the
 program. The runtime keeps a census of every thread running olang code
-and a registry of every unbounded wait — blocking receives, sends
+and a registry of every unbounded wait: blocking receives, sends
 against a full bounded channel, and `task.join`. When every counted
 thread has sat blocked in such a wait for two consecutive quarter-second
 samples, no internal wake is possible and none can arrive from outside,
@@ -1757,7 +1758,7 @@ turns the abort off (the program hangs instead), for embedding hosts
 that manage their own threads.
 
 ```olang
-fn producer(ch, n) = {
+fn producer(ch: Channel, n: Int) -> Int = {
     let mut i = 1
     while i <= n {
         chan.send(ch, i * i)
@@ -1780,7 +1781,7 @@ while going {
 println(`${total} from ${unwrap(task.join(worker))} squares`)
 ```
 
-## `cancel` — cancellation tokens
+## `cancel`: cancellation tokens
 
 A token is how one task tells another that its work is no longer
 wanted: a newer revision arrived, or a query was superseded. It starts
@@ -1806,7 +1807,7 @@ call on that token.
 
 ```olang
 let t = cancel.token()
-fn count_until_stopped(t) = {
+fn count_until_stopped(t: CancelToken) -> Int = {
     let mut n = 0
     while !cancel.is_set(t) && n < 1000 { n = n + 1 }
     n
@@ -1820,7 +1821,7 @@ let stopped = runtime.call_cancellable((x) => x * 2, [21], t)
 println(`${stopped.ok} ${stopped.error}`)      // false cancelled
 ```
 
-## `shared` — one value, every thread
+## `shared`: one value, every thread
 
 A shared reference holds one value that every thread can read, and any
 thread can replace. Reading it is cheap and never waits for a writer's
@@ -1841,7 +1842,7 @@ A reader always gets a whole value, the old or the new, and keeps it as
 long as it likes. Like a channel, a shared reference refuses a cell.
 A shared reference that holds itself, directly or inside a value, is
 freed by the cycle collector once nothing else holds it, as a
-[cell](#cell--mutable-locations) is.
+[cell](#cell-mutable-locations) is.
 
 ```olang
 let counter = shared.new(0)
@@ -1854,7 +1855,7 @@ println(shared.compare_and_set(counter, 400, 0))          // true
 println(shared.compare_and_set(counter, 400, 1))          // false
 ```
 
-## `weak` — weak references
+## `weak`: weak references
 
 A weak reference refers to a value without keeping it alive. Once
 nothing else holds the value, it is freed and the reference answers
@@ -1873,14 +1874,14 @@ value such as a channel. An Int, a Float, a Bool or `()` is kept, and
 `weak.get` always answers it.
 
 ```olang
-fn make() = map(range(0, 100), (i) => i * i)
+fn make() -> [Int] = map(range(0, 100), (i) => i * i)
 let kept = make()
 let w = weak.new(kept)
 let gone = weak.new(make())
 println(`${len(weak.get(w))} ${weak.get(gone)}`)   // 100 ()
 ```
 
-## `pmap`, `pvec`, `psorted` — persistent collections
+## `pmap`, `pvec`, `psorted`: persistent collections
 
 A Map or a List is copied whole the first time it changes while an older
 version of it is still held. An undo history, a store that keeps its last
@@ -1925,11 +1926,11 @@ let v = pvec.push(pvec.of([1, 2]), 3)
 println(v, v == [1, 2, 3])                      // pvec[1, 2, 3] true
 ```
 
-## `random` — randomness
+## `random`: randomness
 
 `random` has one global generator, and you can seed it. `random.seed(n)`
 makes every draw after it predictable, which turns a simulation, a shuffled test fixture,
-or a [`stats` sample](#stats--statistical-inference) into something you
+or a [`stats` sample](#stats-statistical-inference) into something you
 can reproduce exactly, so randomized code stays debuggable and
 testable.
 
@@ -1949,12 +1950,12 @@ testable.
 random.seed(7)
 let first = random.randint(1, 100)
 random.seed(7)
-println(to_string(first == random.randint(1, 100)))   // deterministic
+println(first == random.randint(1, 100))   // deterministic
 
 let deck = random.shuffle(range(1, 53))
 println(to_string(len(deck)) + " cards, top: " + typeof(random.choice(deck)))
-println(to_string(len(random.sample(deck, 5))))
-println(to_string(str.length(random.randstr_alpha(8))))
+println(len(random.sample(deck, 5)))
+println(str.length(random.randstr_alpha(8)))
 ```
 
 ### Generators: `random.rng`
@@ -2000,7 +2001,7 @@ let means = par_map(streams, (r) => r.normal(10000).mean())
 println(means == par_map(random.rng(7).spawn(4), (r) => r.normal(10000).mean()))   // true
 ```
 
-## `crypto` — hashing and encryption
+## `crypto`: hashing and encryption
 
 The `crypto` module provides digests, HMACs, password hashing, AES and
 RSA encryption, and RSA and Ed25519 signatures, with string-friendly conventions: digests return lowercase
@@ -2015,13 +2016,13 @@ secrets, because `==` can leak information through its timing.
 | <a id="crypto-hmac_sha512"></a>MACs | `hmac_sha256` `hmac_sha512` |
 | <a id="crypto-hash_password"></a><a id="crypto-verify_password"></a><a id="crypto-derive_key"></a>Passwords | `hash_password` `verify_password` `derive_key` |
 | Symmetric | `encrypt_aes` `decrypt_aes` |
-| <a id="crypto-encrypt_rsa"></a><a id="crypto-decrypt_rsa"></a><a id="crypto-generate_key_pair"></a><a id="crypto-export_public_key"></a><a id="crypto-import_public_key"></a><a id="crypto-sign_data"></a><a id="crypto-verify_signature"></a>Asymmetric | `generate_key_pair` `encrypt_rsa` `decrypt_rsa` `sign_data` `verify_signature` `export_public_key` `import_public_key` — not in the browser runtime the web SDK ships, which says so when one is called |
-| <a id="crypto-ed25519_key_pair"></a><a id="crypto-ed25519_public_key"></a><a id="crypto-ed25519_sign"></a><a id="crypto-ed25519_verify"></a>Ed25519 | `ed25519_key_pair` `ed25519_public_key` `ed25519_sign` `ed25519_verify` — in every build, the browser's too |
+| <a id="crypto-encrypt_rsa"></a><a id="crypto-decrypt_rsa"></a><a id="crypto-generate_key_pair"></a><a id="crypto-export_public_key"></a><a id="crypto-import_public_key"></a><a id="crypto-sign_data"></a><a id="crypto-verify_signature"></a>Asymmetric | `generate_key_pair` `encrypt_rsa` `decrypt_rsa` `sign_data` `verify_signature` `export_public_key` `import_public_key`, not in the browser runtime the web SDK ships, which says so when one is called |
+| <a id="crypto-ed25519_key_pair"></a><a id="crypto-ed25519_public_key"></a><a id="crypto-ed25519_sign"></a><a id="crypto-ed25519_verify"></a>Ed25519 | `ed25519_key_pair` `ed25519_public_key` `ed25519_sign` `ed25519_verify`, in every build, the browser's too |
 | <a id="crypto-hex_encode"></a><a id="crypto-hex_decode"></a><a id="crypto-secure_compare"></a>Utilities | `random_bytes` `random_hex` `hex_encode` `hex_decode` `secure_compare` |
 
 ```olang
 println(str.substring(crypto.sha256("olang"), 0, 16))
-println(to_string(crypto.secure_compare("abc", "abc")))
+println(crypto.secure_compare("abc", "abc"))
 ```
 
 Ed25519 signs and verifies the way update feeds and signed downloads
@@ -2047,9 +2048,9 @@ println(crypto.ed25519_verify("release 1.2.1", sig, keys.public_key))   // Ok(fa
 <a id="crypto-random_hex"></a>`crypto.random_hex(n)` answers `n` random bytes as `2n` hexadecimal
 <a id="crypto-random_bytes"></a>characters (at most 1,024 bytes a call), and `crypto.random_bytes(n)` the
 same bytes as `Bytes`. Both draw from a cryptographically
-secure generator — ChaCha12, seeded from the operating system's entropy
+secure generator (ChaCha12, seeded from the operating system's entropy
 source and reseeded from it periodically; in the browser the seed comes
-from the page's `getRandomValues` — so they are the functions to mint a
+from the page's `getRandomValues`) so they are the functions to mint a
 session secret, a share token, or a nonce. `random`, the module, is the
 seedable generator for simulations and is not.
 
@@ -2073,7 +2074,7 @@ let genuine = crypto.secure_compare(mac, received_mac)
 written as 64 hexadecimal characters (`crypto.random_hex(32)` makes one;
 `derive_key` makes one from a password). The answer is `Ok` of one
 hexadecimal string: the 12-byte nonce (24 characters), then the
-ciphertext, then the 16-byte authentication tag — so a ciphertext is 56
+ciphertext, then the 16-byte authentication tag, so a ciphertext is 56
 hexadecimal characters longer than twice its plaintext's bytes, and a
 fresh random nonce makes every encryption of the same text different.
 <a id="crypto-decrypt_aes"></a>`crypto.decrypt_aes(data, key)` takes that string whole, or `(ciphertext,
@@ -2083,10 +2084,10 @@ that is not hexadecimal or not the length AES takes is an `Err` too, on
 both sides: a key read from a file is input. The plaintext is text
 (UTF-8) both ways.
 
-## `bytes` — binary data
+## `bytes`: binary data
 
 Strings are UTF-8 text; `Bytes` is the value for everything
-that isn't — an image, an archive, a hash's raw output, a non-UTF-8
+that isn't: an image, an archive, a hash's raw output, a non-UTF-8
 file. A `Bytes` value is immutable, `typeof` says `Bytes`, `len(b)` is
 the byte count, `b[i]` is the byte at `i` as an Int (a negative `i`
 raises, as a list's does), equality is structural, and it displays as a capped hex
@@ -2097,7 +2098,7 @@ preview. `fs.read_bytes`/`fs.write_bytes` move it to and from disk;
 |---|---|
 | <a id="bytes-from_list"></a><a id="bytes-to_list"></a>`bytes.from_list(ints)` / `bytes.to_list(b)` | to and from a list of Ints 0..=255 |
 | <a id="bytes-from_string"></a>`bytes.from_string(s)` | a string's UTF-8 bytes |
-| <a id="bytes-to_string"></a>`bytes.to_string(b)` | decode as UTF-8 — `Result`, since bytes may not be text |
+| <a id="bytes-to_string"></a>`bytes.to_string(b)` | decode as UTF-8: `Result`, since bytes may not be text |
 | <a id="bytes-to_string_lossy"></a>`bytes.to_string_lossy(b)` | decode as UTF-8, each sequence that is not UTF-8 replaced by U+FFFD (`�`); never fails |
 | <a id="bytes-decode"></a>`bytes.decode(b, encoding, #{"lossy"})` | decode as `"utf-8"`, `"utf-16le"`, `"utf-16be"` or `"latin1"`: a `Result`, and always `Ok` with `lossy: true` (U+FFFD for what is not text). Latin-1 never fails, since every byte is a character |
 | <a id="bytes-len"></a>`bytes.len(b)` | byte count (the global `len` works too) |
@@ -2115,9 +2116,9 @@ preview. `fs.read_bytes`/`fs.write_bytes` move it to and from disk;
 let b = bytes.from_list([104, 105, 33])
 println(`${len(b)} bytes, first ${b[0]}, last ${last(bytes.to_list(b))}`)
 println(unwrap(bytes.to_string(b)))                    // hi!
-println(show(bytes.to_list(bytes.slice(b, 0, 2))))     // [104, 105]
+println(bytes.to_list(bytes.slice(b, 0, 2)))           // [104, 105]
 println(base64.encode(b))                              // aGkh
-println(show(bytes.from_string("hi!") == b))           // true
+println(bytes.from_string("hi!") == b)                 // true
 ```
 
 **Text that isn't UTF-8.** `fs.read_file` and `bytes.to_string` are
@@ -2133,7 +2134,7 @@ To tell a binary file from text, look for a zero byte near the start.
 Text almost never contains one, and nearly every binary format does:
 
 ```olang
-fn is_binary(b) = contains(bytes.to_list(bytes.slice(b, 0, 8000)), 0)
+fn is_binary(b: Bytes) -> Bool = contains(bytes.to_list(bytes.slice(b, 0, 8000)), 0)
 println(is_binary(bytes.from_list([137, 80, 78, 71, 0, 0])))   // true
 println(bytes.to_string_lossy(bytes.from_list([104, 255, 105])))   // h�i
 println(unwrap(bytes.decode(unwrap(str.encode("café", "utf-16le")), "utf-16le")))   // café
@@ -2162,7 +2163,7 @@ element of an Int list. A slice keeps the whole buffer it was cut from
 alive; to keep a small piece of a large value without the rest,
 `bytes.join([piece])` copies it.
 
-## `compress` — gzip, brotli and deflate
+## `compress`: gzip, brotli and deflate
 
 `compress` shrinks data in memory, for sending or for saving. gzip and
 deflate are
@@ -2176,7 +2177,7 @@ return `Result`, since arbitrary input may not be compressed data.
 |---|---|
 | <a id="compress-gzip"></a>`compress.gzip(data)` | gzip at the default level (6) |
 | <a id="compress-gzip_level"></a>`compress.gzip_level(data, n)` | gzip at level `n`, 0..=9 |
-| <a id="compress-brotli"></a>`compress.brotli(data)` | brotli at quality 5 — what `Content-Encoding: br` carries; a quarter of the bytes for a wasm |
+| <a id="compress-brotli"></a>`compress.brotli(data)` | brotli at quality 5: what `Content-Encoding: br` carries; a quarter of the bytes for a wasm |
 | <a id="compress-brotli_level"></a>`compress.brotli_level(data, q)` | brotli at quality `q`, 0..=11: 11 is the smallest output, for a file compressed once and served many times |
 | <a id="compress-gunzip"></a><a id="compress-unbrotli"></a>`compress.gunzip(b, opts?)` / `compress.unbrotli(b, opts?)` | `Ok(Bytes)` or `Err(message)` |
 | <a id="compress-deflate"></a><a id="compress-inflate"></a>`compress.deflate(data)` / `compress.inflate(b, opts?)` | raw deflate, no gzip header, and its inverse |
@@ -2199,16 +2200,16 @@ text response of a kilobyte or more when the client accepts gzip (its
 let body = str.repeat("- [ ] item\n", 500)
 let packed = compress.gzip(body)
 println(`${str.length(body)} -> ${len(packed)} bytes`)
-println(show(unwrap(bytes.to_string(unwrap(compress.gunzip(packed)))) == body))   // true
+println(unwrap(bytes.to_string(unwrap(compress.gunzip(packed)))) == body)         // true
 ```
 
-## `base64` — base64
+## `base64`: base64
 
 Base64 turns any data into plain text that is safe to put in a URL, a
 JSON document or an email. The module has the three variants you meet
 in practice: standard, URL-safe and unpadded. Encoding always succeeds and takes a string or
-[`Bytes`](#bytes--binary-data); decoding returns `Result`, since
-arbitrary text may not be valid base64 — `decode` yields text,
+[`Bytes`](#bytes-binary-data); decoding returns `Result`, since
+arbitrary text may not be valid base64: `decode` yields text,
 `decode_bytes` yields raw bytes.
 
 | Function | Description |
@@ -2222,10 +2223,10 @@ arbitrary text may not be valid base64 — `decode` yields text,
 ```olang
 let enc = base64.encode("olang")
 println(enc + " -> " + unwrap(base64.decode(enc)))
-println(show(len(unwrap(base64.decode_bytes(enc)))))   // 5
+println(len(unwrap(base64.decode_bytes(enc))))         // 5
 ```
 
-## `fs` — file system
+## `fs`: file system
 
 `fs` reads and writes whole files at once: `read_file` returns the
 entire contents as one string, and `write_file` replaces them. There are no file handles and no
@@ -2239,7 +2240,7 @@ a `Bool`, and the path functions `join`, `dirname`, `basename`, and
 
 | Group | Functions |
 |---|---|
-| <a id="fs-read_file"></a><a id="fs-write_file"></a><a id="fs-read_bytes"></a><a id="fs-write_bytes"></a><a id="fs-append_file"></a><a id="fs-remove_file"></a><a id="fs-copy_file"></a>Files | `read_file` `write_file` `append_file` `copy_file` `move_file` `remove_file` `trash` — and `read_bytes` / `write_bytes` for [binary data](#bytes--binary-data) |
+| <a id="fs-read_file"></a><a id="fs-write_file"></a><a id="fs-read_bytes"></a><a id="fs-write_bytes"></a><a id="fs-append_file"></a><a id="fs-remove_file"></a><a id="fs-copy_file"></a>Files | `read_file` `write_file` `append_file` `copy_file` `move_file` `remove_file` `trash`, and `read_bytes` / `write_bytes` for [binary data](#bytes-binary-data) |
 | <a id="fs-read_range"></a><a id="fs-chunks"></a><a id="fs-next_chunk"></a>Large files | `read_range(path, offset, len)`: `Ok(Bytes)` of up to `len` bytes from `offset` (fewer at the end, none past it). `chunks(path, size)`: `Ok(reader)`, and `next_chunk(reader)` answers each `size`-byte piece as `Ok(Bytes)`, then `Ok(())` at the end, so a file of any size is read holding one piece |
 | <a id="fs-list_dir"></a><a id="fs-create_dir"></a><a id="fs-create_dir_all"></a><a id="fs-remove_dir"></a><a id="fs-remove_dir_all"></a>Directories | `create_dir` `create_dir_all` `list_dir` `walk` `glob` `remove_dir` `remove_dir_all` |
 | <a id="fs-exists"></a><a id="fs-is_file"></a><a id="fs-is_dir"></a>Queries | `exists` `is_file` `is_dir` `file_size` `file_info` |
@@ -2249,7 +2250,7 @@ a `Bool`, and the path functions `join`, `dirname`, `basename`, and
 
 `fs.read_file(path, { lossy: true })` reads a file that is not all
 valid UTF-8, and `{ encoding: "latin1" }` one in another encoding
-(see [text that isn't UTF-8](#bytes--binary-data)).
+(see [text that isn't UTF-8](#bytes-binary-data)).
 
 A file too large to hold is read a piece at a time:
 
@@ -2288,9 +2289,9 @@ it; a program that answers "saved" after `fs.sync` has kept its word.
 Inside a `sim` world it is what decides what a crash keeps.
 
 <a id="fs-file_size"></a><a id="fs-file_info"></a>`fs.file_size(path)` answers a file's bytes and `fs.file_info(path)` an
-object — `{ size, is_file, is_dir, readonly, modified_ms }`: `size`, `is_file`, `is_dir`, `readonly`, and `modified_ms`
+object, `{ size, is_file, is_dir, readonly, modified_ms }`: `size`, `is_file`, `is_dir`, `readonly`, and `modified_ms`
 (when the file last changed, in epoch milliseconds, the clock
-`time.now_ms()` reads) — both from the file's metadata, without reading
+`time.now_ms()` reads), both from the file's metadata, without reading
 it: what a cache or a change check asks.
 
 <a id="fs-join"></a>`fs.join(["logs", name + ".txt"])` joins segments with the platform
@@ -2300,18 +2301,18 @@ separator (an absolute segment restarts the path, standard join
 (recursive, sorted);
 <a id="fs-glob"></a>`fs.glob(pattern)` filters by a pattern where `*` matches within a path
 segment, `?` one character, and `**` any number of segments. `fs.scan(root, opts)` lists a
-checkout's files as a person sees them — every `.gitignore` respected
+checkout's files as a person sees them (every `.gitignore` respected
 at every level, hidden entries and the folders named in `skip` left
-out, `exts` the extensions kept — relative to `root` and sorted,
+out, `exts` the extensions kept) relative to `root` and sorted,
 walked on worker threads (an editor lists a workspace of thousands of
 files with it). `fs.search(root, query, opts)` searches those files (or
 `opts.files`) for a literal or, with `regex: true`, a regular
-expression — `case` and `word` as a find bar has them — in parallel,
+expression, `case` and `word` as a find bar has them, in parallel,
 answering `Ok` of `#{ path, line, column, end_column, text }` by path
 then line (1-based, in characters, `end_column` just past the match).
 With `replace` (a template) each match also
-says `with`, what it becomes — a regular expression's groups expanded
-(`$1`, `${name}`, `$$` a dollar) — for a replace across files to
+says `with`, what it becomes, a regular expression's groups expanded
+(`$1`, `${name}`, `$$` a dollar), for a replace across files to
 preview and apply. An option either function does not know raises.
 `fs.walk` and `fs.scan` treat a symbolic link alike: a link to a file is
 listed as a file, a link to a folder is not followed, and a link that
@@ -2340,8 +2341,8 @@ names nothing is not listed.
 | `replace` | a template each match also answers as `with` |
 | `skip` `exts` `hidden` `gitignore` `max_depth` `within` `own` | as `fs.scan`'s, for the walk |
 
-`fs.watch(root, opts)` follows a folder's whole tree as it changes — a
-file made in the Finder, a `git checkout`, a build's output — with the
+`fs.watch(root, opts)` follows a folder's whole tree as it changes (a
+file made in the Finder, a `git checkout`, a build's output) with the
 operating system's own notices. On macOS it is FSEvents: one stream for
 the tree, on a thread of its own, nothing polled. On Linux it is
 inotify: a watch a folder, each folder of the tree added (ignored ones
@@ -2352,8 +2353,8 @@ systems read the tree once a second. It answers `Ok(Watch)`, a handle a
 reader task holds. `fs.watch_next(w, opts)` waits up to `timeout_ms` for
 a change, then keeps taking more while they come within `settle_ms`
 (never past a second), so a burst of thousands of writes is one batch:
-`Ok(#{ root, events, rescan })`, each path once as `#{ path, kind, dir }`
-— `kind` is `created`, `removed` or `modified` as the disk stands when
+`Ok(#{ root, events, rescan })`, each path once as `#{ path, kind, dir }`;
+`kind` is `created`, `removed` or `modified` as the disk stands when
 the batch is made (a rename is its old path removed and its new one
 created), `dir` whether it is a folder, `path` absolute and spelled as
 `root` was. When the system dropped notices, or a batch would hold more
@@ -2395,13 +2396,13 @@ for source in unwrap(fs.glob("src/**/*.ol")) {
 println(show(len(unwrap(fs.walk("docs")))) + " files under docs/")
 ```
 
-## `meta` — the program as data (the Open AST)
+## `meta`: the program as data (the Open AST)
 
 `meta.parse(source)` parses olang source and hands the program back as
 ordinary olang values: a list of statement maps, each tagged with a
 `"kind"`, that you walk with the same `map`/`filter`/`fold`/`match` you
 use on any data. Because the syntax is stable, these node shapes are a
-stable public format — linters, codemods, and import extractors are
+stable public format: linters, codemods, and import extractors are
 olang scripts, not compiler changes. The toolchain reads the same
 format: `olang check` runs a project's own lint rules, written in olang
 over these nodes, beside the type checker
@@ -2409,17 +2410,17 @@ over these nodes, beside the type checker
 
 | Function | Result |
 |---|---|
-| <a id="meta-parse"></a>`meta.parse(source, options?)` | `Ok(list of node maps)` \| `Err(message)` — a syntax error is a normal `Err`, never a crash. `{ recover: true }` answers `#{ "items", "errors" }` instead: when the file does not parse whole, each top-level item is parsed on its own, so a file mid-edit keeps every item but the broken one, and each error is `#{ "kind": "error", "message", "line", "column", "at", "start", "end" }` (`line` and `column` the file's, as are the line the message names and its snippet, so a tool can show the message as it is; `at` the byte the parser stopped at, `start` and `end` the broken item's range). `#{ "byte_offset", "line_offset" }` gives an item parsed on its own (its text sliced out of a file) the spans and lines it has in the file, and its error's message the file's line |
+| <a id="meta-parse"></a>`meta.parse(source, options?)` | `Ok(list of node maps)` \| `Err(message)`: a syntax error is a normal `Err`, never a crash. `{ recover: true }` answers `#{ "items", "errors" }` instead: when the file does not parse whole, each top-level item is parsed on its own, so a file mid-edit keeps every item but the broken one, and each error is `#{ "kind": "error", "message", "line", "column", "at", "start", "end" }` (`line` and `column` the file's, as are the line the message names and its snippet, so a tool can show the message as it is; `at` the byte the parser stopped at, `start` and `end` the broken item's range). `#{ "byte_offset", "line_offset" }` gives an item parsed on its own (its text sliced out of a file) the spans and lines it has in the file, and its error's message the file's line |
 | <a id="meta-parse_items"></a>`meta.parse_items(source)` | `[#{ "kind", "name", "start", "end", "line" }]`, one per top-level item, found by a scan rather than a parse. The byte ranges tile the file (a doc comment goes with the item under it), so an index reparses only the item an edit is in. The scan restarts at a line that opens with a declaration keyword, so a file with an unclosed bracket still shows the items after it |
-| <a id="meta-rename"></a>`meta.rename(source, names)` | `Ok(text)`: `source` with each name that is a key of the map `names` renamed to its value wherever it binds or refers to a value — declarations, parameters, pattern binders, uses, template interpolations — and kept where it names something else: a field after `.`, an object's, struct literal's or named argument's key, a struct pattern's field, a type, a variant, a trait's or impl's method, an import. Comments and strings are untouched; `Err` when the source does not parse |
-| <a id="meta-eval"></a>`meta.eval(source, options?)` | evaluate source; `options` bounds untrusted code — `{ max_steps: n }` (loop iterations and calls, deterministic) and `{ timeout_ms: ms }` (wall clock) — returning `Err("budget exceeded …")` instead of a hung thread. Bounded code runs on the same tiers as any other code, and each tier counts its steps |
-| <a id="meta-expand"></a>`meta.expand(source)` | `Ok(text)` \| `Err(message)` — the program after macro expansion, as source: every `meta fn` removed and every `@` site replaced by what it generated (what `olang expand FILE` prints) |
-| <a id="meta-encode"></a>`meta.encode(source, options?)` | `Ok(bytes)` \| `Err(message)` — the parsed program (macros expanded) as a program image: bytes the runtime loads without parsing, behind a header naming the olang version that wrote it, which is the only version that loads it. `{ hot: [names] }` names the functions the loading runtime compiles at declaration rather than at their first call. What the web SDK's `serve` hands the browser in place of the source bundle |
+| <a id="meta-rename"></a>`meta.rename(source, names)` | `Ok(text)`: `source` with each name that is a key of the map `names` renamed to its value wherever it binds or refers to a value (declarations, parameters, pattern binders, uses, template interpolations) and kept where it names something else: a field after `.`, an object's, struct literal's or named argument's key, a struct pattern's field, a type, a variant, a trait's or impl's method, an import. Comments and strings are untouched; `Err` when the source does not parse |
+| <a id="meta-eval"></a>`meta.eval(source, options?)` | evaluate source; `options` bounds untrusted code, `{ max_steps: n }` (loop iterations and calls, deterministic) and `{ timeout_ms: ms }` (wall clock), returning `Err("budget exceeded …")` instead of a hung thread. Bounded code runs on the same tiers as any other code, and each tier counts its steps |
+| <a id="meta-expand"></a>`meta.expand(source)` | `Ok(text)` \| `Err(message)`: the program after macro expansion, as source: every `meta fn` removed and every `@` site replaced by what it generated (what `olang expand FILE` prints) |
+| <a id="meta-encode"></a>`meta.encode(source, options?)` | `Ok(bytes)` \| `Err(message)`: the parsed program (macros expanded) as a program image: bytes the runtime loads without parsing, behind a header naming the olang version that wrote it, which is the only version that loads it. `{ hot: [names] }` names the functions the loading runtime compiles at declaration rather than at their first call. What the web SDK's `serve` hands the browser in place of the source bundle |
 | <a id="meta-unresolved"></a>`meta.unresolved(source)` | `Ok(list)` of every name the program uses that nothing in it defines or imports and the language does not provide, in order of first use; `Err` when the source does not parse. How the web SDK's bundler warns of a module that uses a name it does not import, undefined in the browser as natively |
 | <a id="meta-resolve"></a>`meta.resolve(source)` | `Ok([#{ "name", "start", "end", ... }])`, every name in the program in the order the scope walk meets them (a `let`'s value before its name), with what it reads: `def` (`#{ "start", "end" }` of the binding's definition; `is_def` marks the definition itself), or `builtin`, `module` or `unresolved` set to `true`; a top-level binding and its uses carry `top_level: true`. The language server's references and rename walk the same scopes, so the two agree. `Err` when it does not parse. Native only |
 | <a id="meta-types"></a>`meta.types(source)` | `Ok([#{ "name", "signature", "doc", "name_start", "line", "column" }])`, each top-level declaration with the signature a hover shows for it (`fn double(x: Int) -> Int`, `let n: Int`) and its `///` doc. The language server's own code. Native only |
 | <a id="meta-fingerprint"></a>`meta.fingerprint(item)` | `Ok(#{ "sig", "body" })` for one item, given as its source or its node from `meta.parse`: two 16-digit hex hashes of the node with every position left out, so moving an item, or adding lines above it, changes neither. `sig` covers the declaration without its body (a `fn`'s name, parameters, types and `share`), `body` the body (a `let`'s value); an edit inside a body leaves `sig` as it was |
-| <a id="meta-tokens"></a>`meta.tokens(source, lang?)` | the source as tokens that cover it exactly — their `text`s joined are `source` — `[#{ "kind", "text", "start", "end", "line" }]`, `start` and `end` in characters, `line` from 1. `kind` is one of `keyword` `constant` (`true`, `Ok`, an ALL-CAPS name, where it is bound as where it is read) `ident` `function` (a call's or a definition's name) `type` `module` `property` `string` (a template's text pieces; a string a line) `interpolation` (`${` and its `}`) `number` `comment` `operator` `punct` `macro` (`@name`) `space`. Any text lexes, finished or not: the language server's lexer. `lang` names another language, with the same kinds and the same guarantee: `"python"` (`py`), `"rust"` (`rs`), `"js"` (`javascript`, `ts`), `"shell"` (`sh`, `bash`, `console`), `"toml"`, `"json"` or `"markdown"` (`md`); a name it does not know raises. `meta.tokens(source, { packed: true })` answers `#{ "kind", "start", "end", "kinds", "state" }` instead: three Int lists, offsets in bytes and each kind its index in `kinds`, and the lexer's `state` at the end (`"code"`, or `"string"`, `"raw"` or `"template"` when the text ends inside one). `"from"` (a byte offset) and `"state"` (the state there, as an earlier call answered it) lex from a line rather than from the start, which is what an editor relexing after an edit needs. The options map may also name `lang`; `from`, `state` and `packed` are for olang source only. Without `packed`, a lex `from` an offset answers the usual maps, offsets still counted in characters from the start of `source`. An option it does not know raises |
+| <a id="meta-tokens"></a>`meta.tokens(source, lang?)` | the source as tokens that cover it exactly, their `text`s joined are `source`, `[#{ "kind", "text", "start", "end", "line" }]`, `start` and `end` in characters, `line` from 1. `kind` is one of `keyword` `constant` (`true`, `Ok`, an ALL-CAPS name, where it is bound as where it is read) `ident` `function` (a call's or a definition's name) `type` `module` `property` `string` (a template's text pieces; a string a line) `interpolation` (`${` and its `}`) `number` `comment` `operator` `punct` `macro` (`@name`) `space`. Any text lexes, finished or not: the language server's lexer. `lang` names another language, with the same kinds and the same guarantee: `"python"` (`py`), `"rust"` (`rs`), `"js"` (`javascript`, `ts`), `"shell"` (`sh`, `bash`, `console`), `"toml"`, `"json"` or `"markdown"` (`md`); a name it does not know raises. `meta.tokens(source, { packed: true })` answers `#{ "kind", "start", "end", "kinds", "state" }` instead: three Int lists, offsets in bytes and each kind its index in `kinds`, and the lexer's `state` at the end (`"code"`, or `"string"`, `"raw"` or `"template"` when the text ends inside one). `"from"` (a byte offset) and `"state"` (the state there, as an earlier call answered it) lex from a line rather than from the start, which is what an editor relexing after an edit needs. The options map may also name `lang`; `from`, `state` and `packed` are for olang source only. Without `packed`, a lex `from` an offset answers the usual maps, offsets still counted in characters from the start of `source`. An option it does not know raises |
 | <a id="meta-highlight"></a>`meta.highlight(source, lang?)` | the source as HTML for inside a `<code>`: each token but a space a `<span class="ol-KIND">`, its text escaped; `lang` as `meta.tokens` takes it. The same in the browser runtime, so a page's build and its playground colour alike |
 | <a id="meta-exports"></a>`meta.exports(path)` | at expansion time, `Ok(map)` of the literal values the module the expanding file imports as `path` binds at its top level (`let`/`share let` of a number, string, list, map, or tuple literal), by name; `Err` for a path the file does not import, and at runtime |
 
@@ -2430,8 +2431,8 @@ n.end)` is its text), and a statement that names something (`fn`, `let`,
 `type`, `meta fn`) carries `name_span`, `#{start, end}` of the name.
 Identifiers and calls carry their own: a call's span covers its callee
 and arguments, a field access the object and the field. The parts that
-are not expressions — an arm, a named argument, a map entry, a field
-value, a pattern, a type — carry none; their expressions do. Expressions nest (a `call`'s `callee` and `args` are themselves
+are not expressions (an arm, a named argument, a map entry, a field
+value, a pattern, a type) carry none; their expressions do. Expressions nest (a `call`'s `callee` and `args` are themselves
 node maps; `target` is the dotted callee, like `fs.read_file`). The table
 lists every `kind` and the fields a node of it has; a pattern node is
 `pattern/<form>` and a type node `type/<form>` (their `kind` is `pattern`
@@ -2458,7 +2459,7 @@ table to what `meta.parse` produces.
 | `bool` | `value` |
 | `break` | `value` |
 | `call` | `args`, `callee`, `target` |
-| `continue` | — |
+| `continue` | |
 | `decorated_type` | `column`, `decl`, `decorators`, `line` |
 | `entry` | `key`, `value` |
 | `err` | `value` |
@@ -2533,7 +2534,7 @@ nodes of that kind) and the spreads (`spread` nodes), in source order.
 `index_assign` is `xs[i] = v` or `m.k[i] = v`.
 
 ```olang
-// A dependency lister — a file's imports — in four lines over meta.parse.
+// A dependency lister (a file's imports) in four lines over meta.parse.
 let program = unwrap(meta.parse("use geometry { area }\nuse fmt\nfn f() = 1"))
 for node in program |> filter((n) => n.kind == "use") {
     println(node.path + " " + show(node.items))
@@ -2542,23 +2543,23 @@ for node in program |> filter((n) => n.kind == "use") {
 // fmt ["*"]
 ```
 
-Every sub-expression is emitted — a `match`'s `arms`, a map's `entries`, a
+Every sub-expression is emitted (a `match`'s `arms`, a map's `entries`, a
 struct's `fields`, a template's `parts`, and the `spawn`/`assert` interiors
-are all walkable node maps — so a tool that filters the node tree cannot
+are all walkable node maps) so a tool that filters the node tree cannot
 silently miss a call hidden in a subtree. Patterns and type annotations
 are nodes too. An arm's `pattern` (and a `let`'s) is `kind: "pattern"`
-with a `form` — `ident`, `wildcard`, `literal` (`value`), `enum`
+with a `form`, `ident`, `wildcard`, `literal` (`value`), `enum`
 (`variant`, `patterns`), `struct` (`type`, `fields`), `record`
 (`fields`), `list` (`items`, `rest`), `tuple` (`items`), `ok`/`err`
 (`inner`), `range`, `or` (`alternatives`), `guarded` (`pattern`,
-`guard`), `rest` — and its source as `text`. A `fn` or `lambda` carries
+`guard`), `rest`, and its source as `text`. A `fn` or `lambda` carries
 `parameters` (each `name`, `type`, `has_default`) beside the bare
 `params` names, and a `fn` its `return_type`; a `let` its `type`. A type
-node is `kind: "type"` with `text` and a `form` — `basic`/`named`
+node is `kind: "type"` with `text` and a `form`, `basic`/`named`
 (`name`), `record` (`fields` of `name` and `type`), `list` (`element`),
 `map` (`key`, `value`), `tuple`/`union` (`types`), `result` (`ok`,
 `err`), `function` (`params`, `returns`), `generic` (`base`, `args`),
-`literal` (`value`) — so an exhaustiveness or shape rule is an olang
+`literal` (`value`), so an exhaustiveness or shape rule is an olang
 program over `meta.parse`. A `type` declaration's alias `type` is such
 a node (a record alias's `fields` are the shape), and a struct's
 `fields` carry their `type` as text beside a `type_node`. Enough to
@@ -2568,12 +2569,12 @@ counts bare `unwrap()` calls per function.
 
 Three functions serve [the macro system](macros.md) and stand on their
 own: `meta.eval(source)` evaluates source text in a child interpreter
-and returns `Result`. At ordinary runtime effects are allowed — the
+and returns `Result`. At ordinary runtime effects are allowed: the
 child inherits the run's capability table, so evaluated code is judged
 by the same grants, and modules resolve from the current file. Inside a
 meta fn the same call runs in the pure expansion sandbox (no
 filesystem, network, processes, clock, or randomness), keeping macro
-expansion deterministic. It takes source text, not `meta.parse` nodes —
+expansion deterministic. It takes source text, not `meta.parse` nodes:
 nodes summarize patterns and types and cannot be turned back into a
 <a id="meta-lit"></a>program. `meta.lit(value)` renders a
 value as source text that evaluates back to it, with strings escaped and
@@ -2587,12 +2588,12 @@ module the expanding file imports, so a macro in one file can act on a
 declaration written in another.
 
 ```olang
-println(to_string(unwrap(meta.eval("2 + 3"))))     // 5
-println(meta.lit([1, "a"]))                        // [1, "a"]
+println(unwrap(meta.eval("2 + 3")))   // 5
+println(meta.lit([1, "a"]))           // [1, "a"]
 ```
 
-`meta.tokens` is the lexical view `meta.parse` leaves out — comments,
-spaces, a string's extent — for a highlighter, a formatter's helper or
+`meta.tokens` is the lexical view `meta.parse` leaves out (comments,
+spaces, a string's extent) for a highlighter, a formatter's helper or
 an editor:
 
 ```olang
@@ -2642,7 +2643,7 @@ let uses = filter(unwrap(meta.resolve("let x = 1\nx + x")), (n) => !(n.is_def ??
 println(map(uses, (n) => n.def.start))                     // [4, 4]
 ```
 
-## `runtime` — what this binary carries
+## `runtime`: what this binary carries
 
 The olang binary carries its own browser runtimes, which are olang
 compiled for `wasm32-unknown-unknown`: the browser profile the web SDK ships and the
@@ -2653,35 +2654,35 @@ that serves its own routes reads the same bytes.
 
 | Function | Result |
 |---|---|
-| <a id="runtime-wasm"></a>`runtime.wasm()` | `Ok(#{ "bytes", "hash", "gzip", "br", "version", "profile" })` — the browser runtime's bytes, the first sixteen hex digits of their SHA-256 (the name in `/olang.<hash>.wasm` and the ETag), the gzip and brotli forms, the olang version it is, and `"browser"`. Every form and the hash are made when the binary is built and are slices of its own image: the call computes nothing, copies nothing to the heap, and may be made per request; `Err(message)` naming how to build a binary that carries one |
+| <a id="runtime-wasm"></a>`runtime.wasm()` | `Ok(#{ "bytes", "hash", "gzip", "br", "version", "profile" })`: the browser runtime's bytes, the first sixteen hex digits of their SHA-256 (the name in `/olang.<hash>.wasm` and the ETag), the gzip and brotli forms, the olang version it is, and `"browser"`. Every form and the hash are made when the binary is built and are slices of its own image: the call computes nothing, copies nothing to the heap, and may be made per request; `Err(message)` naming how to build a binary that carries one |
 | `runtime.wasm("full")` | the same for the full profile, the whole standard library (`re` and RSA too), for a playground that runs any program: its gzip and brotli forms are slices of the binary; its `bytes` are the brotli form decoded, once per process, on first ask |
-| <a id="runtime-features"></a>`runtime.features()` / `runtime.features(profile)` | what a runtime has: `#{ "profile", "modules", "threads", "fs", "net", "processes", "db", "gui", "dom", "jit", "needs" }` — its name, the modules a program can call there (sorted), and whether it can start threads (`spawn`, `task`, `par_map` workers), reach files, the network, processes, SQLite, windows, a page's DOM, and native code. `needs` maps each function of those modules that reaches a power the profile lacks to that power — `#{ "ods.open_csv": "fs", "gg.save": "fs", "spawn": "threads", … }` (`spawn` is the form) — and is empty natively. With no argument, this runtime; any runtime, the browser's included, also answers for `"native"`, `"browser"` and `"full"` |
+| <a id="runtime-features"></a>`runtime.features()` / `runtime.features(profile)` | what a runtime has: `#{ "profile", "modules", "threads", "fs", "net", "processes", "db", "gui", "dom", "jit", "needs" }`, its name, the modules a program can call there (sorted), and whether it can start threads (`spawn`, `task`, `par_map` workers), reach files, the network, processes, SQLite, windows, a page's DOM, and native code. `needs` maps each function of those modules that reaches a power the profile lacks to that power, `#{ "ods.open_csv": "fs", "gg.save": "fs", "spawn": "threads", … }` (`spawn` is the form), and is empty natively. With no argument, this runtime; any runtime, the browser's included, also answers for `"native"`, `"browser"` and `"full"` |
 | <a id="runtime-version"></a>`runtime.version()` | the olang version string |
-| <a id="runtime-memory"></a>`runtime.memory()` | `#{ "heap", "program", "code", "values", "embedded", "allocated", "allocations", "tasks" }`, in bytes — where the process's memory is (below) |
+| <a id="runtime-memory"></a>`runtime.memory()` | `#{ "heap", "program", "code", "values", "embedded", "allocated", "allocations", "tasks" }`, in bytes, where the process's memory is (below) |
 | <a id="runtime-heap"></a>`runtime.heap()` | what the heap holds now by the site that allocated it, from the sampled heap profile: `#{ "sites": [#{ "function", "file", "line", "path", "scope", "bytes", "count", "allocated", "allocations", "key" }], "rate", "heap", "values", "sampled", "samples", "tasks", … }`, largest first ([What holds the heap](#what-holds-the-heap-by-site)) |
 | <a id="runtime-heap_start"></a>`runtime.heap_start()` `runtime.heap_start(#{ "rate" })` | begin the heap profile: one sample per `rate` bytes allocated on average (524,288). `Ok(())`, or `Err` when it runs. `OLANG_HEAP=1` starts it with the program. Only the program itself may call it |
 | <a id="runtime-heap_stop"></a>`runtime.heap_stop()` | end it and forget its samples: `Ok(())`, or `Err` when it is not running |
 | <a id="runtime-heap_diff"></a>`runtime.heap_diff(before, after)` | what changed between two `runtime.heap()` snapshots, by site: `#{ "span_ms", "heap_grew", "values_grew", "code_grew", "program_grew", "sampled_grew", "allocated", "sites": [#{ "function", "file", "line", "path", "scope", "before", "after", "grew", "count_grew", "allocated", "key" }] }`, the most grown first |
 | <a id="runtime-heap_write"></a>`runtime.heap_write(path)` | a snapshot written to `path` as JSON, for [`olang memory`](tooling.md#olang-memory): `Ok(path)` made absolute, or `Err` |
-| <a id="runtime-collect"></a>`runtime.collect()` | `#{ "freed", "scanned", "roots", "ms" }` — frees, now, the loops through cells and shared references that nothing else holds (they are also found on their own as cells are made); `()` when another thread is collecting |
+| <a id="runtime-collect"></a>`runtime.collect()` | `#{ "freed", "scanned", "roots", "ms" }`: frees, now, the loops through cells and shared references that nothing else holds (they are also found on their own as cells are made); `()` when another thread is collecting |
 | <a id="runtime-profile_start"></a>`runtime.profile_start()` / `runtime.profile_start(interval_us)` | begin sampling this process with the profiler behind `olang profile` (every 1,000 µs by default): `Ok(())`, or `Err` when a profile is already running |
-| <a id="runtime-profile_stop"></a>`runtime.profile_stop()` | end it: `Ok(#{ "interval_us", "ticks", "idle", "blocked", "samples", "rows" })`, where `rows` is `[#{ "function", "tier", "samples", "share" }]`, most first — the functions that were running when the sampler looked, the tier each ran on (`interp`, `vm`, `native`, `builtin`), and its share of the samples that landed in code. `blocked` counts thread-ticks spent parked — a receive, a sleep, a server waiting for a connection, an idle http worker — which are charged to no function. `Err` when no profile is running |
+| <a id="runtime-profile_stop"></a>`runtime.profile_stop()` | end it: `Ok(#{ "interval_us", "ticks", "idle", "blocked", "samples", "rows" })`, where `rows` is `[#{ "function", "tier", "samples", "share" }]`, most first, the functions that were running when the sampler looked, the tier each ran on (`interp`, `vm`, `native`, `builtin`), and its share of the samples that landed in code. `blocked` counts thread-ticks spent parked (a receive, a sleep, a server waiting for a connection, an idle http worker) which are charged to no function. `Err` when no profile is running |
 | <a id="runtime-code_layer"></a>`runtime.code_layer()` | how this application booted, when its Info.plist names a code layers folder ([Code layers](tooling.md#code-layers)): `#{ "layers", "active", "running", "tries", "max_tries", "fallback" }`, `running` the layer that runs or `()` when the bundled program does, and `fallback` why the active layer is not running (its tries used up, its signature, another runtime's payload). `()` in any other program |
 | <a id="runtime-on_crash"></a>`runtime.on_crash(dir)` `runtime.on_crash(dir, #{ "max_bytes" })` | from now on, a crash leaves a report: a Rust panic that ends the process, or a fatal signal (SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP, SIGABRT), writes one JSON file, `dir/olang-crash-<pid>-<time>.json`, before the process goes, at most `max_bytes` (256 KiB; 16 KiB to 1 MiB). It holds the message and the place in olang's Rust (`location`), the thread, every thread's olang frames (`function`, `file`, `tier`, and for a panic the function's `line`), the crashing thread's native backtrace as addresses with each image's `uuid` and `load_address`, the olang version and commit, the system (`os`: its name and version), the CPU (`arch`) and the time, and never a value, the environment or the arguments. The process still ends as it would have, and stderr names the report. `Ok(dir)`, the folder made absolute. `OLANG_CRASH_DIR=dir` arms it from the start, which also records the frames of functions already running. Only the program itself may call it, not a module loaded with `runtime.load_module`. Unix only; elsewhere it answers `Err` ([Crash reports](tooling.md#crash-reports)) |
-| <a id="runtime-profile_live_start"></a>`runtime.profile_live_start(dir)` `runtime.profile_live_start(dir, #{ "every_ms", "interval_us", "label" })` | a live profile of this process from now — what `olang profile --format json --live DIR` makes of a program it runs: stacks sampled by tier every `interval_us` (1,000), and a snapshot of the profile and the vital signs written to `DIR/<pid>.json` every `every_ms` (500, at least 50) in that format ([`olang profile`](tooling.md#olang-profile)), cumulative and replaced atomically. `Ok(())`, or `Err` when a profile already runs (`--profile-live`, `olang profile`, `runtime.profile_start`, an earlier call). Nothing is paid until it is called: an app that draws its own profile turns it on and off |
+| <a id="runtime-profile_live_start"></a>`runtime.profile_live_start(dir)` `runtime.profile_live_start(dir, #{ "every_ms", "interval_us", "label" })` | a live profile of this process from now, what `olang profile --format json --live DIR` makes of a program it runs: stacks sampled by tier every `interval_us` (1,000), and a snapshot of the profile and the vital signs written to `DIR/<pid>.json` every `every_ms` (500, at least 50) in that format ([`olang profile`](tooling.md#olang-profile)), cumulative and replaced atomically. `Ok(())`, or `Err` when a profile already runs (`--profile-live`, `olang profile`, `runtime.profile_start`, an earlier call). Nothing is paid until it is called: an app that draws its own profile turns it on and off |
 | <a id="runtime-profile_live_stop"></a>`runtime.profile_live_stop()` | end it: sampling stops, the final snapshot (`"done": true`) is written. `Ok(())`, or `Err` when none runs |
-| <a id="runtime-build"></a>`runtime.build()` | what this binary is: `#{ "version", "commit", "branch", "dirty", "date", "profile", "target", "rustc", "features", "crates", "exe" }` — the git commit it was built from (empty outside a checkout; a `debug` or `fasttest` build keeps the commit its sources were last compiled at) and whether tracked files had changes then (`dirty`, `()` when git could not say), when its build script last ran (UTC: the last change to the sources or the lock, and in a release build to the commit), `release` or `debug`, the target triple, `rustc -V`, the Cargo features, the gui engine's and the stdlib's key crates from Cargo.lock as `[#{ "name", "version", "vendored" }]` (`vendored`: a patched copy under vendor/, accesskit_macos), and the binary's path |
-| <a id="runtime-load_module"></a>`runtime.load_module(path, grant)` | the olang file at `path` loaded into this program as a module, read afresh (its folder's cached modules forgotten), everything under its folder held to `grant` — `#{ name, fs: false \| "read" \| true, fs_roots: [folders], proc: false \| true \| [programs], net, db, env }`, a key left out denied, never the host's builtins (`gui`, `tty`, loading code, the profiler). `Ok(module)`, or `Err(message)` with the grant before it kept ([Modules loaded at run time](packages.md#modules-loaded-at-run-time)) |
-| <a id="runtime-unload_module"></a><a id="runtime-module_grant"></a><a id="runtime-module_permits"></a>`runtime.unload_module(path)` · `runtime.module_grant(path)` · `runtime.module_permits(path, builtin, args)` | unload a module: its grant becomes a tombstone, so its code still running (a closure kept, a thread it started) is refused every capability — "module <dir> was unloaded" — never given the host's, until a `load_module` of the folder grants it again (true when a loaded module was there); the grant as it holds (`()` when none); whether its code would be allowed `builtin(args…)` — `Ok(())` or `Err(why)`, the same gate |
+| <a id="runtime-build"></a>`runtime.build()` | what this binary is: `#{ "version", "commit", "branch", "dirty", "date", "profile", "target", "rustc", "features", "crates", "exe" }`, the git commit it was built from (empty outside a checkout; a `debug` or `fasttest` build keeps the commit its sources were last compiled at) and whether tracked files had changes then (`dirty`, `()` when git could not say), when its build script last ran (UTC: the last change to the sources or the lock, and in a release build to the commit), `release` or `debug`, the target triple, `rustc -V`, the Cargo features, the gui engine's and the stdlib's key crates from Cargo.lock as `[#{ "name", "version", "vendored" }]` (`vendored`: a patched copy under vendor/, accesskit_macos), and the binary's path |
+| <a id="runtime-load_module"></a>`runtime.load_module(path, grant)` | the olang file at `path` loaded into this program as a module, read afresh (its folder's cached modules forgotten), everything under its folder held to `grant`: `#{ name, fs: false \| "read" \| true, fs_roots: [folders], proc: false \| true \| [programs], net, db, env }`, a key left out denied, never the host's builtins (`gui`, `tty`, loading code, the profiler). `Ok(module)`, or `Err(message)` with the grant before it kept ([Modules loaded at run time](packages.md#modules-loaded-at-run-time)) |
+| <a id="runtime-unload_module"></a><a id="runtime-module_grant"></a><a id="runtime-module_permits"></a>`runtime.unload_module(path)` · `runtime.module_grant(path)` · `runtime.module_permits(path, builtin, args)` | unload a module: its grant becomes a tombstone, so its code still running (a closure kept, a thread it started) is refused every capability, "module <dir> was unloaded", never given the host's, until a `load_module` of the folder grants it again (true when a loaded module was there); the grant as it holds (`()` when none); whether its code would be allowed `builtin(args…)`: `Ok(())` or `Err(why)`, the same gate |
 | <a id="runtime-call_budget"></a>`runtime.call_budget(f, args, ms)` | `f(args…)` stopped past `ms` (on this thread only: every thread's budgets are its own) and its failure caught: `#{ ok, value, error, frames, over, us }`. A wait inside it (`chan.recv`, `chan.ask`, `chan.recv_timeout`, a full `chan.send`, `time.sleep`) ends when the time runs out, and so does an `os.exec` it is running |
 | <a id="runtime-last_error"></a>`runtime.last_error()` | the error a boundary on this thread caught last (`attempt`, `call_budget`, `load_module`) with its frames, `#{ message, frames: [#{ path, line, function }] }`, innermost first (a function whose body is one expression is placed at its declaration's line, a lambda whose body is one expression at the line the lambda starts on); `()` when none |
-| <a id="runtime-shape"></a>`runtime.shape(value)` | a value's shape as text — kind, a map's sorted keys with theirs, a list's first item's — what a host compares to keep a reloaded module's state |
+| <a id="runtime-shape"></a>`runtime.shape(value)` | a value's shape as text (kind, a map's sorted keys with theirs, a list's first item's) what a host compares to keep a reloaded module's state |
 | <a id="runtime-bind"></a>`runtime.bind(node, value)` | a control a host binds (what `ui.slider` and its kin answer): `value` with no host; in a notebook's kernel the value the editor set for the evaluating cell's control while it still fits. Also in the browser build, where `runtime` has this, `preset` and `features` |
 | <a id="runtime-preset"></a>`runtime.preset(value, name)` | the next control the program binds with no host answers `value`, held to the control's kind and range or options (an error naming `name` when it does not fit): what `olang run x.olmd --param region=west` sets for a notebook's control cell |
 
 ```olang no-run
 let rt = unwrap(runtime.wasm())
-fn wasm(req, params) = {
+fn wasm(req: HttpRequest, params: Map) -> Map = {
     status: 200, body: rt.br,
     headers: #{ "Content-Type": "application/wasm", "Content-Encoding": "br",
                 "ETag": "\"" + rt.hash + "\"" }
@@ -2693,7 +2694,7 @@ profile's features:
 
 ```olang
 let browser = runtime.features("browser")
-fn runs_in(feat, src) = {
+fn runs_in(feat: Map, src: String) -> Bool = {
     let toks = filter(meta.tokens(src), (t) => t.kind != "space")
     let modules = map(filter(toks, (t) => t.kind == "module"), (t) => t.text)
     // `m.f` for each module token followed by `.` and a name, and `spawn`
@@ -2717,8 +2718,8 @@ allocator, so the figures are exact and the call is cheap enough for a
 | `heap` | bytes allocated and not yet freed, across every thread |
 | `program` | the share the loaded program holds: the heap's growth measured across parsing the entry file and across each outermost `use` with everything it loads |
 | `code` | the share the runtime's own code holds once the program runs, measured the same way across that work: functions compiled to bytecode and to machine code, function bodies built the first time they are called, and the interpreters the compiled tiers keep to run builtins. Code the tier lets go of again (a dead closure's) comes back off |
-| `values` | `heap - program - code`: what the running program holds — its values, tables and buffers, and the engines it drives (a window's surfaces and text, a database connection) — plus the runtime's fixed tables made at start, a few MB |
-| `embedded` | the browser runtime and its compressed forms in the binary's image — file-backed pages, not heap |
+| `values` | `heap - program - code`: what the running program holds, its values, tables and buffers, and the engines it drives (a window's surfaces and text, a database connection), plus the runtime's fixed tables made at start, a few MB |
+| `embedded` | the browser runtime and its compressed forms in the binary's image: file-backed pages, not heap |
 | `allocated`, `allocations` | the bytes asked for and the allocations made since the process began, every thread's (a resize counts as one allocation of its new size): exact, counted in every build. Two readings apart give the rate |
 | `tasks` | `[#{ "name", "bytes", "held", "allocated", "allocations" }]`, largest `bytes` first: each live spawned task (`olang-spawn-N`) and http worker (`olang-http-N`). `bytes` is what that thread allocated less what it freed itself; `held` what its allocations still hold, wherever they are freed, from the heap profile's samples (`()` until it has run); `allocated` and `allocations` what it has asked for |
 
@@ -2730,7 +2731,7 @@ has this thread churned", the wrong one for "what does it hold". `held`
 answers the second: each sampled allocation is charged to the task that
 made it and taken off when it is freed, by whichever thread. When a task
 ends its `bytes` fold into the rest of the heap. Resident
-memory as the operating system reports it is larger than `heap` — it
+memory as the operating system reports it is larger than `heap`: it
 includes the binary's image, thread stacks, and pages the allocator has
 freed but not yet returned.
 
@@ -2748,8 +2749,8 @@ sampled with a chance proportional to its size, about one sample per
 `rate` bytes allocated (512 KiB by default), and each sample remembers
 its **site**: the innermost olang function that made it (`function`,
 its `file` and declaration `line`), the innermost frames (`path`,
-innermost first, a builtin such as `map` among them), and its `scope`
-— `values` (the running program's), `program` (loading it) or `code`
+innermost first, a builtin such as `map` among them), and its `scope`;
+`values` (the running program's), `program` (loading it) or `code`
 (the runtime compiling it), the split `runtime.memory()` makes. A
 sampled block that is freed, by any thread, comes off its site.
 
@@ -2777,7 +2778,7 @@ grown site first:
 ```olang
 runtime.heap_start(#{ "rate": 65536 })
 let cache = cell(#{})
-fn remember(i) = cell.set(cache, map_set(cell.take(cache), "k" + to_string(i), [i, "v" + to_string(i)]))
+fn remember(i: Int) -> () = cell.set(cache, map_set(cell.take(cache), "k" + to_string(i), [i, "v" + to_string(i)]))
 let before = runtime.heap()
 for i in 0..20000 { remember(i) }
 let d = runtime.heap_diff(before, runtime.heap())
@@ -2802,7 +2803,7 @@ before `cargo xtask wasm`, or a `cargo install` from crates.io) answers
 `Err`; `serve` then serves the shell and answers the runtime's URLs
 with a 503 that says what to build.
 
-## `caps` — what this code was granted
+## `caps`: what this code was granted
 
 A program run under a capability grant (an `olang.toml`'s
 `[capabilities]`, a dependency's attenuation, or `--deny`) can ask what
@@ -2823,7 +2824,7 @@ println(caps.level("net"))
 println(typeof(caps.granted().fs))
 ```
 
-## `os` — operating system
+## `os`: operating system
 
 `os` is the program's view of the machine it runs on: its arguments,
 the environment, directories, standard input, and running other
@@ -2835,27 +2836,27 @@ else.
 | Group | Functions |
 |---|---|
 | <a id="os-pid"></a><a id="os-exe_path"></a><a id="os-exit"></a>Process | `args` `exit(code)` `pid` `exe_path` `exec(argv)` |
-| <a id="os-set_env"></a><a id="os-remove_env"></a><a id="os-is_tty"></a><a id="os-stdin_is_tty"></a><a id="os-color_enabled"></a><a id="os-flush"></a>Terminal | `is_tty()` — is stdout a terminal? (`Bool`); `stdin_is_tty()` — is stdin? (`Bool`: `false` reading a pipe or a file); `color_enabled()` — will ANSI styling render? (`CLICOLOR_FORCE` set, or a terminal with `NO_COLOR` unset; decided once, re-decided after the program's own `set_env`/`remove_env`); `flush()` — flush buffered stdout, for progress bars |
-| <a id="os-stdin"></a><a id="os-stdin_lines"></a><a id="os-read_line"></a>Input | `read_line()` — one line from stdin as `Ok(line)`, `Err("eof")` at end; `stdin()` — everything to end-of-file as one string; `stdin_lines()` — everything as a list of lines, endings stripped. The stdin pair is what makes olang pipe-friendly: `cat access.log \| olang analyze.ol` |
-| <a id="os-get_env"></a><a id="os-env"></a><a id="os-list_env"></a><a id="os-has_env"></a>Environment | `get_env` (`Err` when unset) `env` (the value or `()`) `set_env` `remove_env` `has_env`; `list_env()` — every variable as a map, `#{ "PATH": "…", … }` |
+| <a id="os-set_env"></a><a id="os-remove_env"></a><a id="os-is_tty"></a><a id="os-stdin_is_tty"></a><a id="os-color_enabled"></a><a id="os-flush"></a>Terminal | `is_tty()`: is stdout a terminal? (`Bool`); `stdin_is_tty()`: is stdin? (`Bool`: `false` reading a pipe or a file); `color_enabled()`: will ANSI styling render? (`CLICOLOR_FORCE` set, or a terminal with `NO_COLOR` unset; decided once, re-decided after the program's own `set_env`/`remove_env`); `flush()`: flush buffered stdout, for progress bars |
+| <a id="os-stdin"></a><a id="os-stdin_lines"></a><a id="os-read_line"></a>Input | `read_line()`: one line from stdin as `Ok(line)`, `Err("eof")` at end; `stdin()` (everything to end-of-file as one string; `stdin_lines()`) everything as a list of lines, endings stripped. The stdin pair is what makes olang pipe-friendly: `cat access.log \| olang analyze.ol` |
+| <a id="os-get_env"></a><a id="os-env"></a><a id="os-list_env"></a><a id="os-has_env"></a>Environment | `get_env` (`Err` when unset) `env` (the value or `()`) `set_env` `remove_env` `has_env`; `list_env()`: every variable as a map, `#{ "PATH": "…", … }` |
 | <a id="os-cwd"></a><a id="os-chdir"></a><a id="os-home_dir"></a><a id="os-temp_dir"></a>Directories | `cwd` `chdir` `home_dir` `temp_dir` |
 | <a id="os-hostname"></a><a id="os-username"></a><a id="os-os_type"></a><a id="os-arch"></a><a id="os-family"></a><a id="os-path_separator"></a>System | `hostname` `username` `os_type` `arch` `family` `path_separator` |
-| <a id="os-interrupted"></a><a id="os-reset_interrupt"></a>Signals | `on_interrupt()` — trap Ctrl-C (SIGINT) instead of terminating (`Result`: installing the handler can fail); `interrupted()` — has it been pressed? (`Bool`); `reset_interrupt()` — clear the flag; `on_shutdown(handler)` — run `handler("shutdown")` on SIGINT or SIGTERM (below) |
+| <a id="os-interrupted"></a><a id="os-reset_interrupt"></a>Signals | `on_interrupt()`: trap Ctrl-C (SIGINT) instead of terminating (`Result`: installing the handler can fail); `interrupted()`: has it been pressed? (`Bool`); `reset_interrupt()`: clear the flag; `on_shutdown(handler)`: run `handler("shutdown")` on SIGINT or SIGTERM (below) |
 
-<a id="os-exec"></a>`os.exec(argv)` runs an external program to completion — `argv` is
+<a id="os-exec"></a>`os.exec(argv)` runs an external program to completion (`argv` is
 the program and its arguments as one list, `["git", "status"]`, as
-`proc.spawn` and `pty.spawn` take it — and returns
-`Ok({ code, signal, stdout, stderr, timed_out })` — or `Err` if it could not be
+`proc.spawn` and `pty.spawn` take it) and returns
+`Ok({ code, signal, stdout, stderr, timed_out })`, or `Err` if it could not be
 launched at all (the program was not found, or `cwd` names no
 directory: the error says which). An optional second argument configures
 the child: `#{ "cwd": dir, "stdin": text, "env": #{ name: value },
 "clear_env": true, "timeout_ms": n, "bytes": true }` (any subset; in
 `env` a name given `()` is removed from the child's environment, and
-`clear_env` starts it with none but `env`'s — as `pty.spawn`,
+`clear_env` starts it with none but `env`'s, as `pty.spawn`,
 `proc.spawn` and `proc.pipeline` read them). With `timeout_ms` the program runs in a
 process group of its own; if it has not exited and closed its output
-within `n` ms, the whole group is killed — a shell and everything it
-started — and the answer is `Ok` with `timed_out: true`, `code: ()`, and
+within `n` ms, the whole group is killed, a shell and everything it
+started, and the answer is `Ok` with `timed_out: true`, `code: ()`, and
 the output read before the kill. `code` is the exit code when the
 program exited by itself, `()` when it did not (a timeout, or a signal:
 `signal` names it, `()` otherwise). (Being in its own group, it does not
@@ -2870,10 +2871,9 @@ them.
 
 Most of `os` cannot fail, and returns its value directly: `args`, `arch`,
 `os_type`, `family`, `pid`, `path_separator`, `temp_dir`, `username`,
-`is_tty`, `stdin_is_tty`, `color_enabled`, `flush`, `has_env`, `list_env`, `set_env`, `remove_env`,
-`interrupted`, and `reset_interrupt`. The ones that return `Result` can
-genuinely fail:
-`get_env` (the variable may be absent), `cwd`, `chdir`, `home_dir`,
+`is_tty`, `stdin_is_tty`, `color_enabled`, `flush`, `has_env`,
+`list_env`, `set_env`, `remove_env`, `interrupted`, and
+`reset_interrupt`. These can fail, and return a `Result`: `get_env` (the variable may be absent), `cwd`, `chdir`, `home_dir`,
 `hostname`, `exe_path`, `exec`, `read_line`, `stdin`, `stdin_lines`, and
 `on_interrupt`.
 
@@ -2890,22 +2890,22 @@ A server that should finish its work when told to stop registers a
 <a id="os-on_shutdown"></a>shutdown handler: `os.on_shutdown(handler)` runs `handler("shutdown")`
 on SIGINT or SIGTERM, on its own thread against a thread-safe copy of
 the program, and `http.shutdown()` from inside it asks every running
-`http.serve` to drain — no new connections, in-flight requests finish,
+`http.serve` to drain, no new connections, in-flight requests finish,
 workers exit, `serve` returns `Ok`. A `kill` is then a request, not an
 interruption.
 
-A handler that must wait — a long poll, a job whose answer arrives on a
-channel — need not hold its worker while it does. `http.defer()` inside
+A handler that must wait (a long poll, a job whose answer arrives on a
+channel) need not hold its worker while it does. `http.defer()` inside
 a handler answers a ticket; the handler returns that ticket, the worker
 moves to the next connection, and the parked connection costs a socket.
 `http.respond(ticket, response)` completes it from wherever the answer
-turns up — a spawned task, a channel service, a later request on
-another worker — with any value a handler could have returned; it is
+turns up (a spawned task, a channel service, a later request on
+another worker) with any value a handler could have returned; it is
 `Ok(())`, or `Err` when nothing holds the ticket (answered already) or
 the client hung up while it waited. The connection closes after the deferred answer.
 
 ```olang no-run
-fn handle(req) = if req.path == "/wait" => {
+fn handle(req: HttpRequest) -> Any = if req.path == "/wait" => {
     let ticket = http.defer()
     spawn { let answer = chan.recv(updates); http.respond(ticket, http.response(200, show(answer))) }
     ticket
@@ -2923,7 +2923,7 @@ while os.interrupted() == false {
 println("draining and exiting")
 ```
 
-## `proc` — child processes and pipelines
+## `proc`: child processes and pipelines
 
 Where `os.exec` runs a command to completion and hands back its whole
 output, `proc` keeps the child *live*: feed its stdin, read its stdout a
@@ -2939,7 +2939,7 @@ deadlocks against a caller reading only one stream. Native-only.
 | <a id="proc-write"></a><a id="proc-write_line"></a><a id="proc-write_frame"></a><a id="proc-close_stdin"></a>Input | `write(p, s)` · `write_line(p, s)` · `write_frame(p, s)` (one `Content-Length`-framed message) · `close_stdin(p)` (signals EOF) |
 | Output | `read_line(p)` → `Ok(line)` \| `Err("eof")`; `read_all(p)` → the rest of stdout; `stderr(p)` → all stderr (complete after exit) |
 | <a id="proc-wait"></a><a id="proc-pid"></a>Lifecycle | `wait(p)` → `Ok({ code, signal })` (the exit code and `()`, or `()` and the signal that ended it) · `kill(p)` (SIGKILL) / `kill(p, signal)` (`"TERM"`, `"INT"`, `"HUP"`, …, or a number: a process asked to end) / `kill(p, #{ tree: true, signal })` · `pid(p)` |
-| Pipeline | `pipeline(stages)` / `pipeline(stages, #{ cwd, env, clear_env, stdin, bytes })` — `bytes: true` answers `stdout` and `stderr` as `Bytes` |
+| Pipeline | `pipeline(stages)` / `pipeline(stages, #{ cwd, env, clear_env, stdin, bytes })`: `bytes: true` answers `stdout` and `stderr` as `Bytes` |
 
 ```olang no-run
 // Stream a filter: feed lines in, read matches back out.
@@ -2964,7 +2964,7 @@ println(unwrap(proc.read_line(p)))     // the initialize result, whole
 
 <a id="proc-kill"></a>`proc.kill(p)` ends the child alone (SIGKILL); a shell's children
 outlive it. To end everything a child started, spawn it with
-`{ group: true }` — it leads a process group of its own — and kill
+`{ group: true }`, it leads a process group of its own, and kill
 it with `proc.kill(p, { tree: true })`, which kills the whole group
 (`taskkill /T` on Windows). A tree kill of a child spawned without
 `group` is an `Err`. A grouped child does not receive the terminal's
@@ -2979,7 +2979,7 @@ let p = unwrap(proc.spawn(["sh", "-c", "make test"], { group: true }))
 unwrap(proc.kill(p, { tree: true }))   // make, and everything it ran
 ```
 
-<a id="proc-pipeline"></a>`proc.pipeline` chains commands the way the shell's `a | b | c` does —
+<a id="proc-pipeline"></a>`proc.pipeline` chains commands the way the shell's `a | b | c` does,
 each stage is a list `[program, ...args]`, and each one's stdout is wired
 to the next one's stdin. It returns `Ok({ code, stdout, stderr, codes })`:
 the last stage's stdout, all stderr concatenated, the final exit code, and
@@ -2999,7 +2999,7 @@ The [`watch` example](../examples/tools/watch/) puts the module together:
 it streams a command's output, runs pipelines, and shuts down cleanly on
 Ctrl-C.
 
-## `pty` — a child on a pseudo-terminal
+## `pty`: a child on a pseudo-terminal
 
 Where `proc` pipes a child's stdin and stdout, `pty` gives it a terminal
 of its own: the child leads a new session with the pty's slave as its
@@ -3016,7 +3016,7 @@ elsewhere: `pty.available()`); capability-gated as `proc`.
 | <a id="pty-resize"></a>`pty.resize(p, rows, cols)` | TIOCSWINSZ: the foreground job hears SIGWINCH |
 | <a id="pty-kill"></a>`pty.kill(p, sig?)` | `"HUP"` (the default), `"INT"`, `"TERM"`, `"KILL"`, `"QUIT"`, `"CONT"`, `"STOP"` or a number, to the shell's process group and the foreground job's |
 | <a id="pty-wait"></a>`pty.wait(p, ms?)` / `pty.wait(p, #{ timeout_ms })` | `Ok({ code, signal })` once it ended (waiting up to `ms`, 0), `Ok(())` while it runs |
-| <a id="pty-foreground"></a>`pty.foreground(p)` | the terminal's foreground job `{ pid, name, shell }` (`shell` while the shell is at its prompt), or `()` once it ended — ask before closing a terminal a program runs in |
+| <a id="pty-foreground"></a>`pty.foreground(p)` | the terminal's foreground job `{ pid, name, shell }` (`shell` while the shell is at its prompt), or `()` once it ended: ask before closing a terminal a program runs in |
 | <a id="pty-cwd"></a>`pty.cwd(p)` | the foreground job's working directory (the shell's at its prompt), or `()` |
 | <a id="pty-pid"></a><a id="pty-shell"></a><a id="pty-available"></a>`pty.pid(p)` · `pty.shell()` · `pty.available()` | the child's pid; the user's login shell (`$SHELL`, the user database's, `/bin/zsh`); whether ptys exist here |
 | <a id="pty-close"></a>`pty.close(p)` | hang up: SIGHUP to its groups, what it writes as it ends read and dropped, the child reaped (SIGKILL after 500 ms), the master closed. At once; the handle is gone |
@@ -3031,7 +3031,7 @@ match pty.read(p, { timeout_ms: 500 }) { Ok(b) => println(b), Err(e) => println(
 pty.close(p)
 ```
 
-## `vt` — a terminal's screen
+## `vt`: a terminal's screen
 
 `vt` is the core of a terminal emulator. It reads what a program writes
 to a terminal (xterm's escape sequences) into a grid of cells with a
@@ -3064,18 +3064,18 @@ rewraps the main screen.
 | <a id="vt-info"></a>`vt.info(t)` | `{ rows, cols, title, cwd, alt, cursor (line, col), cursor_row, cursor_visible, cursor_style, cursor_blink, app_cursor, app_keypad, bracketed_paste, mouse, mouse_sgr, focus_events, bell, rev, first, screen, last }` |
 | <a id="vt-claim"></a>`vt.claim(t)` | true once after each `vt.info`: a reader says "changed" once until the window looks (a burst is a frame) |
 | <a id="vt-render"></a>`vt.render(t, opts)` | canvas operations: backgrounds, text runs (bold, italic), underlines, strikes, the cursor (block, bar, underline; hollow; the input method's text). `opts`: `cell_w`, `cell_h`, `size`, `font`, `pad_x`, `pad_y`, `text_dy`, `rows`, `top`, `palette` (16), `fg`, `bg`, `cursor_color`, `cursor_text`, `selection_color`, `find_color`, `find_current_color`, `link_color`, `selection` `(l0, c0, l1, c1)`, `matches` and `match`, `hover`, `cursor`, `hollow`, `cursor_style`, `preedit` |
-| <a id="vt-text"></a><a id="vt-line"></a><a id="vt-word_at"></a><a id="vt-link_at"></a><a id="vt-find"></a>`vt.text(t, l0, c0, l1, c1)` · `vt.line(t, l)` · `vt.word_at(t, l, c)` · `vt.link_at(t, l, c)` · `vt.find(t, q, opts?)` | a selection's text; a line's text and each character's column; a double click's word; an OSC 8 link; every match `(line, col, cells)` — a line that wrapped read as one (a match's `cells` may run onto the next row), the newest 2,000 |
+| <a id="vt-text"></a><a id="vt-line"></a><a id="vt-word_at"></a><a id="vt-link_at"></a><a id="vt-find"></a>`vt.text(t, l0, c0, l1, c1)` · `vt.line(t, l)` · `vt.word_at(t, l, c)` · `vt.link_at(t, l, c)` · `vt.find(t, q, opts?)` | a selection's text; a line's text and each character's column; a double click's word; an OSC 8 link; every match `(line, col, cells)`: a line that wrapped read as one (a match's `cells` may run onto the next row), the newest 2,000 |
 | <a id="vt-set_colors"></a><a id="vt-free"></a>`vt.set_colors(t, #{ fg, bg })` · `vt.free(t)` | replace the colours OSC 10/11 answer, as `vt.new`'s `fg` and `bg` set them; release the screen (a later call on it does nothing) |
 
-## `cli` — command-line argument parsing
+## `cli`: command-line argument parsing
 
-`use cli` — an embedded olang package — turns a command-line
+`use cli`: an embedded olang package, turns a command-line
 program's argument surface into a **declarative spec** and does the
 parsing for you: typed flags, positional arguments, subcommands,
 `--help`, and precise error messages, in the spirit of what `argparse`
 or `clap` provide. A spec is a plain map; `cli.parse(spec, argv)`
-returns `Ok(values)` — a map holding every flag and argument by name,
-plus a boolean `help` — or `Err(message)`. `cli.help(spec)` renders
+returns `Ok(values)` (a map holding every flag and argument by name,
+plus a boolean `help`) or `Err(message)`. `cli.help(spec)` renders
 the usage text, and `cli.args()` is `os.args()` with the program path
 already dropped.
 
@@ -3090,7 +3090,7 @@ optional `short`, a `type` (`"bool"`, `"int"`, `"float"`, or the
 default `"string"`), an optional `default`, `required`, `env` (an
 environment-variable fallback), and `help`. `args` are positional, in
 order, each with `name`, `required`, `default`, and `help`. A spec with
-`commands` becomes a subcommand dispatcher — the first token selects the
+`commands` becomes a subcommand dispatcher: the first token selects the
 command, and the result carries `command`. Flags accept both
 `--count 3` and `--count=3` (and `-n 3` / `-n=3`); `-h`/`--help`
 short-circuits with `help` set true.
@@ -3117,12 +3117,12 @@ match cli.parse(spec, cli.args()) {
 }
 ```
 
-[`examples/tools/taskcli`](../examples/tools/taskcli/) is the worked example — a
+[`examples/tools/taskcli`](../examples/tools/taskcli/) is the worked example: a
 small task tracker whose entire command surface (`list`, `open`,
 `stats`, `add --priority`) is one `cli` spec; `--help` and the exit
 codes come from the package.
 
-## `term` — the terminal toolkit
+## `term`: the terminal toolkit
 
 `use term`, an embedded olang package, does for the terminal what
 `plot`/`viz` do for the browser: color and text styling, aligned tables
@@ -3136,13 +3136,13 @@ with no extra logic.
 
 | Group | Functions |
 |---|---|
-| <a id="term-black"></a><a id="term-green"></a><a id="term-yellow"></a><a id="term-blue"></a><a id="term-magenta"></a><a id="term-cyan"></a><a id="term-white"></a><a id="term-gray"></a>Color | `red` `green` `yellow` `blue` `magenta` `cyan` `white` `black` `gray` — each wraps a string |
+| <a id="term-black"></a><a id="term-green"></a><a id="term-yellow"></a><a id="term-blue"></a><a id="term-magenta"></a><a id="term-cyan"></a><a id="term-white"></a><a id="term-gray"></a>Color | `red` `green` `yellow` `blue` `magenta` `cyan` `white` `black` `gray`, each wraps a string |
 | <a id="term-bold"></a><a id="term-dim"></a><a id="term-italic"></a><a id="term-underline"></a>Attributes | `bold` `dim` `italic` `underline` |
-| <a id="term-color"></a><a id="term-style"></a>General | `style(s, opts)` — `opts` is `{ fg: ..., bg: ..., bold: ..., dim: ..., italic: ..., underline: ... }`; `color()` — is styling active (a TTY without `NO_COLOR`, or `CLICOLOR_FORCE`; decided once, re-decided after the program's own `os.set_env`/`os.remove_env`) |
-| <a id="term-rule"></a>Structure | `rule(width)` — a horizontal line; `table(headers, rows)` — columns aligned to their widest plain cell, header bold |
-| <a id="term-red"></a><a id="term-visible_len"></a>Measure | `visible_len(s)` — the width of `s` on screen, its styling escapes not counted (`visible_len(term.red("hi"))` is 2) |
-| <a id="term-bar"></a>Progress | `bar(fraction, width)` — a `[████░░░░]  50%` bar string; print it with a leading `\r` and `os.flush()` to redraw in place |
-| <a id="term-prompt"></a><a id="term-confirm"></a><a id="term-select"></a>Input | `prompt(question)` — a line from stdin; `confirm(question)` — yes/no → bool; `select(question, options)` — a numbered menu → `Ok(chosen)` \| `Err` |
+| <a id="term-color"></a><a id="term-style"></a>General | `style(s, opts)`: `opts` is `{ fg: ..., bg: ..., bold: ..., dim: ..., italic: ..., underline: ... }`; `color()`: is styling active (a TTY without `NO_COLOR`, or `CLICOLOR_FORCE`; decided once, re-decided after the program's own `os.set_env`/`os.remove_env`) |
+| <a id="term-rule"></a>Structure | `rule(width)`: a horizontal line; `table(headers, rows)`; columns aligned to their widest plain cell, header bold |
+| <a id="term-red"></a><a id="term-visible_len"></a>Measure | `visible_len(s)`: the width of `s` on screen, its styling escapes not counted (`visible_len(term.red("hi"))` is 2) |
+| <a id="term-bar"></a>Progress | `bar(fraction, width)`: a `[████░░░░]  50%` bar string; print it with a leading `\r` and `os.flush()` to redraw in place |
+| <a id="term-prompt"></a><a id="term-confirm"></a><a id="term-select"></a>Input | `prompt(question)`: a line from stdin; `confirm(question)` (yes/no → bool; `select(question, options)`) a numbered menu → `Ok(chosen)` \| `Err` |
 
 Because color falls back to plain automatically, the same program is
 correct piped or interactive:
@@ -3164,11 +3164,11 @@ if term.confirm("deploy now?") => run_deploy()
 ```
 
 The [`taskcli` example](../examples/tools/taskcli/) uses it for a colored
-<a id="term-table"></a>summary and a `term.table` breakdown — both of which print plain when
+<a id="term-table"></a>summary and a `term.table` breakdown, both of which print plain when
 its output is piped (which is why the examples harness still sees clean
 text).
 
-## `ui`, `viz` and `dash` — views, charts and dashboards
+## `ui`, `viz` and `dash`: views, charts and dashboards
 
 Three embedded packages, each imported with `use`, that build HTML and
 SVG as strings: pure functions, testable natively, mounted in a page
@@ -3185,7 +3185,7 @@ with `dom` ([olang in the browser](wasm.md)).
 | <a id="ui-slider"></a>`ui.slider(value, min, max, step = ())` | a number in [min, max] a host binds (an Int slider when the value and the bounds are Ints) |
 | <a id="ui-select"></a>`ui.select(value, options)` | one of `options` a host binds |
 | <a id="ui-date"></a><a id="ui-text"></a><a id="ui-toggle"></a>`ui.date(value)` · `ui.text(value)` · `ui.toggle(value)` | a `"YYYY-MM-DD"` String, a String, a Bool a host binds |
-| <a id="ui-brush"></a>`ui.brush(chart, value = ())` | a range of a chart's x a host binds: `()` for none, or `[x0, x1]` (Floats); `chart` a `plot` chart's SVG or a [`gg`](#gg--a-grammar-of-graphics) plot (the range along the dragged panel's horizontal axis, in data units: a log10, sqrt or reversed scale undone) |
+| <a id="ui-brush"></a>`ui.brush(chart, value = ())` | a range of a chart's x a host binds: `()` for none, or `[x0, x1]` (Floats); `chart` a `plot` chart's SVG or a [`gg`](#gg-a-grammar-of-graphics) plot (the range along the dragged panel's horizontal axis, in data units: a log10, sqrt or reversed scale undone) |
 | <a id="viz-check"></a>`viz.check(spec)` | `Ok(spec)` when a chart spec will render, or `Err` naming an unknown key or the absence of points to draw |
 | <a id="viz-chart"></a>`viz.chart(spec)` | a spec compiled to SVG text ([the `viz` grammar](ods.md#the-viz-grammar)) |
 | <a id="viz-draw"></a>`viz.draw(canvas, spec)` | the same spec drawn on a canvas, in the browser |
@@ -3198,12 +3198,12 @@ with `dom` ([olang in the browser](wasm.md)).
 **Controls.** `ui.slider` and its kin check their value (a slider's
 within its range, a select's one of its options, each its type) and
 raise naming what is wrong, then answer `runtime.bind(ui.control(…),
-value)`. With no host — `olang run`, `test`, `check`, a plain REPL — a
+value)`. With no host (`olang run`, `test`, `check`, a plain REPL) a
 control is its value, so a notebook runs as a program. A notebook's
 kernel is a host: it says each cell's control to the editor, and the
 value the editor sets is the control's when the cell runs again, while
 it still fits (the same kind and default, within the range or options
-now) — see [notebooks](notebooks.md#controls). Binding reaches no
+now), see [notebooks](notebooks.md#controls). Binding reaches no
 capability: a control cell is pure.
 
 ```olang
@@ -3213,11 +3213,11 @@ println(ui.html(ui.h("p", { class: "note" }, ["a < b"])))
 println(str.contains(dash.kpi("open", "12", ""), "open"))
 ```
 
-## `tty` — the terminal as an interactive device
+## `tty`: the terminal as an interactive device
 
 `term` styles lines; `tty` takes the terminal over. It is the layer a
-full-screen program stands on — a terminal UI framework's runtime
-can be built on it — and it gives four things: raw mode and the
+full-screen program stands on, a terminal UI framework's runtime
+can be built on it, and it gives four things: raw mode and the
 terminal's reporting modes, decoded input as events on a channel,
 unbuffered output and capability queries, and a **restore guarantee**:
 whatever `tty.enter` changes is changed back however the program ends.
@@ -3229,9 +3229,9 @@ Native-only.
 | <a id="tty-leave"></a>`tty.leave(h)` | give it back: cooked mode, the main screen, the cursor shown, reporting off, the events channel closed. Idempotent; returns `()` and never fails |
 | <a id="tty-events"></a>`tty.events(h)` | the channel of decoded events (below) |
 | <a id="tty-size"></a>`tty.size()` | `Ok((cols, rows))`, or `Err` when stdout is not a terminal. Needs no `enter` |
-| <a id="tty-write"></a>`tty.write(h, s)` | write a String or Bytes now — after anything `print` left buffered, without waiting for a newline → `Ok(())` / `Err` |
-| <a id="tty-query"></a>`tty.query(h, seq, ms)` / `tty.query(h, seq, #{ timeout_ms })` | write a query (`"\u{1b}]11;?\u{1b}\\"` for the background colour, `"\u{1b}[c"` for DA1, `"\u{1b}[?u"` for the kitty flags) → `Ok(reply)` — the reply's raw bytes — or `Err("timeout")` |
-| <a id="tty-is_tty"></a>`tty.is_tty()` | stdin and stdout are both terminals — what `enter` needs |
+| <a id="tty-write"></a>`tty.write(h, s)` | write a String or Bytes now: after anything `print` left buffered, without waiting for a newline → `Ok(())` / `Err` |
+| <a id="tty-query"></a>`tty.query(h, seq, ms)` / `tty.query(h, seq, #{ timeout_ms })` | write a query (`"\u{1b}]11;?\u{1b}\\"` for the background colour, `"\u{1b}[c"` for DA1, `"\u{1b}[?u"` for the kitty flags) → `Ok(reply)`, the reply's raw bytes, or `Err("timeout")` |
+| <a id="tty-is_tty"></a>`tty.is_tty()` | stdin and stdout are both terminals: what `enter` needs |
 | <a id="tty-suspend"></a>`tty.suspend(h)` | ctrl+z done right: restore, stop, and on `fg` re-enter and deliver `signal` `cont` and a `resize` |
 
 **Options.** `tty.enter` takes a map of Bools, each optional; an
@@ -3245,7 +3245,7 @@ unknown key raises (a typo'd option is a bug, not a preference).
 | `mouse` | `false` | clicks, drags, and motion, SGR-encoded (`?1000 ?1002 ?1003 ?1006`) | each reset |
 | `paste` | `false` | bracketed paste (`?2004`) | `?2004l` |
 | `focus` | `false` | focus in/out reports (`?1004`) | `?1004l` |
-| `kitty_keys` | `false` | the [kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/), flag 1 (disambiguate: ctrl+i is not tab, esc is unambiguous) — pushed with `CSI >1u`, ignored by a terminal without it | `CSI <u` (pop) |
+| `kitty_keys` | `false` | the [kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/), flag 1 (disambiguate: ctrl+i is not tab, esc is unambiguous), pushed with `CSI >1u`, ignored by a terminal without it | `CSI <u` (pop) |
 
 Every leave also writes `CSI ?2026l` (ends a synchronized update a
 crash left open) and `CSI 0m` (resets attributes), so a program that
@@ -3255,12 +3255,12 @@ dies mid-frame leaves neither a frozen nor a coloured terminal.
 
 | `kind` | Fields |
 |---|---|
-| `"key"` | `key` — the character (`"a"`, `"A"`, `"中"`, `"?"`) or a name: `space enter tab backspace esc up down left right home end pgup pgdown insert delete begin f1`…`f35` (and, under the kitty protocol, keypad and modifier keys by name); `text` — what the key types, `""` for a named key or with ctrl/alt/super; `ctrl` `alt` `shift` `super` — Bools; `chord` — the key in one spelling: modifiers in the order ctrl, alt, shift, super, then the key (`"ctrl+d"`, `"alt+enter"`, `"shift+tab"`, `"ctrl+shift+a"`; a capital typed plainly is itself, `"G"`) |
-| `"paste"` | `text` — one bracketed paste, whole, CR and CRLF turned into LF |
-| `"mouse"` | `action` — `"down"` `"up"` `"move"` (no button) `"drag"` (a button held) `"wheel"`; `button` — `"left"` `"middle"` `"right"` `"none"`, or `"up"` `"down"` `"left"` `"right"` for the wheel; `x`, `y` — zero-based cells; `mods` — `#{ ctrl, alt, shift }` |
-| `"resize"` | `cols`, `rows` — after SIGWINCH (Unix) or a console resize (Windows) |
-| `"focus"` | `on` — the window gained (`true`) or lost focus |
-| `"signal"` | `name` — `"tstp"` and `"cont"` around a stop; `"term"`, `"hup"`, `"int"` when the program trapped the signal (below); `"eof"` when the terminal hangs up (the channel closes after it) |
+| `"key"` | `key`: the character (`"a"`, `"A"`, `"中"`, `"?"`) or a name: `space enter tab backspace esc up down left right home end pgup pgdown insert delete begin f1`…`f35` (and, under the kitty protocol, keypad and modifier keys by name); `text` (what the key types, `""` for a named key or with ctrl/alt/super; `ctrl` `alt` `shift` `super`) Bools; `chord`, the key in one spelling: modifiers in the order ctrl, alt, shift, super, then the key (`"ctrl+d"`, `"alt+enter"`, `"shift+tab"`, `"ctrl+shift+a"`; a capital typed plainly is itself, `"G"`) |
+| `"paste"` | `text`: one bracketed paste, whole, CR and CRLF turned into LF |
+| `"mouse"` | `action`: `"down"` `"up"` `"move"` (no button) `"drag"` (a button held) `"wheel"`; `button` (`"left"` `"middle"` `"right"` `"none"`, or `"up"` `"down"` `"left"` `"right"` for the wheel; `x`, `y`) zero-based cells; `mods`, `#{ ctrl, alt, shift }` |
+| `"resize"` | `cols`, `rows`: after SIGWINCH (Unix) or a console resize (Windows) |
+| `"focus"` | `on`: the window gained (`true`) or lost focus |
+| `"signal"` | `name`: `"tstp"` and `"cont"` around a stop; `"term"`, `"hup"`, `"int"` when the program trapped the signal (below); `"eof"` when the terminal hangs up (the channel closes after it) |
 
 A window size change arrives as `resize`, not as a `signal`. After
 `cont`, repaint everything: the screen may have been used by the shell.
@@ -3276,7 +3276,7 @@ terminal has it.
 arrives: OSC, DCS and APC strings, CSI replies with a private prefix
 (`?` `>` `=`) or an intermediate byte (DA1, DA2, DECRPM, the kitty flags
 reply), and cursor position reports while a query waits. A reply that
-arrives after its query timed out is dropped — never delivered as keys.
+arrives after its query timed out is dropped, never delivered as keys.
 `tty.query` needs `raw` (a cooked terminal echoes the reply and holds it
 for a newline). The answer is the first reply, with any that arrived in
 the same read; to fence a query the terminal may not answer, send it
@@ -3287,7 +3287,7 @@ if !tty.is_tty() => { println("needs a terminal"); os.exit(0) }
 let h = unwrap(tty.enter({ alt_screen: true, hide_cursor: true, mouse: true, paste: true }))
 let events = tty.events(h)
 let (cols, rows) = unwrap(tty.size())
-tty.write(h, "\u{1b}[2J\u{1b}[H" + show(cols) + "x" + show(rows) + " — q quits\r\n")
+tty.write(h, "\u{1b}[2J\u{1b}[H" + show(cols) + "x" + show(rows) + ": q quits\r\n")
 let mut going = true
 while going {
     match chan.recv(events) {
@@ -3304,8 +3304,8 @@ tty.leave(h)
 
 ### The restore guarantee
 
-`tty.enter` records everything it is about to change — the terminal's
-settings and the bytes that undo each mode — in a process-wide guard
+`tty.enter` records everything it is about to change, the terminal's
+settings and the bytes that undo each mode, in a process-wide guard
 *before* changing it. Restoring is one idempotent operation that
 exactly one caller performs, and every way a process ends reaches it
 without the program's help:
@@ -3314,7 +3314,7 @@ without the program's help:
 |---|---|
 | calls `tty.leave(h)` | `leave` |
 | finishes without leaving | the runtime, as the program's evaluation returns |
-| raises and does not catch it | the runtime, *before* the error is printed — the report lands on the main screen, in a cooked terminal |
+| raises and does not catch it | the runtime, *before* the error is printed: the report lands on the main screen, in a cooked terminal |
 | calls `os.exit(n)` | `os.exit`, before exiting |
 | ends any other way through `exit` (a deadlock abort, a broken pipe) | an `atexit` handler (Unix) |
 | hits a runtime panic, in any thread | the panic hook, before the panic message (also in release builds, where a panic aborts) |
@@ -3322,7 +3322,7 @@ without the program's help:
 | is stopped (SIGTSTP) | the signal action restores and stops; SIGCONT re-enters |
 
 The signal actions restore with `write(2)` and `tcsetattr(3)` on data
-recorded in advance — both async-signal-safe — so they work whatever
+recorded in advance, both async-signal-safe, so they work whatever
 the program's threads were doing. A program that **traps** the signals
 itself (`os.on_interrupt()` or `os.on_shutdown(f)`, called before
 `tty.enter`) owns them: the guard does not end the process, the signal
@@ -3342,7 +3342,7 @@ and panic (a console process has no SIGTERM). The restore guarantee is
 tested on macOS; the Linux and Windows builds are unverified
 ([Platforms](stability.md#platforms)).
 
-## `gui` — windows drawn by olang
+## `gui`: windows drawn by olang
 
 `gui` is olang's window engine, the layer a desktop UI framework is
 built on. A program lays its view out itself and sends `gui` **positioned, keyed
@@ -3355,7 +3355,7 @@ Native-only; on in the released binaries (the `gui` cargo feature).
 | Function | Description |
 |---|---|
 | <a id="gui-available"></a>`gui.available()` | a window can be opened here: olang's own main thread, and a display (on Linux, a Wayland display) |
-| <a id="gui-open"></a>`gui.open(opts)` | open a window → `Ok(window)`, or `Err` when there is no display. `opts`: `title`, `size` `(w, h)`, `min` `(w, h)`, `at` `(x, y)` (where on the screen the window opens: its frame's top left, title bar included, in points), `resizable`, `renderer` (`"gpu"`, the default, or `"software"`; also `LOOM_RENDERER`), `background`, `tabbing` (the windows it may share a tab bar with: macOS's tabbing identifier), `tab_of` (an open window's id: this one opens as that window's tab, macOS), `panel` (a `StatusItem` from `gui.status_item`: the window is that item's panel — borderless and rounded, shown under the item over every other window, and put away by a click outside it or Escape with a `dismiss` event; macOS), `titlebar` (`"unified"`: the content runs under a transparent title bar, the traffic lights kept and the title's text hidden, macOS; `"standard"` the default). A `resize` event with the real size and scale follows at once, and with a unified title bar its `titlebar`, `#{ height, left }` (the bar's height and the lights' right edge, in points; `()` in full screen) |
+| <a id="gui-open"></a>`gui.open(opts)` | open a window → `Ok(window)`, or `Err` when there is no display. `opts`: `title`, `size` `(w, h)`, `min` `(w, h)`, `at` `(x, y)` (where on the screen the window opens: its frame's top left, title bar included, in points), `resizable`, `renderer` (`"gpu"`, the default, or `"software"`; also `LOOM_RENDERER`), `background`, `tabbing` (the windows it may share a tab bar with: macOS's tabbing identifier), `tab_of` (an open window's id: this one opens as that window's tab, macOS), `panel` (a `StatusItem` from `gui.status_item`: the window is that item's panel, borderless and rounded, shown under the item over every other window, and put away by a click outside it or Escape with a `dismiss` event; macOS), `titlebar` (`"unified"`: the content runs under a transparent title bar, the traffic lights kept and the title's text hidden, macOS; `"standard"` the default). A `resize` event with the real size and scale follows at once, and with a unified title bar its `titlebar`, `#{ height, left }` (the bar's height and the lights' right edge, in points; `()` in full screen) |
 | <a id="gui-headless"></a>`gui.headless(opts)` | a window with no display: drawn in software, fed by `gui.input`, read by `gui.read`. The same options, plus `scale`. The headless windows a thread made have one key window, as the platform's do: the one opened last is key, a press in another (or `gui.input` `"window_focus"` with `on`) makes that one key, `on: false` leaves none key, and the key window closed hands the key to the one key before it; each change is a `window_focus` event to the window it changes. A field's caret and focus ring are drawn only in the key window (`gui.read(w, "key")`) |
 | <a id="gui-close"></a>`gui.close(w)` | close a window. Closing is the program's: the close button only sends `close_requested` |
 | <a id="gui-events"></a>`gui.events()` | the channel every window's events arrive on (below) |
@@ -3364,32 +3364,32 @@ Native-only; on in the released binaries (the `gui` cargo feature).
 | <a id="gui-read"></a>`gui.read(w, what, arg?)` | read the window back: `"focus"`, `"key"` (whether it is the key window: a field's caret and focus show only there), `"hover"`, `"size"` → `(w, h, scale)`, `"place"` → `(x, y, w, h)` (where its content is on the screen, in points; `()` where the platform cannot say), `"hit"` `(x, y)` → a key, `"drags"` `(x, y)` → whether a press there moves the window (a node's `drag: "window"`: a unified title bar's row), `"titlebar"` → the unified title bar's `#{ height, left }` or `()`, `"node"` key (its role, text, name, children, scroll `offset`, `bounds`, and `visible`: what of it shows once scrolling and clipping ancestors and the window cut it, or `()`; an `image` whose picture could not be read has `error`, why), `"value"` key and `"selection"` key of a field, `"keys"` (focus order), `"a11y"` (the accessibility tree as maps: each node's `key`, `role`, `name`, `value`, `depth`, states, `actions`, `custom` actions, `description`, `bounds`, `placeholder`, `level`, `expanded`, `live`, `in_set` `(index, size)`, `row`, `column`, a set's `size`, a table's `rows` and `columns`, `range`, a field's `text_runs`, `text_selection` and `caret_box`), `"pixels"` (a PNG, from the software renderer), `"rgba"`, `"caret"` → `(x, y, w, h)` of the caret as the last frame showed it, clipped, or `()`, `"settings"` (the system's settings as the window last heard them), `"animation"` key (an animated picture: `#{ frames, frame, paused, button }`), `"next_frame"` (when an animation in view next changes, on the window's clock), `"motion"` (what transitions are moving: see Transitions), `"render"` (the renderers' frames and memory: see Rendering) |
 | <a id="gui-capture"></a>`gui.capture(w, what)` | the window captured as it draws. `what` a map begins it: `dir` (a folder: it gets `frames/NNNNNN.png`, a frame each, and `index.jsonl`, a line `{"t": ms, "f": n}` a frame, `t` from the start), `fps` (at most so many a second: 30), `scale` (the frame against the window's pixels: 0.5), `movie` (`true`: one movie, `movie.mov`, H.264 by the Mac's hardware encoder, written a fragment a second so one cut short still plays, in place of a PNG a frame: 241 frames in 4 s of a 2880 × 1728 frame, none left out, 1.4 MB of changing text; the index is written all the same); answers `true`, and the frame showing is the first. From then each frame the window presents is drawn again at that scale on the GPU and copied to a buffer the render thread does not wait for; a thread of the capture's own writes it (RGB, the Up filter, the fastest deflate), so the window draws as fast as it did (measured, a 1440 × 900 window at 2×, half scale: 60 frames a second, none left out, 250 KB a frame of changing text). A window that draws nothing writes nothing; a writer more than eight frames behind leaves a frame out and counts it. `"stats"` answers what it did so far and `()` ends it (the frames on their way written first) and answers what it did: `#{ frames, bytes, dropped, ms, width, height, error }` (`error`: a frame that could not be written, after which nothing is), `()` when none was on. Only a real window on macOS (one drawn on the render thread) is captured: any other raises, and `gui.read(w, "frame")` is the slow way round |
 | <a id="gui-movie"></a>`gui.movie(what)` | a movie played in a window by the system's player (its hardware decoder, its own clock), its frames a live picture an `image` node shows. `#{ open: path, name }` opens it, paused at its start, its frames published as `("live", name)`; `#{ id, play: true | false, rate, at, close }` asks of it, any of: play (at `rate`, 1) or pause, go to `at` (ms, exactly), let it go; `#{ id }` asks nothing. Each answers where it is: `#{ id, live, ms, length, playing, ended, width, height, frames, error }`. At its end it stops there, and play begins it again. A thread of its own a movie, never the window's. macOS; elsewhere it raises |
-| <a id="gui-input"></a>`gui.input(w, event)` | send input as the platform would: `#{ kind: "key", key, text?, mods? }` (`"mod": true` is the platform's command key), `"text"`, `"pointer"` (`action` down/up/move/leave, `x`, `y`, `button`, `clicks`), `"wheel"` (`dx`, `dy`, and the modifiers held: `mods` or `mod`, `shift`, `alt`, `ctrl`), `"pinch"` (`delta`, `phase`), `"modifiers"` (the modifier keys now held: `mod`, `shift`, `alt`, `ctrl`; a press with ⌘ held), `"modifier"` (`key` `ctrl`/`alt`/`shift`/`super`, `action` down/up: a modifier key's own press, sends `modifier`), `"compose"` and `"commit"` (an input method), `"resize"`, `"window_focus"`, `"files"` (`action` hover/drop/cancel, `paths`, `x`, `y`: files from another program); and what the platform does around a window: `"close"` (sends `close_requested`), `"menu"` with an `id` (sends `menu`), `"open"` with `paths` (sends `open`), `"open_url"` with `urls` (sends `open_url`), `"new_tab"` (sends `new_tab`), `"quit"` with `why` (sends `quit`, as an external quit `gui.hold_quit` holds), `"clipboard"` with a `text` (the clipboard input through `gui.input` uses, the window's own; no `text` is a clipboard holding none, as a copied picture), `"clock"` with `ms` (a headless window's clock: its animations move only with it), `"appearance"` with `dark`, `contrast`, `reduce_motion`, `reduce_transparency`, `accent` (`"#rrggbb"`) — the window takes them (its pictures stop animating under reduced motion) and sends `appearance`, as a settings change would, `"a11y"` with `key` and `action` (`"click"`, `"focus"`, `"set_value"` with `value`, `"increment"`, `"decrement"`, `"expand"`, `"collapse"`, `"scroll_up"`/`"_down"`/`"_left"`/`"_right"` (a page), `"scroll_into_view"`, `"show_menu"` (VO-⇧M: the node focused, then the Menu key's `key` event), `"custom"` with `index`) — an assistive request, as a screen reader makes it. What tests drive |
+| <a id="gui-input"></a>`gui.input(w, event)` | send input as the platform would: `#{ kind: "key", key, text?, mods? }` (`"mod": true` is the platform's command key), `"text"`, `"pointer"` (`action` down/up/move/leave, `x`, `y`, `button`, `clicks`), `"wheel"` (`dx`, `dy`, and the modifiers held: `mods` or `mod`, `shift`, `alt`, `ctrl`), `"pinch"` (`delta`, `phase`), `"modifiers"` (the modifier keys now held: `mod`, `shift`, `alt`, `ctrl`; a press with ⌘ held), `"modifier"` (`key` `ctrl`/`alt`/`shift`/`super`, `action` down/up: a modifier key's own press, sends `modifier`), `"compose"` and `"commit"` (an input method), `"resize"`, `"window_focus"`, `"files"` (`action` hover/drop/cancel, `paths`, `x`, `y`: files from another program); and what the platform does around a window: `"close"` (sends `close_requested`), `"menu"` with an `id` (sends `menu`), `"open"` with `paths` (sends `open`), `"open_url"` with `urls` (sends `open_url`), `"new_tab"` (sends `new_tab`), `"quit"` with `why` (sends `quit`, as an external quit `gui.hold_quit` holds), `"clipboard"` with a `text` (the clipboard input through `gui.input` uses, the window's own; no `text` is a clipboard holding none, as a copied picture), `"clock"` with `ms` (a headless window's clock: its animations move only with it), `"appearance"` with `dark`, `contrast`, `reduce_motion`, `reduce_transparency`, `accent` (`"#rrggbb"`), the window takes them (its pictures stop animating under reduced motion) and sends `appearance`, as a settings change would, `"a11y"` with `key` and `action` (`"click"`, `"focus"`, `"set_value"` with `value`, `"increment"`, `"decrement"`, `"expand"`, `"collapse"`, `"scroll_up"`/`"_down"`/`"_left"`/`"_right"` (a page), `"scroll_into_view"`, `"show_menu"` (VO-⇧M: the node focused, then the Menu key's `key` event), `"custom"` with `index`), an assistive request, as a screen reader makes it. What tests drive |
 | <a id="gui-prepare"></a>`gui.prepare()` | start the platform's event loop now, without waiting for it: the application's start on the main thread (tens of milliseconds on macOS) then overlaps the program's work before its first window opens, which waits for the loop as before. Nothing when it is started already or cannot be (a framework's `run` can ask, for real windows) |
 | <a id="gui-wake"></a>`gui.wake()` | a `wake` event on the channel, so a task blocked on `gui.events()` can stop without polling |
-| <a id="gui-context"></a>`gui.context()` | the system's settings now: `#{ dark, contrast, reduce_motion, reduce_transparency, accent }` (`accent` the colour chosen in System Settings, `"#rrggbb"`, or `()`). macOS reads them from AppKit — the application's effective appearance (Auto included) and NSWorkspace's accessibility display options — and keeps them live: a window hears `appearance` the moment one changes (AppKit's notices for the display options and the system's colours, and a window's theme changing), with no restart. Elsewhere they are false and `dark` follows a window's theme |
-| <a id="gui-platform"></a>`gui.platform()` | what this platform's windows can do, to check rather than find out: `#{ os, native_menu, status_item, notifications, clipboard_image, file_drop, drop_position, window_position, system_settings, primary_selection, modifier_keys, alt_chords, ime, accessibility, window_tabs, open_documents, context_menu, window_titlebar, terminal, group_hover, visible, scroll_bars, wheel_x, transitions, corner, shadow, vector, material, window_material, wide_color, a11y_depth, flash, quit_hold, spell_guesses, replace_text }` (`clipboard_image`: `gui.clipboard_image` and `gui.clipboard_write_image`; `primary_selection`: `gui.primary_read` and `gui.primary_write`; `modifier_keys`: the `modifier` event; `alt_chords`: Alt with a letter in a focused field is a `key` event, never typed; `transitions`: a style's `transition`; `corner`, `shadow`, `material`: a style's own (see Shapes); `vector`: a canvas path's `d`, `cap`, `join`, `dash`, `rule` and a radial gradient; `wheel_x`: a node's `wheel_x`; `visible`: a style's `visible`; `terminal`: the `pty` and `vt` modules, a node's `input` and `ime_area` and the `text` and `preedit` events, a canvas text's `italic`; `context_menu`: `gui.context_menu` and the `context` event; `window_tabs`: `tabbing`, `tab_of`, `tab` and the `tabs` event; `window_titlebar`: `titlebar: "unified"` and a node's `drag: "window"`; `open_documents`: the `open` and `new_tab` events; `quit_hold`: `gui.hold_quit` and the `quit` event — a program asks before it uses them, as an older engine refuses an option it does not know). On macOS all are `true` but `primary_selection` and `alt_chords` (`window_tabs`, `open_documents`, `window_material` and `wide_color` only there); on Windows `native_menu`, `clipboard_image`, `drop_position`, and `system_settings` are `false`; on Linux `clipboard_image`, `primary_selection` and `alt_chords` are `true`, and `file_drop` and `window_position` are `true` under X11 and `false` under Wayland (winit has no Wayland drag and drop, and a Wayland window is never told where it is). `ime`, `accessibility` and `modifier_keys` are `true` everywhere |
+| <a id="gui-context"></a>`gui.context()` | the system's settings now: `#{ dark, contrast, reduce_motion, reduce_transparency, accent }` (`accent` the colour chosen in System Settings, `"#rrggbb"`, or `()`). macOS reads them from AppKit, the application's effective appearance (Auto included) and NSWorkspace's accessibility display options, and keeps them live: a window hears `appearance` the moment one changes (AppKit's notices for the display options and the system's colours, and a window's theme changing), with no restart. Elsewhere they are false and `dark` follows a window's theme |
+| <a id="gui-platform"></a>`gui.platform()` | what this platform's windows can do, to check rather than find out: `#{ os, native_menu, status_item, notifications, clipboard_image, file_drop, drop_position, window_position, system_settings, primary_selection, modifier_keys, alt_chords, ime, accessibility, window_tabs, open_documents, context_menu, window_titlebar, terminal, group_hover, visible, scroll_bars, wheel_x, transitions, corner, shadow, vector, material, window_material, wide_color, a11y_depth, flash, quit_hold, spell_guesses, replace_text }` (`clipboard_image`: `gui.clipboard_image` and `gui.clipboard_write_image`; `primary_selection`: `gui.primary_read` and `gui.primary_write`; `modifier_keys`: the `modifier` event; `alt_chords`: Alt with a letter in a focused field is a `key` event, never typed; `transitions`: a style's `transition`; `corner`, `shadow`, `material`: a style's own (see Shapes); `vector`: a canvas path's `d`, `cap`, `join`, `dash`, `rule` and a radial gradient; `wheel_x`: a node's `wheel_x`; `visible`: a style's `visible`; `terminal`: the `pty` and `vt` modules, a node's `input` and `ime_area` and the `text` and `preedit` events, a canvas text's `italic`; `context_menu`: `gui.context_menu` and the `context` event; `window_tabs`: `tabbing`, `tab_of`, `tab` and the `tabs` event; `window_titlebar`: `titlebar: "unified"` and a node's `drag: "window"`; `open_documents`: the `open` and `new_tab` events; `quit_hold`: `gui.hold_quit` and the `quit` event, a program asks before it uses them, as an older engine refuses an option it does not know). On macOS all are `true` but `primary_selection` and `alt_chords` (`window_tabs`, `open_documents`, `window_material` and `wide_color` only there); on Windows `native_menu`, `clipboard_image`, `drop_position`, and `system_settings` are `false`; on Linux `clipboard_image`, `primary_selection` and `alt_chords` are `true`, and `file_drop` and `window_position` are `true` under X11 and `false` under Wayland (winit has no Wayland drag and drop, and a Wayland window is never told where it is). `ime`, `accessibility` and `modifier_keys` are `true` everywhere |
 | <a id="gui-compare"></a>`gui.compare(a, b, opts?)` | two PNGs compared as a pixel snapshot is: `#{ same, differing, total, worst, diff }`; a pixel differs past `threshold` (32 of 255), the images are the same while at most `ratio` (0.001) of the pixels differ; `diff` is a PNG with the differing pixels in red |
-| <a id="gui-hold_quit"></a>`gui.hold_quit(on)` | `true`: a quit from outside the program — the Dock's Quit, AppleScript's `quit app`, a logout, a restart or a shutdown (AppKit's `applicationShouldTerminate:`) — is the program's `quit` event, and the application waits for the program to end, then exits with its status; `false` (the default): such a quit ends the process at once. The wait lasts until the program ends; meanwhile the platform runs no window handler, so `gui.open` and `gui.dialog` answer an error and what is sent to the windows waits. A framework's run loop holds quits and sends the message ⌘Q sends. macOS; `gui.platform()` says `quit_hold`. → `()` |
-| <a id="gui-turn"></a>`gui.turn(on)` | a program says a turn begins (`true`) and ends (`false`) — a framework's loop does, around each turn. One that runs past 2 s (`GUI_NOT_RESPONDING_MS`) makes every window show it is waiting (the busy cursor, a veil and a spinner over the frame) until it ends; the engine draws on meanwhile, so scrolls, looks and fields keep the refresh. → `()`. `gui.platform()` says `turn_watch` |
-| <a id="gui-set"></a>`gui.set(w, props)` | `title`, `size`, `min`, `at` (where on the screen the window is), `visible`, `cursor`, `focus`, `background`, `zoom` (the text size, 0.5 to 3: the window keeps its pixels and its boxes, reads, and events are in units of `zoom` logical pixels, so a program lays out in less room at a larger size; a `resize` event says the new size), `appearance` (`"light"`, `"dark"`, or `"system"`: the title bar and the platform's own controls in the appearance the program draws in), `scripted` (`true`: a script drives the window through `gui.input`, and a person's keys, pointer, wheel and drops on it are not taken — a test's window is not moved by the mouse passing over it), `tab` (macOS window tabs: `"next"`, `"previous"` tab chosen, `"merge"` every window into this one's tab bar, `"detach"` this tab into a window of its own, `"bar"` the bar shown or hidden; a `tabs` event follows), `corner` (`"continuous"` or `"round"`: the corners of every rounded box whose style says none), `wide` (a map of sRGB colours, `"#rrggbb"`, to the Display P3 ones the GPU draws for them, `"color(display-p3 r g b)"`; `()` none — see Colours), `flash` (`true`: the repaint rainbow — every region a frame draws tinted with that frame's colour, unseen by damage, so a region keeps the tint of the frame that last drew it; `false` draws the window whole again; `gui.platform()` says `flash`), `fullscreen` (`"toggle"`: enters or leaves full screen in its own space, as the green button does; macOS) |
-| <a id="gui-fonts"></a>`gui.fonts(sources, opts?)` | register fonts: paths or Bytes, TTF/OTF/TTC, optionally brotli-compressed → the number of faces added. Registered fonts come before the system's. `{ background: true }`: the sources are read now, then decompressed and registered on a thread of their own while the program goes on — whatever shapes or measures text meanwhile waits until they are in — and it answers the number of sources (a framework's `run` can register its bundled fonts so: they were tens of milliseconds of a window's first frame) |
+| <a id="gui-hold_quit"></a>`gui.hold_quit(on)` | `true`: a quit from outside the program, the Dock's Quit, AppleScript's `quit app`, a logout, a restart or a shutdown (AppKit's `applicationShouldTerminate:`), is the program's `quit` event, and the application waits for the program to end, then exits with its status; `false` (the default): such a quit ends the process at once. The wait lasts until the program ends; meanwhile the platform runs no window handler, so `gui.open` and `gui.dialog` answer an error and what is sent to the windows waits. A framework's run loop holds quits and sends the message ⌘Q sends. macOS; `gui.platform()` says `quit_hold`. → `()` |
+| <a id="gui-turn"></a>`gui.turn(on)` | a program says a turn begins (`true`) and ends (`false`): a framework's loop does, around each turn. One that runs past 2 s (`GUI_NOT_RESPONDING_MS`) makes every window show it is waiting (the busy cursor, a veil and a spinner over the frame) until it ends; the engine draws on meanwhile, so scrolls, looks and fields keep the refresh. → `()`. `gui.platform()` says `turn_watch` |
+| <a id="gui-set"></a>`gui.set(w, props)` | `title`, `size`, `min`, `at` (where on the screen the window is), `visible`, `cursor`, `focus`, `background`, `zoom` (the text size, 0.5 to 3: the window keeps its pixels and its boxes, reads, and events are in units of `zoom` logical pixels, so a program lays out in less room at a larger size; a `resize` event says the new size), `appearance` (`"light"`, `"dark"`, or `"system"`: the title bar and the platform's own controls in the appearance the program draws in), `scripted` (`true`: a script drives the window through `gui.input`, and a person's keys, pointer, wheel and drops on it are not taken, a test's window is not moved by the mouse passing over it), `tab` (macOS window tabs: `"next"`, `"previous"` tab chosen, `"merge"` every window into this one's tab bar, `"detach"` this tab into a window of its own, `"bar"` the bar shown or hidden; a `tabs` event follows), `corner` (`"continuous"` or `"round"`: the corners of every rounded box whose style says none), `wide` (a map of sRGB colours, `"#rrggbb"`, to the Display P3 ones the GPU draws for them, `"color(display-p3 r g b)"`; `()` none; see Colours), `flash` (`true`: the repaint rainbow: every region a frame draws tinted with that frame's colour, unseen by damage, so a region keeps the tint of the frame that last drew it; `false` draws the window whole again; `gui.platform()` says `flash`), `fullscreen` (`"toggle"`: enters or leaves full screen in its own space, as the green button does; macOS) |
+| <a id="gui-fonts"></a>`gui.fonts(sources, opts?)` | register fonts: paths or Bytes, TTF/OTF/TTC, optionally brotli-compressed → the number of faces added. Registered fonts come before the system's. `{ background: true }`: the sources are read now, then decompressed and registered on a thread of their own while the program goes on, whatever shapes or measures text meanwhile waits until they are in, and it answers the number of sources (a framework's `run` can register its bundled fonts so: they were tens of milliseconds of a window's first frame) |
 | <a id="gui-clipboard_read"></a><a id="gui-clipboard_write"></a>`gui.clipboard_read()` / `gui.clipboard_write(text)` | the platform clipboard (headless windows' editing uses a private one) |
 | <a id="gui-clipboard_image"></a>`gui.clipboard_image()` | the clipboard's image (a screenshot copied, an image copied in another program) → `Ok(#{ png, width, height })`, `png` its PNG Bytes (a TIFF is turned into one), or `Err` when it holds none. macOS and Linux (X11, and Wayland through the data-control protocol or XWayland): elsewhere an `Err` that says so (`gui.platform().clipboard_image`) |
 | <a id="gui-clipboard_write_image"></a>`gui.clipboard_write_image(png)` | put an image on the clipboard for another program to paste: `png` is PNG Bytes (a `.png` file's, or `gui.clipboard_image`'s `png`) → `Ok(())`, or `Err` for Bytes that are not a PNG. macOS and Linux, as `gui.clipboard_image` |
 | <a id="gui-image_info"></a>`gui.image_info(source)` | a picture's size and format from its header, a path or Bytes → `Ok(#{ width, height, format })` (`"png"`, `"jpeg"`, `"webp"`, `"gif"`, `"svg"`; a JPEG's turned as its EXIF orientation says, an SVG's in its own units), or `Err`. It reads the file: call it from a task |
 | <a id="gui-primary_read"></a><a id="gui-primary_write"></a>`gui.primary_read()` / `gui.primary_write(text)` | the PRIMARY selection, which a middle click pastes on Linux: `gui.primary_read()` → `Ok(text)`, what was last selected in any program, or `Err` when it holds none; `gui.primary_write(text)` makes `text` (what the program has selected) the selection for a middle click elsewhere → `Ok(())`. X11's, and Wayland's through the data-control protocol. Linux only: elsewhere an `Err` that says so (`gui.platform().primary_selection`). A middle press arrives as a `pointer` event with `button: "middle"` |
 | <a id="gui-dialog"></a>`gui.dialog(kind, opts)` | the platform's dialog: `"open"`, `"open_many"`, `"save"`, `"folder"` (`title`, `directory`, `name`, `filters: [#{ name, extensions }]`) → a path, a list, or `()` when cancelled; `"message"` (`title`, `text`, `level`, `buttons`: `ok`, `ok_cancel`, `yes_no`, `yes_no_cancel`) → the button |
-| <a id="gui-spell"></a>`gui.spell(op, word)` | the platform's speller (macOS: NSSpellChecker; no window needed): `"guesses"` → a misspelled word's guesses, best first; `"learn"` (the person's dictionary: every program spells it right from now on, as AppKit's Learn Spelling), `"unlearn"`, `"ignore"` (this process's fields, until it ends) → `true` when taken, every spell-checked field checked again; `"learned"` → whether the person's dictionary has it. `"stand_in"` with `#{ word: [guesses] }` (or `()` to end it): a test's speller instead — its words misspelled, learning and ignoring dropping them, the person's dictionary never written. `gui.platform().spell_guesses` |
+| <a id="gui-spell"></a>`gui.spell(op, word)` | the platform's speller (macOS: NSSpellChecker; no window needed): `"guesses"` → a misspelled word's guesses, best first; `"learn"` (the person's dictionary: every program spells it right from now on, as AppKit's Learn Spelling), `"unlearn"`, `"ignore"` (this process's fields, until it ends) → `true` when taken, every spell-checked field checked again; `"learned"` → whether the person's dictionary has it. `"stand_in"` with `#{ word: [guesses] }` (or `()` to end it): a test's speller instead, its words misspelled, learning and ignoring dropping them, the person's dictionary never written. `gui.platform().spell_guesses` |
 | <a id="gui-spelling"></a>`gui.spelling(window, key)` | the misspelled word at a spell-checked field's caret: `#{ key, word, from, to, guesses }` (characters of its value), or `()` |
 | <a id="gui-replace_text"></a>`gui.replace_text(window, key, #{ from, to, text })` | characters `from..to` of field `key`'s value replaced by `text` as one edit (its undo takes it back), sent as `changed` as typing is → `true`; `false` off a field, past its end, or read-only. `gui.platform().replace_text` |
-| <a id="gui-context_menu"></a>`gui.context_menu(window, items, at)` | a native context menu (macOS: NSMenu `popUpMenuPositioningItem:atLocation:inView:`) over `window` at `at` `#{ x, y }` (the content's logical pixels): `items` `[#{ id, label, keys?, enabled?, checked?, submenu? } or "separator"]`, keys shown as the menu bar shows them. `true` when shown — the window then hears `context` with the chosen item's `id` (`()` when dismissed); `false` on a headless window or a platform without one (`gui.platform().context_menu`): the program draws its own. A script arms a choice with `gui.input(w, #{ kind: "context_pick", label })`: the next menu shows, then closes as though that item was chosen (`picked: true`). ⌃-click arrives as the right button |
-| <a id="gui-menu"></a>`gui.menu(spec)` | the macOS menu bar: `[#{ title, items: [#{ id, label, keys?, enabled?, checked? } or "separator"] }]`; an item chosen sends `menu` with its `id`. Elsewhere answers `false` — the program draws the window's menu itself |
+| <a id="gui-context_menu"></a>`gui.context_menu(window, items, at)` | a native context menu (macOS: NSMenu `popUpMenuPositioningItem:atLocation:inView:`) over `window` at `at` `#{ x, y }` (the content's logical pixels): `items` `[#{ id, label, keys?, enabled?, checked?, submenu? } or "separator"]`, keys shown as the menu bar shows them. `true` when shown, the window then hears `context` with the chosen item's `id` (`()` when dismissed); `false` on a headless window or a platform without one (`gui.platform().context_menu`): the program draws its own. A script arms a choice with `gui.input(w, #{ kind: "context_pick", label })`: the next menu shows, then closes as though that item was chosen (`picked: true`). ⌃-click arrives as the right button |
+| <a id="gui-menu"></a>`gui.menu(spec)` | the macOS menu bar: `[#{ title, items: [#{ id, label, keys?, enabled?, checked? } or "separator"] }]`; an item chosen sends `menu` with its `id`. Elsewhere answers `false`: the program draws the window's menu itself |
 | <a id="gui-status_item"></a>`gui.status_item(opts?)` | **Experimental.** An item in the macOS menu bar's right side → `Ok(item)`, a `StatusItem` handle. `opts`: `icon` (`"symbol:NAME"` an SF Symbol, or an image file's path, PNG or PDF, drawn 18 points high; a template image either way, so it follows the menu bar's light and dark), `title` (text beside the icon, its digits all one width so a live readout such as `"1.2 GB · 4%"` keeps its place), `tooltip`, `dot` (a status dot before the title: `"amber"`, `"red"`, `"green"`, a `"#rrggbb"`, or `()` for none). A click on it sends `status`. Starts the platform's loop. Elsewhere `Err("unsupported")` |
 | <a id="gui-status_set"></a>`gui.status_set(item, opts)` | change what an item shows: any of `status_item`'s `opts`, the others kept; `()` clears one → `Ok(())`, or `Err` for an item removed |
 | <a id="gui-status_set_title"></a><a id="gui-status_set_icon"></a><a id="gui-status_set_tooltip"></a>`gui.status_set_title(item, text)` / `gui.status_set_icon(item, icon)` / `gui.status_set_tooltip(item, text)` | one of them, as `status_set` with that field → `Ok(())` |
 | <a id="gui-status_remove"></a>`gui.status_remove(item)` | take the item off the menu bar → `Ok(true)`, `Ok(false)` when it was already gone |
-| <a id="gui-accessory"></a>`gui.accessory(on)` | **Experimental.** `true`: the application is an accessory — no Dock icon and no menu bar of its own, not brought forward as it starts; it lives in its status items and their panels, and runs with no window open. Ask before the first window or item (it applies at once to a loop already running). `false` makes it an ordinary application again. macOS; elsewhere `Err("unsupported")` |
+| <a id="gui-accessory"></a>`gui.accessory(on)` | **Experimental.** `true`: the application is an accessory, no Dock icon and no menu bar of its own, not brought forward as it starts; it lives in its status items and their panels, and runs with no window open. Ask before the first window or item (it applies at once to a loop already running). `false` makes it an ordinary application again. macOS; elsewhere `Err("unsupported")` |
 | <a id="gui-notify"></a>`gui.notify(opts)` | **Experimental.** A system notification: `title`, `body` (one of them at least), `action` (a string handed back when it is clicked), `sound` (`true`: the default sound) → `Ok(#{ id, clickable })`. In an application bundle it goes through the notification center (the first one asks the person to allow them) and a click on it sends `notification`; a program run as a script has no notification center, so the system shows it for the program and `clickable` is `false`. macOS; elsewhere `Err("unsupported")` |
 
 <a id="gui-flatten"></a><a id="gui-flat_emit"></a><a id="gui-flat_join"></a>`gui.flatten`, the `gui.flat_` family (`flat_emit`, `flat_join`,
@@ -3401,7 +3401,7 @@ a program uses.
 
 | `op` | Fields |
 |---|---|
-| `"node"` | insert or replace: `key`, `parent` (none for the window's one root; a parent comes before its children), `index` among the siblings, `role`, `box` `(x, y, w, h)` in logical pixels **relative to the parent's content origin**, `style`, `text`, `name`, `description`, `focusable`, `disabled`, `checked`, `selected`, `expanded`, `value`, `range` `(value, min, max)`, `level` (1 the top), `live` (`"polite"`/`"assertive"`; `"off"` takes a `status`'s or a `log`'s politeness back), `pos` `(index, count)` (its place in its set: a virtualized list's, table's or tree's row, counted from 0; without it a set's items are counted from the tree), `scroll` (the node scrolls its children; the wheel moves it without the program, and says so with `scrolled` — each axis goes to the nearest scroller that can still move along it, so two fingers sideways over a list that scrolls down move a region around it across, and shift turns a mouse wheel sideways; bringing the focus into view says `scrolled` too; a focused `region` that scrolls is moved by the arrows, page keys, space, home and end too, and the key goes on to the program only at its edge), `content` `(w, h)` (what a scrolling node scrolls through when its laid-out children reach less: a virtualized list), `modal` (a dialog, popover, or menu: while one is in the tree the pointer and Tab stay inside the topmost, the focus moves into it, and a press outside sends `outside`), `grab` (the pointer finds the node before its siblings, wherever it sits among them: a divider whose target reaches over the panes beside it; reading and focus keep its place), `draw` (a canvas: a list of operations, below), `wheel` (it hears the wheel and the pinch itself: below), `wheel_x` (it hears the wheel's sideways part only: below), `active` (the key of the node said as its focus: below), `inert` (drawn and said, never under the pointer), `drag` (`"window"`: a press on it, or on what it holds that takes no press itself, moves the window, and a double press zooms it as the system's setting says: a unified title bar's row), `image` (a picture's path or Bytes: below), `fit` (`"contain"`, the default, `"cover"`, `"fill"`, or `"none"`: its own size, below), `edit` (below) |
+| `"node"` | insert or replace: `key`, `parent` (none for the window's one root; a parent comes before its children), `index` among the siblings, `role`, `box` `(x, y, w, h)` in logical pixels **relative to the parent's content origin**, `style`, `text`, `name`, `description`, `focusable`, `disabled`, `checked`, `selected`, `expanded`, `value`, `range` `(value, min, max)`, `level` (1 the top), `live` (`"polite"`/`"assertive"`; `"off"` takes a `status`'s or a `log`'s politeness back), `pos` `(index, count)` (its place in its set: a virtualized list's, table's or tree's row, counted from 0; without it a set's items are counted from the tree), `scroll` (the node scrolls its children; the wheel moves it without the program, and says so with `scrolled`, each axis goes to the nearest scroller that can still move along it, so two fingers sideways over a list that scrolls down move a region around it across, and shift turns a mouse wheel sideways; bringing the focus into view says `scrolled` too; a focused `region` that scrolls is moved by the arrows, page keys, space, home and end too, and the key goes on to the program only at its edge), `content` `(w, h)` (what a scrolling node scrolls through when its laid-out children reach less: a virtualized list), `modal` (a dialog, popover, or menu: while one is in the tree the pointer and Tab stay inside the topmost, the focus moves into it, and a press outside sends `outside`), `grab` (the pointer finds the node before its siblings, wherever it sits among them: a divider whose target reaches over the panes beside it; reading and focus keep its place), `draw` (a canvas: a list of operations, below), `wheel` (it hears the wheel and the pinch itself: below), `wheel_x` (it hears the wheel's sideways part only: below), `active` (the key of the node said as its focus: below), `inert` (drawn and said, never under the pointer), `drag` (`"window"`: a press on it, or on what it holds that takes no press itself, moves the window, and a double press zooms it as the system's setting says: a unified title bar's row), `image` (a picture's path or Bytes: below), `fit` (`"contain"`, the default, `"cover"`, `"fill"`, or `"none"`: its own size, below), `edit` (below) |
 | `"remove"` | `key`: the node and its subtree |
 | `"focus"` | `key`, or none to clear |
 | `"scroll"` | `key`, `to` `(x, y)` |
@@ -3452,14 +3452,14 @@ over its rectangle. An operation with a `hit` value is a hit region: a
 itself (`wheel`, `pinch` events) before any scrolling node around it; one
 with `wheel_x: true` hears only the sideways part (a `wheel` event with
 `dy` 0; shift turns a mouse's wheel sideways first) and the rest scrolls
-what is around it — lines in a list that scroll across together, when
+what is around it: lines in a list that scroll across together, when
 `gui.platform()` says `wheel_x`. Give
 a canvas a `name` (role `figure`) so a screen reader can say what it
 shows, and `active: <key>` to have the element `key` (one placed over its
 focused shape) said as its focus: its active descendant. A canvas text
 may say `italic: true`. A focusable node with `input: true` takes the
 keyboard as it is (a terminal): Tab is its own rather than the focus's,
-and the input method is allowed while it has the focus — its composed
+and the input method is allowed while it has the focus, its composed
 text arrives as `preedit` events and its committed text as `text`
 events, the candidates placed at `ime_area` `(x, y, w, h)` (its own
 pixels: the cursor's cell). Ask `gui.platform().terminal` before
@@ -3471,8 +3471,8 @@ PNG, JPEG (turned as its EXIF orientation says), WebP, GIF, or SVG
 decodes on a decoding thread of the engine's, draws without the picture
 until it is ready, then draws again: the window's thread never waits on
 a decode. A headless window decodes at once. A picture is kept at the
-size it shows — a photo as a thumbnail is held scaled down to the power
-of two above the thumbnail's size in display pixels — in a cache of
+size it shows (a photo as a thumbnail is held scaled down to the power
+of two above the thumbnail's size in display pixels) in a cache of
 384 MB of pixels by source and size (a path with its length and
 modification time, so a file written again is read again). `fit:
 "none"` draws it at its own size from the box's top left, one image
@@ -3489,7 +3489,7 @@ is 100 ms, as browsers do) and its loop count (a GIF with no loop block
 plays once; it rests on its last frame). An animation of more than 48 MB
 of frames at that size, or of more than 1,000 frames, stays on its first
 frame. The window draws a frame only when one is due and only for a
-picture in view — not scrolled away or clipped, the window neither
+picture in view, not scrolled away or clipped, the window neither
 covered, minimized, nor hidden. Under Reduce Motion it stands on its
 first frame with a play button over it (on a picture at least 50 pixels
 a side): a press, or an assistive press, plays it, and pauses it again;
@@ -3504,10 +3504,10 @@ top-left first), `color`, `font` (`"body"`, `"mono"`, or a family list),
 `size`, `weight`, `italic`, `line_height`, `align` (`start` and `end` follow the text's direction; `left`, `center`, `right` do not), `valign`, `wrap`,
 `pad` (one, two, or four), `clip` (children are clipped to the inside of
 the border, following its corners), `opacity` (the node and everything
-in it — text, boxes, a canvas's drawing, a picture — faded together),
+in it (text, boxes, a canvas's drawing, a picture) faded together),
 `caret`, `selection`,
 `placeholder_color`, `focus_ring` (a colour, or `false`), and the
-variants `hover`, `pressed`, `focus` — style maps the engine applies as
+variants `hover`, `pressed`, `focus`: style maps the engine applies as
 the pointer and focus move, with no turn of the program. `group_hover:
 true` applies a node's `hover` look while the pointer is over an
 ancestor too (a tab's close button shown while the pointer is on the
@@ -3525,7 +3525,7 @@ quarter circles; unsaid, the window's (`gui.set`'s `corner`). A style's
 `shadow: #{ color, blur, x, y, spread }` draws the exact Gaussian blur
 of the box's shape under it (`blur` CSS's: twice the sigma). A style's
 `material: "sidebar" | "popover" | "sheet" | "hud"` draws what is under
-the box blurred, its own (translucent) `bg` over it — on the GPU; the
+the box blurred, its own (translucent) `bg` over it, on the GPU; the
 software renderer and a window under Reduce Transparency draw the `bg`
 opaque. `material: "window"` shows the desktop behind the window through
 the box (macOS's sidebar vibrancy: an NSVisualEffectView, `.sidebar`
@@ -3539,17 +3539,17 @@ one, mid-transition, glides). A canvas's `path` takes `points` or `d`
 `("Z")`) and `rule: "evenodd"`; a stroke `cap`, `join`, `dash`,
 `dash_offset`; a gradient (mixed in linear light) `dir: "radial"`.
 
-**Transitions.** A style's `transition` — `#{ duration (ms, 200), delay,
-curve, bounce, animate, enter, exit }` — has the engine move the node
+**Transitions.** A style's `transition`, `#{ duration (ms, 200), delay,
+curve, bounce, animate, enter, exit }`, has the engine move the node
 between frames at the display's refresh, with no turn of the program:
 `animate` names what eases when a frame changes it (`"opacity"`,
-`"box"` — its place and size, its children with it —, `"color"` — its
-background, border and text —, or `"hover"`: its colours only as the
+`"box"` (its place and size, its children with it), `"color"` (its
+background, border and text), or `"hover"`: its colours only as the
 pointer comes and goes; the first three by default); `curve` is
 `"ease"`, `"ease_in"`, `"ease_out"`, `"ease_in_out"`, `"linear"` or
 `"spring"` (`duration` its response, `bounce` 0 … 0.9; retargeted
-mid-way it keeps its velocity). `enter` and `exit` are poses —
-`#{ opacity, x, y, scale }` — a node a patch adds comes in from (not in
+mid-way it keeps its velocity). `enter` and `exit` are poses,
+`#{ opacity, x, y, scale }`, a node a patch adds comes in from (not in
 a window's first frame), and one a patch removes is drawn leaving to,
 from what it last showed, over everything, found by neither the pointer
 nor assistive output. Only the drawing moves: hit tests, `bounds` and
@@ -3582,7 +3582,7 @@ colour is black or white over the background under it.
 (CSS's form: numbers 0–1 or percentages), or `(r, g, b[, a])`. A
 Display P3 colour past sRGB is a wide colour: its sRGB fallback (the
 colour clipped to sRGB) in software, in snapshots and on a screen that is
-not wide; on the GPU, on a wide screen, itself — the frame is then kept
+not wide; on the GPU, on a wide screen, itself, the frame is then kept
 in extended sRGB (Rgba16Float), the conversion to the screen a matrix
 only. `gui.set`'s `wide` names wide colours by sRGB ones (a theme keeps
 `#rrggbb` tokens and says which stand for P3 colours): a colour drawn
@@ -3598,7 +3598,7 @@ pointer (double-click a word, triple-click a line); copy, cut, paste,
 select all, undo, redo; and the platform's input method, its
 composition drawn in place. Each committed edit sends `changed` with the
 value, the selection (character offsets), and a revision. The program's
-value is the authority: a patch whose value differs is adopted — unless
+value is the authority: a patch whose value differs is adopted, unless
 it is the field's own earlier value at an earlier `rev`, which is the
 program catching up, not a reset. Send back the `rev` of the last
 `changed` you applied.
@@ -3608,8 +3608,8 @@ misspelled words (macOS: NSSpellChecker, in the person's languages; the
 word at the caret left until it is done). A right press (⌃-click) on a
 misspelled word selects it, and its `pointer` event says `spelling`
 `#{ key, word, from, to, guesses }` (`from`, `to`: characters of the
-value; `guesses` best first) — as does the `key` event of ⇧F10 and the
-Menu key with the caret in one — for the program's context menu.
+value; `guesses` best first), as does the `key` event of ⇧F10 and the
+Menu key with the caret in one, for the program's context menu.
 `gui.replace_text(w, key, #{ from, to, text })` puts a guess in as one
 edit the field's undo takes back; `gui.spell("learn" | "ignore", word)`
 teaches the speller (every field checked again); `gui.spelling(w, key)`
@@ -3634,14 +3634,14 @@ the program's selection, `undo: false` (⌘Z is the program's), `report`
 and the caret's, are laid out (the rest are estimated until they show),
 so a 50,000-line text opens and edits at the cost of a page. For a code
 editor it also takes `gutter` `#{ numbers, color, current, line_bg,
-marks, changes }` — line numbers (the caret's in `current`) and marks `(line,
+marks, changes }`, line numbers (the caret's in `current`) and marks `(line,
 glyph, colour)` drawn in the field's left padding, the caret's line
 behind in `line_bg`, and `changes` `(line, kind, colour)` (`kind`
 `"added"`, `"modified"`, `"removed"`: a line's change against a version
 kept elsewhere, a repository's index) in a 3-pixel lane between the
-numbers and the text — a bar down a changed line, a tick at the edge a
+numbers and the text, a bar down a changed line, a tick at the edge a
 removal came out of; a press in the lane is a `lens` event with `id`
-`"change"` on that line, the caret left where it was — `decorations` `[(line, start, end, style)]`
+`"change"` on that line, the caret left where it was; `decorations` `[(line, start, end, style)]`
 (characters within a line: a style's `bg` behind, its `underline` under,
 without restyling the text: a matching bracket, the find's matches, a
 problem), `scroll_to` `(line, seq)` (that line first in view, when
@@ -3665,43 +3665,43 @@ handed back is known as the field's own earlier one by its identity.
 | `kind` | Fields |
 |---|---|
 | `"resize"` | `width`, `height` (logical pixels), `scale` |
-| `"close_requested"` | — the window stays until `gui.close` |
+| `"close_requested"` | the window stays until `gui.close` |
 | `"key"` | `key` (`"a"`, `"enter"`, `"left"`, `"f5"`), `text`, `chord` (`"ctrl+shift+p"`, `"super+s"`), `mod_chord` (the platform's command key as `mod`: `"mod+s"` on every platform), `mods`, `repeat`, `target` (the focused key), `spelling` (⇧F10 or the Menu key with a field's caret in a misspelled word: see Spelling). A key a text field or the focus used is not sent. On Linux Alt with a letter is never typed in a field: it is sent as the key (`chord` `"alt+f"`), for a drawn menu bar's mnemonic (`gui.platform().alt_chords`); AltGr is not Alt, so what it types (`@`, `{`) is typed. On macOS ⌥ with a letter types a character, as there |
 | `"modifier"` | `key` (`"ctrl"`, `"alt"`, `"shift"`, `"super"`: as `chord` spells them; AltGr says nothing), `action` (`"down"`, `"up"`), `alone` (on `"up"`: it went down with no other modifier held, and no key, press or change of window focus came before it came up: Alt pressed alone, which takes a drawn menu bar on Linux and Windows), `target` (the focused key). A modifier key's own press or release, sent as well as the `mods` later events carry |
-| `"activate"` | `key`, `source` (`"pointer"`, `"key"`, `"a11y"`) — a click, Enter or Space on a focused control, or an assistive press |
-| `"focus"` | `key` (or `()`) — focus moved (Tab, a click, an assistive action, or a `"focus"` op) |
+| `"activate"` | `key`, `source` (`"pointer"`, `"key"`, `"a11y"`): a click, Enter or Space on a focused control, or an assistive press |
+| `"focus"` | `key` (or `()`): focus moved (Tab, a click, an assistive action, or a `"focus"` op) |
 | `"changed"` | `key`, `value`, `selection`, `rev` |
-| `"submit"` | `key` — Enter in a single-line field |
-| `"text"`, `"preedit"` | `key` (a node with `input: true`), `text` (committed; being composed, with `cursor`) — the input method's |
-| `"pointer"` | `action`, `x`, `y`, `button`, `clicks`, `mods` (the modifier keys held: a ⌘-click), `target`, `hit` (over a canvas: its topmost hit region there), `spelling` (a right press on a field's misspelled word: see Spelling), `sx`, `sy` (the place on the screen, what follows a drag into another window; `()` where a window cannot learn where it is — Wayland, `gui.platform().window_position`) |
-| `"moved"` | `x`, `y` — the window's content moved on the screen (never sent on Wayland) |
-| `"wheel"` | `key` (a node with `wheel: true` under the pointer), `dx`, `dy` (logical pixels; positive moves the view up and left), `x`, `y`, `mod`, `shift`, `alt`, `ctrl` — the wheel or a trackpad's two fingers |
-| `"pinch"` | `key` (as `wheel`), `delta` (the change of magnification; positive zooms in), `phase` (`"start"`, `"move"`, `"end"`, `"cancel"`), `x`, `y` — a trackpad's pinch (macOS) |
+| `"submit"` | `key`: Enter in a single-line field |
+| `"text"`, `"preedit"` | `key` (a node with `input: true`), `text` (committed; being composed, with `cursor`): the input method's |
+| `"pointer"` | `action`, `x`, `y`, `button`, `clicks`, `mods` (the modifier keys held: a ⌘-click), `target`, `hit` (over a canvas: its topmost hit region there), `spelling` (a right press on a field's misspelled word: see Spelling), `sx`, `sy` (the place on the screen, what follows a drag into another window; `()` where a window cannot learn where it is, Wayland, `gui.platform().window_position`) |
+| `"moved"` | `x`, `y`: the window's content moved on the screen (never sent on Wayland) |
+| `"wheel"` | `key` (a node with `wheel: true` under the pointer), `dx`, `dy` (logical pixels; positive moves the view up and left), `x`, `y`, `mod`, `shift`, `alt`, `ctrl`: the wheel or a trackpad's two fingers |
+| `"pinch"` | `key` (as `wheel`), `delta` (the change of magnification; positive zooms in), `phase` (`"start"`, `"move"`, `"end"`, `"cancel"`), `x`, `y`: a trackpad's pinch (macOS) |
 | `"scrolled"` | `key`, `x`, `y` |
-| `"viewport"` | `key`, `top` — a styled field's first line in view moved into another band of 16 lines (the wheel) |
-| `"select"` | `key`, `selection`, `place`, `rev`, `caret`, `top`, `click_mod` — a styled field's selection moved (`report`) |
+| `"viewport"` | `key`, `top`: a styled field's first line in view moved into another band of 16 lines (the wheel) |
+| `"select"` | `key`, `selection`, `place`, `rev`, `caret`, `top`, `click_mod`: a styled field's selection moved (`report`) |
 | `"hover"` | `key` (a styled field with `hover: true`), `line` and `column` (1-based, the character the pointer rests on; both `()` when it left the text, `column` `()` and `gutter: true` over the gutter), `rect` |
-| `"lens"` | `key`, `line` (1-based: the line the lens sits under), `id`, `hit`, `x`, `y`, `clicks` — a press in a code field's lens (a lens is `#{ line, height, ops, id }`, `line` 1-based); `id` `"sticky"` a pinned scope's line, `"change"` the gutter's changes' lane |
+| `"lens"` | `key`, `line` (1-based: the line the lens sits under), `id`, `hit`, `x`, `y`, `clicks`, a press in a code field's lens (a lens is `#{ line, height, ops, id }`, `line` 1-based); `id` `"sticky"` a pinned scope's line, `"change"` the gutter's changes' lane |
 | `"a11y"` | `key`, `action` (`"set_value"`, `"increment"`, `"decrement"`, `"expand"`, `"collapse"`, `"custom"` with `index` and `label`), `value` |
-| `"outside"` | `key` (the modal layer), `x`, `y` — a press outside the topmost modal layer |
+| `"outside"` | `key` (the modal layer), `x`, `y`: a press outside the topmost modal layer |
 | `"window_focus"` | `on` |
-| `"appearance"` | `dark`, `contrast`, `reduce_motion`, `reduce_transparency`, `accent` (`"#rrggbb"` or `()`), `why` (`"open"`, `"focus"` — a change missed while the window was behind —, `"theme"`, `"settings"`, `"test"`) |
+| `"appearance"` | `dark`, `contrast`, `reduce_motion`, `reduce_transparency`, `accent` (`"#rrggbb"` or `()`), `why` (`"open"`, `"focus"`, a change missed while the window was behind, `"theme"`, `"settings"`, `"test"`) |
 | `"menu"` | `id` |
-| `"open"` | `paths` — no `window`: the application was asked to open files and folders (macOS: a document opened with it in the Finder, dropped on its Dock icon, `open -a`; AppKit's `application:openURLs:`). Sent as soon as the platform's loop starts, so a program that starts the loop (`gui.prepare`) hears the documents it was launched with |
-| `"open_url"` | `urls` — no `window`: the application was asked to open URLs in a scheme it declares (macOS: a `CFBundleURLTypes` entry in its Info.plist; `open myapp://…`, a link in a browser, another program handing off to it). Sent at launch, as `open` is, and whenever one arrives while it runs |
-| `"new_tab"` | — no `window`: a tab bar's + button (macOS `newWindowForTab:`) |
-| `"quit"` | `why` (`"quit"`, `"logout"`, `"restart"`, `"shutdown"`) — no `window`: a quit from outside the program, held for it by `gui.hold_quit(true)`; the application ends when the program does |
-| `"tabs"` | `tabs` — the window ids shown as tabs with this window, in the bar's order (itself alone without a bar); sent when a window comes forward and after a `tab` set (macOS) |
+| `"open"` | `paths`: no `window`: the application was asked to open files and folders (macOS: a document opened with it in the Finder, dropped on its Dock icon, `open -a`; AppKit's `application:openURLs:`). Sent as soon as the platform's loop starts, so a program that starts the loop (`gui.prepare`) hears the documents it was launched with |
+| `"open_url"` | `urls`: no `window`: the application was asked to open URLs in a scheme it declares (macOS: a `CFBundleURLTypes` entry in its Info.plist; `open myapp://…`, a link in a browser, another program handing off to it). Sent at launch, as `open` is, and whenever one arrives while it runs |
+| `"new_tab"` |, no `window`: a tab bar's + button (macOS `newWindowForTab:`) |
+| `"quit"` | `why` (`"quit"`, `"logout"`, `"restart"`, `"shutdown"`), no `window`: a quit from outside the program, held for it by `gui.hold_quit(true)`; the application ends when the program does |
+| `"tabs"` | `tabs`: the window ids shown as tabs with this window, in the bar's order (itself alone without a bar); sent when a window comes forward and after a `tab` set (macOS) |
 | `"context"` | a context menu closed (`gui.context_menu`): `id` (the item chosen, or `()`), `items` (the titles as the native menu held them, `"-"` a separator), `picked` (a script's `context_pick` chose it) |
-| `"files"` | `action` (`"hover"`: files from another program are over the window; `"drop"`: they were dropped; `"cancel"`: the hover went away), `paths`, `x`, `y` (where: on macOS the pointer's place as the files arrive; elsewhere the pointer's last place in the window — `gui.platform().drop_position`). Not sent on Linux: winit has no Wayland drag and drop (`gui.platform().file_drop`), `target` (the node there). The platform sends a file at a time; the engine sends the files of one gesture as one event |
-| `"status"` | `item` (the item's id), `button` (`"left"`, or `"right"` for a right or ⌃-click), `was_open` (a panel of this item was shown as the click came, or was dismissed by it: the program closes rather than opens), `frame` `(x, y, w, h)` (the item on the screen, from its top left, in points) — no `window`: a status item clicked (`gui.status_item`) |
-| `"dismiss"` | `window`, `item`, `why` (`"outside"`: a click outside it, the key window moving elsewhere; `"escape"`) — a status item's panel put away (hidden: `gui.set(w, { visible: true })` shows it under its item again, or `gui.close` it so it costs nothing while it is away) |
-| `"notification"` | `id`, `action` — no `window`: a notification (`gui.notify`) clicked |
+| `"files"` | `action` (`"hover"`: files from another program are over the window; `"drop"`: they were dropped; `"cancel"`: the hover went away), `paths`, `x`, `y` (where: on macOS the pointer's place as the files arrive; elsewhere the pointer's last place in the window, `gui.platform().drop_position`). Not sent on Linux: winit has no Wayland drag and drop (`gui.platform().file_drop`), `target` (the node there). The platform sends a file at a time; the engine sends the files of one gesture as one event |
+| `"status"` | `item` (the item's id), `button` (`"left"`, or `"right"` for a right or ⌃-click), `was_open` (a panel of this item was shown as the click came, or was dismissed by it: the program closes rather than opens), `frame` `(x, y, w, h)` (the item on the screen, from its top left, in points), no `window`: a status item clicked (`gui.status_item`) |
+| `"dismiss"` | `window`, `item`, `why` (`"outside"`: a click outside it, the key window moving elsewhere; `"escape"`), a status item's panel put away (hidden: `gui.set(w, { visible: true })` shows it under its item again, or `gui.close` it so it costs nothing while it is away) |
+| `"notification"` | `id`, `action`: no `window`: a notification (`gui.notify`) clicked |
 
 ```olang no-run
 let w = unwrap(gui.open({ title: "Hello", size: (360, 160) }))
 let events = gui.events()
-fn view(name) = [
+fn view(name: String) -> [Map] = [
     { key: "root", box: (0, 0, 360, 160), style: { bg: "#ffffff" } },
     { key: "name", parent: "root", role: "input", name: "Name", box: (24, 24, 312, 36),
        edit: { value: name, placeholder: "Your name" },
@@ -3724,7 +3724,7 @@ gui.close(w)
 process's first thread. olang runs every program on a thread of its
 own, so the first thread is free: the first `gui.open` starts the loop
 there, and a program that never opens a window never starts one. When
-the program ends — finishing, raising, `os.exit`, or a signal — its
+the program ends (finishing, raising, `os.exit`, or a signal) its
 windows go with it. While a window is open, a program waiting on
 `gui.events()` is not reported as a deadlock: input can arrive.
 
@@ -3732,7 +3732,7 @@ windows go with it. While a window is open, a program waiting on
 loop on the main thread, and (on macOS) every GPU window is drawn and
 presented on a render thread: the main thread lists a frame and hands
 it over whole, so neither a program's long turn nor a slow frame holds
-up input — scrolling, hover and pressed looks, fields and transitions
+up input; scrolling, hover and pressed looks, fields and transitions
 keep the display's refresh while a turn runs. `gui.measure` and
 `gui.apply` never wait for a frame being listed: text is shaped by two
 systems sharing one cache, and a patch is read before the window's lock
@@ -3745,7 +3745,7 @@ the default; the software renderer (tiny-skia) is the reference it is
 checked against (`tests/gui_test.rs`), the fallback where no GPU adapter
 works, and what headless windows draw with. Both blend in sRGB-encoded
 space and draw glyphs from the same rasterizer, so they agree to within
-antialiasing. Text is shaped by parley — complex scripts, bidi, font
+antialiasing. Text is shaped by parley: complex scripts, bidi, font
 fallback, dictionary word breaks for Chinese, Japanese, and Thai.
 
 A window keeps its last frame and draws only what changed: each frame's
@@ -3771,7 +3771,7 @@ windowless parts are tested; no window has been tried on a Linux display
 with these changes. Windows builds but is
 unverified ([Platforms](stability.md#platforms)).
 
-## `toad` — game kernels, swarms and frames
+## `toad`: game kernels, swarms and frames
 
 `toad` is olang's module for games. A game keeps its few things
 (the player, the score) in its model; the many (sparks, bullets,
@@ -3779,7 +3779,7 @@ fireflies) live in a **swarm**: columns of numbers the engine owns, moved
 by a **kernel**, a plain olang function compiled for the CPU and the GPU.
 
 ```olang no-run
-fn spark(p, w) = { pos: p.pos + p.vel * w.dt, life: p.life - w.dt, dead: p.life <= 0.0 }
+fn spark(p: Map, w: Map) -> Map = { pos: p.pos + p.vel * w.dt, life: p.life - w.dt, dead: p.life <= 0.0 }
 let k = toad.kernel(spark, { pos: (0.0, 0.0), vel: (0.0, 0.0), life: 1.0 }, #{})?
 let s = toad.swarm(k, 100000, "show")?
 toad.spawn(s, 24, { vel: ("cone", (0.0, 300.0), 0.4), life: ("between", 0.3, 0.8) })
@@ -3814,8 +3814,8 @@ toad.frame([{ swarm: s, color: "#ff9a3c", radius: 6.0 }], { size: (1280, 720), l
 | <a id="toad-volume"></a>`toad.volume(bus, v)` | `master`, `fx` or `music` |
 | <a id="toad-listen"></a>`toad.listen(sound, seconds)` | mix a sound offline (tests): `#{ peak, rms, voices_left }` |
 | <a id="toad-tape"></a>`toad.tape(path)` | what is heard (the mixer's output, every bus, after the limiter) written to `path` as a 16-bit WAV from now, silence too, so its time is the clock's: `#{ rate, channels }`. `toad.tape(())` ends it: `#{ path, frames, rate, channels, ms }`, `()` when none was on. An error with no output device (or `TOAD_MUTE=1`): nothing is mixed there |
-| <a id="toad-mic"></a>`toad.mic(path)` | a microphone written to `path` as a WAV from now: `#{ rate, channels, device, kind }`; macOS asks the person the first time. `toad.mic(#{ path, device })` names which (a name of `toad.mics()`); else the one `toad.mics()` says is `chosen`. `toad.mic(())` ends it: `#{ path, frames, rate, channels, ms, peak, device }` — `peak` the loudest sample (0…1), near 0 when nothing was heard. An application that does not say why it wants the microphone (`NSMicrophoneUsageDescription` in its Info.plist) is refused here, not ended by macOS at the ask |
-| <a id="toad-mics"></a>`toad.mics()` | the microphones here, opening none: `[#{ name, kind, system, chosen }]` — `kind` how it is connected (`"built-in"`, `"bluetooth"`, `"usb"`, `"other"`: CoreAudio's transport), `system` the one the system's settings name, `chosen` the one `toad.mic` takes when none is named: the system's, unless that is a Bluetooth headset's and the machine has one built in (a headset's own microphone puts the headset in its call mode: what it plays drops to telephone quality with a hiss, and a voice through it is poor) |
+| <a id="toad-mic"></a>`toad.mic(path)` | a microphone written to `path` as a WAV from now: `#{ rate, channels, device, kind }`; macOS asks the person the first time. `toad.mic(#{ path, device })` names which (a name of `toad.mics()`); else the one `toad.mics()` says is `chosen`. `toad.mic(())` ends it: `#{ path, frames, rate, channels, ms, peak, device }`, `peak` the loudest sample (0…1), near 0 when nothing was heard. An application that does not say why it wants the microphone (`NSMicrophoneUsageDescription` in its Info.plist) is refused here, not ended by macOS at the ask |
+| <a id="toad-mics"></a>`toad.mics()` | the microphones here, opening none: `[#{ name, kind, system, chosen }]`, `kind` how it is connected (`"built-in"`, `"bluetooth"`, `"usb"`, `"other"`: CoreAudio's transport), `system` the one the system's settings name, `chosen` the one `toad.mic` takes when none is named: the system's, unless that is a Bluetooth headset's and the machine has one built in (a headset's own microphone puts the headset in its call mode: what it plays drops to telephone quality with a hiss, and a voice through it is poor) |
 | <a id="toad-hold"></a>`toad.hold(keys)` | exactly these keys down, nothing pressed or let go (where a replay left them) |
 | <a id="toad-drop"></a>`toad.drop(id)` | let go of a swarm or a physics world |
 | <a id="toad-warm"></a>`toad.warm(world)` | build its collision structures now: the first step costs no more than the rest |
@@ -3890,7 +3890,7 @@ text: `size` is its font size in world units, with `color`, `glow`,
 so it stays sharp at any zoom, and shows its colour as written unless
 `lit: true`.
 
-## `http` — HTTP
+## `http`: HTTP
 
 `http` covers both sides of the web: a client for calling APIs, and
 `http.serve`, a blocking HTTP/1.1 server with keep-alive and a bounded
@@ -3910,14 +3910,14 @@ values for a header sent more than once, as `set-cookie` is), and
 | <a id="http-get"></a><a id="http-post"></a><a id="http-put"></a><a id="http-delete"></a>`http.get(url[, opts])` / `http.post(url, body[, opts])` / `http.put` / `http.delete` | requests |
 | <a id="http-request"></a>`http.request(method, url, body[, opts])` | any method |
 | <a id="http-parse_url"></a>`http.parse_url(url)` | split a URL into parts: `Ok({ scheme, host, port, path, query, fragment })`, `port`, `query` and `fragment` `()` when the URL names none |
-| <a id="http-encode_query"></a><a id="http-decode_query"></a>`http.encode_query(map)` / `http.decode_query(s)` | query strings — `encode_query` answers the text (`"q=a%20b&page=2"`, no `?`): it takes a `#{}` map or a `{ }` record, keys in its order, each value a string, a number, a Bool or a list of them (the name repeated for each); anything nested raises. `decode_query` answers a map: a name given once its string, a name given more than once a list of its strings in order (`"t=a&t=b"` is `#{ "t": ["a", "b"] }`) |
+| <a id="http-encode_query"></a><a id="http-decode_query"></a>`http.encode_query(map)` / `http.decode_query(s)` | query strings; `encode_query` answers the text (`"q=a%20b&page=2"`, no `?`): it takes a `#{}` map or a `{ }` record, keys in its order, each value a string, a number, a Bool or a list of them (the name repeated for each); anything nested raises. `decode_query` answers a map: a name given once its string, a name given more than once a list of its strings in order (`"t=a&t=b"` is `#{ "t": ["a", "b"] }`) |
 | <a id="http-serve"></a>`http.serve(port, handler[, options])` | serve `handler(request)` on a bounded worker pool; blocks the calling program |
 | <a id="http-response"></a><a id="http-response_with_headers"></a>`http.response(status, body)` / `http.response_with_headers(status, body, headers)` | build responses: an `HttpResponse` of the client's shape, `{ status, body, headers, success }`, `headers` a map; `body` is text or Bytes (served raw, with `bytes: true` as the client says it) |
-| <a id="http-shutdown"></a>`http.shutdown()` | ask every running `http.serve` to drain: no new connections, in-flight requests finish (up to `drain_ms`), and `serve` returns `Ok` — what an [`os.on_shutdown`](#os--operating-system) handler calls |
+| <a id="http-shutdown"></a>`http.shutdown()` | ask every running `http.serve` to drain: no new connections, in-flight requests finish (up to `drain_ms`), and `serve` returns `Ok`, what an [`os.on_shutdown`](#os-operating-system) handler calls |
 | <a id="http-defer"></a><a id="http-respond"></a>`http.defer()` / `http.respond(ticket, response)` | park the connection a handler is answering and complete it later, from any thread |
 | <a id="http-hold"></a><a id="http-notify"></a><a id="http-notify_all"></a><a id="http-held"></a>`http.hold(topic)` / `http.notify(topic, response)` / `http.notify_all(response)` / `http.held(topic)` | park the current request under a topic; answer every connection held under it (the count answered); count what is parked |
 
-Every client verb takes an optional trailing **options map** — this is
+Every client verb takes an optional trailing **options map**: this is
 how a request carries headers, a timeout, and authentication:
 
 | Option | Meaning |
@@ -3931,8 +3931,9 @@ how a request carries headers, a timeout, and authentication:
 
 A request that fails otherwise answers an `Err` that says its cause (a
 refused connection, a body cut short, a URL that does not parse).
-An unknown option key raises rather than being ignored — a typo'd option
-must not become a request that quietly lacked its auth header.
+An unknown option key raises rather than being ignored: a typo'd option
+must not become a request without its auth header.
+@ docs/language.md
 
 <a id="http-server_key_sha256"></a>`http.server_key_sha256(url[, opts])`
 finds the value to pin: it completes a TLS handshake with the URL's
@@ -3952,7 +3953,7 @@ let resp = unwrap(http.get("https://api.example.com/me", {
     timeout_ms: 5000,
     headers: { accept: "application/json" },
 }))
-println(to_string(resp.status))
+println(resp.status)
 println(show(resp.headers["content-type"]))
 let data = unwrap(json.parse(resp.body))
 println(data.message)
@@ -4002,12 +4003,12 @@ An optional map/object configures the bounded server:
 | `max_header_bytes` | `65536` |
 | `max_body_bytes` | `10485760` (10 MB) |
 | `request_timeout_ms` | `30000` |
-| `bind` | `"127.0.0.1"` — the address to listen on |
-| `trust_proxy` | `false` — when true, `req.remote_addr` is the first entry of `X-Forwarded-For` (a header anyone can send, so only behind a proxy you control) |
-| `drain_ms` | `5000` — how long a drain (`http.shutdown()`) waits for the requests in flight before the rest are cut. While draining, every response says `Connection: close` and no further request is read off a kept-alive connection |
+| `bind` | `"127.0.0.1"`: the address to listen on |
+| `trust_proxy` | `false`: when true, `req.remote_addr` is the first entry of `X-Forwarded-For` (a header anyone can send, so only behind a proxy you control) |
+| `drain_ms` | `5000`: how long a drain (`http.shutdown()`) waits for the requests in flight before the rest are cut. While draining, every response says `Connection: close` and no further request is read off a kept-alive connection |
 
 The handler returns either a bare string (a `200 text/plain`) or a response
-built with `http.response`/`http.response_with_headers` — pass headers as a
+built with `http.response`/`http.response_with_headers`: pass headers as a
 map literal so keys like `Content-Type` can contain `-`. A handler error
 becomes a `500`; the server keeps running through both.
 
@@ -4016,7 +4017,7 @@ request line, an unparseable `Content-Length`, or two `Content-Length`
 values that differ is a `400`, a header block
 past `max_header_bytes` a `431`, a declared body past `max_body_bytes` a
 `413`, and a request that has not arrived in full within
-`request_timeout_ms` a `408` — the whole-request deadline is what stops
+`request_timeout_ms` a `408`: the whole-request deadline is what stops
 a client dribbling one byte at a time from holding a worker forever,
 which per-read timeouts alone cannot. Each connection holds a worker
 while its request arrives, so as many half-sent requests as there are
@@ -4031,7 +4032,7 @@ headers. A handler's own `Content-Length`, `Transfer-Encoding`
 and `Connection` headers are left out: the server frames the response.
 
 ```olang no-run
-fn handle(req) = {
+fn handle(req: HttpRequest) -> Any = {
     if req.path == "/hello" => "hi, " + (req.query.name ?? "anonymous")
     else if req.method == "POST" =>
         http.response_with_headers(201, req.body, #{ "Content-Type": "application/json" })
@@ -4043,10 +4044,10 @@ http.serve(8080, handle, { workers: 8, queue_capacity: 512 })
 
 See [`examples/web/webserver/`](../examples/web/webserver/) for a complete JSON API
 with a router (`:id` path parameters) over a SQLite store, and
-[`examples/web/app/`](../examples/web/app/) for a full-stack issue tracker — the
+[`examples/web/app/`](../examples/web/app/) for a full-stack issue tracker: the
 same server also delivering its own browser frontend from disk.
 
-## `db` — SQLite
+## `db`: SQLite
 
 `db` is an embedded SQLite database, so a program can keep structured
 data without running a database server. You open a connection and pass
@@ -4057,19 +4058,19 @@ test suite.
 | Function | Description |
 |---|---|
 | <a id="db-open"></a>`db.open(path)` / `db.open(path, opts)` | open or create (`":memory:"` for in-memory); options below |
-| <a id="db-execute"></a>`db.execute(conn, sql)` / `db.execute(conn, sql, params)` | run a statement; `?` placeholders — `Ok(rows changed)` |
+| <a id="db-execute"></a>`db.execute(conn, sql)` / `db.execute(conn, sql, params)` | run a statement; `?` placeholders: `Ok(rows changed)` |
 | <a id="db-query"></a>`db.query(conn, sql)` / with `params` | `Ok` of the rows, as a list of maps |
 | <a id="db-query_one"></a>`db.query_one(conn, sql)` / with `params` | `Ok(row)`, the first row as a map, or `Ok(())` when there is none (unambiguous, since a row is always a map) |
 | <a id="db-query_rows"></a>`db.query_rows(conn, sql)` / with `params` | the columns and the rows as SQL has them: `#{ "columns": [#{ "name", "decltype", "index" }], "rows": [[value, …]] }` |
 | <a id="db-query_frame"></a>`db.query_frame(conn, sql, params?, timeout_ms:)` | `Ok` of the rows as a Frame: a column per result column, typed by its values (Int, Float, String; Int and Float together a Float column), a column declared `DATE` a Date and `DATETIME`/`TIMESTAMP` a Datetime (ISO text, or a Datetime's epoch seconds), `BOOLEAN` a Bool; NULL is null. A repeated name gets a suffix (`a`, `a_2`) |
-| <a id="db-insert_frame"></a>`db.insert_frame(conn, table, frame, create = true, replace = false)` | every row of a Frame, in one transaction (or the open one): with `create`, the table is made first if missing, its column types from the Frame's (`INTEGER`, `REAL`, `TEXT`, `BOOLEAN`, `DATE`, `DATETIME`); `replace: true` drops it first. Dates and datetimes are written as ISO text, a Category as its level, a null or NaN as NULL — `Ok(rows inserted)`, and `db.query_frame` reads the same Frame back |
-| <a id="db-cursor"></a>`db.cursor(conn, sql)` / with `params` | a statement to read a piece at a time — `Ok(cursor)` |
+| <a id="db-insert_frame"></a>`db.insert_frame(conn, table, frame, create = true, replace = false)` | every row of a Frame, in one transaction (or the open one): with `create`, the table is made first if missing, its column types from the Frame's (`INTEGER`, `REAL`, `TEXT`, `BOOLEAN`, `DATE`, `DATETIME`); `replace: true` drops it first. Dates and datetimes are written as ISO text, a Category as its level, a null or NaN as NULL: `Ok(rows inserted)`, and `db.query_frame` reads the same Frame back |
+| <a id="db-cursor"></a>`db.cursor(conn, sql)` / with `params` | a statement to read a piece at a time: `Ok(cursor)` |
 | <a id="db-next"></a>`db.next(cur, n)` | up to `n` more rows of a cursor, each a list; `[]` at the end |
 | <a id="db-columns"></a>`db.columns(cur)` | a cursor's columns, as `db.query_rows` has them |
 | <a id="db-close_cursor"></a>`db.close_cursor(cur)` | finish a cursor now |
 | <a id="db-interrupt"></a>`db.interrupt(conn)` | stop the statement the connection is running, from any task |
-| <a id="db-transaction"></a>`db.transaction(conn, f)` | `f(conn)` inside a transaction: commit unless `f` returns an `Err` or raises, which roll back; `f`'s result is handed through. Transactions on one connection are serialized across threads — a second `db.transaction` waits for the first to end — so the http workers of a served app may share a connection; plain statements from another thread do not wait, and join whatever transaction is open |
-| <a id="db-migrate"></a>`db.migrate(conn, steps)` | bring the schema to the head of `steps` (a list of versions, each a list of SQL); a `schema_version` table records progress, each version runs in its own transaction, a failing statement is named — `Ok(version)`. A database whose recorded version is past the head of `steps` (a newer program wrote it) is an `Err` naming both versions, and is left as it is |
+| <a id="db-transaction"></a>`db.transaction(conn, f)` | `f(conn)` inside a transaction: commit unless `f` returns an `Err` or raises, which roll back; `f`'s result is handed through. Transactions on one connection are serialized across threads, a second `db.transaction` waits for the first to end, so the http workers of a served app may share a connection; plain statements from another thread do not wait, and join whatever transaction is open |
+| <a id="db-migrate"></a>`db.migrate(conn, steps)` | bring the schema to the head of `steps` (a list of versions, each a list of SQL); a `schema_version` table records progress, each version runs in its own transaction, a failing statement is named: `Ok(version)`. A database whose recorded version is past the head of `steps` (a newer program wrote it) is an `Err` naming both versions, and is left as it is |
 | <a id="db-begin"></a><a id="db-commit"></a><a id="db-rollback"></a>`db.begin(conn)` / `db.commit(conn)` / `db.rollback(conn)` | transactions by hand |
 | <a id="db-close"></a>`db.close(conn)` | close the handle (its open cursors are finished first); a connection no value holds any more closes by itself once its cursors are dropped |
 
@@ -4110,7 +4111,7 @@ println(back["revenue"].sum())                              // 2610.75
 unwrap(db.close(c))
 ```
 
-**Opening.** `db.open(path, { readonly: true, create: false })` —
+**Opening.** `db.open(path, { readonly: true, create: false })`:
 both optional, and the defaults are read-write and create:
 
 - `readonly: true` opens with `SQLITE_OPEN_READ_ONLY`: SQLite refuses
@@ -4167,7 +4168,7 @@ A cursor's lifetime:
 
 - It holds its statement until the rows run out (finished then, at
   once), `db.close_cursor(cur)`, the last copy of the handle is dropped
-  (finished when the connection is next free — a drop never waits on a
+  (finished when the connection is next free: a drop never waits on a
   running statement), or `db.close` of its connection. `db.next` on a
   closed cursor answers `Err("db.next: the cursor is closed")`; after
   `db.close`, `Err("db.next: connection is closed")`. `db.columns` works
@@ -4182,7 +4183,7 @@ A cursor's lifetime:
   and other cursors run on it between reads. Writing to the table a
   cursor reads leaves what the cursor reads next undefined (SQLite's
   rule); read to the end, or use a second connection.
-- A `db.next` that fails — an SQL error, an interrupt, a timeout —
+- A `db.next` that fails (an SQL error, an interrupt, a timeout)
   finishes the cursor: that call answers the `Err` (the rows it had
   read are dropped), and every later one answers `Err("db.next: the
   cursor failed: <why>")`.
@@ -4192,7 +4193,7 @@ A cursor's lifetime:
 stopped from outside it:
 
 - `db.interrupt(conn)` (or a cursor) stops the statement the connection
-  is running at that moment — a `db.query`, `db.execute`,
+  is running at that moment: a `db.query`, `db.execute`,
   `db.query_rows`, or `db.next` on any task. It is meant to be called
   from another task than the one running the statement: it takes no
   lock, so it answers at once, and the stopped call answers
@@ -4210,7 +4211,7 @@ stopped from outside it:
 
 Both work through a progress handler SQLite calls every thousand
 virtual-machine instructions, not `sqlite3_interrupt` (whose flag stays
-set while any statement on the connection is active — an open cursor
+set while any statement on the connection is active: an open cursor
 would make one interrupt fail every later statement). A statement
 waiting for another connection's lock (the busy timeout) is not running
 instructions, so it is not stopped until it gets the lock or gives up.
@@ -4231,7 +4232,7 @@ unwrap(db.close(c))
 tasks sharing a connection take turns. `db.interrupt` is the one call
 that never waits for that lock.
 
-## `pg` — PostgreSQL
+## `pg`: PostgreSQL
 
 `pg` is a client for a PostgreSQL server. It is shaped like `db`, so
 code moves between the two: `pg.connect` answers a pool where
@@ -4318,7 +4319,7 @@ for note in unwrap(pg.query(pool, "SELECT id, title, tags FROM notes WHERE id >=
 unwrap(pg.close(pool))
 ```
 
-## `dom` — the browser
+## `dom`: the browser
 
 When olang runs in a browser (the [WebAssembly build](wasm.md)), the page itself becomes a device the program can drive:
 `dom` is that device's API. olang does not wrap the DOM object model:
@@ -4330,28 +4331,28 @@ with timers and animation frames; everything else is ordinary olang.
 | Function | Description |
 |---|---|
 | <a id="dom-available"></a>`dom.available()` | `true` in the browser, `false` in a native build: the one `dom` function that works everywhere, so code shared by both can skip event wiring rather than raise |
-| <a id="dom-query"></a>`dom.query(sel)` | first element matching a CSS selector — an error if none matches |
+| <a id="dom-query"></a>`dom.query(sel)` | first element matching a CSS selector: an error if none matches |
 | <a id="dom-set_text"></a><a id="dom-get_text"></a>`dom.get_text(el)` / `dom.set_text(el, s)` | read / write an element's text content |
-| <a id="dom-set_html"></a>`dom.set_html(el, html)` | replace an element's inner HTML — the render primitive |
+| <a id="dom-set_html"></a>`dom.set_html(el, html)` | replace an element's inner HTML: the render primitive |
 | <a id="dom-value"></a><a id="dom-set_value"></a>`dom.value(el)` / `dom.set_value(el, s)` | read / write a form control's value |
 | <a id="dom-focus"></a>`dom.focus(el)` | focus an element; answers whether it holds focus afterwards (a hidden or disabled control does not take it) |
-| <a id="dom-active_id"></a>`dom.active_id()` | the id of the focused element, or `""` — the read side of `focus`, so a repaint can leave an in-progress edit alone |
-| <a id="dom-prefers_dark"></a>`dom.prefers_dark()` | does the page prefer a dark color scheme — what a themed canvas or SVG needs to pick its palette |
+| <a id="dom-active_id"></a>`dom.active_id()` | the id of the focused element, or `""`: the read side of `focus`, so a repaint can leave an in-progress edit alone |
+| <a id="dom-prefers_dark"></a>`dom.prefers_dark()` | does the page prefer a dark color scheme: what a themed canvas or SVG needs to pick its palette |
 | <a id="dom-confirm"></a>`dom.confirm(message)` | the browser's yes/no dialog, `true` on accept |
 | <a id="dom-read_file"></a>`dom.read_file(el, callback)` | the first file a file input holds, delivered to the callback as `#{ "name", "size", "type", "base64" }` (or `#{ "error": … }`) |
-| <a id="dom-on"></a>`dom.on(el, event, handler)` | attach an event handler (see below); additive — binding the same element and event again adds a listener |
+| <a id="dom-on"></a>`dom.on(el, event, handler)` | attach an event handler (see below); additive: binding the same element and event again adds a listener |
 | <a id="dom-off"></a>`dom.off(el, event)` | detach every handler `dom.on` attached to `el` for `event` (`"*"`: every event) and release them; answers how many |
 | <a id="dom-window"></a><a id="dom-document"></a>`dom.window()` / `dom.document()` | handles `dom.on` accepts for the events that fire there and do not bubble to the body: `online`, `offline`, `focus`, `blur` on the window (the first two carry `online` in their event map), `visibilitychange` on the document (carries `hidden`) |
-| <a id="dom-on_error"></a>`dom.on_error(handler)` | hear every failed dispatch — a handler that raised, or a trap under one — as `#{ "error", "output", "trap" }`, after the failed dispatch has ended; the session goes on. `window.olangOnError` is the page-side twin |
-| <a id="dom-fetch"></a>`dom.fetch(method, path, body, callback)` | asynchronous HTTP from the page — the callback receives the response text |
+| <a id="dom-on_error"></a>`dom.on_error(handler)` | hear every failed dispatch (a handler that raised, or a trap under one) as `#{ "error", "output", "trap" }`, after the failed dispatch has ended; the session goes on. `window.olangOnError` is the page-side twin |
+| <a id="dom-fetch"></a>`dom.fetch(method, path, body, callback)` | asynchronous HTTP from the page: the callback receives the response text |
 | <a id="dom-fetch_json"></a>`dom.fetch_json(method, path, body, callback)` | `dom.fetch`, but the callback receives the parsed value directly |
-| <a id="dom-request"></a>`dom.request(method, path, body, callback)` | the whole response — `#{ "status", "headers", "body" }`, status `0` with an `"error"` when no server answered — so a handler tells a 404 from a 500 from a network failure; the response also carries `network_ms` (the send to the last byte) and `queue_ms` (the wait for the runtime to be free) |
-| <a id="dom-request_with"></a>`dom.request_with(method, path, body, headers, callback)` | `dom.request` with request headers — a bearer token, another content type |
-| <a id="dom-find"></a>`dom.find(selector)` | the first match, or `()` when nothing matches — the lookup for an element that may be absent (`dom.query` raises on a miss, and a raise inside a handler takes the page down) |
-| <a id="dom-patch"></a>`dom.patch(el, node)` | reconcile the element's children with a `web.html` node tree: the host diffs the data against the live DOM by `data-key`, no markup rendered or parsed; a `memo` subtree whose inputs stand is kept as it is; answers `#{ "missing", "nodes", "bytes", "serialize_ms", "patch_ms" }` — the keys of `keep` markers the page had no element for, and what the repaint cost |
+| <a id="dom-request"></a>`dom.request(method, path, body, callback)` | the whole response (`#{ "status", "headers", "body" }`, status `0` with an `"error"` when no server answered) so a handler tells a 404 from a 500 from a network failure; the response also carries `network_ms` (the send to the last byte) and `queue_ms` (the wait for the runtime to be free) |
+| <a id="dom-request_with"></a>`dom.request_with(method, path, body, headers, callback)` | `dom.request` with request headers: a bearer token, another content type |
+| <a id="dom-find"></a>`dom.find(selector)` | the first match, or `()` when nothing matches: the lookup for an element that may be absent (`dom.query` raises on a miss, and a raise inside a handler takes the page down) |
+| <a id="dom-patch"></a>`dom.patch(el, node)` | reconcile the element's children with a `web.html` node tree: the host diffs the data against the live DOM by `data-key`, no markup rendered or parsed; a `memo` subtree whose inputs stand is kept as it is; answers `#{ "missing", "nodes", "bytes", "serialize_ms", "patch_ms" }`, the keys of `keep` markers the page had no element for, and what the repaint cost |
 | <a id="dom-morph"></a>`dom.morph(el, html)` | the same reconciliation from markup, for code that renders its own HTML |
 | <a id="dom-checked"></a>`dom.checked(el)` | a checkbox's or radio's state; `()` for an element that has no checked state (a select, a div) |
-| <a id="dom-selection"></a><a id="dom-set_selection"></a>`dom.selection(el)` / `dom.set_selection(el, from, to)` | a text control's selection as `(from, to)`, and setting it (focusing the control) — inserting at the cursor is set the value, then place the caret |
+| <a id="dom-selection"></a><a id="dom-set_selection"></a>`dom.selection(el)` / `dom.set_selection(el, from, to)` | a text control's selection as `(from, to)`, and setting it (focusing the control): inserting at the cursor is set the value, then place the caret |
 | <a id="dom-values"></a>`dom.values(el)` | a `<select multiple>`'s chosen option values |
 | <a id="dom-query_all"></a>`dom.query_all(selector)` | every match, as a list of handles |
 | <a id="dom-get_attr"></a><a id="dom-set_attr"></a><a id="dom-remove_attr"></a>`dom.get_attr(el, name)` / `set_attr(el, name, v)` / `remove_attr(el, name)` | attributes |
@@ -4363,60 +4364,60 @@ with timers and animation frames; everything else is ordinary olang.
 | <a id="dom-set_timeout"></a><a id="dom-set_interval"></a><a id="dom-clear_interval"></a>`dom.set_timeout(ms, fn)` / `set_interval(ms, fn)` / `clear_interval(t)` | timers |
 | <a id="dom-request_frame"></a>`dom.request_frame(fn)` | one animation frame; re-arm inside the handler for a loop |
 | <a id="dom-on_frame"></a>`dom.on_frame(fn)` | the persistent animation loop: register once, called every frame with a millisecond `delta` |
-| <a id="dom-draw"></a>`dom.draw(canvas, ops)` | replay a draw-list onto a canvas — the whole scene crosses the boundary once |
-| <a id="dom-draw_points"></a>`dom.draw_points(canvas, xs, ys, style)` | the bulk path: coordinates cross as one packed binary buffer (Series or lists; nulls drop pairwise); style takes `mode` (`"points"`/`"path"`), `color`, `size`, `alpha`, a rotation `rot` (radians), and an affine `sx`/`sy`/`tx`/`ty` — all applied host-side |
+| <a id="dom-draw"></a>`dom.draw(canvas, ops)` | replay a draw-list onto a canvas: the whole scene crosses the boundary once |
+| <a id="dom-draw_points"></a>`dom.draw_points(canvas, xs, ys, style)` | the bulk path: coordinates cross as one packed binary buffer (Series or lists; nulls drop pairwise); style takes `mode` (`"points"`/`"path"`), `color`, `size`, `alpha`, a rotation `rot` (radians), and an affine `sx`/`sy`/`tx`/`ty`, all applied host-side |
 | <a id="dom-insert_before"></a>`dom.insert_before(parent, child, before)` | position a child (`0` appends) |
 | <a id="dom-push_state"></a><a id="dom-location"></a>`dom.push_state(path)` / `dom.location()` | SPA navigation; location is a Map of `path` and `query` |
-| <a id="dom-on_route"></a>`dom.on_route(fn)` | the back/forward listener — a `route` event Map with `path` and `query` |
-| <a id="dom-storage_get"></a><a id="dom-storage_set"></a><a id="dom-storage_remove"></a>`dom.storage_get(k)` / `storage_set(k, v)` / `storage_remove(k)` | localStorage (missing keys read as `""`); `storage_set` answers whether the value was stored — `false` for a full quota or disabled storage, never a raise |
-| <a id="dom-state_get"></a><a id="dom-state_set"></a>`dom.state_get(k)` / `state_set(k, v)` | session state — a JSON-typed, page-lifetime store (a Map/list round-trips; missing keys read as Unit; not persisted) |
+| <a id="dom-on_route"></a>`dom.on_route(fn)` | the back/forward listener: a `route` event Map with `path` and `query` |
+| <a id="dom-storage_get"></a><a id="dom-storage_set"></a><a id="dom-storage_remove"></a>`dom.storage_get(k)` / `storage_set(k, v)` / `storage_remove(k)` | localStorage (missing keys read as `""`); `storage_set` answers whether the value was stored: `false` for a full quota or disabled storage, never a raise |
+| <a id="dom-state_get"></a><a id="dom-state_set"></a>`dom.state_get(k)` / `state_set(k, v)` | session state: a JSON-typed, page-lifetime store (a Map/list round-trips; missing keys read as Unit; not persisted) |
 | <a id="dom-worker"></a>`dom.worker(path)` | boot a second olang program in a Web Worker; returns a worker handle |
 | <a id="dom-worker_send"></a><a id="dom-worker_on"></a>`dom.worker_send(w, value)` / `dom.worker_on(w, handler)` | send a value to / receive values from a worker |
 | <a id="dom-worker_close"></a>`dom.worker_close(w)` | terminate a worker |
 | <a id="dom-post"></a><a id="dom-on_message"></a>`dom.post(value)` / `dom.on_message(handler)` | the worker-side mirrors: post a value to the page / receive values from it |
 
-**Every event handler receives a structured event Map** — the same
+**Every event handler receives a structured event Map**: the same
 shape for every event type, so handlers pick the fields they need:
 `type`, the target's `id` and `value`, `key`, pointer `x`/`y`, the
 modifier flags `alt`/`ctrl`/`shift`/`meta`, and `data` (a Map of the
-target's `data-*` attributes). Any DOM event name works — `click`,
-`input`, `keydown`, `pointermove`, `submit`, `focus`, `wheel`, … — plus
+target's `data-*` attributes). Any DOM event name works (`click`,
+`input`, `keydown`, `pointermove`, `submit`, `focus`, `wheel`, …) plus
 `enter`, the keydown-filtered alias. Delegation is the natural style:
 one listener on a container, dispatch on `id` or `data`, re-render
 freely without rebinding.
 
-**Rich graphics are a draw-list.** A scene is plain olang data — a
-list of op maps — submitted with one `dom.draw` call per frame; the
+**Rich graphics are a draw-list.** A scene is plain olang data, a
+list of op maps, submitted with one `dom.draw` call per frame; the
 page replays it onto the canvas 2D context. Ops: `clear` (with a color
 for motion trails, or without to wipe), `rect`, `circle`, `line`,
 `path` (a `points` list, optionally closed), `text`, and the
 transforms `save`/`restore`/`translate`/`rotate`/`scale`. Fill and
 stroke take any CSS color; `line_width` sets stroke width. Paired with
-`dom.on_frame`, that is a 60fps rendering loop in ordinary olang — see
+`dom.on_frame`, that is a 60fps rendering loop in ordinary olang: see
 `examples/web/app/static/orbit.ol`, an animated orbital system served by
 the tracker at `/orbit.html`, where a click adds a body at the clicked
 radius (structured event coordinates + `dom.measure`).
 
 **Parallelism is a second program.** `dom.worker(path)` fetches an
-olang source file and boots it in a Web Worker — its own thread, its
+olang source file and boots it in a Web Worker: its own thread, its
 own wasm instance, no DOM. The two sides exchange plain values
 (anything `json.stringify` can carry): the page speaks
 `dom.worker_send` / `dom.worker_on`, the worker speaks `dom.post` /
-`dom.on_message`. Closures do not cross — programs and messages do,
+`dom.on_message`. Closures do not cross: programs and messages do,
 which is the same discipline as `chan` on native. A worker may `post`
 mid-computation, so long jobs stream progress while the page's frame
 loop never misses a beat. See `examples/web/app/static/primes.ol` and
-`primes-worker.ol` — served by the tracker at `/primes.html`, a prime
+`primes-worker.ol`: served by the tracker at `/primes.html`, a prime
 counter whose progress bar fills while an animation dial proves the
 main thread stayed live.
 
-**Declarative views.** The [`ui`](#ui-viz-and-dash--views-charts-and-dashboards)
+**Declarative views.** The [`ui`](#ui-viz-and-dash-views-charts-and-dashboards)
 package builds pages as values, and `ui.render(el, children)` mounts a
 keyed list and reconciles it against the previous render: unchanged
 children are untouched (input state and focus survive), changed ones
 re-render in place, added and removed keys insert and remove
 surgically, and reorders reposition without rebuilding. See
-`examples/web/app/static/notes.ol` — a small single-page app at
+`examples/web/app/static/notes.ol`: a small single-page app at
 `/notes.html` combining `ui.render`, `push_state`/`on_route`
 navigation, and localStorage persistence.
 
@@ -4444,14 +4445,14 @@ The module has its own chapter, **[olang in the browser](wasm.md)**:
 element handles and their lifetime, the event payload conventions that
 make delegation the natural style, `dom.fetch`'s callback contract, the
 stateless-frontend architecture, and a guided reading of
-[`examples/web/app/`](../examples/web/app/) — the issue tracker whose frontend
+[`examples/web/app/`](../examples/web/app/): the issue tracker whose frontend
 is olang running as WebAssembly.
 
-## `testing` — assertions
+## `testing`: assertions
 
 olang has two assertion surfaces, and the difference matters. Inside
 [`test` blocks](language.md#testing), `assert_eq(a, b, "msg")` and
-friends are *language-level* forms that **raise** on failure — that is
+friends are *language-level* forms that **raise** on failure: that is
 what makes a failing test fail. The `testing` module is the other
 surface: assertion *functions* that return the outcome as a `Result`
 value (`Ok(())` on success, `Err(message)` on failure) so a program can
@@ -4472,17 +4473,17 @@ does.
 | <a id="testing-test_summary"></a><a id="testing-reset_tests"></a>`testing.test_summary()` / `testing.reset_tests()` | the session's assertion tally: `#{ "passed", "failed", "total" }` over every `assert_*` outcome on this thread; `reset_tests()` zeroes it |
 
 ```olang
-println(to_string(is_ok(testing.assert_eq(2 + 2, 4))))
-println(to_string(is_err(testing.assert_eq(2 + 2, 5))))
+println(is_ok(testing.assert_eq(2 + 2, 4)))
+println(is_err(testing.assert_eq(2 + 2, 5)))
 unwrap(testing.assert_ok(str.parse_int("5")))   // unwrap makes it fatal
 println("assertions passed")
 ```
 
 For ordinary tests, prefer `test` blocks and the language-level
-assertions — [`olang test`](tooling.md#olang-test) discovers and runs
+assertions: [`olang test`](tooling.md#olang-test) discovers and runs
 them with reporting built in.
 
-## `sim` — simulated worlds
+## `sim`: simulated worlds
 
 `sim` runs programs inside a simulated world: a virtual clock, a
 scheduler and a network driven by a seed, and an in-memory disk for
@@ -4494,7 +4495,7 @@ Nothing inside a world reaches the real machine: its effects are
 simulated or refused (the last section of [the chapter](sim.md#what-a-world-simulates-and-what-it-refuses)
 lists which).
 
-`sim` is [Experimental](stability.md#experimental--may-change-in-a-minor-release):
+`sim` is [Experimental](stability.md#experimental-may-change-in-a-minor-release):
 a seed always gives the same run, but the options, a run's fields and
 what a world simulates may still change in a minor release.
 
@@ -4602,7 +4603,7 @@ let history = [
 println(sim.linearize(history, sim.register(0)).verdict)   // violation
 ```
 
-## `ods` — Series and Frames
+## `ods`: Series and Frames
 
 The core of the data stack: a **Series** is a typed, null-aware 1-D
 column of `Int`, `Float`, `Bool`, `String`, `Date`, `Datetime` or
@@ -4610,9 +4611,9 @@ column of `Int`, `Float`, `Bool`, `String`, `Date`, `Datetime` or
 named, equal-length Series. Operators
 are vectorized (`s * 2.0` runs one kernel over the whole column;
 <a id="ods-filter"></a>`s > 2` yields a Bool mask for `ods.filter`), nulls propagate through
-arithmetic and are skipped by reductions, and the Frame verbs —
-`read_csv`, `select`, `drop`, `rename`, `with`, `filter`,
-`distinct`, `sort_by`, `group_by`, `join`, `to_records` — all chain,
+arithmetic and are skipped by reductions, and the Frame verbs
+(`read_csv`, `select`, `drop`, `rename`, `with`, `filter`,
+`distinct`, `sort_by`, `group_by`, `join`, `to_records`) all chain,
 as methods or with `|>`. CSV and JSON lines each have
 a text parser, a file reader, a streaming reader, and a serializer; the
 calls that reach the filesystem are the module's only ones that demand
@@ -4633,9 +4634,9 @@ for rec in summary.to_records() {
 
 **Bulk operations parallelize themselves when it is invisible to do
 so.** A `map` or `filter` over 50,000 or more elements whose kernel is
-*provably pure* — a conservative whitelist over its AST: arithmetic,
+*provably pure*, a conservative whitelist over its AST: arithmetic,
 control flow, the pure builtins and modules (`math`, `str`, `json`,
-`re`, …), no user-function calls, no effects — fans out across every
+`re`, …), no user-function calls, no effects, fans out across every
 core automatically. Because the kernel is pure and the results are
 joined in order, the outcome is bit-identical to the sequential run:
 same values, same order, same first error, nothing for record/replay to
@@ -4665,20 +4666,20 @@ Arithmetic, comparison, and math *operators* are vectorized directly
 | Group | Verbs |
 |---|---|
 | <a id="ods-series"></a><a id="ods-try_series"></a><a id="ods-zeros"></a><a id="ods-linspace"></a><a id="ods-full"></a><a id="ods-ones"></a><a id="ods-arange"></a><a id="ods-full_like"></a><a id="ods-repeat"></a><a id="ods-tile"></a>Create | `series(list\|range)` · `try_series(list)` (the Result form: a mixed-type list is `Err`, not a raise) · `zeros(n)` (n float zeros) · `ones(n)` · `full(n, v)` · `full_like(s, v)` · `linspace(a, b, n)` (n evenly spaced floats, inclusive) · `arange(stop)` / `arange(start, stop, step = 1)` (Int from Ints, else Float; `stop` excluded) · `repeat(s, k)` (each element `k` times, or a list of counts) · `tile(s, k)` (the column `k` times) |
-| <a id="ods-map"></a><a id="ods-abs"></a><a id="ods-exp"></a><a id="ods-exp2"></a><a id="ods-expm1"></a><a id="ods-ln"></a><a id="ods-ln1p"></a><a id="ods-log2"></a><a id="ods-log10"></a><a id="ods-sqrt"></a><a id="ods-cbrt"></a><a id="ods-sin"></a><a id="ods-cos"></a><a id="ods-tan"></a><a id="ods-asin"></a><a id="ods-acos"></a><a id="ods-atan"></a><a id="ods-sinh"></a><a id="ods-cosh"></a><a id="ods-tanh"></a><a id="ods-sigmoid"></a><a id="ods-logit"></a><a id="ods-sign"></a><a id="ods-floor"></a><a id="ods-ceil"></a><a id="ods-trunc"></a><a id="ods-pow"></a><a id="ods-round"></a>Math | `abs` `exp` `exp2` `expm1` `ln` `ln1p` `log2` `log10` `sqrt` `cbrt` `sin` `cos` `tan` `asin` `acos` `atan` `sinh` `cosh` `tanh` `sigmoid` `logit` `sign` `floor` `ceil` `trunc` — each `ods.exp(s)`, the scalar `math.*` function over the column (Int widens to Float, except where the answer is whole) · `pow(s, p)` · `round(s, digits = 0)` · `map(s, "sin")` — a math function by name |
-| <a id="ods-select"></a><a id="ods-clip"></a><a id="ods-where"></a><a id="ods-between"></a>Conditionals | `where(mask, a, b)` (null mask → null) · `select(masks, values, default = ())` (first mask that holds) · `clip(s, lo, hi = ())` (`()` an open bound) · `between(s, lo, hi, closed = "both")` or `between(s, [lo, hi] \| ())` — `"left"`, `"right"`, `"neither"` |
-| <a id="ods-eq"></a><a id="ods-ne"></a>Comparisons | `eq(a, b)` · `ne(a, b)` — elementwise masks between two Series (against a *scalar*, use the `s == v` / `s != v` operators) |
-| <a id="ods-null_count"></a><a id="ods-is_null"></a><a id="ods-fill_null"></a><a id="ods-coalesce"></a><a id="ods-not_null"></a><a id="ods-is_nan"></a><a id="ods-interpolate"></a>Nulls | `is_null(s)` · `not_null(s)` · `is_nan(s)` (masks) · `fill_null(s, v)` — `v` a value, a Series, or a method `"ffill"`, `"bfill"`, `"linear"`, `"mean"`, `"median"` (the first three take a `limit`) · `coalesce(a, b, …)` (first non-null) · `interpolate(s, limit = ())` · `null_count(s)` |
-| <a id="ods-sum"></a><a id="ods-mean"></a><a id="ods-var"></a><a id="ods-std"></a><a id="ods-min"></a><a id="ods-max"></a><a id="ods-quantile"></a><a id="ods-median"></a><a id="ods-cumsum"></a><a id="ods-dot"></a><a id="ods-cumprod"></a><a id="ods-mode"></a><a id="ods-any"></a><a id="ods-all"></a><a id="ods-first"></a><a id="ods-last"></a>Reductions | `sum` `mean` `var` `std` `min` `max` `median` (skip nulls; `var`/`std` are sample; a Bool mask sums to its count of true) · `quantile(s, q)` · `count(s)` (non-null) · `first(s)` · `last(s)` · `mode(s)` · `any(mask)` · `all(mask)` · `cumsum(s)` · `cumprod(s)` · `dot(a, b)` — a reduction of an expression reads its columns once |
+| <a id="ods-map"></a><a id="ods-abs"></a><a id="ods-exp"></a><a id="ods-exp2"></a><a id="ods-expm1"></a><a id="ods-ln"></a><a id="ods-ln1p"></a><a id="ods-log2"></a><a id="ods-log10"></a><a id="ods-sqrt"></a><a id="ods-cbrt"></a><a id="ods-sin"></a><a id="ods-cos"></a><a id="ods-tan"></a><a id="ods-asin"></a><a id="ods-acos"></a><a id="ods-atan"></a><a id="ods-sinh"></a><a id="ods-cosh"></a><a id="ods-tanh"></a><a id="ods-sigmoid"></a><a id="ods-logit"></a><a id="ods-sign"></a><a id="ods-floor"></a><a id="ods-ceil"></a><a id="ods-trunc"></a><a id="ods-pow"></a><a id="ods-round"></a>Math | `abs` `exp` `exp2` `expm1` `ln` `ln1p` `log2` `log10` `sqrt` `cbrt` `sin` `cos` `tan` `asin` `acos` `atan` `sinh` `cosh` `tanh` `sigmoid` `logit` `sign` `floor` `ceil` `trunc`, each `ods.exp(s)`, the scalar `math.*` function over the column (Int widens to Float, except where the answer is whole) · `pow(s, p)` · `round(s, digits = 0)` · `map(s, "sin")`, a math function by name |
+| <a id="ods-select"></a><a id="ods-clip"></a><a id="ods-where"></a><a id="ods-between"></a>Conditionals | `where(mask, a, b)` (null mask → null) · `select(masks, values, default = ())` (first mask that holds) · `clip(s, lo, hi = ())` (`()` an open bound) · `between(s, lo, hi, closed = "both")` or `between(s, [lo, hi] \| ())`: `"left"`, `"right"`, `"neither"` |
+| <a id="ods-eq"></a><a id="ods-ne"></a>Comparisons | `eq(a, b)` · `ne(a, b)`: elementwise masks between two Series (against a *scalar*, use the `s == v` / `s != v` operators) |
+| <a id="ods-null_count"></a><a id="ods-is_null"></a><a id="ods-fill_null"></a><a id="ods-coalesce"></a><a id="ods-not_null"></a><a id="ods-is_nan"></a><a id="ods-interpolate"></a>Nulls | `is_null(s)` · `not_null(s)` · `is_nan(s)` (masks) · `fill_null(s, v)`: `v` a value, a Series, or a method `"ffill"`, `"bfill"`, `"linear"`, `"mean"`, `"median"` (the first three take a `limit`) · `coalesce(a, b, …)` (first non-null) · `interpolate(s, limit = ())` · `null_count(s)` |
+| <a id="ods-sum"></a><a id="ods-mean"></a><a id="ods-var"></a><a id="ods-std"></a><a id="ods-min"></a><a id="ods-max"></a><a id="ods-quantile"></a><a id="ods-median"></a><a id="ods-cumsum"></a><a id="ods-dot"></a><a id="ods-cumprod"></a><a id="ods-mode"></a><a id="ods-any"></a><a id="ods-all"></a><a id="ods-first"></a><a id="ods-last"></a>Reductions | `sum` `mean` `var` `std` `min` `max` `median` (skip nulls; `var`/`std` are sample; a Bool mask sums to its count of true) · `quantile(s, q)` · `count(s)` (non-null) · `first(s)` · `last(s)` · `mode(s)` · `any(mask)` · `all(mask)` · `cumsum(s)` · `cumprod(s)` · `dot(a, b)`: a reduction of an expression reads its columns once |
 | <a id="ods-argmax"></a><a id="ods-argmin"></a><a id="ods-searchsorted"></a>Positions | `argmax(s)` · `argmin(s)` (first row of the extreme, `()` if none) · `searchsorted(s, v, side = "left")` |
-| <a id="ods-shift"></a><a id="ods-cum_max"></a><a id="ods-cum_min"></a><a id="ods-rank"></a><a id="ods-rolling"></a><a id="ods-diff"></a><a id="ods-pct_change"></a><a id="ods-agg"></a><a id="ods-runs"></a><a id="ods-run_id"></a>Windows | `shift(s, by)` (nulls at the edge) · `diff(s, lag = 1)` · `pct_change(s, lag = 1)` · `cum_max` · `cum_min` · `rank(s, method = "min")` — min/max/average/ordinal/dense · `rolling(s, window, agg, center = false, min_periods = (), exact = false)` — `agg` one of count, sum, mean, min, max, median, std, var — null until the window fills (`min_periods:` any window with that many values); O(n) running sums, `exact: true` a fresh sum per window · `runs(s)` — a Frame of each run's `start`, `end`, `length` (a Bool mask: its runs of true) · `run_id(s \| [s, …])` — a run number per row, one more at each change |
-| <a id="ods-recode"></a>Recode | `recode(s, mapping, default = keep)` — through a map, an object or `[from, to]` pairs; `()` as the default nulls the unmapped |
-| <a id="ods-lower"></a><a id="ods-upper"></a><a id="ods-trim"></a><a id="ods-trim_start"></a><a id="ods-trim_end"></a><a id="ods-replace"></a><a id="ods-replace_re"></a><a id="ods-contains"></a><a id="ods-starts_with"></a><a id="ods-ends_with"></a><a id="ods-len_chars"></a><a id="ods-substring"></a><a id="ods-split_n"></a><a id="ods-pad_start"></a><a id="ods-pad_end"></a><a id="ods-to_int"></a><a id="ods-to_float"></a><a id="ods-to_date"></a><a id="ods-to_datetime"></a>Text | `a + b` on String Series, or a String Series and a String on either side — elementwise concatenation, a null cell staying null · `lower` `upper` `trim` `trim_start` `trim_end` · `replace(s, from, to)` · `replace_re(s, pattern, to)` · `contains(s, text, case = true)` · `starts_with(s, text)` · `ends_with(s, text)` · `len_chars(s)` · `substring(s, start, end = ())` · `split_n(s, sep, i)` (piece `i`, negative from the end; null where there is none) · `pad_start(s, width, fill = " ")` · `pad_end(s, width, fill = " ")` · `to_int(s)` · `to_float(s)` (null where a cell does not read) · `to_date(s, fmt = ())` · `to_datetime(s, fmt = ())` (ISO 8601 without a format, `strptime`'s `%` directives with one; null where a cell does not read) — each over the column's text with no `String` a row, a Category's once per level |
-| <a id="ods-head"></a><a id="ods-tail"></a>Head / tail | `head(s, n)` · `tail(s, n)` — the first or last `n` values (the Frame verbs, on a Series) |
+| <a id="ods-shift"></a><a id="ods-cum_max"></a><a id="ods-cum_min"></a><a id="ods-rank"></a><a id="ods-rolling"></a><a id="ods-diff"></a><a id="ods-pct_change"></a><a id="ods-agg"></a><a id="ods-runs"></a><a id="ods-run_id"></a>Windows | `shift(s, by)` (nulls at the edge) · `diff(s, lag = 1)` · `pct_change(s, lag = 1)` · `cum_max` · `cum_min` · `rank(s, method = "min")`, min/max/average/ordinal/dense · `rolling(s, window, agg, center = false, min_periods = (), exact = false)`, `agg` one of count, sum, mean, min, max, median, std, var, null until the window fills (`min_periods:` any window with that many values); O(n) running sums, `exact: true` a fresh sum per window · `runs(s)`, a Frame of each run's `start`, `end`, `length` (a Bool mask: its runs of true) · `run_id(s \| [s, …])`, a run number per row, one more at each change |
+| <a id="ods-recode"></a>Recode | `recode(s, mapping, default = keep)`: through a map, an object or `[from, to]` pairs; `()` as the default nulls the unmapped |
+| <a id="ods-lower"></a><a id="ods-upper"></a><a id="ods-trim"></a><a id="ods-trim_start"></a><a id="ods-trim_end"></a><a id="ods-replace"></a><a id="ods-replace_re"></a><a id="ods-contains"></a><a id="ods-starts_with"></a><a id="ods-ends_with"></a><a id="ods-len_chars"></a><a id="ods-substring"></a><a id="ods-split_n"></a><a id="ods-pad_start"></a><a id="ods-pad_end"></a><a id="ods-to_int"></a><a id="ods-to_float"></a><a id="ods-to_date"></a><a id="ods-to_datetime"></a>Text | `a + b` on String Series, or a String Series and a String on either side, elementwise concatenation, a null cell staying null · `lower` `upper` `trim` `trim_start` `trim_end` · `replace(s, from, to)` · `replace_re(s, pattern, to)` · `contains(s, text, case = true)` · `starts_with(s, text)` · `ends_with(s, text)` · `len_chars(s)` · `substring(s, start, end = ())` · `split_n(s, sep, i)` (piece `i`, negative from the end; null where there is none) · `pad_start(s, width, fill = " ")` · `pad_end(s, width, fill = " ")` · `to_int(s)` · `to_float(s)` (null where a cell does not read) · `to_date(s, fmt = ())` · `to_datetime(s, fmt = ())` (ISO 8601 without a format, `strptime`'s `%` directives with one; null where a cell does not read), each over the column's text with no `String` a row, a Category's once per level |
+| <a id="ods-head"></a><a id="ods-tail"></a>Head / tail | `head(s, n)` · `tail(s, n)`: the first or last `n` values (the Frame verbs, on a Series) |
 | <a id="ods-unique"></a><a id="ods-n_unique"></a><a id="ods-value_counts"></a>Distinct | `unique(s)` (first-seen order) · `n_unique(s)` · `value_counts(s)` → a value/count Frame, most frequent first |
-| <a id="ods-date_part"></a><a id="ods-format"></a><a id="ods-year"></a><a id="ods-quarter"></a><a id="ods-month"></a><a id="ods-day"></a><a id="ods-weekday"></a><a id="ods-day_of_year"></a><a id="ods-week"></a><a id="ods-hour"></a><a id="ods-minute"></a><a id="ods-second"></a><a id="ods-is_weekend"></a><a id="ods-date"></a><a id="ods-day_name"></a><a id="ods-month_name"></a><a id="ods-months_between"></a><a id="ods-add_days"></a><a id="ods-add_months"></a>Dates | on a `Date` or `Datetime` column: `year` `quarter` `month` `day` `weekday` (ISO: 1 Monday … 7 Sunday — `dates.weekday` of one Date is 0 Sunday) `day_of_year` `week` (ISO) `hour` `minute` `second` `is_weekend` · `date(s)` (a Datetime's day) · `day_name(s)` · `month_name(s)` (Categories in calendar order) · `floor(s, "1h"\|"1d"\|"1w"\|"1mo"\|"1q"\|"1y"…)` · `add_days(s, n)` · `add_months(s, n)` (the day clamped to the month's end) · `months_between(a, b)` (calendar months from `b` to `a`) · `format(s, fmt)` — and `d + n`, `d - n` (days), `d - d` (an Int of days), `t - t` (Float seconds), comparisons with a Date, a Datetime or ISO text · `date_part(s, "year"\|"month"\|"day")` — the prefix of an ISO date or timestamp String Series, as a String Series |
-| <a id="ods-to_category"></a><a id="ods-levels"></a><a id="ods-codes"></a><a id="ods-dummies"></a><a id="ods-interact"></a>Categories | `to_category(s, levels = ())` — codes into its distinct values in their order, or into the levels given (a value not among them null) · `levels(s)` · `codes(s)` · `dummies(s \| f, columns = (), drop_first = true, prefix = (), dtype = "Float")` — indicator columns as a Frame (a Frame's String and Category columns, or those named, each replaced where it stands) · `interact(a, b, sep = ":")` — the pairs of two columns as a Category of the pairs that occur |
-| <a id="ods-cast"></a>Convert type | `cast(s, "Float"\|"Int"\|"Bool"\|"String"\|"Date"\|"Datetime"\|"Category")` — what the target cannot hold becomes null, so `null_count` reports what was lost; text reads as ISO 8601 dates, a Date's Int is its days since 1970-01-01, a Datetime's its microseconds |
+| <a id="ods-date_part"></a><a id="ods-format"></a><a id="ods-year"></a><a id="ods-quarter"></a><a id="ods-month"></a><a id="ods-day"></a><a id="ods-weekday"></a><a id="ods-day_of_year"></a><a id="ods-week"></a><a id="ods-hour"></a><a id="ods-minute"></a><a id="ods-second"></a><a id="ods-is_weekend"></a><a id="ods-date"></a><a id="ods-day_name"></a><a id="ods-month_name"></a><a id="ods-months_between"></a><a id="ods-add_days"></a><a id="ods-add_months"></a>Dates | on a `Date` or `Datetime` column: `year` `quarter` `month` `day` `weekday` (ISO: 1 Monday … 7 Sunday; `dates.weekday` of one Date is 0 Sunday) `day_of_year` `week` (ISO) `hour` `minute` `second` `is_weekend` · `date(s)` (a Datetime's day) · `day_name(s)` · `month_name(s)` (Categories in calendar order) · `floor(s, "1h"\|"1d"\|"1w"\|"1mo"\|"1q"\|"1y"…)` · `add_days(s, n)` · `add_months(s, n)` (the day clamped to the month's end) · `months_between(a, b)` (calendar months from `b` to `a`) · `format(s, fmt)`, and `d + n`, `d - n` (days), `d - d` (an Int of days), `t - t` (Float seconds), comparisons with a Date, a Datetime or ISO text · `date_part(s, "year"\|"month"\|"day")`, the prefix of an ISO date or timestamp String Series, as a String Series |
+| <a id="ods-to_category"></a><a id="ods-levels"></a><a id="ods-codes"></a><a id="ods-dummies"></a><a id="ods-interact"></a>Categories | `to_category(s, levels = ())`: codes into its distinct values in their order, or into the levels given (a value not among them null) · `levels(s)` · `codes(s)` · `dummies(s \| f, columns = (), drop_first = true, prefix = (), dtype = "Float")`, indicator columns as a Frame (a Frame's String and Category columns, or those named, each replaced where it stands) · `interact(a, b, sep = ":")`, the pairs of two columns as a Category of the pairs that occur |
+| <a id="ods-cast"></a>Convert type | `cast(s, "Float"\|"Int"\|"Bool"\|"String"\|"Date"\|"Datetime"\|"Category")`: what the target cannot hold becomes null, so `null_count` reports what was lost; text reads as ISO 8601 dates, a Date's Int is its days since 1970-01-01, a Datetime's its microseconds |
 | <a id="ods-get"></a><a id="ods-sort"></a><a id="ods-argsort"></a><a id="ods-take"></a>Order / select | `sort(s, descending = false)` (nulls last) · `argsort(s, descending = false)` (sorting indices, stable) · `take(s, idx)` (gather) · `get(s, i)` (a negative position raises, as a list's does) |
 | <a id="ods-to_list"></a><a id="ods-len"></a>Convert | `to_list(s)` (nulls → `()`) · `len(s)` |
 
@@ -4686,23 +4687,23 @@ Arithmetic, comparison, and math *operators* are vectorized directly
 
 | Group | Verbs |
 |---|---|
-| <a id="ods-frame"></a><a id="ods-frame_from_records"></a><a id="ods-try_frame_from_records"></a>Build | `frame(columns)` (`[name, column]` pairs, or an object `{ a: s, b: [1, 2] }`) · `frame_from_records(records)` · `try_frame_from_records(records)` (the Result form, for records from a file, a request, or a user) · `read_csv(text, sep:, dates:, dtypes:, nulls:)` — `sep` one character, `dates` column names or `"auto"` (ISO dates and datetimes), `dtypes` an object of column: type, `nulls` the cells that are null |
-| <a id="ods-read_csv_file"></a><a id="ods-read_jsonl_file"></a><a id="ods-to_csv"></a><a id="ods-write_csv"></a><a id="ods-to_jsonl"></a><a id="ods-write_jsonl"></a>Files | `read_csv_file(path)` (the same options) · `write_csv(f, path, float_fmt = ())` · `to_csv(f, float_fmt = ())` — `float_fmt` `".2f"` or `".3e"` · `read_jsonl(text)` · `read_jsonl_file(path)` (`dates:` and `dtypes:`) · `write_jsonl(f, path)` · `to_jsonl(f)` |
-| <a id="ods-open_csv"></a><a id="ods-open_jsonl"></a><a id="ods-next_chunk"></a><a id="ods-rows_read"></a><a id="ods-at_end"></a>Streaming | `open_csv(path)` · `open_jsonl(path)` — then `next_chunk(r, n)` · `rows_read(r)` · `at_end(r)`, the same verbs for either |
-| <a id="ods-read_frame"></a><a id="ods-write_frame"></a><a id="ods-frame_info"></a>Native format | `write_frame(f, path)` · `read_frame(path, columns)` · `frame_info(path)` — exact types, faster loads, one column at a time |
-| <a id="ods-to_matrix"></a><a id="ods-to_records"></a><a id="ods-columns"></a><a id="ods-n_rows"></a><a id="ods-n_cols"></a><a id="ods-describe"></a><a id="ods-schema"></a>Inspect | `columns(f)` · `n_rows(f)` · `n_cols(f)` · `head(f, n)` · `tail(f, n)` · `describe(f)` · `schema(f)` · `to_records(f)` · `to_matrix(f, names)` — Float/Int columns as a list of Float lists, for `vec` |
-| <a id="ods-split"></a><a id="ods-split_at"></a><a id="ods-column"></a>Splits | `split(f, frac)` — a deterministic holdout under `random.seed`, `[kept, rest]` · `split_at(f, column, frac)` — the forward-in-time split: sorted by `column`, the first `frac` first |
-| <a id="ods-version"></a>Version | `ods.version()` — the engine's version, the same as `runtime.version()`, worth quoting in a bug report |
+| <a id="ods-frame"></a><a id="ods-frame_from_records"></a><a id="ods-try_frame_from_records"></a>Build | `frame(columns)` (`[name, column]` pairs, or an object `{ a: s, b: [1, 2] }`) · `frame_from_records(records)` · `try_frame_from_records(records)` (the Result form, for records from a file, a request, or a user) · `read_csv(text, sep:, dates:, dtypes:, nulls:)`, `sep` one character, `dates` column names or `"auto"` (ISO dates and datetimes), `dtypes` an object of column: type, `nulls` the cells that are null |
+| <a id="ods-read_csv_file"></a><a id="ods-read_jsonl_file"></a><a id="ods-to_csv"></a><a id="ods-write_csv"></a><a id="ods-to_jsonl"></a><a id="ods-write_jsonl"></a>Files | `read_csv_file(path)` (the same options) · `write_csv(f, path, float_fmt = ())` · `to_csv(f, float_fmt = ())`: `float_fmt` `".2f"` or `".3e"` · `read_jsonl(text)` · `read_jsonl_file(path)` (`dates:` and `dtypes:`) · `write_jsonl(f, path)` · `to_jsonl(f)` |
+| <a id="ods-open_csv"></a><a id="ods-open_jsonl"></a><a id="ods-next_chunk"></a><a id="ods-rows_read"></a><a id="ods-at_end"></a>Streaming | `open_csv(path)` · `open_jsonl(path)`, then `next_chunk(r, n)` · `rows_read(r)` · `at_end(r)`, the same verbs for either |
+| <a id="ods-read_frame"></a><a id="ods-write_frame"></a><a id="ods-frame_info"></a>Native format | `write_frame(f, path)` · `read_frame(path, columns)` · `frame_info(path)`: exact types, faster loads, one column at a time |
+| <a id="ods-to_matrix"></a><a id="ods-to_records"></a><a id="ods-columns"></a><a id="ods-n_rows"></a><a id="ods-n_cols"></a><a id="ods-describe"></a><a id="ods-schema"></a>Inspect | `columns(f)` · `n_rows(f)` · `n_cols(f)` · `head(f, n)` · `tail(f, n)` · `describe(f)` · `schema(f)` · `to_records(f)` · `to_matrix(f, names)`: Float/Int columns as a list of Float lists, for `vec` |
+| <a id="ods-split"></a><a id="ods-split_at"></a><a id="ods-column"></a>Splits | `split(f, frac)`: a deterministic holdout under `random.seed`, `[kept, rest]` · `split_at(f, column, frac)`, the forward-in-time split: sorted by `column`, the first `frac` first |
+| <a id="ods-version"></a>Version | `ods.version()`: the engine's version, the same as `runtime.version()`, worth quoting in a bug report |
 | Subscript | `f["name"]` a column · `f[["a", "b"]]` those columns · `f[mask]` the rows a Bool Series keeps · `s[i]` an element (a negative position raises) · `column(f, name)` is the same as `f[name]`, for when a call reads better than a subscript |
-| <a id="ods-with_column"></a><a id="ods-rename"></a><a id="ods-drop"></a><a id="ods-with"></a><a id="ods-slice"></a><a id="ods-row"></a><a id="ods-lookup"></a>Shape | `select(f, names and exprs)` · `drop(f, names)` · `rename(f, mapping)` (a map or an object) · `slice(f, start, n)` · `row(f, i)` (a map) · `lookup(f, key_col, key, value_col)` (a hash kept with the Frame; a list of keys gives a Series) · `with_column(f, name, series)` · `with(f, { name: expr, … })` · `filter(f, mask \| expr)` · `sort_by(f, keys, descending = false)` — several keys (names or exprs), `descending` a Bool or one per key |
-| <a id="ods-col"></a><a id="ods-lit"></a><a id="ods-over"></a><a id="ods-alias"></a>Expressions | `col(name)` · `lit(v)` · `alias(expr, name)` · `over(agg, keys)` — an aggregation within groups, given back to every row. Every column function and operator takes an expression and gives one; [Expressions](ods.md#expressions--odscol) |
-| <a id="ods-distinct"></a><a id="ods-drop_null"></a>Whole rows | `distinct(f, names = all)` · `drop_null(f, names = all)` — duplicates and missing data, first occurrence kept |
-| <a id="ods-pivot"></a><a id="ods-unpivot"></a><a id="ods-crosstab"></a>Reshape | `pivot(f, index, columns, values, agg, fill = ())` long→wide · `crosstab(a, b, values = (), agg = "count", normalize = (), name = "row")` — counts (or an aggregate) of each pair of values, `normalize` `"all"`, `"rows"` or `"columns"` · `unpivot(f, ids, value_columns = the rest)` wide→long, emitting `name`/`value` |
-| <a id="ods-sample"></a>Sample | `sample(f, n, rng:)` (also on a Series) — n random rows, without replacement, in original order; drawn from `rng` (a [`random.rng`](#generators-randomrng) or an Int seed), else seeded by `random.seed` |
-| <a id="ods-concat"></a><a id="ods-join"></a><a id="ods-join_left"></a><a id="ods-join_full"></a><a id="ods-join_semi"></a><a id="ods-join_anti"></a><a id="ods-count"></a><a id="ods-size"></a><a id="ods-transform"></a><a id="ods-apply"></a><a id="ods-groups"></a><a id="ods-asof_join"></a>Aggregate / join | `group_by(f, keys)` → a GroupBy, then `agg(by, { name: expr })` (e.g. `col("x").sum()`, `ods.count()`, `col("x").quantile(0.9)`) · `size(by)` · `transform(by, expr)` · `apply(by, fn)` (once per group) · `groups(by)` (`(key, frame)` pairs) · `sum(by)`, `mean(by)`, … over every column — or `group_by(f, keys, aggs)` with the aggs an object, or `[name, op, column]` triples, op one of count, sum, mean, min, max, median, std, var, first, last, n_unique, any, all, argmax, argmin (`[name, "count"]` counts rows) · `join(a, b, on, on_b = on, how = "inner", suffix = "_right", validate = ())` — `on` a name or a list, `how` inner/left/full/semi/anti, `validate` `"many_to_one"`, `"one_to_many"` or `"one_to_one"` · `join_left` · `join_full` · `join_semi` · `join_anti` (the same, `how` fixed) · `asof_join(a, b, on, by = (), direction = "backward", tolerance = (), suffix = "_right")` — each left row takes the right row nearest at or before it (`"forward"`, `"nearest"`) · `concat(frames)` |
-| <a id="ods-resample"></a>Time | `resample(f, on, every, aggs, by = ())` — rows grouped by the start of their `every` bucket (`"15m"`, `"1h"`, `"1d"`, `"1w"`, `"1mo"`, `"1q"`, `"1y"`) of a Date or Datetime column (buckets of its type) or an ISO date/time text column, sorted by time · `floor(s, every)` — each value's bucket start, in the value's shape |
-| <a id="ods-matrix"></a><a id="ods-corr"></a><a id="ods-cov"></a>Matrices | `matrix(f, cols = every numeric, nulls = "raise")` — a [Matrix](#mat--matrices) of the columns (or of a list of Series), sharing null-free Float columns; `nulls: "drop"` leaves out rows with a null · `corr(f, cols = every numeric, method = "pearson")` (or `"spearman"`) · `cov(f, cols)` — labelled Frames: a `term` column, then one per variable; a column with nulls pairs over the rows both columns have |
-| <a id="ods-all_of"></a><a id="ods-any_of"></a><a id="ods-not"></a><a id="ods-is_in"></a>Masks | `m1 & m2` · `m1 \| m2` · `m1 ^ m2` · `!m` · `eq(s, v)` · `ne(s, v)` · `is_in(s, values)` · `contains(s, text, case = true)` · `all_of(masks)` · `any_of(masks)` · `not(mask)` — three-valued, like SQL; parenthesize a comparison `&` joins |
+| <a id="ods-with_column"></a><a id="ods-rename"></a><a id="ods-drop"></a><a id="ods-with"></a><a id="ods-slice"></a><a id="ods-row"></a><a id="ods-lookup"></a>Shape | `select(f, names and exprs)` · `drop(f, names)` · `rename(f, mapping)` (a map or an object) · `slice(f, start, n)` · `row(f, i)` (a map) · `lookup(f, key_col, key, value_col)` (a hash kept with the Frame; a list of keys gives a Series) · `with_column(f, name, series)` · `with(f, { name: expr, … })` · `filter(f, mask \| expr)` · `sort_by(f, keys, descending = false)`: several keys (names or exprs), `descending` a Bool or one per key |
+| <a id="ods-col"></a><a id="ods-lit"></a><a id="ods-over"></a><a id="ods-alias"></a>Expressions | `col(name)` · `lit(v)` · `alias(expr, name)` · `over(agg, keys)`: an aggregation within groups, given back to every row. Every column function and operator takes an expression and gives one; [Expressions](ods.md#expressions-odscol) |
+| <a id="ods-distinct"></a><a id="ods-drop_null"></a>Whole rows | `distinct(f, names = all)` · `drop_null(f, names = all)`: duplicates and missing data, first occurrence kept |
+| <a id="ods-pivot"></a><a id="ods-unpivot"></a><a id="ods-crosstab"></a>Reshape | `pivot(f, index, columns, values, agg, fill = ())` long→wide · `crosstab(a, b, values = (), agg = "count", normalize = (), name = "row")`: counts (or an aggregate) of each pair of values, `normalize` `"all"`, `"rows"` or `"columns"` · `unpivot(f, ids, value_columns = the rest)` wide→long, emitting `name`/`value` |
+| <a id="ods-sample"></a>Sample | `sample(f, n, rng:)` (also on a Series): n random rows, without replacement, in original order; drawn from `rng` (a [`random.rng`](#generators-randomrng) or an Int seed), else seeded by `random.seed` |
+| <a id="ods-concat"></a><a id="ods-join"></a><a id="ods-join_left"></a><a id="ods-join_full"></a><a id="ods-join_semi"></a><a id="ods-join_anti"></a><a id="ods-count"></a><a id="ods-size"></a><a id="ods-transform"></a><a id="ods-apply"></a><a id="ods-groups"></a><a id="ods-asof_join"></a>Aggregate / join | `group_by(f, keys)` → a GroupBy, then `agg(by, { name: expr })` (e.g. `col("x").sum()`, `ods.count()`, `col("x").quantile(0.9)`) · `size(by)` · `transform(by, expr)` · `apply(by, fn)` (once per group) · `groups(by)` (`(key, frame)` pairs) · `sum(by)`, `mean(by)`, … over every column, or `group_by(f, keys, aggs)` with the aggs an object, or `[name, op, column]` triples, op one of count, sum, mean, min, max, median, std, var, first, last, n_unique, any, all, argmax, argmin (`[name, "count"]` counts rows) · `join(a, b, on, on_b = on, how = "inner", suffix = "_right", validate = ())`, `on` a name or a list, `how` inner/left/full/semi/anti, `validate` `"many_to_one"`, `"one_to_many"` or `"one_to_one"` · `join_left` · `join_full` · `join_semi` · `join_anti` (the same, `how` fixed) · `asof_join(a, b, on, by = (), direction = "backward", tolerance = (), suffix = "_right")`, each left row takes the right row nearest at or before it (`"forward"`, `"nearest"`) · `concat(frames)` |
+| <a id="ods-resample"></a>Time | `resample(f, on, every, aggs, by = ())`: rows grouped by the start of their `every` bucket (`"15m"`, `"1h"`, `"1d"`, `"1w"`, `"1mo"`, `"1q"`, `"1y"`) of a Date or Datetime column (buckets of its type) or an ISO date/time text column, sorted by time · `floor(s, every)`, each value's bucket start, in the value's shape |
+| <a id="ods-matrix"></a><a id="ods-corr"></a><a id="ods-cov"></a>Matrices | `matrix(f, cols = every numeric, nulls = "raise")`: a [Matrix](#mat-matrices) of the columns (or of a list of Series), sharing null-free Float columns; `nulls: "drop"` leaves out rows with a null · `corr(f, cols = every numeric, method = "pearson")` (or `"spearman"`) · `cov(f, cols)`; labelled Frames: a `term` column, then one per variable; a column with nulls pairs over the rows both columns have |
+| <a id="ods-all_of"></a><a id="ods-any_of"></a><a id="ods-not"></a><a id="ods-is_in"></a>Masks | `m1 & m2` · `m1 \| m2` · `m1 ^ m2` · `!m` · `eq(s, v)` · `ne(s, v)` · `is_in(s, values)` · `contains(s, text, case = true)` · `all_of(masks)` · `any_of(masks)` · `not(mask)`: three-valued, like SQL; parenthesize a comparison `&` joins |
 
 The stack has its own chapter, **[The data stack](ods.md)**: the
 columnar model, every Series and Frame verb with its semantics, null
@@ -4710,7 +4711,7 @@ handling, expressions, joins and grouped aggregation, each explained
 with examples. Measured performance is in
 [Writing fast olang](performance.md).
 
-## `mat` — matrices
+## `mat`: matrices
 
 A `Matrix` is a dense, column-major table of Floats: `ods.matrix(f,
 cols)` makes one from a Frame's columns without copying them, `@`
@@ -4766,17 +4767,17 @@ the same shape, applying the matching `ods` math function to every
 column. Each is a method too (`X.tanh()`), and the `ods` form accepts a
 Matrix as well (`ods.tanh(X)`).
 
-[Matrices](ods.md#matrices--odsmatrix-and-mat) in the data stack's
+[Matrices](ods.md#matrices-odsmatrix-and-mat) in the data stack's
 chapter explains the storage and the kernels, and compares them with
 NumPy.
 
-## `stats` — statistical inference
+## `stats`: statistical inference
 
 `stats` covers probability distributions, hypothesis tests, power
 calculations, robust statistics, the bootstrap and time series
 (`stats.ts`). Every statistic is pinned against SciPy reference
 values in the test suite. Tests and fits return maps. Sampling draws
-from a generator when given `rng:` (a [`random.rng`](#random--randomness)
+from a generator when given `rng:` (a [`random.rng`](#random-randomness)
 or an Int seed), else from the `random` module's seeded stream, so
 `random.seed` makes simulations reproducible either way.
 
@@ -4808,8 +4809,8 @@ Series of `n` draws (Int for `poisson` and `binom`).
 | <a id="stats-lognorm"></a>`stats.lognorm` | `mu = 0.0`, `sigma = 1.0`: the log is normal with this mean and sd (NumPy's `lognormal`) |
 | <a id="stats-beta"></a>`stats.beta` | `a`, `b` |
 | <a id="stats-gamma"></a>`stats.gamma` | `shape`, `scale = 1.0` (SciPy's scale) |
-| <a id="stats-poisson"></a><a id="stats-norm-cdf"></a><a id="stats-norm-ppf"></a><a id="stats-norm-sample"></a><a id="stats-t-cdf"></a><a id="stats-t-ppf"></a><a id="stats-t-sample"></a><a id="stats-chi2-cdf"></a><a id="stats-chi2-ppf"></a><a id="stats-chi2-sample"></a><a id="stats-f-cdf"></a><a id="stats-f-ppf"></a><a id="stats-f-sample"></a><a id="stats-lognorm-cdf"></a><a id="stats-lognorm-ppf"></a><a id="stats-lognorm-sample"></a><a id="stats-beta-cdf"></a><a id="stats-beta-ppf"></a><a id="stats-beta-sample"></a><a id="stats-gamma-cdf"></a><a id="stats-gamma-ppf"></a><a id="stats-gamma-sample"></a><a id="stats-poisson-pmf"></a><a id="stats-poisson-cdf"></a><a id="stats-poisson-ppf"></a><a id="stats-poisson-sample"></a><a id="stats-binom-pmf"></a><a id="stats-binom-cdf"></a><a id="stats-binom-ppf"></a><a id="stats-binom-sample"></a>`stats.poisson` | `lam` — `pmf`, `cdf`, `ppf`, `sample` |
-| <a id="stats-binom"></a>`stats.binom` | `trials`, `p` — `pmf`, `cdf`, `ppf`, `sample` |
+| <a id="stats-poisson"></a><a id="stats-norm-cdf"></a><a id="stats-norm-ppf"></a><a id="stats-norm-sample"></a><a id="stats-t-cdf"></a><a id="stats-t-ppf"></a><a id="stats-t-sample"></a><a id="stats-chi2-cdf"></a><a id="stats-chi2-ppf"></a><a id="stats-chi2-sample"></a><a id="stats-f-cdf"></a><a id="stats-f-ppf"></a><a id="stats-f-sample"></a><a id="stats-lognorm-cdf"></a><a id="stats-lognorm-ppf"></a><a id="stats-lognorm-sample"></a><a id="stats-beta-cdf"></a><a id="stats-beta-ppf"></a><a id="stats-beta-sample"></a><a id="stats-gamma-cdf"></a><a id="stats-gamma-ppf"></a><a id="stats-gamma-sample"></a><a id="stats-poisson-pmf"></a><a id="stats-poisson-cdf"></a><a id="stats-poisson-ppf"></a><a id="stats-poisson-sample"></a><a id="stats-binom-pmf"></a><a id="stats-binom-cdf"></a><a id="stats-binom-ppf"></a><a id="stats-binom-sample"></a>`stats.poisson` | `lam`: `pmf`, `cdf`, `ppf`, `sample` |
+| <a id="stats-binom"></a>`stats.binom` | `trials`, `p`: `pmf`, `cdf`, `ppf`, `sample` |
 
 **Tests, power and description.**
 
@@ -4849,7 +4850,7 @@ let lift = stats.bootstrap([b, a], compare: "ratio", seed: 2)
 println(`lift ${lift.estimate - 1.0 |> str.pct()}`)
 ```
 
-### `stats.ts` — time series
+### `stats.ts`: time series
 
 A series is a numeric Series with no nulls (`interpolate` or `fill_null`
 first). The functions are methods of a Series too: `s.acf(48)`.
@@ -4873,11 +4874,11 @@ let c = stats.ts.acf(y.diff().fill_null(0.0), 14)
 println(c.n_rows())                                                    // 15
 ```
 
-**[The data stack](ods.md#stats--from-description-to-inference)**
+**[The data stack](ods.md#stats-from-description-to-inference)**
 covers the module end to end, including a complete regression workflow
 and how to interpret p-values and `r2`.
 
-## `learn` and `ml` — machine learning
+## `learn` and `ml`: machine learning
 
 `learn` trains, predicts and evaluates models over Frames: splits and
 folds, scalers, encoders and imputers, linear and logistic regression,
@@ -5046,11 +5047,11 @@ let kept = ml.rmse(recent.y, ml.predict(m, recent))
 println(kept < first)                                   // true
 ```
 
-**[The data stack](ods.md#learn--machine-learning)** walks through a
+**[The data stack](ods.md#learn-machine-learning)** walks through a
 classification workflow end to end, and gives the benchmarks against
 scikit-learn.
 
-## `plot` — charts as SVG text
+## `plot`: charts as SVG text
 
 `plot` draws charts as complete SVG documents, returned as strings. You
 can save one with `fs.write_file`, serve it over `http`, or put it on a
@@ -5058,33 +5059,33 @@ can save one with `fs.write_file`, serve it over `http`, or put it on a
 <a id="plot-lines"></a><a id="plot-xy"></a>`plot.lines` (multi-series with legend), `plot.xy` (layered marks over
 <a id="plot-bar"></a><a id="plot-bars"></a><a id="plot-stacked"></a>shared scales), `plot.bar`, `plot.bars` (grouped), `plot.stacked`,
 <a id="plot-hist"></a><a id="plot-heatmap"></a><a id="plot-box"></a>`plot.hist`, `plot.heatmap`, and `plot.box` take Series data plus one
-options map (`title`, `x_label`, `y_label`, `width`, `height`, `theme`
-— `"dark"` re-tunes every color for a dark surface — `paper` and `ink`,
+options map (`title`, `x_label`, `y_label`, `width`, `height`, `theme`,
+`"dark"` re-tunes every color for a dark surface, `paper` and `ink`,
 which take the background and the frame's color from the page
 (`"transparent"`, `"currentColor"`) instead of the theme, `responsive`,
 which sizes the SVG to its container, `font_size` and `font` for the
-text — the default 12.5 suits a 720×440 document, a chart drawn into a
-narrow column wants less — plus the color system below; unknown keys
+text (the default 12.5 suits a 720×440 document, a chart drawn into a
+narrow column wants less) plus the color system below; unknown keys
 are errors). Defaults follow a colorblind-validated
-ten-hue palette, so a chart is presentable with `#{}` — and color is
+ten-hue palette, so a chart is presentable with `#{}`, and color is
 an option, not a fate: `colors` gives a chart its own palette, `vary`
 colors bar categories individually, `scale` picks a heatmap ramp
 <a id="plot-ramp"></a>(`ocean`/`ember`/`thermal`/`diverging`), and `plot.ramp(name, t)`
 hands the same ramps to your code. Every chart carries its description
 as data (a `<metadata class="olang-chart">` of JSON after its opening
-<a id="plot-describe"></a>tag), and `plot.describe(svg)` answers it as a Map — `Err` for text
+<a id="plot-describe"></a>tag), and `plot.describe(svg)` answers it as a Map: `Err` for text
 that carries none ([the data stack](ods.md#a-charts-description)). A
 chart's ids (an area's gradient) start with `vz` and a hash of the
 chart, so charts share a page without sharing an id.
-<a id="plot-gg"></a>`plot.gg(p)` renders a [`gg`](#gg--a-grammar-of-graphics) plot to SVG
+<a id="plot-gg"></a>`plot.gg(p)` renders a [`gg`](#gg-a-grammar-of-graphics) plot to SVG
 <a id="plot-gg_scene"></a>and `plot.gg_scene(p)` to its scene as JSON (the display list a host
 draws natively). In `viz`, `"color_by": "column"`
-maps values onto a ramp per point — continuous color encoding on both
+maps values onto a ramp per point: continuous color encoding on both
 the SVG and canvas targets.
 
 One level up, **`use viz`** (an embedded olang package) makes a chart
 a *value*: a spec map with data (records or a Frame), a mark, and
-column-name encodings — `color` splits series, `layers` composes
+column-name encodings; `color` splits series, `layers` composes
 marks, and `viz.draw` compiles the same specs to canvas draw-lists in
 the browser. A spec's keys are checked: `w` and `h` are accepted as the
 short forms of `width` and `height`, and any key the grammar does not
@@ -5102,7 +5103,7 @@ turn hover, click-to-filter, and brush-to-zoom into one-liners. See
 | `on_mark(el, event, handler)` | Call `handler` with the datum when a mark fires `event` (e.g. click-to-filter) |
 | `brush(el, handler)` | Drag-select a range on the chart, calling `handler` with the bounds |
 
-Above both sits **`use dash`** — the dashboard kit. Its helpers build a
+Above both sits **`use dash`**: the dashboard kit. Its helpers build a
 dashboard shell as pure, escaped HTML strings (natively tested), and
 `dash.styles()` ships the CSS so a page needs none of its own:
 
@@ -5128,16 +5129,16 @@ let svg = plot.line(x, x.sin(), title: "sin(t)", x_label: "t")
 println(str.contains(svg, "<svg"))
 ```
 
-**[The data stack](ods.md#plot--charts-as-svg-text)** covers each chart
+**[The data stack](ods.md#plot-charts-as-svg-text)** covers each chart
 type and how each handles nulls.
 
-## `gg` — a grammar of graphics
+## `gg`: a grammar of graphics
 
 `gg` describes a plot the way R's ggplot2 does (bring it in with `use
 gg`): data, aesthetic mappings,
 and layers (a geom drawn from a stat's output after a position), then
 scales, a facet, a coordinate system, labels and a theme. A plot is a
-value — a map built in steps, each subject-first so it pipes — and
+value (a map built in steps, each subject-first so it pipes) and
 nothing in the module computes: `plot.gg` does it all natively (stats,
 scale training, positions, facet layout, legends, text measurement) and
 serializes one scene to SVG. A plot that is a notebook cell's or the
@@ -5249,7 +5250,7 @@ colour bar.
 | <a id="gg-facet_grid"></a>`facet_grid(p, rows, cols, scales)` | a grid of panels, rows by columns |
 | <a id="gg-coord_flip"></a><a id="gg-coord_fixed"></a><a id="gg-coord_cartesian"></a>`coord_flip(p, xlim, ylim)` · `coord_fixed(p, ratio)` · `coord_cartesian(p, xlim, ylim)` | the axes swapped; a fixed aspect; a zoom that drops no data |
 | <a id="gg-labs"></a><a id="gg-ggtitle"></a><a id="gg-xlab"></a><a id="gg-ylab"></a>`labs(p, title, subtitle, caption, x, y, color, fill, size, shape, alpha, linetype, linewidth)` · `ggtitle(p, title, subtitle)` · `xlab(p, title)` · `ylab(p, title)` | titles (`""` hides an axis's) |
-| <a id="gg-theme"></a>`theme(p, name, appearance, base_size, legend_position, width, height, grid, font, paper, ink, id)` | the look: `"minimal"` (the default — hairline grid, no ticks, one type scale), `"classic"`, `"bw"`, `"gray"`, `"linedraw"`, `"void"`; `appearance` `"light"`, `"dark"`, `"contrast"` (else the host's: a notebook's follows its editor's); `paper` the background and `ink` every word and line, as CSS colours (`"transparent"` and `"currentColor"` take the page's); `id` the prefix of the SVG's ids |
+| <a id="gg-theme"></a>`theme(p, name, appearance, base_size, legend_position, width, height, grid, font, paper, ink, id)` | the look: `"minimal"` (the default; hairline grid, no ticks, one type scale), `"classic"`, `"bw"`, `"gray"`, `"linedraw"`, `"void"`; `appearance` `"light"`, `"dark"`, `"contrast"` (else the host's: a notebook's follows its editor's); `paper` the background and `ink` every word and line, as CSS colours (`"transparent"` and `"currentColor"` take the page's); `id` the prefix of the SVG's ids |
 
 The vertical axis's title reads across, over its labels; a plot is 720
 pixels wide and as tall as its panels need unless the theme says.

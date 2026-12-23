@@ -8,21 +8,21 @@ use prelude { round1, money }
 use schedule { day_label, utilization }
 
 // One berth cell for the quay strip: id + occupant (or open water).
-fn berth_cell(b) = {
+fn berth_cell(b: Map) -> String = {
     let label = if b.occupant == "" => "·" else => str.substring(b.occupant, 0, 4)
     let core = `${b.id}:${label}`
     if b.occupant == "" => core else => term.cyan(core)
 }
 
 // The live strip: "quay [0:ABCD 1:· 2:EFGH] 66% | roads 3"
-share fn tick_line(tick: Int, berths, queue_len: Int, revenue: Float) = {
+share fn tick_line(tick: Int, berths: [Map], queue_len: Int, revenue: Float) -> String = {
     let cells = berths |> map(berth_cell) |> join(" ")
     let util = to_int(utilization(berths) * 100.0)
     `${day_label(tick)}  quay [${cells}] ${util}%  roads ${queue_len}  revenue ${round1(revenue)}`
 }
 
 // The end-of-day table, term-aligned.
-share fn day_table(rows) = {
+share fn day_table(rows: [Map]) -> String = {
     if len(rows) == 0 => "  (no charges today)"
     else => term.table(["kind", "n", "revenue"],
         rows |> map((r) => [r.kind,
@@ -31,10 +31,10 @@ share fn day_table(rows) = {
 }
 
 // A utilization bar for the day summary.
-share fn util_bar(fraction: Float) = term.bar(fraction, 24)
+share fn util_bar(fraction: Float) -> String = term.bar(fraction, 24)
 
 // Announcements, colored when they matter.
-share fn announce(kind: String, text: String) = match kind {
+share fn announce(kind: String, text: String) -> String = match kind {
     "arrive" => term.blue("⚓ " + text),
     "berth"  => term.green("⇒ " + text),
     "depart" => term.yellow("⇐ " + text),
@@ -43,7 +43,7 @@ share fn announce(kind: String, text: String) = match kind {
 }
 
 // The boot banner.
-share fn banner(berth_count: Int, seed: Int, ticks: Int) = {
+share fn banner(berth_count: Int, seed: Int, ticks: Int) -> String = {
     let horizon = if ticks == 0 => "until interrupted (Ctrl-C to stop)" else => `${ticks} ticks`
     join([
         term.bold("HARBORLINE — a long-running olang system"),

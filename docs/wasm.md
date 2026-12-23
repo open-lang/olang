@@ -5,8 +5,7 @@ Part of [the olang book](README.md) · [A tour of olang](tour.md) ·
 [The data stack](ods.md)
 
 olang also runs inside a web browser. It is compiled to WebAssembly (a
-format every modern browser can run), so the same language
-can power both a web server and the page that server sends out. One olang
+format every modern browser can run), so the same language can power both a web server and the page that server sends out. One olang
 process can serve the API, the page, and the olang source for the front
 end; the browser loads olang itself and runs that source against the
 page. Front end and back end become two programs in one language, and
@@ -42,7 +41,7 @@ the browser. Start it and look at what the one process serves:
 |---|---|
 | `GET /` | the page: static HTML with empty containers |
 | `GET /olang-dom.js` | a small JavaScript shim (the *only* JS in the system) |
-| `GET /app.ol` | the frontend — olang source, served as plain text |
+| `GET /app.ol` | the frontend: olang source, served as plain text |
 | `GET /olang.wasm` | the olang language itself, compiled to WebAssembly |
 | `GET /api/...` | the JSON API, handled by the same `http.serve` |
 
@@ -94,7 +93,7 @@ build of `olang` embeds both:
 `re` alone is 1.3 MB of the difference, 0.3 MB brotli: a seventh more on
 the wire for every page of every app, which a frontend that matches no
 patterns does not pay. A program asks which profile it is in, and what
-a profile has, with [`runtime.features()`](stdlib.md#runtime--what-this-binary-carries).
+a profile has, with [`runtime.features()`](stdlib.md#runtime-what-this-binary-carries).
 
 The build refuses an artifact that can reach std's unsupported-platform
 code: the clock (`Instant::now`, `SystemTime::now`), `thread::sleep`, the
@@ -120,9 +119,9 @@ binding generator:
 Every call answers with the same shape: a length-prefixed JSON buffer
 carrying `output` (everything the program printed), `value`, `error`,
 and timing. Strings cross the boundary as `(pointer, length)` pairs
-into linear memory in both directions. That is the entire protocol.
+into linear memory in both directions.
 A pointer is an unsigned 32-bit offset, but it crosses as a wasm `i32`,
-which JavaScript reads as signed — a host must make it unsigned
+which JavaScript reads as signed: a host must make it unsigned
 (`ptr >>> 0`) wherever one enters JavaScript, or a heap past 2 GiB reads
 from the end of memory. The shim's "wasm boundary" block does this for
 every export's answer and every import's pointer argument.
@@ -131,8 +130,8 @@ every export's answer and every import's pointer argument.
 
 A wasm instance can only do what its imports allow, and this one
 imports almost nothing: two clocks (`time` needs them), one entropy
-source (`random` needs it), and — when the page enables the frontend
-role — the `dom` operations, one import per primitive. Each import is a few lines of
+source (`random` needs it), and, when the page enables the frontend
+role, the `dom` operations, one import per primitive. Each import is a few lines of
 JavaScript in the shim implementing one primitive over the real DOM:
 `host_dom_query` runs `document.querySelector`, `host_dom_set_html`
 assigns `innerHTML`, and so on. Elements cross the boundary as opaque
@@ -144,7 +143,7 @@ JavaScript.
 
 ### The persistent session and event re-entry
 
-A frontend is not a script that runs and exits — it must outlive its
+A frontend is not a script that runs and exits: it must outlive its
 own boot to answer events. `olang_session_start` therefore parks the
 interpreter, still warm, after the program's top level finishes. When
 the program registered a handler with `dom.on`, the handler function
@@ -163,7 +162,7 @@ DOM event → shim listener → dispatch_event_json(id, {type, id, value, …})
 The same mechanism carries asynchrony. `dom.fetch` hands the shim a
 callback id and returns immediately; the shim performs the browser
 `fetch`, and when the response arrives it dispatches the body text to
-the stored callback. olang needs no event loop of its own — the
+the stored callback. olang needs no event loop of its own: the
 browser's loop drives it, one re-entry at a time.
 
 ## The `dom` module
@@ -178,26 +177,26 @@ olang. The full surface, grouped:
 | Group | Functions |
 |---|---|
 | Query & content | `query` / `find` / `query_all`, `get_text` / `set_text`, `set_html`, `morph`, `patch`, `value` / `set_value`, `checked`, `selection`, `values`, `focus` |
-| Events | `on(el, event, handler)` — any DOM event name, plus the `enter` alias; `off(el, event)` detaches them; `window()` and `document()` are handles for the events that fire there; `on_error(handler)` hears every failed dispatch |
+| Events | `on(el, event, handler)`: any DOM event name, plus the `enter` alias; `off(el, event)` detaches them; `window()` and `document()` are handles for the events that fire there; `on_error(handler)` hears every failed dispatch |
 | Attributes & style | `get_attr` / `set_attr` / `remove_attr`, `set_class`, `class_add` / `class_remove` / `class_toggle`, `set_style`, `measure` |
 | Structure | `create`, `append`, `remove`, `insert_before`, `scroll_into_view` |
 | Timers & frames | `set_timeout`, `set_interval` / `clear_interval`, `request_frame`, `on_frame` |
-| Graphics | `draw(canvas, ops)` — the draw-list ([below](#graphics-the-draw-list)) |
+| Graphics | `draw(canvas, ops)`: the draw-list ([below](#graphics-the-draw-list)) |
 | Navigation & storage | `push_state`, `location`, `on_route`, `storage_get` / `storage_set` / `storage_remove` |
 | HTTP | `fetch(method, path, body, callback)`, `fetch_json(…)` |
 | Workers | `worker`, `worker_send` / `worker_on`, `worker_close`; inside a worker: `post` / `on_message` |
 
 Per-function signatures live in the
-[stdlib reference](stdlib.md#dom--the-browser); this chapter is about
+[stdlib reference](stdlib.md#dom-the-browser); this chapter is about
 how they compose.
 
 `dom` is the one browser-only module: in a native build every call
-reports that it needs the wasm build — the mirror image of `fs`, `os`,
+reports that it needs the wasm build, the mirror image of `fs`, `os`,
 `http`, and `db`, which exist natively and are absent from the browser.
 
 ### Elements are handles
 
-`dom.query` returns an opaque handle — pass it back into the other
+`dom.query` returns an opaque handle: pass it back into the other
 functions; there is nothing else to do with it. A handle stays
 attached to the specific element it named, so a handle taken *before*
 a `set_html` re-render points at a node that no longer exists
@@ -207,9 +206,9 @@ handlers, at the moment of use, rather than caching them at startup.
 instead, for an element that may be absent.
 
 Three ways to land markup. `set_html` replaces the container's
-children. `morph(el, html)` reconciles them with the new markup —
+children. `morph(el, html)` reconciles them with the new markup,
 text updated in place, attributes diffed, children matched by a
-`data-key` attribute (else by position and tag) — so the nodes that did
+`data-key` attribute (else by position and tag), so the nodes that did
 not change are the nodes the browser keeps, focus and caret included.
 `patch(el, node)` does the same from a node tree (the web SDK's view
 data) without rendering markup at all.
@@ -223,8 +222,8 @@ dom.set_html(dom.query("#list"),
 ### Events are structured Maps
 
 `dom.on(el, event, handler)` registers a handler for any DOM event
-name — `click`, `input`, `keydown`, `pointermove`, `submit`, `wheel`,
-… — plus `enter`, the keydown-filtered alias, because "text field +
+name (`click`, `input`, `keydown`, `pointermove`, `submit`, `wheel`,
+…) plus `enter`, the keydown-filtered alias, because "text field +
 Enter" is the fundamental input gesture and wiring it by hand is
 boilerplate. Every handler receives the **same event Map** regardless
 of event type, so handlers pick the fields they need:
@@ -234,20 +233,20 @@ of event type, so handlers pick the fields they need:
 | `type` | the event name that fired |
 | `id`, `value` | the *target* element's id and current value |
 | `key` | the key pressed, for keyboard events |
-| `x`, `y` | pointer coordinates (client space — pair with `dom.measure` for element space) |
+| `x`, `y` | pointer coordinates (client space: pair with `dom.measure` for element space) |
 | `alt`, `ctrl`, `shift`, `meta` | modifier flags |
 | `data` | a Map of the target's `data-*` attributes |
 
 `intent` is the shim's own: it fires when the pointer rests (about
 80 ms) on, or the keyboard focus reaches, the nearest element carrying
-`data-intent` — once per carrier until it is left — and its `data` is
+`data-intent`, once per carrier until it is left, and its `data` is
 that carrier's (`intent`, `intentArgs`). A framework prefetches on it
 (and can answer the click's identical rpc from what it fetched).
 
 A repaint is a **view transition** when the program marks
 `<html data-transition>` before it (`dom.set_attr(dom.find("html"),
 "data-transition", "1")`): the shim takes the mark off and applies the
-patch — and any patch in the same beat, in order — inside
+patch (and any patch in the same beat, in order) inside
 `document.startViewTransition`, so the old frame cross-fades into the
 new and elements named alike (`view-transition-name`) move between
 them. A focus asked meanwhile lands once the new frame is in. Under
@@ -266,22 +265,22 @@ for them. The event Map of `online` and `offline` carries `online`
 
 A handler that raises does not end the session. The dispatch answers
 its error, the page reports it to `window.olangOnError` when that is
-defined and to the handler registered with `dom.on_error` — as `#{
-"error", "output", "trap" }`, once the failed dispatch has ended — and
+defined and to the handler registered with `dom.on_error` (as `#{
+"error", "output", "trap" }`, once the failed dispatch has ended) and
 the next event is served as usual. `trap` is true when the runtime
 itself trapped under the handler.
 
 `dom.on` is additive, as `addEventListener` is: binding the same
 element and event again adds a second listener beside the first, and
-both fire. That is on purpose — the web SDK's `mount` binds its
+both fire. That is on purpose (the web SDK's `mount` binds its
 delegating root once, and `viz.tooltip` and `viz.on_mark` share an
-element and event — so code that re-binds on every render must first
+element and event) so code that re-binds on every render must first
 `dom.off(el, event)`, which detaches every listener `dom.on` attached
 to that element for that event (`"*"`: for every event), releases their
 handlers, and answers how many it removed:
 
 ```olang no-run
-fn wire(list) = {
+fn wire(list: Int) -> () = {
     dom.off(list, "click")
     dom.on(list, "click", (e) => select(e.id))
 }
@@ -292,7 +291,7 @@ runtime releases each one as soon as nothing can dispatch it: a one-shot
 callback (`set_timeout`, `request_frame`, `read_file`, every fetch) when
 it runs, an interval's when `dom.clear_interval` stops it, a listener's
 when `dom.off` detaches it, and any callback handed to a dom call that
-raised — its JavaScript threw, or the element handle was refused —
+raised (its JavaScript threw, or the element handle was refused)
 since the host never took it. A listener on an element a repaint
 removed stays registered until `dom.off`: the element may yet be put
 back.
@@ -305,7 +304,7 @@ the handler that was saving, and `dom.patch` answers the `keep` markers
 it could not honor along with what the repaint cost.
 
 One shape, one convention to learn. The target's `id` and `data`
-arrive even when the listener sits on an ancestor — which makes event
+arrive even when the listener sits on an ancestor, which makes event
 delegation (next section) the natural style rather than an advanced
 technique:
 
@@ -323,7 +322,7 @@ dom.on(dom.query("#sky"), "click", (e) => {
 
 `dom.fetch(method, path, body, callback)` issues the request through
 the browser and returns immediately; when the response arrives, the
-callback receives its **body text** — parse it with `json.parse` if it
+callback receives its **body text**: parse it with `json.parse` if it
 is JSON. A non-empty body is sent with a JSON content type. A network
 failure delivers `{"error": "..."}`, so one check of the `error` key
 covers the failure path uniformly. The callback receives no status code,
@@ -337,8 +336,8 @@ dom.fetch("GET", "/api/issues", "", (resp) => {
 })
 ```
 
-When the response *is* JSON — which for an API client is nearly
-always — `dom.fetch_json` removes the parse step: the callback
+When the response *is* JSON, which for an API client is nearly
+always, `dom.fetch_json` removes the parse step: the callback
 receives the parsed value directly, and the error convention is
 unchanged:
 
@@ -361,7 +360,7 @@ Recall from the language reference that olang closures
 [capture by value](language.md#closures-capture-by-value): an event
 handler that wrote to a module-level `let mut items` would update its
 own snapshot and lose the write. Rather than fight that rule, the
-browser architecture embraces it — a dom frontend keeps **no state in
+browser architecture embraces it: a dom frontend keeps **no state in
 the program at all**. The server is the source of truth for data; the
 DOM itself holds the current value of every cell; and each event runs
 the same loop:
@@ -373,14 +372,14 @@ event → dom.fetch mutation → callback → reload() → GET → render() → 
 Note what this deletes: no model objects, no store, no cache
 invalidation, no synchronization between a data structure and the
 screen. When a handler needs a current value, it reads it back from
-the page — a status *is* its button's label, one `dom.get_text` away.
+the page: a status *is* its button's label, one `dom.get_text` away.
 The pattern costs one round trip per action and removes the class of
 bugs where program state and the screen disagree. It suits the
 tools-and-dashboards class of application this module targets.
 
 ### Event delegation
 
-The naive way to wire a table is a listener per interactive cell —
+The naive way to wire a table is a listener per interactive cell,
 which means rebinding everything after every re-render, a growing
 handler registry, and the sluggishness that follows. The delegated
 way exploits how events bubble and how the payload conventions carry
@@ -388,9 +387,9 @@ the target: attach **one** listener to the container, give the
 elements inside it ids that encode their action (`del-17`, `adv-17`),
 and dispatch on the prefix.
 
-The tracker's whole grid — status cycling, priority cycling, assignee
+The tracker's whole grid (status cycling, priority cycling, assignee
 edits, points edits, deletion, opening the detail drawer, for every
-row — runs on two listeners bound once at boot; filters, sort headers,
+row) runs on two listeners bound once at boot; filters, sort headers,
 and the drawer's own controls each add one more on their containers:
 
 ```olang no-run
@@ -400,19 +399,19 @@ dom.on(dom.query("#filters"), "click", (e) => on_filter_click(e.id))
 dom.on(dom.query("#sort-row"), "click", (e) => on_sort_click(e.id))
 ```
 
-Rows can be re-rendered any number of times — the listeners sit on
+Rows can be re-rendered any number of times: the listeners sit on
 the containers, not on the short-lived rows, so nothing needs
 rebinding and the registry never grows.
 
 ### Escape what you render
 
 `dom.set_html` and `dom.morph` render whatever markup they are
-given — so any user-entered text that reaches them must be escaped, or
+given, so any user-entered text that reaches them must be escaped, or
 a title like `<img onerror=...>` becomes code. The discipline is one
 small function applied at every interpolation of untrusted content:
 
 ```olang
-fn esc(s) = s
+fn esc(s: String) -> String = s
     |> str.replace("&", "&amp;")
     |> str.replace("<", "&lt;")
     |> str.replace(">", "&gt;")
@@ -453,14 +452,14 @@ The ops: `clear` (with a color for motion trails, without to wipe),
 `text`, and the transforms `save` / `restore` / `translate` / `rotate`
 / `scale`. Fill and stroke take any CSS color.
 
-Past a few thousand points, JSON itself becomes the cost — so bulk
+Past a few thousand points, JSON itself becomes the cost, so bulk
 data has its own lane. `dom.draw_points(canvas, xs, ys, style)` packs
 the coordinates into **one binary f64 buffer** the page reads as a
 zero-copy typed-array view: no serialization, no per-point boundary
-crossing. `xs`/`ys` are ods Series (the fast lane — the data stack
+crossing. `xs`/`ys` are ods Series (the fast lane: the data stack
 feeds the graphics pipeline directly) or plain lists; nulls drop
 pairwise. The style map picks `mode` (`"points"` or `"path"`),
-`color`, `size`, `alpha` — plus a rotation `rot` and an affine
+`color`, `size`, `alpha`, plus a rotation `rot` and an affine
 `sx`/`sy`/`tx`/`ty` applied *host-side*, which is the trick that
 makes animation cheap: compute the data once, and every frame just
 re-sends the same buffer with new transform parameters. The gallery
@@ -469,21 +468,21 @@ animates a 50,000-point curtain at frame rate this way, and
 `viz.draw` compiles its point and line marks onto this path
 automatically.
 
-The frame loop has two speeds. `dom.request_frame(fn)` is one-shot —
+The frame loop has two speeds. `dom.request_frame(fn)` is one-shot:
 re-arm it inside the handler if you want another. `dom.on_frame(fn)`
 is the persistent loop: register once at boot, and the handler runs
 every frame with a millisecond `delta` for time-based motion (never
-assume 16.6ms — the delta is real, and animation driven by it survives
+assume 16.6ms, the delta is real, and animation driven by it survives
 a throttled background tab gracefully). Because handlers keep no
 state (closures capture by value), animation state lives in the DOM
-like everything else — the orbits demo keeps its bodies as JSON in a
+like everything else: the orbits demo keeps its bodies as JSON in a
 hidden input, loading and saving each frame.
 
 All `on_frame` handlers
 share one animation loop capped near 60fps (a 120Hz ProMotion display
 doubles fill rate for no visible gain in a data animation), and
 `dom.draw` / `dom.draw_points` skip painting entirely for a canvas
-that is scrolled out of the viewport — the handler still runs (your
+that is scrolled out of the viewport: the handler still runs (your
 simulation time advances), but an offscreen canvas costs the GPU
 nothing. A canvas can also trade retina sharpness for fill rate with
 `data-olang-dpr="1.5"` (or `"1"`) in its markup: a per-frame animated
@@ -492,24 +491,24 @@ pixel cost falls with the square of the ratio.
 
 See it whole in [`examples/web/app/static/orbit.ol`](../examples/web/app/static/orbit.ol),
 served at `/orbit.html`: five bodies orbiting on trails, and a click
-adds a new one at the clicked radius — structured event coordinates,
+adds a new one at the clicked radius: structured event coordinates,
 `dom.measure`, and the draw-list in ~100 lines.
 
 Charts take the other road: the [data stack](ods.md) runs in this
-build, and [`plot`](ods.md#plot--charts-as-svg-text) renders charts as
-SVG *text* — so `dom.set_html(el, plot.line(...))` is a complete
+build, and [`plot`](ods.md#plot-charts-as-svg-text) renders charts as
+SVG *text*, so `dom.set_html(el, plot.line(...))` is a complete
 rendering pipeline, with `theme: "dark"` and `responsive: true` making
 the output drop into a page unstyled. One level up, the
 [`viz` grammar](ods.md#the-viz-grammar) makes a chart a value: a spec
-map of data, mark, and column encodings that compiles to plot SVG —
+map of data, mark, and column encodings that compiles to plot SVG,
 or, via `viz.draw(canvas, spec)`, to a draw-list for point counts SVG
 can't carry. Interactivity is the same event delegation as everything
 else: `"interactive": true` marks carry their datum as `data-*`
 attributes, so `viz.tooltip`, `viz.on_mark`, and `viz.brush` ride the
 structured-event path with zero new runtime. `/charts.html` draws
 live tracker analytics that way (`fetch_json` delivers records,
-records are what specs eat — hover any mark, click a status bar to
-cross-filter), and `/gallery.html` is the standing showcase —
+records are what specs eat: hover any mark, click a status bar to
+cross-filter), and `/gallery.html` collects every kind of chart:
 draw-lists for motion, plot and viz for statements, a brushable
 forecast for zoom.
 
@@ -519,32 +518,32 @@ forecast for zoom.
 but a re-render replaces *everything* in the container, so focus and
 cursor position inside it die. `dom.morph` with a `data-key` per row is
 the first remedy, and the one the tracker takes: the same markup, but
-the browser keeps the rows that did not change. The `ui` module — an
+the browser keeps the rows that did not change. The `ui` module (an
 [embedded package](stdlib.md) written in
-olang itself, loaded with `use ui` — is the next rung: build the page
+olang itself, loaded with `use ui`) is the next rung: build the page
 as a *value*, and let reconciliation decide what actually changes.
 
 ```olang no-run
 use ui { h, hk, render }
 
-fn note_row(n) = hk(n.id, "div", { class: "note" }, [
+fn note_row(n: Map) -> Map = hk(n.id, "div", { class: "note" }, [
     h("span", #{}, [n.text]),
     h("button", { id: "del-" + n.id }, ["x"])
 ])
 
-fn draw() = render(dom.query("#list"), map(load_notes(), note_row))
+fn draw() -> () = render(dom.query("#list"), map(load_notes(), note_row))
 ```
 
 `h(tag, attrs, children)` builds a node map; strings are text nodes,
 escaped on render; `hk` is `h` plus a **reconciliation key**.
-`ui.html(tree)` renders a tree to an HTML string — pure, no browser
+`ui.html(tree)` renders a tree to an HTML string: pure, no browser
 needed, which is why the module's tests run natively. `ui.render(el,
 children)` mounts a keyed list and diffs against what it rendered last
 time: unchanged children are *not touched* (input state and focus
 survive), changed ones re-render in place, added and removed keys
 insert and remove surgically, and reorders reposition nodes without
 rebuilding them. The memo travels in a `data-ui` attribute on the
-mount element — the same DOM-resident-state discipline as everything
+mount element: the same DOM-resident-state discipline as everything
 else, so `render` itself stays stateless.
 
 The rule of thumb: string-build when a container is cheap to replace
@@ -556,17 +555,17 @@ focus, scroll) or when most of it doesn't change per event.
 Two small surfaces serve single-page applications. Navigation:
 `dom.push_state(path)` updates the URL without a reload,
 `dom.location()` reads it back as a Map of `path` and `query`, and
-`dom.on_route(handler)` fires on back/forward with the same shape —
+`dom.on_route(handler)` fires on back/forward with the same shape,
 the URL becomes one more piece of DOM-resident state, bookmarkable and
 back-button-correct. Persistence: `dom.storage_get` / `storage_set` /
-`storage_remove` wrap localStorage (missing keys read as `""` — pair
+`storage_remove` wrap localStorage (missing keys read as `""`; pair
 with `json.parse` and `unwrap_or` for a default; `storage_set` answers
 whether the value was stored).
 
 [`examples/web/app/static/notes.ol`](../examples/web/app/static/notes.ol),
 served at `/notes.html`, composes all of it with `ui.render`: notes
 persist across reloads, selecting one writes `?sel=` into the URL, and
-the back button unselects — a complete SPA in ~80 lines.
+the back button unselects, a complete SPA in ~80 lines.
 
 ## Workers: a second olang, off the main thread
 
@@ -581,11 +580,11 @@ dom.worker_send(w, { upto: 200000 })
 ```
 
 `dom.worker(path)` fetches an olang source file and boots it inside a
-Web Worker: its own thread, its own wasm instance, and **no DOM** —
+Web Worker: its own thread, its own wasm instance, and **no DOM**,
 the worker program's whole surface is `dom.on_message(handler)` for
 requests in and `dom.post(value)` for results out. Values cross as
 plain maps and lists (anything `json.stringify` can carry). Closures
-do not cross — *programs and messages do*, which is the same
+do not cross: *programs and messages do*, which is the same
 discipline `chan` enforces natively; a worker is to the page what a
 spawned task is to a native program.
 
@@ -596,7 +595,7 @@ frame loop never misses a beat. The demo at `/primes.html`
 ([`primes.ol`](../examples/web/app/static/primes.ol) /
 [`primes-worker.ol`](../examples/web/app/static/primes-worker.ol)) makes
 the property visible: the progress bar fills *during* the count while
-an animation dial — driven by `dom.on_frame` on the main thread —
+an animation dial, driven by `dom.on_frame` on the main thread,
 never stutters.
 
 The worker side rides `olang-worker.js`, a page-served harness that
@@ -611,8 +610,8 @@ tracker's complete frontend: about 330 lines of olang for live search,
 status filters, sortable columns, an issue drawer with comments, a stats
 strip, and an activity ticker. The guided reading follows.
 
-**State lives in the DOM.** The client state that must exist — sort
-column and order, the active status filter, the selected issue — is
+**State lives in the DOM.** The client state that must exist (sort
+column and order, the active status filter, the selected issue) is
 four hidden inputs, read with `dom.value` and written with
 `dom.set_value`. No olang variable outlives a handler; every render
 derives everything fresh. `issues_url()` assembles the query string
@@ -620,7 +619,7 @@ from that state, and the *server* does the filtering, searching, and
 sorting.
 
 **Rendering is string building.** `row_html(issue)` renders one issue
-as a `<tr>` — controls carry their prefixed ids (`open-`, `adv-`,
+as a `<tr>`: controls carry their prefixed ids (`open-`, `adv-`,
 `pri-`, `asg-`, `pts-`, `del-` plus the issue id), the delegation
 contract in action. `render_rows` lands the list with one `morph`, each
 row keyed by its id, so a re-sort moves elements and an edit in
@@ -628,18 +627,18 @@ progress keeps its focus;
 `render_stats` renders the `/api/stats` payload (whose quantiles the
 server computes on the ods data stack); `render_activity` draws the
 audit trail as a ticker; `render_drawer` fills the detail panel and
-flips it visible with `dom.set_class` — the stateless way to toggle
+flips it visible with `dom.set_class`: the stateless way to toggle
 visual state.
 
 **The reload loop.** `reload_rows()` GETs `issues_url()` and
 re-renders; `patch(id, body)` PATCHes one issue and, in its callback,
-reloads — and re-opens the drawer when the patched issue is the
+reloads, and re-opens the drawer when the patched issue is the
 selected one. Every mutation funnels through this pair.
 
 **The delegated dispatchers.** `on_rows_click` branches on the
 target-id prefix from the event Map: `open-` opens the drawer, `adv-`
 cycles status (reading the *current* status from the button's own
-label — the DOM as state store), `pri-` cycles priority, `del-`
+label, the DOM as state store), `pri-` cycles priority, `del-`
 deletes. `on_rows_change` reads the target's `id` and `value` straight
 from the event for assignee and points edits; `on_filter_click` and
 `on_sort_click` drive the hidden state inputs and reload. Comments
@@ -655,12 +654,12 @@ as the source of truth, supplies that structure.
 Then read the companion pages in ascending order of machinery, each
 linked from the tracker's header: `orbit.ol` (the draw-list and frame
 loop, no HTML rendering at all), `notes.ol` (`ui.render`, routing,
-storage — the SPA shape), `primes.ol` with `primes-worker.ol` (two
-programs, one page — the parallelism shape), and the data-viz pair:
+storage, the SPA shape), `primes.ol` with `primes-worker.ol` (two
+programs, one page, the parallelism shape), and the data-viz pair:
 `charts.ol` (live analytics from `fetch_json` through ods frames into
-plot SVG), `gallery.ol` (the visualization showcase), and `board.ol`
+plot SVG), `gallery.ol` (one of every chart), and `board.ol`
 (the `dash` kit's flagship: KPI tiles, chart cards, a URL-carried
-filter, and auto-refresh — a complete ops dashboard in one file).
+filter, and auto-refresh, a complete ops dashboard in one file).
 Together with `app.ol` they exercise the module's entire surface, and
 every one is served as source by the same process that serves its
 page.
@@ -683,14 +682,14 @@ if it is not installed.) A binary built without the runtime says so at
 boot and answers the runtime's URL with a 503 naming the build.
 
 On the server side, each frontend page is a handful of routes in
-[`examples/web/app/main.ol`](../examples/web/app/main.ol) — the page, its
-`.ol` source, and the shared shim — all serving text read at startup;
+[`examples/web/app/main.ol`](../examples/web/app/main.ol) (the page, its
+`.ol` source, and the shared shim) all serving text read at startup;
 the wasm route serves the embedded bytes, `runtime.wasm()`, in the
 brotli or gzip form the client accepts:
 
 ```olang no-run
 let rt = unwrap(runtime.wasm())
-fn olang_wasm(req, params) = {
+fn olang_wasm(req: HttpRequest, params: Map) -> Map = {
     status: 200,
     body: rt.br,
     headers: #{ "Content-Type": "application/wasm", "Content-Encoding": "br" }
@@ -699,7 +698,7 @@ fn olang_wasm(req, params) = {
 
 The text routes are
 served with `Cache-Control: no-store`, so editing `app.ol` and
-refreshing the browser is the whole iteration cycle — no build step,
+refreshing the browser is the whole iteration cycle: no build step,
 no bundler, no cache to bust. The frontend is *source* until the
 moment the page fetches it.
 
@@ -709,7 +708,7 @@ The browser build's boundaries in capability, speed, and failure reporting.
 
 **Capability.** The wasm instance touches nothing but its own linear
 memory and its explicit imports. `fs`, `os`, `http`, and `db` are
-absent from the browser build — calling them reports exactly that —
+absent from the browser build, calling them reports exactly that,
 and network access exists only as `dom.fetch` / `dom.fetch_json`,
 which go through the browser and are therefore subject to the page's
 same-origin rules like any other web request. A `dom.worker` instance
@@ -718,29 +717,29 @@ is the same sandbox again, minus the DOM: its import surface is
 playground, runs the engine inside a Web Worker it terminates on
 timeout; that is what bounds an infinite loop.
 
-**Speed.** The browser runs the interpreter and the bytecode tier —
+**Speed.** The browser runs the interpreter and the bytecode tier:
 the same execution model as the CLI's default. The third tier, the
 [JIT](ovm.md#the-jit), does not exist in this build: it emits native
 machine code, which has no meaning inside a wasm sandbox. Frontend
-work — rendering, dispatching, fetching — never notices; it is
+work (rendering, dispatching, fetching) never notices; it is
 I/O-shaped and measured in DOM operations, not olang cycles. Heavy
 numeric work is the case to watch, and the architecture holds two
 answers: the server is the same language, one `dom.fetch` away, so
 computation moves to where the fast tiers are without changing
-languages — and [`dom.worker`](#workers-a-second-olang-off-the-main-thread)
+languages, and [`dom.worker`](#workers-a-second-olang-off-the-main-thread)
 moves it off the main thread when it must stay client-side, streaming
 progress while the page stays live.
 
 **Failure surfaces.** A parse or runtime error at boot renders into
 the page; a handler error and everything the program prints go to the
-browser console. What the browser cannot do — start a thread, open a
-file — is a runtime error the program can catch, never a trap; a
+browser console. What the browser cannot do (start a thread, open a
+file) is a runtime error the program can catch, never a trap; a
 panic in the runtime itself would be one, and `olang_last_panic` then
 names it, after which a host starts a fresh instance. `println` debugging works in the browser exactly as
-it does natively — open the console.
+it does natively: open the console.
 
 ---
 
-Next: [The data stack](ods.md) — which runs, in full, inside the
-build this chapter described — or [Internals](internals.md) for the
+Next: [The data stack](ods.md) (which runs, in full, inside the
+build this chapter described) or [Internals](internals.md) for the
 runtime underneath both.

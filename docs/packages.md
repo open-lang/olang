@@ -79,9 +79,9 @@ The rest of `otc new`'s flags:
 ```bash
 otc new ledger --in ~/code       # make ~/code/ledger (default: here); an empty folder of that name is taken
 otc new ledger --with textkit,validate   # shelf libraries the manifest names besides the kind's
-otc new ledger --git --claude-md --verify --pin
-#   git init · CLAUDE.md (the layout's rules, for agents) · tools/verify.sh
-#   (check, test, the bench gate) · olang = "X.Y", the olang it was made for
+otc new ledger --git --verify --pin
+#   git init · tools/verify.sh (check, test, the bench gate) ·
+#   olang = "X.Y", the olang it was made for
 otc new ledger --dry-run --format json   # the plan: every file with its text, nothing written
 ```
 
@@ -94,7 +94,7 @@ creates the project, and what it shows is what is written.
 
 The `--web` shape is one process serving a SQLite-backed JSON API, the
 page, and the frontend's own olang source, which the browser runs
-against the DOM through the wasm runtime — built on [the web
+against the DOM through the wasm runtime. It is built on [the web
 SDK](web-sdk.md), so it is three files: `main.ol` (migrations, rpc
 routes, `serve` with the server-rendered first paint), `lib/pages.ol`
 (the view, rendered by the server into the shell and by the browser on
@@ -122,7 +122,7 @@ in `lib/`:
 ```text
 geometry/
   olang.toml
-  index.ol        the public API — what `use geometry` finds
+  index.ol        the public API: what `use geometry` finds
   lib/area.ol     implementation
 ```
 
@@ -134,16 +134,16 @@ whole surface reads in one screen:
 // geometry/index.ol
 use lib.area { area }
 
-share fn rectangle(w, h) = area(w, h)
+share fn rectangle(w: Int, h: Int) -> Int = area(w, h)
 share let ORIGIN = (0, 0)
 ```
 
 ```olang no-run
-// geometry/lib/area.ol — `share` here makes a name visible to the rest
+// geometry/lib/area.ol: `share` here makes a name visible to the rest
 // of the package; only what index.ol re-exports is public.
-share fn area(w, h) = w * h
+share fn area(w: Int, h: Int) -> Int = w * h
 
-fn helper(x) = x + 1        // private even within the package
+fn helper(x: Int) -> Int = x + 1        // private even within the package
 
 test "area works" {
     assert_eq(area(3, 4), 12)
@@ -153,8 +153,9 @@ test "area works" {
 Nothing forces the split: a one-file library that `share`s directly from
 `index.ol` is a valid package too.
 
-That is all a consumable library is: an `olang.toml` (so the resolver can
-find the package and name it) plus a root module with `share`d bindings.
+So a library needs two things: an `olang.toml`, which lets the resolver
+find the package and name it, and a root module with `share`d bindings.
+@ docs/stdlib.md
 
 The root module is the package's boundary. From outside the package,
 `use geometry` resolves and `use geometry.lib.area` does not: a module
@@ -205,10 +206,9 @@ ledger/
   tools/              the project's own scripts: verify.sh first
   docs/               guides
   assets/             what [package] assets ships with a built app
-  rust/               Rust extensions, when [extensions] names them
+  rust/               Rust or Zig extensions, when [extensions] names them
   packages/           parts split into packages of their own
   README.md
-  CLAUDE.md           the layout's rules, for agents
 ```
 
 1. **Programs live at the root.** `main.ol` is the program; another
@@ -250,36 +250,37 @@ httplib  = { git = "https://github.com/u/httplib", tag = "v1.2.0" }
 json     = "^1.0"                                          # registry version
 ```
 
-**The olang it is written for.** `olang = "1.0"` under `[package]` names
+**The olang it is written for.** `olang = "1.2"` under `[package]` names
 the oldest olang the package runs on, as Cargo's `rust-version` names the
 oldest Rust: `"1"` and `"1.0"` are 1.0.0 or newer (every 1.x satisfies
 them), `"1.2.1"` that release or newer. It is a version of one to three
-numbers and nothing else; `olang check` reports any other value. An olang older than the pin still runs the
-project, and says so on standard error first. `otc
-install` resolves it to the newest installed toolchain that satisfies it
+numbers and nothing else; `olang check` reports any other value. An olang
+older than the pin still runs the project, and says so on standard error
+first. `otc install` resolves it to the newest installed toolchain that satisfies it
 (see [Updating and toolchains](#updating-and-toolchains)) and records that
 version in `olang.lock`; `otc toolchain which` prints the binary a
 project's pin resolves to. A pin nothing installed satisfies is said, with
-the command that installs one (`otc toolchain install 1.0.0`), which is
+the command that installs one (`otc toolchain install 1.2.0`), which is
 never run for you. An editor runs the project's children with the pinned
 toolchain when it is installed.
 
 A path dependency's own path dependencies are followed, at any depth,
 each resolved against the manifest that names it: an application that
 names `ui = { path = "../ui" }` gets the `layout` dependency that `ui`
-names in its own manifest, without naming it too. A name the application (or a nearer
-package) already maps keeps that mapping.
+names in its own manifest, without naming it too. A name the application
+(or a nearer package) already maps keeps that mapping.
+@ docs/wasm.md
 
-Git dependencies take one of `tag`, `rev`, `branch` — or none, meaning the
+Git dependencies take one of `tag`, `rev`, `branch`, or none, meaning the
 default branch's head. Registry requirements accept the usual semver
 operator syntax (`^1.0`, `>=1.2, <2.0`, an exact `1.4.0`).
 
-Then use a dependency like any module — a `use` whose first segment is a
+Then use a dependency like any module: a `use` whose first segment is a
 dependency name resolves inside that package:
 
 ```olang no-run
 use geometry { area, ORIGIN }
-println(to_string(area(5, 5)))
+println(area(5, 5))
 ```
 
 ### Other sections
@@ -309,8 +310,8 @@ sections alone.
 
 Dependency names win over local files, so `use geometry` always means the
 package, never a sibling `geometry.ol`. Within the dependency's
-directory, a bare `use geometry` resolves the root module — the first of
-`index.ol`, `mod.ol`, `geometry.ol`, `src/index.ol` that exists — and a
+directory, a bare `use geometry` resolves the root module (the first of
+`index.ol`, `mod.ol`, `geometry.ol`, `src/index.ol` that exists) and a
 dotted path like `use geometry.shapes.circle` resolves below it
 (`shapes/circle.ol`, or `shapes/circle/index.ol`, `shapes/circle/mod.ol`,
 `src/shapes/circle.ol`) when the `use` is inside the package or the
@@ -387,16 +388,16 @@ install` resolves it with the same lockfile discipline.
 
 You rarely need `otc install` day to day: **running a file inside a
 package resolves dependencies automatically**. `olang main.ol` reads
-`olang.toml`, installs (replaying the lockfile — see below), and runs.
+`olang.toml`, installs (replaying the lockfile: see below), and runs.
 
 ### Which copy a dependency gets, and why
 
 A library on the shelf can be held in several versions at once, and the
 rule for which one a project gets fits in three lines:
 
-1. **locked** — what the project's `olang.lock` pins, while the manifest
+1. **locked**: what the project's `olang.lock` pins, while the manifest
    still asks for the same thing;
-2. **asked** — what the manifest asks for: a version (`geometry =
+2. **asked**: what the manifest asks for: a version (`geometry =
    "1.2"`, `{ shelf = "geometry", version = "^1" }`), or for a GitHub
    library a version, tag, branch or commit (`{ github =
    "ooyeku/geometry", tag = "v1.2.0" }`); the newest held copy that
@@ -411,7 +412,7 @@ rule for which one a project gets fits in three lines:
 ```text
 app 0.1.0
 ├── geometry 1.2.0 /Users/me/.olang/shelf/geometry/1.2.0 (asked: olang.toml asks for ooyeku/geometry ^1.2.0)
-└── textkit 1.0.0-rc.8 /Users/me/.olang/shelf/textkit/1.0.0-rc.8 (remote: the newest copy the shelf holds)
+└── textkit 1.2.0 /Users/me/.olang/shelf/textkit/1.2.0 (remote: the newest copy the shelf holds)
 ```
 
 A version you write is a prefix: `"1.1"` is any 1.1.x, `"1"` any 1.x,
@@ -460,8 +461,8 @@ for GitHub libraries; `--offline` uses only what the shelf holds). A
 dependency pinned to a folder at a commit shows the commits since.
 
 `otc upgrade [name…]` moves the lock to the newest each requirement
-allows. It prints each change first — from and to, the tag, the
-library's description — and any capability the new version asks for
+allows. It prints each change first (from and to, the tag, the
+library's description) and any capability the new version asks for
 that the old did not; a new capability is not taken without `--yes`.
 `--dry-run` shows the change and writes nothing; `--major` goes past the
 requirement and writes the new one into `olang.toml`. A failed upgrade
@@ -536,8 +537,8 @@ project can say "I use `geometry`" without recording where on your disk
 (the entry point `use` resolves) or an `olang.toml` naming it; `otc new
 <name> --lib` scaffolds that shape.
 
-A name on the shelf holds at most one **local folder** — your working
-copy, referenced where it is and never copied — and any number of
+A name on the shelf holds at most one **local folder** (your working
+copy, referenced where it is and never copied) and any number of
 **copies**: read-only trees the shelf owns, one per version, each
 recording where it came from (GitHub with its tag and commit, a folder at
 a commit, or a starter library shipped with olang) and a checksum.
@@ -570,7 +571,7 @@ otc add geometry       # the manifest gains geometry = { shelf = "geometry" }
 The manifest records only the name, so `olang.toml` stays free of
 machine-specific paths and means the same thing on every machine that
 has a `geometry` on its shelf. The lockfile pins what the name resolved
-to — the copy's commit and a checksum of its contents — so a library that
+to, the copy's commit and a checksum of its contents, so a library that
 moves or disappears is noticed at the next install (see
 [Pinning and drift](#pinning-and-drift)).
 
@@ -581,8 +582,8 @@ geometry  gives the local folder (local)
   local  1.3.0      /Users/me/code/geometry  (referenced, not copied) · 1 user
   copy   1.1.0      github ooyeku/geometry v1.1.0 @0c4e9f2a  4.1 KB · 1 user
   copy   1.2.0      github ooyeku/geometry v1.2.0 @9b03e7d5  4.3 KB · unused
-textkit  gives 1.0.0-rc.8 (remote)
-  copy   1.0.0-rc.8 starter  18.2 KB · 2 users
+textkit  gives 1.2.0 (remote)
+  copy   1.2.0      starter  18.2 KB · 2 users
 ```
 
 What uses a copy is known from the projects otc has installed for (a
@@ -623,7 +624,7 @@ blocks. Their sources are compiled into the binary, so seeding works
 offline, and the materialized copies are versioned with the toolchain
 that wrote them.
 
-#### textkit — text layout and humane formatting
+#### textkit: text layout and humane formatting
 
 | Function | Does |
 |---|---|
@@ -653,7 +654,7 @@ println(table(["op", "time"],
 
 Amounts kept in integer cents stay exact; `money` is the display edge.
 
-#### validate — declarative checks for map-shaped input
+#### validate: declarative checks for map-shaped input
 
 Data from a form, a JSON body, a CSV row or a config file is a map of
 unknowns. `validate.check` holds it against a rule list and reports
@@ -696,7 +697,7 @@ let even = [["n", "int", { where: (v) => if v % 2 == 0 => Ok(v) else => Err("mus
 println(show(check({ n: 3 }, even)))   // Err(["n: must be even"])
 ```
 
-#### markdown — a Markdown renderer
+#### markdown: a Markdown renderer
 
 `markdown.to_html(text)` turns a Markdown document into HTML: headings,
 paragraphs, `` `code` `` spans and fenced blocks, **strong**,
@@ -859,12 +860,12 @@ the copies.
 One command switches olang:
 
 ```bash
-otc use 1.0.0-rc.8          # install it if needed (verified), make it the default
+otc use 1.2.0               # install it if needed (verified), make it the default
 otc use rc                  # the newest prerelease; stable the newest stable, latest the newest
-otc use 0.88                # the newest 0.88.x: installed ones answer at once, with no network
+otc use 1.1                 # the newest 1.1.x: installed ones answer at once, with no network
 otc use main                # a linked local build, by name
 otc use -                   # the one before
-otc use 0.88 --project      # pin this project instead: [package] olang and olang.lock
+otc use 1.1 --project       # pin this project instead: [package] olang and olang.lock
 otc update                  # otc use latest
 otc update --check          # only say what the newest is
 ```
@@ -874,9 +875,9 @@ where. When something else on PATH runs ahead of the shims (a cargo or
 Homebrew install), it says so and how to fix it:
 
 ```text
-installed olang 1.0.0-rc.8: downloaded from GitHub, checksum verified
-switched to olang 1.0.0-rc.8: the shims in ~/.olang/bin point at it
-`olang --version` now answers olang 1.0.0-rc.8 (/Users/me/.olang/bin/olang)
+installed olang 1.2.0: downloaded from GitHub, checksum verified
+switched to olang 1.2.0: the shims in ~/.olang/bin point at it
+`olang --version` now answers olang 1.2.0 (/Users/me/.olang/bin/olang)
 ```
 
 A version argument is an exact version, a series (`1.0` is 1.0.x and
@@ -893,10 +894,10 @@ otc toolchain list                    # every olang here, which one runs and why
 otc toolchain list --available        # and every release on GitHub, newest first
 otc toolchain list --available --stable   # without prereleases
 otc toolchain list --available --offline  # the releases as last fetched, no network
-otc toolchain add 0.88.0              # install without switching (alias: install)
+otc toolchain add 1.1.3               # install without switching (alias: install)
 otc toolchain native                  # what `olang build --native` needs, for the olang in use
 otc toolchain native 1.2.0            # for another version
-otc toolchain remove 0.80.0           # remove one; names the projects that pin it first
+otc toolchain remove 1.0.2            # remove one; names the projects that pin it first
 otc toolchain prune                   # what no project pins and is not the default (removes nothing)
 otc toolchain prune --yes             # remove those
 otc toolchain link ../olang           # a checkout's build as a toolchain, named by its branch
@@ -917,7 +918,7 @@ failing.
 it against the release's `SHA256SUMS` and `SHA256SUMS` against its
 signature (`SHA256SUMS.sig`) by olang's release key, which `otc` carries
 pinned, install it under `~/.olang/toolchains/<version>/`, and atomically
-repoint the shims in `~/.olang/bin` — the running binaries are never
+repoint the shims in `~/.olang/bin`: the running binaries are never
 overwritten in place.
 `otc update` never goes down: when the release the server names is
 older than the olang running it, nothing changes and it says so
@@ -932,8 +933,9 @@ signature never). An older release, from before signing began,
 installs on its checksum with a note. Releases are signed from 1.0.0 on
 ([`dist/signing/README.md`](../dist/signing/README.md)).
 
-olang 1.0 is built, tested and supported on macOS; the installer also runs on Linux and Windows, where olang is an
-unsupported preview ([Stability](stability.md#platforms)).
+olang is built, tested and supported on macOS; the installer also runs
+on Linux and Windows, where olang is an unsupported preview
+([Stability](stability.md#platforms)).
 
 **A local build** is a toolchain of its own. `otc toolchain link
 ../olang` records the checkout by name (its branch: `main`), and the
@@ -943,8 +945,8 @@ commit and how far it is from the last release, and says when the build
 is older than the source:
 
 ```text
-    1.0.0-rc.8  linked              /Users/me/code/olang/target/release/olang (main)
-      1.0.0-rc.8+39e27324 (main, 41 commits past v1.0.0-rc.8)
+    1.2.0   linked                  /Users/me/code/olang/target/release/olang (main)
+      1.2.0+39e27324 (main, 41 commits past v1.2.0)
       built 2 days before the last commit: `cargo build --release` in /Users/me/code/olang
 ```
 
@@ -960,7 +962,7 @@ version, or a linked build's name) while the manifest's `[package] olang`
 still allows it; else the newest installed release satisfying that
 minimum; else the olang running, when it does; else none, and `otc`
 names the command that installs one. `[package] olang` takes a series
-(`"0.88"`) or a full version (`"1.0.0-rc.8"`).
+(`"1.1"`) or a full version (`"1.2.0"`).
 
 `otc toolchain list` shows every olang on the machine, one row per
 binary however many ways reach it: the installed releases and linked
@@ -972,10 +974,10 @@ first on PATH, is marked `active` (→); the shims' is `default`. When
 they differ, one line says which shadows which and the fix:
 
 ```
-  → 0.88.0  cargo     active          /Users/me/.cargo/bin/olang
-    1.0.0   shims     default         /Users/me/.olang/bin/olang
-    0.80.0  managed                   /Users/me/.olang/toolchains/0.80.0/bin/olang
-/Users/me/.cargo/bin/olang (cargo, 0.88.0) is ahead of the shims on PATH, so `olang` runs it, not the default 1.0.0: export PATH="/Users/me/.olang/bin:$PATH" (or remove it: cargo uninstall olang; the default 1.0.0 then runs. To get olang back later use the install script, or `cargo install --path .` in a checkout. `cargo install olang` is not olang: on crates.io the name is another project's)
+  → 1.1.3   cargo     active          /Users/me/.cargo/bin/olang
+    1.2.0   shims     default         /Users/me/.olang/bin/olang
+    1.0.2   managed                   /Users/me/.olang/toolchains/1.0.2/bin/olang
+/Users/me/.cargo/bin/olang (cargo, 1.1.3) is ahead of the shims on PATH, so `olang` runs it, not the default 1.2.0: export PATH="/Users/me/.olang/bin:$PATH" (or remove it: cargo uninstall olang; the default 1.2.0 then runs. To get olang back later use the install script, or `cargo install --path .` in a checkout. `cargo install olang` is not olang: on crates.io the name is another project's)
 ```
 
 The fix depends on which of the two is newer. When the shadowing olang
@@ -983,7 +985,7 @@ is the newer one, the line says to keep it and gives `otc update`, which
 installs the latest release and makes it the default:
 
 ```
-/Users/me/.cargo/bin/olang (cargo, 1.0.2) is ahead of the shims on PATH, so `olang` runs it, not the default 0.88.0: otc update (it is the newer olang, so keep it: this installs the latest release and makes it the default)
+/Users/me/.cargo/bin/olang (cargo, 1.2.0) is ahead of the shims on PATH, so `olang` runs it, not the default 1.1.3: otc update (it is the newer olang, so keep it: this installs the latest release and makes it the default)
 ```
 
 Removing the shadowing olang is offered only when it is not the newer
@@ -1008,8 +1010,8 @@ completion directory.
 
 ## Benchmarks
 
-`otc bench` runs the project's benches — ordinary olang programs in
-`bench/`, each a fresh subprocess — and adds what a stopwatch cannot:
+`otc bench` runs the project's benches (ordinary olang programs in
+`bench/`, each a fresh subprocess) and adds what a stopwatch cannot:
 
 ```bash
 otc bench                        # every bench in bench/
@@ -1027,10 +1029,10 @@ fits the growth on the medians, and names it:
 ```olang no-run
 // bench: sizes = 200000, 800000, 3200000
 let n = unwrap(str.parse_int(os.args()[1]))
-fn total(n) = {
+fn total(n: Int) -> Int = {
     let mut acc = 0
     let mut i = 0
-    while i < n { acc = (acc + i * 3) % 1000003 i = i + 1 }
+    while i < n { acc = (acc + i * 3) % 1000003; i += 1 }
     acc
 }
 let t0 = time.monotonic_ms()
@@ -1060,7 +1062,7 @@ reports the median, the coefficient of variation, and peak memory (the
 child's actual RSS). Baselines record a machine fingerprint, and
 comparing against another machine's baseline warns instead of
 pretending; a point only counts as changed when it moves more than
-max(5%, 2×CV) — beneath that is noise, not news.
+max(5%, 2×CV): beneath that is noise, not news.
 
 `// bench: setup = gen_data.ol` names a program to run once before
 timing (dataset generation), receiving the largest size as its
@@ -1082,7 +1084,7 @@ olang> area(circle(2.0))
 12.5663706
 ```
 
-A `use` still binds the names — the package context just makes it
+A `use` still binds the names: the package context just makes it
 resolvable. `:cd` into another package re-resolves; `:pkg` re-resolves the
 current one (after editing `olang.toml`) or reports that there is no
 package here.
@@ -1097,7 +1099,7 @@ olang> area(circle(2.0))
 12.5663706
 ```
 
-`:pkg load` is additive — load several packages by path and they are all
+`:pkg load` is additive: load several packages by path and they are all
 available. (Running a *file* needs no such step: `olang path/to/main.ol`
 resolves that file's package from anywhere, regardless of your directory.)
 
@@ -1105,8 +1107,8 @@ An import lists what it binds: `use geometry { circle, area }` brings in
 only those two names; `use geometry { * }` (or bare `use geometry`) imports
 everything the package `share`s, and `use geometry {}` only the
 namespace. A wildcard never replaces a name the program already binds
-nor a stdlib module's name — those exports stay reachable as
-`geometry.name` — and a listed name the program already binds is an
+nor a stdlib module's name, those exports stay reachable as
+`geometry.name`, and a listed name the program already binds is an
 error; [the language guide](language.md#importing-with-use) has the
 rules.
 
@@ -1121,9 +1123,9 @@ which source produced it: the path for a path dependency (relative to
 the manifest, a dependency's own path dependency too); the shelf name for a shelf dependency, so another
 machine resolves it through its own shelf rather than a path that only
 existed here; the git URL, the resolved commit, and the ref the
-manifest asked for; the resolved version for a registry dependency —
+manifest asked for; the resolved version for a registry dependency,
 plus a checksum of the source tree and the package's own direct
-dependencies — and `olang`, the toolchain version a `[package] olang`
+dependencies, and `olang`, the toolchain version a `[package] olang`
 pin resolved to. An install keeps a lock's `olang` when the manifest names
 none, and re-resolves when the manifest's pin no longer allows it.
 Commit it. A lock that names a path this machine does not
@@ -1133,7 +1135,7 @@ and rewrites the lock.
 The lock's first line is its format version (`version = 1`). A lock
 whose version is newer than this olang reads was written by a newer
 toolchain and may hold what this one cannot represent, so it is refused
-by name — `olang.lock is format version 2, written by a newer olang` —
+by name, `olang.lock is format version 2, written by a newer olang`,
 and left untouched, rather than replayed in part and rewritten without
 what it held. Upgrade olang (`otc update`), or delete the lock to
 resolve afresh.
@@ -1147,7 +1149,7 @@ program's modules that never import the missing package run, and the
 The mental model has one moving part: **a lockfile either *covers* the
 manifest or it doesn't**, and every install starts by asking which.
 
-- **Covered → replay.** `otc install` (and every implicit install —
+- **Covered → replay.** `otc install` (and every implicit install:
   `olang main.ol`, the REPL) fetches exactly what the lock pins and
   leaves the file byte-for-byte untouched. No resolution runs, nothing
   is consulted over the network that isn't already needed for the
@@ -1162,29 +1164,29 @@ manifest or it doesn't**, and every install starts by asking which.
 - a **path** dependency is covered when the lock has a path entry with
   the same path;
 - a **git** dependency is covered when the URL matches *and* the lock's
-  recorded ref matches what the manifest now requests — so retagging or
+  recorded ref matches what the manifest now requests, so retagging or
   repointing a git dependency in the manifest re-resolves it, but a
   branch dependency stays on its pinned commit until you ask to move
   (`otc install --update` is that ask);
 - a **registry** dependency is covered when the locked version satisfies
-  the manifest's requirement — so loosening a requirement changes
+  the manifest's requirement, so loosening a requirement changes
   nothing, and tightening it past the locked version re-resolves;
 - a lock entry for a package the manifest no longer needs (and that no
   other locked package depends on) breaks coverage, so removals clean
   the lock up rather than leaving fossils.
 
 `otc install --update` skips the coverage question entirely: it always
-re-resolves and rewrites the lock — the explicit "move everything
+re-resolves and rewrites the lock, the explicit "move everything
 forward" action. `--frozen` guards the other direction in CI: if
 resolution runs and would change an existing lock, the command fails
 with `lockfile is out of date` instead of writing. (With no lockfile at
-all, `--frozen` writes the first one — pair it with a committed lock.)
+all, `--frozen` writes the first one: pair it with a committed lock.)
 `OLANG_LOCK_READONLY=1` resolves as usual but never writes the lock: an
 editor sets it for the children it runs on its own (a language server,
 a REPL, `olang check`), so opening a project without a lockfile leaves
 the project as it was.
 
-A project can say the same of itself in its manifest — for a test
+A project can say the same of itself in its manifest, for a test
 fixture, whose committed lock (or deliberate lack of one) must not drift
 when someone runs `olang test` or `olang main.ol` in it by hand:
 
@@ -1195,13 +1197,13 @@ version = "0.1.0"
 lock = "never"   # "auto" (the default) or "never"
 ```
 
-With `lock = "never"` every *incidental* install — a run, `olang test`,
-the REPL, the language server, `olang check --tier` — treats the project
+With `lock = "never"` every *incidental* install (a run, `olang test`,
+the REPL, the language server, `olang check --tier`) treats the project
 as `OLANG_LOCK_READONLY=1` does: a lock that covers the manifest is
 replayed, a stale one is resolved past in memory and left byte-for-byte
 as it was, and a project without one gets none. The *explicit* commands
 `otc install`, `otc add` and `otc remove` still write the lock, and say
-that they did so on purpose — the flag is about writes nobody asked for,
+that they did so on purpose: the flag is about writes nobody asked for,
 not about forbidding the lock. `olang check` warns about any other
 value, which reads as `"auto"`.
 
@@ -1214,7 +1216,7 @@ dependencies are used in place, never copied.
 
 Registry dependencies resolve by **Minimal Version Selection**: for each
 package, olang picks the *lowest* version satisfying every requirement across
-the whole graph — the maximum of all the minimum-version floors. This is the
+the whole graph, the maximum of all the minimum-version floors. This is the
 Go-modules algorithm. It is reproducible by construction (no "latest
 compatible" drift), needs no backtracking solver, and makes upgrades
 explicit: to move to a newer version, raise the requirement in `olang.toml`.
@@ -1325,11 +1327,11 @@ still installs it, and `otc install` says it was withdrawn and why. Like
 The first fetch of a git or registry dependency is trust-on-first-use.
 From then on the checksums bite: the lockfile records a sha256 of each
 fetched source tree, and **every later install re-verifies fetched
-(git/registry) content against it** — a mismatch is a hard error, not a
+(git/registry) content against it**, a mismatch is a hard error, not a
 warning. A registry release's published checksum is likewise enforced at
 fetch time, and an already-published version in an index is never
 rewritten. Path and shelf
-dependencies report drift informationally — editing one is normal
+dependencies report drift informationally: editing one is normal
 development. Pin
 git dependencies by `rev` (not just `tag`) when you need the source to be
 immutable, since a tag can be moved and a rev cannot.
@@ -1415,8 +1417,8 @@ The data stack is gated the same way and at the level it actually uses.
 `ods.read_csv_file`, `ods.read_jsonl_file`, `ods.open_csv`, and
 `ods.open_jsonl` require `fs` at read level; `ods.write_csv` and
 `ods.write_jsonl` require it at write level. Every other function in
-`ods`, `stats`, and `plot` — including the parsers that take text,
-`ods.read_csv` and `ods.read_jsonl` — reaches nothing and needs no grant.
+`ods`, `stats`, and `plot` (including the parsers that take text,
+`ods.read_csv` and `ods.read_jsonl`) reaches nothing and needs no grant.
 
 ### Asking what you were granted
 
@@ -1428,7 +1430,7 @@ call. The `caps` module reports it:
 let plan = if caps.allowed("fs") => "cache to disk" else => "in memory"
 println(caps.level("fs"))        // the grant's word: false, "read" or true
 let all = caps.granted()         // the whole grant, as a map
-println(show(all.net))
+println(all.net)
 ```
 
 `caps.allowed` answers for the **caller**, not the application: code in an
@@ -1439,7 +1441,7 @@ None of the three is itself gated, so a program can ask under the
 tightest restriction.
 
 Enforcement is by *attribution*: when code that lives in `leftpad`'s
-directory calls a gated builtin, `leftpad`'s grant applies — the
+directory calls a gated builtin, `leftpad`'s grant applies, the
 intersection of the app's capabilities and the attenuation. A
 supply-chain compromise that adds `fs` or `net` behavior to a dependency
 that was never granted those capabilities is stopped at the boundary rather
@@ -1448,13 +1450,13 @@ dependency is
 an error, so a typo can never silently grant nothing to the wrong
 name.
 
-A Rust extension's module is attenuated the same way, by its module
+An extension's module is attenuated the same way, by its module
 name, under `[capabilities.extensions.<name>]`: a call to one of its
 functions holds its caller's grant and the attenuation
-([Rust extensions](extensions.md#capabilities)).
+([Extensions](extensions.md#capabilities)).
 
-For a runnable demonstration — the same app run twice against a malicious
-dependency, blocked in one variant and not the other — see
+For a runnable demonstration (the same app run twice against a malicious
+dependency, blocked in one variant and not the other) see
 [`examples/language/capabilities`](../examples/language/capabilities/).
 
 `--deny` restricts any run further, on top of any manifest, from the
@@ -1518,8 +1520,8 @@ keeps every tier and its full speed.
 
 ### Modules loaded at run time
 
-A host can load code it did not write into its own running program — a
-plugin — and hold that code to a grant of its own:
+A host can load code it did not write into its own running program, a
+plugin, and hold that code to a grant of its own:
 
 ```olang no-run
 let grant = { name: "tier-map", fs: "read", fs_roots: ["/work/project"], proc: ["wc"] }
@@ -1533,8 +1535,8 @@ match runtime.load_module("/work/plugins/tier-map/plugin.ol", grant) {
 ```
 
 - **The grant is attributed by folder**, as a dependency's attenuation
-  is: everything defined under the loaded file's folder — its functions,
-  the lambdas they make, the files it imports from there — answers to it;
+  is: everything defined under the loaded file's folder (its functions,
+  the lambdas they make, the files it imports from there) answers to it;
   the host's own functions (the API it hands the module) answer to the
   host's. A key left out of the grant is denied. Within an app that has
   a manifest, a module gets no more than the app.
@@ -1566,8 +1568,8 @@ match runtime.load_module("/work/plugins/tier-map/plugin.ol", grant) {
   module's behalf (a process it asked for).
 - **Unloaded is refused, not the host's.** `runtime.unload_module`
   leaves a tombstone for the folder: code defined under it that still
-  runs — a closure the host kept, the module's functions, a thread it
-  started, a `par_map` over its closure — is refused every capability
+  runs (a closure the host kept, the module's functions, a thread it
+  started, a `par_map` over its closure) is refused every capability
   ("module <dir> was unloaded"), on every tier, rather than running with
   the host's authority. Its pure computation still answers. A later
   `load_module` of the folder replaces the tombstone with the new grant.
@@ -1580,8 +1582,8 @@ match runtime.load_module("/work/plugins/tier-map/plugin.ol", grant) {
   the first budget. A wait stops too: `chan.recv`, `chan.ask`, a full
   `chan.send`, `chan.recv_timeout` and `time.sleep` end as soon as the
   budget runs out. A thread the module starts is not under the budget.
-- **Where a failure happened.** A caught error's frames — each `#{ file,
-  line, fn }`, innermost first — come with `call_budget`'s answer, and
+- **Where a failure happened.** A caught error's frames (each `#{ file,
+  line, fn }`, innermost first) come with `call_budget`'s answer, and
   `runtime.last_error()` keeps the last one any boundary on the thread
   caught (`attempt` too). `runtime.shape(value)` describes a value's
   structure, for a host deciding whether a reloaded module's state still

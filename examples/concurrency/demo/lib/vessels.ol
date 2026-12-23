@@ -28,14 +28,14 @@ impl Hailing for Vessel {
     fn hail(self) = `${self.name} [${self.callsign}] draft ${self.draft}m`
 }
 
-share fn hail_vessel(v) = v.hail()
-share fn loud_hail_vessel(v) = v.loud_hail()
+share fn hail_vessel(v: Vessel) -> String = v.hail()
+share fn loud_hail_vessel(v: Vessel) -> String = v.loud_hail()
 
 // ── Validation: a callsign is four letters, a dash, three digits ────
-share fn valid_callsign(s) = unwrap(re.is_match("^[A-Z]{4}-\\d{3}$", s))
+share fn valid_callsign(s: String) -> Bool = unwrap(re.is_match("^[A-Z]{4}-\\d{3}$", s))
 
 // Slugify a vessel name for filenames: "MV Iron Duke" -> "mv-iron-duke".
-share fn slugify(title) = {
+share fn slugify(title: String) -> String = {
     let lower = str.to_lower(str.trim(title))
     let hyphenated = unwrap(re.replace("[^a-z0-9]+", lower, "-"))
     unwrap(re.replace("^-|-$", hyphenated, ""))
@@ -47,13 +47,13 @@ let NAMES = ["Iron Duke", "Meridian Star", "Cormorant", "Halcyon", "Tern",
     "Boreal Wind", "Ardent", "Pelagic Dawn", "Kestrel", "Long Reach",
     "Squall Line", "Fair Isle", "Petrel", "Windward", "Amber Wake"]
 
-fn letters(n) = {
+fn letters(n: Int) -> String = {
     let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     range(0, n) |> fold("", (acc, i) =>
         acc + str.char_at(alphabet, random.randint(0, 25)))
 }
 
-fn random_cargo() = {
+fn random_cargo() -> Cargo = {
     let roll = random.randint(0, 9)
     if roll < 4 => Container(random.randint(8, 60))
     else => if roll < 7 => Bulk(to_float(random.randint(40, 400)))
@@ -63,7 +63,7 @@ fn random_cargo() = {
 
 // A fresh arrival. Hold size scales loosely with draft, so big ships
 // carry more — the scheduler and the crews both feel it.
-share fn arrival(tick: Int) = {
+share fn arrival(tick: Int) -> Vessel = {
     let draft = clamp(to_float(random.randint(45, 140)) / 10.0, 4.5, 14.0)
     let pieces = clamp(random.randint(1, 1 + to_int(draft / 3.0)), 1, 5)
     Vessel {
@@ -76,7 +76,7 @@ share fn arrival(tick: Int) = {
 }
 
 // One line for the traffic log: every hold item, described.
-share fn manifest_line(v) = {
+share fn manifest_line(v: Vessel) -> String = {
     let goods = v.hold |> map(describe_cargo) |> join("; ")
     `${v.callsign} ${v.name} | ${goods}`
 }

@@ -10,7 +10,7 @@
 // The application is an accessory: no Dock icon and no main window.
 
 let args = os.args()
-fn arg_after(flag) = {
+fn arg_after(flag: String) -> String = {
     let i = fold(range(0, len(args)), -1, (found, i) => if found < 0 && args[i] == flag => i else => found)
     if i >= 0 && i + 1 < len(args) => args[i + 1] else => ""
 }
@@ -26,18 +26,18 @@ let events = gui.events()
 let item = unwrap(gui.status_item(#{ "icon": "symbol:gauge.with.dots.needle.33percent", "title": "…", "tooltip": "olang's menu bar example" }))
 
 // This process's resident memory, in MB (ps answers kilobytes).
-fn rss_mb() = match os.exec(["/bin/ps", "-o", "rss=", "-p", to_string(os.pid())]) {
+fn rss_mb() -> Float = match os.exec(["/bin/ps", "-o", "rss=", "-p", to_string(os.pid())]) {
     Ok(r) => to_float(unwrap_or(str.parse_int(str.trim(r.stdout)), 0)) / 1024.0,
     Err(e) => 0.0
 }
 
-fn one_place(x) = to_string(to_float(to_int(x * 10.0)) / 10.0)
+fn one_place(x: Float) -> String = to_string(to_float(to_int(x * 10.0)) / 10.0)
 
 let W = 280
 let H = 168
 
 // The panel's nodes: a title, the last value, and the sparkline.
-fn panel_view(samples) = {
+fn panel_view(samples: [Float]) -> [Map] = {
     let top = fold(samples, 1.0, (a, v) => max(a, v)) * 1.15
     let n = len(samples)
     let step = if n <= 1 => 0.0 else => to_float(W - 32) / to_float(n - 1)

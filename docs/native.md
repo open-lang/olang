@@ -10,7 +10,7 @@ same output, the same errors with the same lines, the same exit status.
 The few known differences are [listed below](#known-differences).
 
 Native builds are
-[Experimental](stability.md#experimental--may-change-in-a-minor-release):
+[Experimental](stability.md#experimental-may-change-in-a-minor-release):
 the options, the settings and the report of `check` may still change in a
 minor release. They are for Macs with Apple silicon and for Linux on
 x86-64 with glibc (most distributions; not Alpine), and tested there.
@@ -146,7 +146,7 @@ fn total(prices: [Float]) -> Float = {
     sum
 }
 
-fn label(order) = order.name + ": " + to_string(total(order.prices))
+fn label(order: Map) -> String = order.name + ": " + to_string(total(order.prices))
 
 match json.parse("{\"name\": \"tea\", \"prices\": [2.5, 4.0]}") {
     Ok(order) => println(label(order)),
@@ -223,7 +223,7 @@ range is still an error, and an annotation is still checked. Take this
 program, `share.ol`:
 
 ```olang no-run
-fn share_of(total, people) = total / people
+fn share_of(total: Int, people: Int) -> Int = total / people
 
 println("start")
 println(share_of(10, 0))
@@ -284,7 +284,7 @@ error: the program may reach time, and it can reach files_read too:
   files_read: main.ol:9 names `fs.exists`
 ```
 
-`meta.eval`, modules loaded while the program runs, and Rust extensions
+`meta.eval`, modules loaded while the program runs, and extensions
 can do anything, so a program that has them counts as reaching
 everything.
 

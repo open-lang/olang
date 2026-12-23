@@ -55,7 +55,7 @@ error BootError {
     BadConfig: { msg: String }
 }
 
-fn load_config(path) = {
+fn load_config(path: String) -> Result<Map, BootError> = {
     let text = match fs.read_file(path) {
         Ok(t) => t,
         Err(e) => return Err(BadConfig("cannot read " + path + ": " + e))
@@ -134,7 +134,7 @@ println(banner(config.berths, seed, max_ticks))
 // vessels: callsign -> vessel      (everyone currently known to the port)
 // departures: callsign -> tick     (when each berthed vessel will leave)
 // archived: totals pruned from the live ledger (the chain holds the rest)
-fn new_world(conn) = {
+fn new_world(conn: Connection) -> Map = {
     tick: 0,
     berths: make_berths(config.berths),
     queue: Empty,
@@ -153,13 +153,13 @@ fn new_world(conn) = {
 
 // Surgical world updates: map_set works on struct-likes, so a patch is
 // a fold — no fifteen-field record literal at every transition.
-fn patch(w, changes) = entries(changes) |> fold(w, (acc, e) => map_set(acc, e[0], e[1]))
+fn patch(w: Map, changes: Map) -> Map = entries(changes) |> fold(w, (acc, e) => map_set(acc, e[0], e[1]))
 
-fn say(text) = { if !quiet => println(text) }
+fn say(text: String) -> () = { if !quiet => println(text) }
 
 // One simulated hour. Pure state -> state, plus its I/O at the edges
 // (ledger writes, console lines).
-fn tick(w) = {
+fn tick(w: Map) -> Map = {
     let tide_r = tide_at(w.tick, w.tide_cache)
     let w0 = patch(w, #{ "tide_cache": tide_r[1] })
     let w1 = arrive(w0)
@@ -172,7 +172,7 @@ fn tick(w) = {
 }
 
 // ── arrivals ────────────────────────────────────────────────────────
-fn arrive(w) = {
+fn arrive(w: Map) -> Map = {
     if random.random() >= config.arrival_chance => w
     else => {
         let v = arrival(w.tick)
@@ -187,7 +187,7 @@ fn arrive(w) = {
 }
 
 // ── berthing: walk the waiting list best-first, one berth per tick ──
-fn try_berth(w, waiting, tide) = {
+fn try_berth(w: Map, waiting: [[Int | String]], tide: Float) -> Map = {
     if len(waiting) == 0 => w
     else => {
         let callsign = head(waiting)[1]
@@ -212,12 +212,12 @@ fn try_berth(w, waiting, tide) = {
 }
 
 // Rebuild the queue without one callsign (BSTs are immutable here).
-fn requeue_without(q, callsign) =
+fn requeue_without(q: Queue, callsign: String) -> Queue =
     queue_order(q) |> filter((e) => e[1] != callsign)
         |> fold(Empty, (acc, e) => enqueue(acc, e[0], e[1]))
 
 // ── departures: settle the invoice atomically, free the berth ───────
-fn depart_due(w) = {
+fn depart_due(w: Map) -> Map = {
     let due = map_keys(w.departures)
         |> filter((cs) => map_get(w.departures, cs) <= w.tick)
     due |> fold(w, (acc, cs) => {
@@ -243,7 +243,7 @@ fn depart_due(w) = {
 // this valve an over-subscribed harbor accumulates queued vessels
 // without bound — with it, the world stays bounded under any arrival
 // rate.
-fn divert_overdue(w) = {
+fn divert_overdue(w: Map) -> Map = {
     let overdue = queue_order(w.queue)
         |> map((e) => e[1])
         |> filter((cs) => w.tick - map_get(w.vessels, cs).eta_tick > PATIENCE_HOURS)
@@ -261,7 +261,7 @@ fn divert_overdue(w) = {
 }
 
 // ── day close: digest, chain, signature, invariants, archive ────────
-fn close_day(w) = {
+fn close_day(w: Map) -> Map = {
     let rows = charges_between(w.conn, w.day_start, w.tick + 1)
     let digest = build_digest(w.tick, rows, w.served, queue_size(w.queue))
     let link = chain_link(w.chain, digest.text)
@@ -298,13 +298,13 @@ fn close_day(w) = {
 // The soak test's teeth: every day, the world must agree with the
 // ledger — live rows plus the archived totals. A failure names itself
 // and fails the run.
-fn expect(label, cond: Bool) = {
+fn expect(label: String, cond: Bool) -> Bool = {
     let _ = testing.assert_true(cond)   // tallied; the report below is the signal
     if !cond => println(announce("alert", "INVARIANT: " + label))
     cond
 }
 
-fn check_invariants(w) = {
+fn check_invariants(w: Map) -> () = {
     let totals = ledger_totals(w.conn)
     let departures = totals.departures + w.archived.departures
     expect(`departures ledger=${departures} world=${w.served}`, departures == w.served)

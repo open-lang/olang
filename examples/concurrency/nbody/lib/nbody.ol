@@ -21,7 +21,7 @@ let SOFTENING2 = 0.5
 
 // Acceleration components on `bi` from every body in `bodies`. These are the
 // hot kernels: a tight loop of field reads and floating-point math.
-share fn accel_x(bi, bodies) = {
+share fn accel_x(bi: Body, bodies: [Body]) -> Float = {
     let mut ax = 0.0
     for bj in bodies {
         let dx = bj.x - bi.x
@@ -32,7 +32,7 @@ share fn accel_x(bi, bodies) = {
     ax
 }
 
-share fn accel_y(bi, bodies) = {
+share fn accel_y(bi: Body, bodies: [Body]) -> Float = {
     let mut ay = 0.0
     for bj in bodies {
         let dx = bj.x - bi.x
@@ -45,7 +45,7 @@ share fn accel_y(bi, bodies) = {
 
 // Advance every body one timestep (semi-implicit Euler). Building the new
 // bodies is O(n); the two `accel` calls per body are the O(n^2) work.
-share fn step(bodies, dt) = bodies |> map((bi) => {
+share fn step(bodies: [Body], dt: Float) -> [Body] = bodies |> map((bi) => {
     let mut ax = accel_x(bi, bodies)
     let mut ay = accel_y(bi, bodies)
     let nvx = bi.vx + ax * dt
@@ -53,7 +53,7 @@ share fn step(bodies, dt) = bodies |> map((bi) => {
     Body { x: bi.x + nvx * dt, y: bi.y + nvy * dt, vx: nvx, vy: nvy, mass: bi.mass }
 })
 
-share fn simulate(bodies, steps, dt) = {
+share fn simulate(bodies: [Body], steps: Int, dt: Float) -> [Body] = {
     let mut bs = bodies
     for s in 0..steps { bs = step(bs, dt) }
     bs
@@ -61,7 +61,7 @@ share fn simulate(bodies, steps, dt) = {
 
 // A deterministic starting disk (golden-angle spiral), no RNG — so a run is
 // exactly reproducible and the two tiers must agree bit for bit.
-share fn make_bodies(n) = range(0, n) |> map((i) => {
+share fn make_bodies(n: Int) -> [Body] = range(0, n) |> map((i) => {
     let fi = to_float(i)
     let angle = fi * 2.399963
     let r = math.sqrt(fi) * 1.5
@@ -71,7 +71,7 @@ share fn make_bodies(n) = range(0, n) |> map((i) => {
 // Total momentum magnitude — a conserved quantity (pairwise forces are equal
 // and opposite), so it stays ~0 for a disk started at rest. A cheap physics
 // check that the integrator is behaving.
-share fn total_momentum(bodies) = {
+share fn total_momentum(bodies: [Body]) -> Float = {
     let px = bodies |> fold(0.0, (acc, b) => acc + b.mass * b.vx)
     let py = bodies |> fold(0.0, (acc, b) => acc + b.mass * b.vy)
     math.sqrt(px * px + py * py)

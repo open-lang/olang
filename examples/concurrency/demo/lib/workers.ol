@@ -10,7 +10,7 @@ use cargo { unload_effort, price_cargo, kind_of, tariff_units }
 // Jobs go down a bounded channel; each crew computes the unload effort
 // of its cargo item (a real numeric loop — this is the soak load) and
 // sends back [job_index, crew_minutes]. `done` closes the pool.
-share fn unload_all(items, crews: Int) = {
+share fn unload_all(items: [Cargo], crews: Int) -> [Int] = {
     let jobs = chan.bounded(len(items) + crews)
     let results = chan.new()
 
@@ -48,7 +48,7 @@ share fn unload_all(items, crews: Int) = {
 
 // One crew: pull a job, grind it, report; a negative index is the
 // poison pill. Returns how many jobs this crew handled.
-fn crew(jobs, results) = {
+fn crew(jobs: Channel, results: Channel) -> Int = {
     let mut handled = 0
     let mut going = true
     while going {
@@ -65,7 +65,7 @@ fn crew(jobs, results) = {
 // The crane-work model: effort units ground through a numeric loop.
 // Deliberately hot — this is what the bytecode tier and JIT chew on
 // during a long soak.
-fn grind(effort: Int) = {
+fn grind(effort: Int) -> Int = {
     let mut acc = 0.0
     let mut k = 0
     while k < effort {
@@ -77,8 +77,8 @@ fn grind(effort: Int) = {
 }
 
 // Order results by job index (insertion sort over pairs).
-fn sort_by_key(pairs) = {
-    fn insert(sorted, p) = {
+fn sort_by_key(pairs: [[Int]]) -> [[Int]] = {
+    fn insert(sorted: [[Int]], p: [Int]) -> [[Int]] = {
         if len(sorted) == 0 => [p]
         else => if p[0] < head(sorted)[0] => concat([p], sorted)
                 else => concat([head(sorted)], insert(tail(sorted), p))
@@ -89,17 +89,17 @@ fn sort_by_key(pairs) = {
 // ── The batch tariff sweep ──────────────────────────────────────────
 // Pricing a manifest is pure per item — the textbook par_map. The
 // result must equal the sequential map exactly; the self-check pins it.
-share fn invoice_lines(hold, rates) =
+share fn invoice_lines(hold: [Cargo], rates: Map) -> [Map] =
     par_map(hold, (c) => {
         kind: kind_of(c),
         units: tariff_units(c),
         amount: price_cargo(c, rates)
     })
 
-share fn invoice_total(lines) = lines |> fold(0.0, (a, l) => a + l.amount)
+share fn invoice_total(lines: [Map]) -> Float = lines |> fold(0.0, (a, l) => a + l.amount)
 
 // ── Self-checks ─────────────────────────────────────────────────────
-fn test_rates() = #{
+fn test_rates() -> Map = #{
     "container": 2.5, "reefer_power": 1.25, "bulk": 1.1, "hazmat_step": 0.4
 }
 

@@ -1,20 +1,24 @@
-# Rust extensions
+# Extensions in Rust and Zig
 
 Part of [the olang book](README.md) · [Command-line tooling](tooling.md) ·
 [Packages and dependencies](packages.md) ·
 [Stability and compatibility](stability.md)
 
 Sometimes the library you need already exists in Rust, or a loop is hot
-enough that you want it in Rust or Zig. An extension is how you get
-there: a Rust crate, or a Zig file, that defines an olang module. A project lists the crates it
+enough that you want it in Rust or Zig. An extension is a Rust crate or a
+Zig file that defines an olang module. A project lists the extensions it
 wants in its `olang.toml`, `olang ext build` builds the project its own
 olang with those modules inside, and from then on every program in the
 project can call them, as it calls `math` or `json`.
 
-Rust extensions are new in olang 1.1.2, and [Zig
+Try olang on its own first: the [JIT](ovm.md#the-jit) handles most hot
+numeric loops, and [a native build](native.md) needs no second language.
+
+Rust extensions arrived in olang 1.1.2 and [Zig
 extensions](#writing-an-extension-in-zig) in 1.2.0. Both are
 Experimental: [Stability](stability.md#extensions) says what may change
-and how you hear of it.
+and how you hear of it. `otc new NAME --kind extension` makes a project
+with one to start from.
 
 ## Table of contents
 
@@ -33,7 +37,7 @@ and how you hear of it.
 
 ## Using an extension
 
-List the crates under `[extensions]`, then build:
+List them under `[extensions]`, then build:
 
 ```toml
 # olang.toml
@@ -42,7 +46,7 @@ name = "gallery"
 version = "0.1.0"
 
 [extensions]
-olang-image = "1.1"                                        # crates.io
+olang-image = "1.2"                                        # crates.io
 fastmath = { git = "https://github.com/someone/fastmath", tag = "v1" }
 local = { path = "rust/local" }                            # a crate in the project
 strdist = { zig = "zig/strdist.zig" }                      # Zig source in the project
@@ -98,7 +102,7 @@ unwrap(small.save("thumb.png"))
 An extension is a library crate that depends on `olang-ext` and has a
 `pub fn module() -> olang_ext::Module` at its root. `olang-ext` does not
 depend on olang, so an extension builds and tests quickly on its own.
-Its version moves with olang's: `olang-ext` 1.1 is olang 1.1.
+Its version moves with olang's: `olang-ext` 1.2 is olang 1.2.
 
 ```toml
 # Cargo.toml
@@ -108,7 +112,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-olang-ext = "1.1"
+olang-ext = "1.2"
 ```
 
 The usual way to write one is `#[olang_ext::module]` over a Rust module
@@ -264,7 +268,7 @@ println(a == fastmath.acc().add(2.0).add(4.0))   // true
 `display` a value prints as its type name, without `equals` two values
 are equal only when they are the same value, and without `field` it has
 none. `hash64` lets a value be a map key or a set member. A value may
-cross threads (`thread.spawn`, channels); return `true` from `confined`
+cross threads (`spawn`, channels); return `true` from `confined`
 for one that must stay on the thread that made it, and olang refuses to
 move it.
 
@@ -600,6 +604,6 @@ its arguments.
   passing one raises (`is a function: extensions do not call olang
   functions`). Callbacks are planned for a later minor.
 - **Operators and indexing** on an extension's type.
-- **Async.** A call blocks its thread; run a slow one in `thread.spawn`.
+- **Async.** A call blocks its thread; run a slow one with `spawn`.
 - **Load at runtime.** An extension is compiled into the project's olang,
   never loaded from a shared library.

@@ -7,43 +7,43 @@
 // verification can fail; nothing here panics on a bad input.
 
 // ── Manifest checksums ──────────────────────────────────────────────
-share fn manifest_checksum(lines) = crypto.sha256(join(lines, "\n"))
+share fn manifest_checksum(lines: [String]) -> String = crypto.sha256(join(lines, "\n"))
 
 // ── The digest chain ────────────────────────────────────────────────
 // Day N's link = hmac(day summary, key = day N-1's link). Genesis is
 // hmac over a fixed label. Verifying the whole chain replays it.
 share let GENESIS = "harborline-genesis"
 
-share fn chain_link(prev_link: String, summary: String) =
+share fn chain_link(prev_link: String, summary: String) -> String =
     crypto.hmac_sha256(summary, prev_link)
 
-share fn chain_start() = crypto.hmac_sha256(GENESIS, GENESIS)
+share fn chain_start() -> String = crypto.hmac_sha256(GENESIS, GENESIS)
 
 // Replay a list of day summaries into the chain head.
-share fn chain_head(summaries) =
+share fn chain_head(summaries: [String]) -> String =
     summaries |> fold(chain_start(), (link, s) => chain_link(link, s))
 
 // A rewritten day breaks every later link.
-share fn chain_verify(summaries, expected_head: String) =
+share fn chain_verify(summaries: [String], expected_head: String) -> Bool =
     crypto.secure_compare(chain_head(summaries), expected_head)
 
 // ── RSA: sign the chain head, verify with the public key ────────────
-share fn make_keys() = unwrap(crypto.generate_key_pair())
+share fn make_keys() -> KeyPair = unwrap(crypto.generate_key_pair())
 
-share fn sign_head(head: String, private_key) =
+share fn sign_head(head: String, private_key: String) -> String =
     unwrap(crypto.sign_data(head, private_key))
 
-share fn verify_head(head: String, signature, public_key) =
+share fn verify_head(head: String, signature: String, public_key: String) -> Bool =
     unwrap(crypto.verify_signature(head, signature, public_key))
 
 // ── Console gate ────────────────────────────────────────────────────
-share fn set_password(plain: String) = unwrap(crypto.hash_password(plain))
+share fn set_password(plain: String) -> String = unwrap(crypto.hash_password(plain))
 
-share fn check_password(plain: String, hashed: String) =
+share fn check_password(plain: String, hashed: String) -> Bool =
     unwrap(crypto.verify_password(plain, hashed))
 
 // Short random ids for invoice numbers.
-share fn invoice_id() = "INV-" + str.to_upper(crypto.random_hex(6))
+share fn invoice_id() -> String = "INV-" + str.to_upper(crypto.random_hex(6))
 
 // ── Self-checks ─────────────────────────────────────────────────────
 test "the digest chain detects rewrites" {

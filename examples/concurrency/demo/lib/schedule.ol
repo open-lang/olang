@@ -15,7 +15,7 @@ use cargo { needs_sealed_berth }
 // is an Int; ties break toward the earlier insertion (left subtree).
 share type Queue = enum { Empty, Node(Queue, Int, String, Queue) }
 
-share fn enqueue(q, priority: Int, callsign: String) = match q {
+share fn enqueue(q: Queue, priority: Int, callsign: String) -> Queue = match q {
     Empty => Node(Empty, priority, callsign, Empty),
     Node(left, p, c, right) =>
         if priority > p => Node(insert_left(left, p, c, right, priority, callsign), p, c, right)
@@ -23,23 +23,23 @@ share fn enqueue(q, priority: Int, callsign: String) = match q {
 }
 
 // helper keeps the arms readable: pushing into the left subtree
-fn insert_left(left, p, c, right, priority, callsign) = enqueue(left, priority, callsign)
+fn insert_left(left: Queue, p: Int, c: String, right: Queue, priority: Int, callsign: String) -> Queue = enqueue(left, priority, callsign)
 
 // Best-first order: high priority first (reverse in-order would also work;
 // we build it directly).
-share fn queue_order(q) = match q {
+share fn queue_order(q: Queue) -> [[Int | String]] = match q {
     Empty => [],
     Node(left, p, c, right) =>
         concat(concat(queue_order(left), [[p, c]]), queue_order(right))
 }
 
-share fn queue_size(q) = match q {
+share fn queue_size(q: Queue) -> Int = match q {
     Empty => 0,
     Node(left, p, c, right) => 1 + queue_size(left) + queue_size(right)
 }
 
 // ── Priority policy: hazmat first, then the big ships ───────────────
-share fn vessel_priority(v) = {
+share fn vessel_priority(v: Vessel) -> Int = {
     let hazard = if len(v.hold |> filter(needs_sealed_berth)) > 0 => 100 else => 0
     hazard + to_int(v.draft * 5.0)
 }
@@ -48,7 +48,7 @@ share fn vessel_priority(v) = {
 // Berths are records { id, depth, sealed, occupant } — occupant "" when
 // free. A vessel needs depth >= draft + safety margin under keel, and a
 // sealed berth when carrying high-class hazmat.
-share fn make_berths(n: Int) = map(range(0, n), (i) => {
+share fn make_berths(n: Int) -> [Map] = map(range(0, n), (i) => {
     id: i,
     depth: 6.0 + to_float(i) * 1.7,     // deepening along the quay
     sealed: i == n - 1,                  // the last berth is the sealed one
@@ -58,7 +58,7 @@ share fn make_berths(n: Int) = map(range(0, n), (i) => {
 // The shallowest free berth that fits: scan a sorted depth table with
 // binary search to find the cut point, then take the first free berth
 // at or beyond it. Returns berth id, or -1.
-share fn find_berth(berths, v, needs_sealed: Bool, tide: Float) = {
+share fn find_berth(berths: [Map], v: Vessel, needs_sealed: Bool, tide: Float) -> Int = {
     let need = v.draft + 0.5 - tide
     let fits = berths |> filter((b) =>
         b.occupant == "" && b.depth >= need && (!needs_sealed || b.sealed))
@@ -70,23 +70,23 @@ share fn find_berth(berths, v, needs_sealed: Bool, tide: Float) = {
 }
 
 // A depth table for the quay chart: sorted, searchable.
-share fn depth_index(berths, metres: Float) = {
+share fn depth_index(berths: [Map], metres: Float) -> Int = {
     let depths = berths |> map((b) => to_int(b.depth * 10.0))
     binary_search(depths, to_int(metres * 10.0))
 }
 
 // Occupy / release, functionally: a new berth list every time.
-share fn occupy(berths, id: Int, callsign: String) =
+share fn occupy(berths: [Map], id: Int, callsign: String) -> [Map] =
     berths |> map((b) => if b.id == id =>
         { id: b.id, depth: b.depth, sealed: b.sealed, occupant: callsign }
         else => b)
 
-share fn release(berths, callsign: String) =
+share fn release(berths: [Map], callsign: String) -> [Map] =
     berths |> map((b) => if b.occupant == callsign =>
         { id: b.id, depth: b.depth, sealed: b.sealed, occupant: "" }
         else => b)
 
-share fn utilization(berths) = {
+share fn utilization(berths: [Map]) -> Float = {
     let busy = berths |> filter((b) => b.occupant != "")
     if len(berths) == 0 => 0.0 else => to_float(len(busy)) / to_float(len(berths))
 }
@@ -96,7 +96,7 @@ share fn utilization(berths) = {
 // spring/neap swell. fib is memoized by THREADING the cache — the
 // canonical replacement for in-place memoization under capture-by-value.
 // The caller owns the cache and passes it back in every tick.
-share fn tide_at(tick: Int, cache) = {
+share fn tide_at(tick: Int, cache: Map) -> [Float | Map] = {
     let phase = to_float(tick % 12) / 12.0 * 6.28318
     let springs = memo_fib(15 + (tick / 144) % 5, cache)   // slow cycle
     let swell = to_float(springs[0] % 7) / 10.0
@@ -106,20 +106,20 @@ share fn tide_at(tick: Int, cache) = {
 // ── Calendar: ticks are hours; the log speaks in dates ──────────────
 share let EPOCH = "2026-08-01"
 
-share fn date_of(tick: Int) = unwrap(dates.add_days(EPOCH, tick / 24))
+share fn date_of(tick: Int) -> String = unwrap(dates.add_days(EPOCH, tick / 24))
 
-share fn day_of(tick: Int) = tick / 24
+share fn day_of(tick: Int) -> Int = tick / 24
 
-share fn hour_of(tick: Int) = tick % 24
+share fn hour_of(tick: Int) -> Int = tick % 24
 
-share fn day_label(tick: Int) = {
+share fn day_label(tick: Int) -> String = {
     let d = date_of(tick)
     let names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     let wd = names[unwrap(dates.weekday(d))]
     `${wd} ${d} ${str.pad_start(show(hour_of(tick)), 2, "0")}:00`
 }
 
-share fn days_since_epoch(d: String) = unwrap(dates.diff_days(d, EPOCH))
+share fn days_since_epoch(d: String) -> Int = unwrap(dates.diff_days(d, EPOCH))
 
 // ── Self-checks ─────────────────────────────────────────────────────
 test "the queue orders best-first" {
@@ -131,8 +131,9 @@ test "the queue orders best-first" {
 
 test "berth allocation respects depth, tide, and sealing" {
     let berths = make_berths(4)     // depths 6.0, 7.7, 9.4, 11.1 (sealed)
-    let small = { name: "x", callsign: "SMOL-100", draft: 5.0, hold: [], eta_tick: 0 }
-    let deep = { name: "x", callsign: "DEEP-100", draft: 10.0, hold: [], eta_tick: 0 }
+    use vessels { Vessel }
+    let small = Vessel { name: "x", callsign: "SMOL-100", draft: 5.0, hold: [], eta_tick: 0 }
+    let deep = Vessel { name: "x", callsign: "DEEP-100", draft: 10.0, hold: [], eta_tick: 0 }
     // small ship gets the shallowest fit
     testing.assert_eq(find_berth(berths, small, false, 0.0), 0)
     // deep ship needs 10.5m: only the sealed 11.1m berth fits at zero tide

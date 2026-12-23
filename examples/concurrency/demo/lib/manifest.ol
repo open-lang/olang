@@ -8,16 +8,16 @@
 use vessels { slugify }
 
 // ── The template engine: {{name}} substitution ──────────────────────
-share fn render(template, vars) =
+share fn render(template: String, vars: Map) -> String =
     map_keys(vars) |> fold(template, (acc, key) =>
         str.replace(acc, "{{" + key + "}}", map_get(vars, key)))
 
 // ── Traffic-log lines: render and parse are inverses ────────────────
 // A line: "T0042 BERTHED ABCD-123 @2 | MV Iron Duke"
-share fn log_line(tick: Int, event: String, callsign: String, berth: Int, name: String) =
+share fn log_line(tick: Int, event: String, callsign: String, berth: Int, name: String) -> String =
     `T${str.pad_start(show(tick), 4, "0")} ${str.to_upper(event)} ${callsign} @${berth} | ${name}`
 
-share fn parse_log_line(line) = {
+share fn parse_log_line(line: String) -> Result<Map, String> = {
     let pattern = "^T(\\d+) (\\w+) ([A-Z]{4}-\\d{3}) @(-?\\d+) \\| (.+)$"
     match re.captures(pattern, line) {
         Ok(()) => Err("wrong shape: " + line),
@@ -33,7 +33,7 @@ share fn parse_log_line(line) = {
 }
 
 // Count log lines per event kind — the word-frequency fold, on traffic.
-share fn events_by_kind(lines) =
+share fn events_by_kind(lines: [String]) -> Map<String, Int> =
     lines |> fold(#{}, (acc, line) => {
         match parse_log_line(line) {
             Ok(rec) => {
@@ -46,24 +46,24 @@ share fn events_by_kind(lines) =
     })
 
 // ── Charter contacts: pull the addresses out of free text ───────────
-share fn extract_contacts(text) = unwrap(re.find_all("[\\w.]+@[\\w.]+", text))
+share fn extract_contacts(text: String) -> [String] = unwrap(re.find_all("[\\w.]+@[\\w.]+", text))
 
 // ── JSON: a day summary that round-trips ────────────────────────────
-share fn day_to_json(day: Int, revenue: Float, vessels_served: Int) = {
+share fn day_to_json(day: Int, revenue: Float, vessels_served: Int) -> String = {
     let doc = unwrap(json.stringify(#{
         "day": day, "revenue": revenue, "vessels": vessels_served
     }))
     doc
 }
 
-share fn day_from_json(doc) = {
+share fn day_from_json(doc: String) -> Map = {
     let parsed = unwrap(json.parse(doc))
     { day: parsed.day, revenue: parsed.revenue,
       vessels: parsed.vessels }
 }
 
 // ── CSV: the charge log as an exportable table ──────────────────────
-share fn charges_to_csv(rows) = {
+share fn charges_to_csv(rows: [Map]) -> String = {
     let table = concat([["callsign", "kind", "units", "amount"]],
         rows |> map((r) => [r.callsign, r.kind,
                             show(r.units), show(r.amount)]))
@@ -71,7 +71,7 @@ share fn charges_to_csv(rows) = {
 }
 
 // A digest filename from the date, slug-safe.
-share fn digest_filename(date: String) = "digest-" + slugify(date) + ".txt"
+share fn digest_filename(date: String) -> String = "digest-" + slugify(date) + ".txt"
 
 // ── Self-checks ─────────────────────────────────────────────────────
 test "log lines round-trip through the parser" {

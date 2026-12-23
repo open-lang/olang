@@ -1,5 +1,9 @@
 # Simulating whole systems
 
+Part of [the olang book](README.md) ·
+[Command-line tooling](tooling.md#olang-sim) ·
+[Standard library](stdlib.md#sim-simulated-worlds)
+
 Some bugs only show up when things happen in an unlucky order: two
 requests arrive at the same moment, the network drops an answer after
 the server has acted on it, or the power goes between a write and the
@@ -21,14 +25,10 @@ Nothing in a world touches the real machine. Its files, sockets and
 clock are all simulated, which is why a world can crash a server over
 and over without hurting anything.
 
-`sim` is new in this release and
-[Experimental](stability.md#experimental--may-change-in-a-minor-release):
+`sim` is
+[Experimental](stability.md#experimental-may-change-in-a-minor-release):
 the same seed will always give the same run, but the options and a
 run's fields may still change in a minor release.
-
-Part of [the olang book](README.md) ·
-[Command-line tooling](tooling.md#olang-sim) ·
-[Standard library](stdlib.md#sim--simulated-worlds)
 
 ## Table of contents
 
@@ -51,7 +51,7 @@ is enough, and then tells the account the new balance:
 ```olang no-run
 // The account lives in one task. It answers two requests: "balance"
 // (how much is there) and "set" (make it this much).
-fn account(inbox) = {
+fn account(inbox: Channel) -> () = {
     let mut balance = 100
     let mut open = true
     while open {
@@ -66,7 +66,7 @@ fn account(inbox) = {
 }
 
 // Withdraw by asking for the balance, then setting the new one.
-fn withdraw(inbox, amount) = {
+fn withdraw(inbox: Channel, amount: Int) -> Bool = {
     time.sleep(random.randint(0, 10))
     let balance = unwrap(chan.ask(inbox, { op: "balance" }))
     if balance >= amount => {
@@ -106,8 +106,8 @@ seed 29: failed at 0.004s virtual: two withdrawals of 30 and 50 from 100
 seed 31: failed at 0.009s virtual: two withdrawals of 30 and 50 from 100
 seed 33: failed at 0.002s virtual: two withdrawals of 30 and 50 from 100
 seed 44: failed at 0.008s virtual: two withdrawals of 30 and 50 from 100
-olang sim: 50 seed(s) · 45 passed · 5 failed · 14.7s simulated per second (0.00 virtual hours) · 1 job(s) · 0.024 s real
-digest: 6888db0dd89379d8
+olang sim: 50 seed(s) · 45 passed · 5 failed · 2.9s simulated per second (0.00 virtual hours) · 1 job(s) · 0.120 s real
+digest: 529c68dbde9fe9e3
 reproduce: olang sim bank.ol --seed 17
 ```
 
@@ -126,26 +126,25 @@ what happened:
 
 ```text
 $ olang sim bank.ol --seed 17 --events
-left: 50
+left: 70
 events:
           0.000s  main     task 0   start    seed 17
           0.000s  main     task 0   spawn    task 1
           0.000s  main     task 0   spawn    task 2
           0.000s  main     task 0   spawn    task 3
-          0.000s  main     task 2   sleep    6 ms
           0.000s  main     task 3   sleep    6 ms
-          0.006s  main     task 3   send     #1 <- #{"req": #{"op": "balance"}, "reply": <channel>}
-          0.006s  main     task 1   recv     #1 -> #{"req": #{"op": "balance"}, "reply": <channel>}
-          0.006s  main     task 2   send     #1 <- #{"req": #{"op": "balance"}, "reply": <channel>}
+          0.000s  main     task 2   sleep    6 ms
+          0.006s  main     task 3   send     #1 <- #{"req": { op: "balance" }, "reply": <channel>}
+          0.006s  main     task 1   recv     #1 -> #{"req": { op: "balance" }, "reply": <channel>}
+          0.006s  main     task 2   send     #1 <- #{"req": { op: "balance" }, "reply": <channel>}
           0.006s  main     task 1   send     #2 <- 100
-          0.006s  main     task 1   recv     #1 -> #{"req": #{"op": "balance"}, "reply": <channel>}
+          0.006s  main     task 1   recv     #1 -> #{"req": { op: "balance" }, "reply": <channel>}
           0.006s  main     task 1   send     #3 <- 100
-          0.006s  main     task 3   recv     #2 -> 100
           0.006s  main     task 2   recv     #3 -> 100
-          0.006s  main     task 2   send     #1 <- #{"req": #{"op": "set", "to": 70}, "reply": <channel>}
-          0.006s  main     task 3   send     #1 <- #{"req": #{"op": "set", "to": 50}, "reply": <channel>}
+          0.006s  main     task 3   recv     #2 -> 100
+          0.006s  main     task 3   send     #1 <- #{"req": { op: "set", to: 50 }, "reply": <channel>}
           ...
-          0.006s  main     task 0   print    left: 50
+          0.006s  main     task 0   print    left: 70
           0.006s  main     task 0   failed   two withdrawals of 30 and 50 from 100
 olang sim: seed 17: failed at 0.006s virtual: two withdrawals of 30 and 50 from 100
 ```
@@ -154,7 +153,7 @@ Each line is a time, the machine (here there is only `main`), the
 task, what it did and the details. Task 1 is the account, tasks 2 and
 3 are the withdrawals. Both drew a 6 ms sleep, both woke at the same
 instant, both asked for the balance and were told 100, and then they
-set it to 70 and to 50 in turn. The channels are numbered in the order
+set it to 50 and to 70 in turn. The channels are numbered in the order
 the world first saw them, so the same seed prints the same numbers in
 any process, on any machine.
 
@@ -162,7 +161,7 @@ The fix is to let the account do the check and the subtraction itself,
 in one step that nothing can interrupt:
 
 ```olang no-run
-fn account(inbox) = {
+fn account(inbox: Channel) -> () = {
     let mut balance = 100
     let mut open = true
     while open {
@@ -180,7 +179,7 @@ fn account(inbox) = {
     }
 }
 
-fn withdraw(inbox, amount) = {
+fn withdraw(inbox: Channel, amount: Int) -> Bool = {
     time.sleep(random.randint(0, 10))
     unwrap(chan.ask(inbox, { op: "withdraw", amount: amount }))
 }
@@ -190,8 +189,8 @@ Now a thousand seeds pass:
 
 ```text
 $ olang sim bank.ol --seeds 1000
-olang sim: 1000 seed(s) · 1000 passed · 0 failed · 18.8s simulated per second (0.01 virtual hours) · 1 job(s) · 0.364 s real
-digest: 00e50f83cbbcc4ec
+olang sim: 1000 seed(s) · 1000 passed · 0 failed · 2.9s simulated per second (0.00 virtual hours) · 1 job(s) · 2.327 s real
+digest: c7083b2edbed2dfa
 ```
 
 A program like `bank.ol` needs no changes to run in a world. `olang
@@ -212,7 +211,7 @@ one to that key and answers the new total:
 // A tiny counter service. POST /add with #{ "key": k } adds one to k
 // and answers the new total; GET /get?key=k answers the total.
 // The counts live in one task, which the server's workers ask.
-fn counts(inbox) = {
+fn counts(inbox: Channel) -> () = {
     let mut totals = #{}
     let mut open = true
     while open {
@@ -231,7 +230,7 @@ fn counts(inbox) = {
 let inbox = chan.new()
 spawn counts(inbox)
 
-fn handle(req) = {
+fn handle(req: HttpRequest) -> HttpResponse = {
     if req.method == "POST" && req.path == "/add" => {
         let body = unwrap(json.parse(req.body))
         let total = unwrap(chan.ask(inbox, { op: "add", key: body.key }))
@@ -258,7 +257,7 @@ w.node("counter", ["olang", "counter.ol"])
 
 // Keep asking until the server answers. A request that times out is
 // sent again.
-fn add(key) = {
+fn add(key: String) -> () = {
     let mut answered = false
     while !answered {
         let body = unwrap(json.stringify({ key: key }))
@@ -269,7 +268,7 @@ fn add(key) = {
     }
 }
 
-fn client(key) = {
+fn client(key: String) -> () = {
     let mut added = 0
     while time.monotonic_ms() < sim.minutes(30) {
         time.sleep(random.randint(1000, 3000))
@@ -310,30 +309,29 @@ and every world it builds takes its seed from the command line:
 
 ```text
 $ olang sim counter_world.ol --seeds 10
-seed 2: failed at 30m 10.722s virtual: client c: the server counted 819, the client added 818
-seed 4: failed at 30m 05.992s virtual: client c: the server counted 807, the client added 806
-seed 8: failed at 30m 17.903s virtual: client c: the server counted 807, the client added 806
-seed 10: failed at 30m 00.370s virtual: client c: the server counted 794, the client added 793
-olang sim: 10 seed(s) · 6 passed · 4 failed · 4h 20m simulated per second (4.34 virtual hours) · 1 job(s) · 1.158 s real
-digest: 793b3e5b795db6ae
-reproduce: olang sim counter_world.ol --seed 2
+seed 3: failed at 30m 01.278s virtual: client b: the server counted 814, the client added 813
+seed 6: failed at 30m 19.814s virtual: client c: the server counted 786, the client added 785
+seed 8: failed at 30m 18.207s virtual: client c: the server counted 807, the client added 806
+olang sim: 10 seed(s) · 7 passed · 3 failed · 2h 59m simulated per second (3.00 virtual hours) · 1 job(s) · 1.676 s real
+digest: 6f6d82fe933dfa5f
+reproduce: olang sim counter_world.ol --seed 3
 ```
 
 Ten half-hour runs of four programs took just over a second. The
-server counted one add too many. Replaying seed 2 with `--events` and
+server counted one add too many. Replaying seed 8 with `--events` and
 looking around the end of the run shows why (the server's own lines
 are trimmed here):
 
 ```text
-     29m 59.800s  c        task 4   http     #2447 POST http://counter:7500/add
-     29m 59.921s  counter  net      deliver  request #2447 c → counter POST /add
-     29m 59.921s  counter  task 9   handle   #2447 POST /add
-     29m 59.921s  counter  task 9   respond  #2447 200
+     29m 59.891s  c        task 4   http     #2451 POST http://counter:7500/add
+     29m 59.957s  counter  net      deliver  request #2451 c → counter POST /add
+     29m 59.957s  counter  task 10  handle   #2451 POST /add
+     29m 59.957s  counter  task 10  respond  #2451 200
      30m 00.000s  hook-1   task 5   partition [counter] | [c]
-     30m 00.000s  hook-1   task 5   sleep    9224 ms
-     30m 00.038s  c        net      drop     response #2447 200 counter → c: partition (in flight)
-     30m 00.800s  c        task 4   timeout  #2447 after 1000 ms
-     30m 00.800s  c        task 4   sleep    500 ms
+     30m 00.000s  hook-1   task 5   sleep    17475 ms
+     30m 00.037s  c        net      drop     response #2451 200 counter → c: partition (in flight)
+     30m 00.891s  c        task 4   timeout  #2451 after 1000 ms
+     30m 00.891s  c        task 4   sleep    500 ms
 ```
 
 Client `c` sent an add, the server counted it and answered, and the
@@ -347,7 +345,7 @@ remember the ids it has already applied. Save the fixed server as
 `counter_ids.ol`, so the first one stays around for later:
 
 ```olang no-run
-fn counts(inbox) = {
+fn counts(inbox: Channel) -> () = {
     let mut totals = #{}
     let mut seen = #{}
     let mut open = true
@@ -374,7 +372,7 @@ The handler passes `body.id` along, and in the world the node becomes
 retry:
 
 ```olang no-run
-fn add(key, id) = {
+fn add(key: String, id: String) -> () = {
     let body = unwrap(json.stringify({ key: key, id: id }))
     let mut answered = false
     while !answered {
@@ -391,8 +389,8 @@ hundred seeds pass, run four at a time:
 
 ```text
 $ olang sim counter_world.ol --seeds 100 --jobs 4
-olang sim: 100 seed(s) · 100 passed · 0 failed · 9h 06m simulated per second (9.11 virtual hours) · 4 job(s) · 5.527 s real
-digest: 8b0d901382138f97
+olang sim: 100 seed(s) · 100 passed · 0 failed · 6h 27m simulated per second (6.46 virtual hours) · 4 job(s) · 7.790 s real
+digest: edac664600ccf780
 ```
 
 Partitions are only one thing the network can do. The `net` option
@@ -426,14 +424,14 @@ This is `fast_store.ol`:
 // a second.
 let LOG = "/data/puts.log"
 
-fn kept(key) = match fs.read_file(LOG) {
+fn kept(key: String) -> [String] = match fs.read_file(LOG) {
     Ok(text) => str.split(text, "\n")
         |> filter((line) => str.starts_with(line, key + " "))
         |> map((line) => str.split(line, " ")[1]),
     Err(_) => []
 }
 
-fn handle(req) = {
+fn handle(req: HttpRequest) -> HttpResponse = {
     if req.method == "POST" && req.path == "/put" => {
         unwrap(fs.append_file(LOG, req.body + "\n"))
         http.response(200, "kept")
@@ -461,7 +459,7 @@ of them. Every 20 seconds a coin decides whether the power goes:
 let w = sim.world({ net: { latency: (1, 20) } })
 w.node("store", ["olang", "fast_store.ol"])
 
-fn writer(key) = {
+fn writer(key: String) -> () = {
     let mut acked = []
     let mut n = 0
     while time.monotonic_ms() < sim.minutes(5) {
@@ -506,34 +504,34 @@ Every seed loses acknowledged puts:
 
 ```text
 $ olang sim store_world.ol --seeds 6
-seed 1: failed at 5m 00.163s virtual: client x: x lost acknowledged puts ["530", "591", "638", "639", "640", "755", "1030"]
-seed 2: failed at 5m 00.105s virtual: client z: z lost acknowledged puts ["130", "245", "246", "360", "361", "362", "947", "948", "974"]
-seed 3: failed at 5m 00.042s virtual: client y: y lost acknowledged puts ["131", "306", "318", "429", "987", "988", "989"]
-seed 4: failed at 5m 00.165s virtual: client x: x lost acknowledged puts ["294", "506", "1005"]
-seed 5: failed at 5m 00.113s virtual: client z: z lost acknowledged puts ["181", "639", "640", "641", "810", "811", "880", "958", "1036"]
-seed 6: failed at 5m 00.043s virtual: client z: z lost acknowledged puts ["773", "774"]
-olang sim: 6 seed(s) · 0 passed · 6 failed · 40m 07s simulated per second (0.67 virtual hours) · 1 job(s) · 0.748 s real
-digest: 85b87243367bdc87
+seed 1: failed at 5m 00.065s virtual: client z: z lost acknowledged puts ["144", "540", "541", "542", "649", "755", "756", "1035"]
+seed 2: failed at 5m 00.197s virtual: client x: x lost acknowledged puts ["119", "234", "235", "341", "691", "737", "919", "920", "944"]
+seed 3: failed at 5m 00.074s virtual: client z: z lost acknowledged puts ["143", "144", "145", "319", "445", "992"]
+seed 4: failed at 5m 00.042s virtual: client x: x lost acknowledged puts ["293", "294", "506", "507", "898", "1005"]
+seed 5: failed at 5m 00.132s virtual: client y: y lost acknowledged puts ["90", "91", "194", "517", "661", "662", "828", "829"]
+seed 6: failed at 5m 00.085s virtual: client z: z lost acknowledged puts ["771", "772", "773", "1169"]
+olang sim: 6 seed(s) · 0 passed · 6 failed · 17m 58s simulated per second (0.30 virtual hours) · 1 job(s) · 1.671 s real
+digest: 4607eb945ec93fc2
 reproduce: olang sim store_world.ol --seed 1
 ```
 
 The events of seed 4 show the first crash. Writer `y` is told its put
-is kept 29 ms before the power goes, and the sync that would have kept
+is kept 24 ms before the power goes, and the sync that would have kept
 it was due later:
 
 ```text
-         46.821s  store    task 7   handle   #567 POST /put
-         46.821s  store    task 7   fs       append_file /data/puts.log (6 bytes)
-         46.821s  store    task 7   respond  #567 200
-         46.826s  y        net      deliver  response #567 200 store → y
-         46.826s  y        task 3   reply    #567 200 kept
-         46.826s  y        task 3   sleep    93 ms
-         46.855s  z        task 4   http     #568 POST http://store:7600/put
-         46.855s  store    net      crash    store (w.crash, restart after 1000 ms): 1 unsynced write(s) lost
+         46.823s  store    net      deliver  request #567 y → store POST /put
+         46.823s  store    task 10  handle   #567 POST /put
+         46.823s  store    task 10  fs       append_file /data/puts.log (6 bytes)
+         46.823s  store    task 10  respond  #567 200
+         46.831s  y        net      deliver  response #567 200 store → y
+         46.831s  y        task 3   reply    #567 200 kept
+         46.831s  y        task 3   sleep    78 ms
+         46.855s  store    net      crash    store (w.crash, restart after 1000 ms): 2 unsynced write(s) lost
          46.855s  hook-1   task 5   spawn    task 11: restart store
-         46.855s  store    task 8   stop     its node crashed
+         46.855s  store    task 7   stop     its node crashed
          ...
-         46.868s  store    net      drop     request #568 z → store: the node is down
+         46.871s  store    net      drop     request #568 x → store: the node is down
          47.855s  world    task 11  restart  store
 ```
 
@@ -541,9 +539,9 @@ A crash ends every task on the node and throws away its memory. A
 second later the world starts `fast_store.ol` again on a fresh
 interpreter, with the disk as the crash left it.
 
-The rule to take away is: sync, then acknowledge. Save the fixed store
-as `store.ol`, with the syncing task gone and the handler syncing each
-put before it answers:
+A server has to sync a write before it acknowledges it. Save the fixed
+store as `store.ol`, with the syncing task gone and the handler syncing
+each put before it answers:
 
 ```olang no-run
 if req.method == "POST" && req.path == "/put" => {
@@ -557,8 +555,8 @@ With the world pointed at `store.ol`, every seed passes:
 
 ```text
 $ olang sim store_world.ol --seeds 40 --jobs 4
-olang sim: 40 seed(s) · 40 passed · 0 failed · 1h 13m simulated per second (1.22 virtual hours) · 4 job(s) · 2.724 s real
-digest: 48ebc74302c95d31
+olang sim: 40 seed(s) · 40 passed · 0 failed · 43m 46s simulated per second (0.73 virtual hours) · 4 job(s) · 4.573 s real
+digest: 98363f81d9a87663
 ```
 
 `fs.sync` of a file keeps its bytes and its name. `fs.sync` of a folder
@@ -626,7 +624,7 @@ when they never heard back. Two properties watch the run:
 let w = sim.world({ net: { latency: (1, 20) } })
 w.node("store", ["olang", "fast_store.ol"])
 
-fn writer(key) = {
+fn writer(key: String) -> () = {
     let mut n = 0
     while time.monotonic_ms() < sim.minutes(5) {
         time.sleep(random.randint(50, 400))
@@ -647,7 +645,7 @@ for key in ["x", "y", "z"] {
 
 // The last put the store acknowledged, if any. A property runs at
 // every instant of the run, so this reads the history from its end.
-fn last_ack(s) = {
+fn last_ack(s: Any) -> Any = {
     let h = s.history("puts")
     let mut i = len(h) - 1
     while i >= 0 && h[i].type != "ok" { i = i - 1 }
@@ -678,13 +676,13 @@ a fraction of a second, without any crash at all:
 
 ```text
 $ olang sim store_check.ol --seeds 5
-seed 1: "an acknowledged put is on the disk" broke at 0.271s (step 21)
-seed 2: "an acknowledged put is on the disk" broke at 0.220s (step 20)
-seed 3: "an acknowledged put is on the disk" broke at 0.082s (step 21)
-seed 4: "an acknowledged put is on the disk" broke at 0.165s (step 20)
-seed 5: "an acknowledged put is on the disk" broke at 0.168s (step 20)
-olang sim: 5 seed(s) · 0 passed · 5 failed · 1m 58s simulated per second (0.03 virtual hours) · 1 job(s) · 0.008 s real
-digest: ef0c37d2c17f7e56
+seed 1: "an acknowledged put is on the disk" broke at 0.269s (step 21)
+seed 2: "an acknowledged put is on the disk" broke at 0.223s (step 20)
+seed 3: "an acknowledged put is on the disk" broke at 0.082s (step 26)
+seed 4: "an acknowledged put is on the disk" broke at 0.160s (step 20)
+seed 5: "an acknowledged put is on the disk" broke at 0.180s (step 20)
+olang sim: 5 seed(s) · 0 passed · 5 failed · 30.3s simulated per second (0.01 virtual hours) · 1 job(s) · 0.030 s real
+digest: 36e2ea0b9a6587a8
 reproduce: olang sim store_check.ol --seed 1
 ```
 
@@ -735,7 +733,7 @@ w.node("counter", ["olang", "counter.ol"])
 
 // Ask until answered (a retry carries the same body, id and all), and
 // answer the total the server sent back.
-fn ask(url, body) = {
+fn ask(url: String, body: String | ()) -> Int = {
     let mut total = ()
     while total == () {
         let reply = if body == () => http.get(url, { timeout_ms: 1000 })
@@ -748,7 +746,7 @@ fn ask(url, body) = {
     total
 }
 
-fn client(key) = {
+fn client(key: String) -> () = {
     let mut n = 0
     while time.monotonic_ms() < sim.minutes(30) {
         time.sleep(random.randint(1000, 3000))
@@ -775,17 +773,17 @@ println(run.outcome)
 
 ```text
 $ olang sim counter_check.ol --seeds 16 --jobs 4
-seed 2: "every add counts once" broke at 30m 10.722s (step 28542): key c: no order of the 819 operations explains the history: after 817 placed, c/4 add(["c", 1]) → 819 completed before it could take effect
-seed 4: "every add counts once" broke at 30m 05.992s (step 28664): key c: no order of the 807 operations explains the history: after 805 placed, c/4 add(["c", 1]) → 807 completed before it could take effect
+seed 3: "every add counts once" broke at 30m 15.195s (step 28539): key b: no order of the 814 operations explains the history: after 678 placed, b/3 add(["b", 1]) → 680 completed before it could take effect
+seed 8: "every add counts once" broke at 30m 18.207s (step 28552): key c: no order of the 807 operations explains the history: after 805 placed, c/4 add(["c", 1]) → 807 completed before it could take effect
 ...
-olang sim: 16 seed(s) · 8 passed · 8 failed · 5h 45m simulated per second (5.75 virtual hours) · 4 job(s) · 1.399 s real
-digest: d9a0809e98e4c9da
-reproduce: olang sim counter_check.ol --seed 2
+olang sim: 16 seed(s) · 12 passed · 4 failed · 4h 04m simulated per second (4.07 virtual hours) · 4 job(s) · 1.975 s real
+digest: 13b044fb39e8734d
+reproduce: olang sim counter_check.ol --seed 3
 ```
 
-The message says the checker placed 817 of the 819 operations on key
-`c` in some order, and then found an add answered with 819 when, at
-that point, only 818 adds could have happened. Pointed at
+The message for seed 8 says the checker placed 805 of the 807 operations
+on key `c` in some order, and then found an add answered with 807 when,
+at that point, only 806 adds could have happened. Pointed at
 `counter_ids.ol`, a hundred seeds pass. The check splits a key-value
 history by key, so an hour of three clients is checked in
 milliseconds.
@@ -825,9 +823,9 @@ same for one job as for the four used above:
 ```text
 $ olang sim counter_check.ol --seeds 16
 ...
-olang sim: 16 seed(s) · 8 passed · 8 failed · 3h 43m simulated per second (3.72 virtual hours) · 1 job(s) · 2.161 s real
-digest: d9a0809e98e4c9da
-reproduce: olang sim counter_check.ol --seed 2
+olang sim: 16 seed(s) · 12 passed · 4 failed · 1h 23m simulated per second (1.39 virtual hours) · 1 job(s) · 5.805 s real
+digest: 13b044fb39e8734d
+reproduce: olang sim counter_check.ol --seed 3
 ```
 
 A failing run usually carries more than it needs: faults that played
@@ -843,7 +841,7 @@ loses a put. Second, add some noise that has nothing to do with the
 store:
 
 ```olang no-run
-fn scribble() = {
+fn scribble() -> () = {
     let mut n = 0
     while time.monotonic_ms() < sim.minutes(5) {
         n = n + 1
@@ -868,13 +866,13 @@ nothing:
 $ olang sim crash_check.ol --seed 6 --shrink --jobs 4
 ...
 shrinking seed 6 (4 job(s), at most 300 runs)...
-shrunk: 53 faults → 1 · 24 runs · preemptions 1899 → 0 (schedule stick 1) · left out: spare
-      3m 15.308s  crash      store    store (w.crash, restart after 0 ms): 3 unsynced write(s) lost
-  then: "an acknowledged put survives a crash" broke at 3m 15.308s (step 17627)
+shrunk: 56 faults → 1 · 21 runs · preemptions 1895 → 0 (schedule stick 1) · left out: spare
+      3m 15.308s  crash      store    store (w.crash, restart after 0 ms): 4 unsynced write(s) lost
+  then: "an acknowledged put survives a crash" broke at 3m 15.308s (step 17604)
 plan: .sim/6.simplan   (olang sim crash_check.ol --replay .sim/6.simplan)
 ```
 
-Of 53 faults, one matters: the power cut at 3m 15.308s. The shrinker
+Of 56 faults, one matters: the power cut at 3m 15.308s. The shrinker
 also left the spare node out, shortened the restart delay to nothing,
 and found that the failure does not depend on the order of the tasks
 (it happens even when a task keeps running until it has to wait,
@@ -888,8 +886,8 @@ checks it reproduced exactly:
 ```text
 $ olang sim --replay .sim/6.simplan
 ...
-olang sim: seed 6: "an acknowledged put survives a crash" broke at 3m 15.308s (step 17627)
-olang sim: replayed .sim/6.simplan bit for bit (digest 5025667c758bb849, 1 fault(s))
+olang sim: seed 6: "an acknowledged put survives a crash" broke at 3m 15.308s (step 17604)
+olang sim: replayed .sim/6.simplan bit for bit (digest a494ff8819da4224, 1 fault(s))
 ```
 
 If the program has changed since, the replay says so and exits with
@@ -940,15 +938,15 @@ let arrivals = ods.filter(f, f["kind"] == "deliver")
 println(ods.filter(arrivals, arrivals["t"] - arrivals["sent"] > 190))   // the slow messages
 ```
 
-On seed 2, the faults are the six partitions, one every five minutes:
+On seed 8, the faults are the six partitions, one every five minutes:
 
 ```text
 ┌───────┬─────────┬────────┬──────┬───────────┬─────────────────┬───
 │   seq │       t │ node   │ task │ kind      │ detail          │ …
 ├───────┼─────────┼────────┼──────┼───────────┼─────────────────┼───
-│  4559 │  300000 │ hook-1 │    5 │ partition │ [counter] | [a] │ …
-│  8967 │  600000 │ hook-1 │    5 │ partition │ [counter] | [c] │ …
-│ 13467 │  900000 │ hook-1 │    5 │ partition │ [counter] | [a] │ …
+│  4437 │  300000 │ hook-1 │    5 │ partition │ [counter] | [c] │ …
+│  8851 │  600000 │ hook-1 │    5 │ partition │ [counter] | [c] │ …
+│ 13381 │  900000 │ hook-1 │    5 │ partition │ [counter] | [a] │ …
 …
 ```
 
@@ -963,7 +961,7 @@ The second way is to look at it. `olang sim view` draws a run as a
 timeline in your browser, with one lane per node:
 
 ```bash
-olang sim view counter_world.ol --seed 2         # run seed 2 and draw it
+olang sim view counter_world.ol --seed 8         # run seed 8 and draw it
 olang sim counter_check.ol --seed 8 --shrink     # saves .sim/8.simplan
 olang sim view .sim/8.simplan                    # the shrunk run, exactly as it failed
 ```
@@ -1014,11 +1012,11 @@ same double count as before, now found without any partitions at all:
 
 ```text
 $ olang sim quiet_world.ol --seeds 12 --jobs 4
-seed 1: failed at 30m 00.684s virtual: client a: the server counted 884, the client added 678
-seed 7: failed at 30m 00.827s virtual: client c: the server counted 897, the client added 647
-seed 11: failed at 30m 00.261s virtual: client a: the server counted 880, the client added 654
-olang sim: 12 seed(s) · 9 passed · 3 failed · 8h 58m simulated per second (8.98 virtual hours) · 4 job(s) · 0.669 s real
-digest: a8e6f930db9ea124
+seed 1: failed at 30m 01.996s virtual: client a: the server counted 879, the client added 693
+seed 7: failed at 30m 01.284s virtual: client c: the server counted 886, the client added 666
+seed 11: failed at 30m 01.021s virtual: client b: the server counted 875, the client added 656
+olang sim: 12 seed(s) · 9 passed · 3 failed · 2h 46m simulated per second (2.77 virtual hours) · 4 job(s) · 2.171 s real
+digest: 8115508548356c7d
 reproduce: olang sim quiet_world.ol --seed 1
 ```
 
@@ -1065,7 +1063,7 @@ running under.
 
 A program can only reach the outside world through a known set of
 standard library calls, the same set that [record and
-replay](tooling.md#olang-record-and-olang-replay--the-open-timeline)
+replay](tooling.md#olang-record-and-olang-replay-the-open-timeline)
 and the capability checks rely on. Inside a world, each of them is
 either answered by the world or refused:
 
@@ -1116,6 +1114,6 @@ node's `use` still loads code from the real files, while its `fs`
 calls see only its own disk. And `print` inside a world also reaches
 the real standard output, which `--seeds` keeps quiet.
 
-[The standard library reference](stdlib.md#sim--simulated-worlds) lists
+[The standard library reference](stdlib.md#sim-simulated-worlds) lists
 every function in `sim`, and [the tooling
 chapter](tooling.md#olang-sim) lists every flag of `olang sim`.

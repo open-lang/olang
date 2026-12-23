@@ -126,14 +126,14 @@ below it, and `test` blocks in any cell are the notebook's tests.
 `olang check` holds a notebook to two rules of its own besides the
 language's (a `.ol` file keeps only the language's):
 
-- **One name, one cell.** A top-level name — a `let`, a function, a type,
-  a trait, an error type — defined in two cells is an error at each,
+- **One name, one cell.** A top-level name (a `let`, a function, a type,
+  a trait, an error type) defined in two cells is an error at each,
   naming the other's line. (A `let` may shadow another in one cell, as in
   a file; a `use` of one name in two cells is no clash: each cell imports
   what it needs.)
 - **Top to bottom.** A cell uses only the names defined above it: one
   that reads a name a later cell defines is an error at the use, naming
-  that line — a function included, which the language would hoist.
+  that line, a function included, which the language would hoist.
   Reading order is the program's order.
 
 A run reads the program as the language does, so the rules are the
@@ -197,7 +197,7 @@ olang check sales.olmd --param region=west
 ```
 
 A param may be a control's spec: a map whose keys are `value` and any of
-`options` (a list), `min`, `max` and `step` (numbers) — and no other
+`options` (a list), `min`, `max` and `step` (numbers), and no other
 key. Its `value` is what the param binds; a value that is not one of its
 `options`, or a number outside `min` … `max`, is a diagnostic at the
 value, as other front matter problems are. Any other map stays a Map
@@ -211,7 +211,7 @@ params:
   top_n: {value: 3, min: 1, max: 10, step: 1}
 ```
 
-`--param` may also name a **control cell** — one defining one name with
+`--param` may also name a **control cell**, one defining one name with
 a `ui` control (`let region = ui.select("east", […])`): its control
 answers the value as it binds (`runtime.preset`), held to its kind,
 range or options (an error naming the param otherwise). `--for` runs
@@ -229,8 +229,8 @@ olang run sales.olmd --for sets.csv --param top_n=5
 A `--param` that names no param the notebook declares is an error at the
 line of `params:` (or line 1), and the notebook does not run. A param's
 name must be one a `let` can bind: an identifier that is not a keyword.
-A cell that defines a param's name again — a top-level `let`, `fn` or
-`type` — is an error at that cell's line: a cell reads a param but does
+A cell that defines a param's name again (a top-level `let`, `fn` or
+`type`) is an error at that cell's line: a cell reads a param but does
 not replace it.
 
 ## Capabilities
@@ -257,9 +257,9 @@ rather than run with a grant it cannot honour.
 ## Controls
 
 A cell that binds a control makes the notebook a small app. `ui`'s
-controls — `ui.slider`, `ui.select`, `ui.date`, `ui.text`, `ui.toggle`
+controls, `ui.slider`, `ui.select`, `ui.date`, `ui.text`, `ui.toggle`
 and `ui.brush` over a chart (a `plot` chart's SVG, or a `gg` plot: a
-range dragged in one of its panels, in that panel's data units) — each
+range dragged in one of its panels, in that panel's data units), each
 answer their value:
 
 ```olang
@@ -272,7 +272,7 @@ notebook's kernel the cell's reply says its control (`control`: its
 kind, the name the cell binds, its value, its default, its range or
 options, a brush's chart), and the editor draws it; a value the editor
 sets (`set`) is bound to `lift` at once, and kept as the cell's: running
-the cell again keeps it while it still fits — the same kind, the same
+the cell again keeps it while it still fits, the same kind, the same
 default as when it was set, within the range or the options the cell
 gives now. A default changed in the code, or a cell deleted, forgets it.
 A control cell binds one control and defines one name (the names a
@@ -351,7 +351,7 @@ document, and tabs as indentation. A key given twice is an error.
 | `:run x.olmd` in the REPL | runs it in its folder, under its grant |
 | `olang lsp` | a notebook is one document: its cells one module on the file's own lines, so completion (a Frame's columns and a map's keys inside the strings that name them, from the literals the program builds), hover, signature help, go to definition, references, highlights and rename work across cells, by binding (a cell's parameter, lambda or block `let` that shadows a param or another cell's name is its own); a param is its front matter key, and a name a `${expr}` in prose reads is found (and renamed) there too; prose, fences and the front matter's other lines are about nothing; its problems are `olang check`'s (the notebook's own, code `notebook`), a name only prose reads not unused; formatting is `olang fmt`'s |
 | `olang run x.olmd --for NAME=A,B` | runs it once a parameter set ([Params](#params)) |
-| `olang notebook export x.olmd` | runs it cell by cell (as its kernel does) and writes a self-contained page: prose, code (unless hidden), outputs (tables as HTML tables, charts as SVG in both themes, pictures inline), controls at their value (a brush draggable: the range is shaded and the points outside it dimmed on the page, nothing run — the page's only script), light and dark by the reader's appearance; `--html`, `--pdf` (macOS: WebKit's print), `--json` (the [outputs document](#the-outputs-document)), `--rows N` (the rows a Frame's output carries there, 20 by default), `--paper transparent` (charts drawn on no paper, so the page they land on shows through), `--outputs RUN.json` (draw given outputs, run nothing), `--param`; it writes nothing beside the notebook |
+| `olang notebook export x.olmd` | runs it cell by cell (as its kernel does) and writes a self-contained page: prose, code (unless hidden), outputs (tables as HTML tables, charts as SVG in both themes, pictures inline), controls at their value (a brush draggable: the range is shaded and the points outside it dimmed on the page, nothing run, the page's only script), light and dark by the reader's appearance; `--html`, `--pdf` (macOS: WebKit's print), `--json` (the [outputs document](#the-outputs-document)), `--rows N` (the rows a Frame's output carries there, 20 by default), `--paper transparent` (charts drawn on no paper, so the page they land on shows through), `--outputs RUN.json` (draw given outputs, run nothing), `--param`; it writes nothing beside the notebook |
 | `olang notebook pin x.olmd` | runs it and writes each pinned cell's [output block](#pinned-output); `--check` writes nothing and exits 1 when one differs |
 | `olang notebook app x.olmd` | writes a web-sdk app (`-o DIR`, default `<stem>-app` beside it): `olang run main.ol` serves the page, its controls form fields (a brush a range dragged across its chart) and its params editable; a change runs again, in the notebook's kernel, only the cells that read it, and the page swaps their outputs in. A change is taken only from the page the app served, which carries a token the app makes each time it starts |
 | `olang repl --serve --notebook x.olmd` | the notebook's kernel: its params bound, its grant, its folder, `eval` by cell (each saying the capabilities it reached), a cell's names read without running it (`deps`), its names and values (`vars`), its front matter read again (`reread`), a cell's control and the value an editor sets for it (`set`); a Frame's column summaries, its views filtered and sorted and a column's distinct values paged by handle, a chart's description as data, an evaluation's profile ([the protocol](tooling.md#olang-repl---serve)) |

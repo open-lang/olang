@@ -53,7 +53,7 @@ let mut total = 0.0
 for i in 0..n { total = total + values[i] }
 
 // Faster: the same loop inside a function.
-fn sum_values(values, n) = {
+fn sum_values(values: [Float], n: Int) -> Float = {
     let mut total = 0.0
     for i in 0..n { total = total + values[i] }
     total
@@ -71,11 +71,11 @@ function and call it once.
 olang values have value semantics: updating a list or map produces a new
 value, and the runtime makes the update cheap by mutating in place
 whenever the value is unshared. The compiler recognizes this in one
-specific spelling — the **rebind form**, where the updated variable is
+specific spelling: the **rebind form**, where the updated variable is
 reassigned from an operation whose first argument names it:
 
 ```olang
-fn build() = {
+fn build() -> String = {
     let mut xs = [0.0, 0.0, 0.0]
     xs = col.set(xs, 1, 2.5)      // write one element in place
     let mut s = ""
@@ -91,7 +91,7 @@ println(build())
 
 Each of these compiles to a fused instruction that takes the value out
 of its variable, mutates it when nothing else holds a reference, and
-copies it when something does — so aliases are never affected, and the
+copies it when something does, so aliases are never affected, and the
 observable semantics are identical to the copying reading. Breaking the
 form breaks the fusion silently: `let ys = col.set(xs, i, v)` (a new
 name) or `m2 = map_set(m, k, v)` must copy, and a loop of such copies is
@@ -104,12 +104,12 @@ because they are what people write and mean exactly the same thing:
 
 | Written | Read as |
 |---|---|
-| `let next = out + [x]; out = next` — a temporary that is never read again, rebound at once | `out = out + [x]` |
+| `let next = out + [x]; out = next`: a temporary that is never read again, rebound at once | `out = out + [x]` |
 | a function or lambda whose result is one of its parameters extended: `(m, k) => map_set(m, k, v)`, `(acc, x) => if keep(x) => acc + [x] else => acc`, the same through a `match` | `m = map_set(m, k, v)` as its final expression, which answers the value assigned |
 
 The second is every reducer: `fold` hands its accumulator over rather
 than sharing it, so a `fold` that builds a list or a map extends it in
-place — 20,000 keys through `fold` and `map_set` take about 5 ms, as the
+place; 20,000 keys through `fold` and `map_set` take about 5 ms, as the
 equivalent loop does. A temporary that *is* read
 again holds a second reference, and a prepend (`out = [x] + out`) moves
 every element; neither can happen in place, and `olang check` says so
@@ -125,8 +125,8 @@ exactly as the interpreter does.
 
 A list whose elements are all `Float` or all `Int` is carried as a
 packed native vector (`Vec<f64>` / `Vec<i64>`) and crosses into compiled
-code as a raw pointer read by direct indexing. Loops over such lists —
-indexing, iteration, `col.set` writes, appends — run at native speed. A
+code as a raw pointer read by direct indexing. Loops over such lists
+(indexing, iteration, `col.set` writes, appends) run at native speed. A
 single element of another type demotes the list to the general boxed
 representation, correctly but slowly. The practical rules:
 
@@ -167,8 +167,8 @@ practice:
 - **Shadowed builtins.** Defining a function named after a builtin (or
   binding one to a local) forces dynamic resolution and disqualifies the
   fused forms for that name, as correctness requires.
-- **Effectful constructs** — `spawn`, global assignment, and method
-  calls on effectful receiver expressions — are interpreter-owned. See
+- **Effectful constructs**: `spawn`, global assignment, and method
+  calls on effectful receiver expressions, are interpreter-owned. See
   [Known limitations](ovm.md#known-limitations) for the complete list.
 
 ## Reading the tier's decisions
@@ -182,7 +182,7 @@ The engine reports its decisions rather than leaving them to guesswork.
 - `OLANG_TIER_STATS=1` prints machine-readable counters on exit.
 - `OLANG_JIT_DEBUG=1` and `OLANG_OSR_DEBUG=1` print each compilation and
   region decision, naming the instruction or register that caused a
-  refusal — the fastest route from "this loop is slow" to "this is the
+  refusal: the fastest route from "this loop is slow" to "this is the
   line that disqualifies it".
 
 The diagnostic variables are development aids; the
@@ -192,9 +192,9 @@ The diagnostic variables are development aids; the
 
 A fast path is only useful if you can trust it, and there are two ways
 to check one while a program runs. `--verify-tiers <rate>` re-executes a sample of native results on
-the bytecode VM and compares bit for bit — a sampled rate of a few
+the bytecode VM and compares bit for bit: a sampled rate of a few
 percent provides continuous spot-checking for a few percent of overhead
-([tooling](tooling.md#--verify-tiers--live-tier-verification)). And any
+([tooling](tooling.md#--verify-tiers-live-tier-verification)). And any
 observable difference between `olang program.ol` and
 `olang --no-ovm program.ol` is by definition an engine bug worth
 reporting, never a behavior to code around.
@@ -233,8 +233,8 @@ Apple-silicon Mac).
 ## Bulk data belongs in ods
 
 The idioms above make scalar loops fast; they do not make olang a
-vector engine. For column-scale numeric work — millions of rows,
-aggregation, joins, sorting — the [data stack](ods.md) executes
+vector engine. For column-scale numeric work (millions of rows,
+aggregation, joins, sorting) the [data stack](ods.md) executes
 operations in native code, in parallel on large columns. Express
 per-element logic in olang functions, keep bulk transformation in
 Series and Frame operations, and cross between the two at the edges
@@ -285,8 +285,8 @@ order of additions differs from left to right, as NumPy's pairwise sum
 does.
 
 **The pipeline benchmark.** [`benchmarks/run.sh`](../benchmarks/) runs
-one end-to-end ETL pass over a generated 1M-row CSV — load, clean,
-filter, group, join, sort, a daily rolling series, write — written with
+one end-to-end ETL pass over a generated 1M-row CSV (load, clean,
+filter, group, join, sort, a daily rolling series, write) written with
 identical semantics in olang, pandas 3.0.5 and Polars 1.44.1. Every
 stage prints a checksum, and the runner refuses a result where any
 checksum disagrees across engines or repetitions. Medians of seven runs
@@ -373,9 +373,9 @@ The comparison with scikit-learn is [below](#against-scikit-learn).
 
 ## The expression engine
 
-Elementwise column work — operators, the math functions, `where`,
+Elementwise column work (operators, the math functions, `where`,
 `select`, `coalesce`, `fill_null` with a value, `clip`, `between`, the
-null masks, the numeric casts, and `ods.col` expressions — runs through
+null masks, the numeric casts, and `ods.col` expressions) runs through
 one engine (`olang_ods::fuse`). An expression compiles into a list of
 steps, common subexpressions once, and runs 2,048 rows at a time, so
 every intermediate stays in L1 and only the inputs and outputs touch
@@ -500,7 +500,7 @@ twenty levels, and the group-bys 1,000.
 | `col(cat) == "Riverside"`, an expression | 0.46 | | 0.03 (`cat == …`, codes compared by NumPy) |
 | `col(cat) < "Kingsway"`, by level | 0.48 | | 0.07 (an ordered categorical) |
 | `col(text) + "!"`, an expression | 11.0 | | 41.3 (`+ "!"`) |
-| `add_months(col(n))`, Dates | 12.3 | 1.96 | — (no vectorized form: `DateOffset` a row) |
+| `add_months(col(n))`, Dates | 12.3 | 1.96 | (no vectorized form: `DateOffset` a row) |
 | `format("%b %d %Y")`, Dates | 83.5 | | 1480 (`dt.strftime`) |
 | `format("05d")`, Ints | 66.8 | | 104 (`map("{:05d}".format)`) |
 
@@ -729,7 +729,7 @@ split can choose, and so the model. It would not save any encoding work.
 
 ## What a program costs in memory
 
-A declared function costs its syntax tree and one table entry — a few
+A declared function costs its syntax tree and one table entry: a few
 kilobytes for a one-line function. Its closure is the scope it was
 declared in, and consecutive top-level declarations share one: the
 scope as it stood before the first of the run. Anything else at the top
@@ -738,7 +738,7 @@ run. The builtins and stdlib modules every file starts from are one
 map shared by every module and interpreter in the process. A
 function sees the siblings declared before it as they were then, a
 sibling shadows a builtin of its name, and a later redefinition does not
-reach back — because each run keeps a table of its members by position,
+reach back, because each run keeps a table of its members by position,
 consulted after the closure by both tiers.
 
 Measured on an Apple M5 Pro (6P+12E, 24 GB), macOS 27.0:
@@ -781,7 +781,7 @@ allocations of 4 MB or more, single statements too large to split, and
 its physical footprint at boot is 143 MB. It does not grow with the
 life of the process.
 
-[`runtime.memory()`](stdlib.md#runtime--what-this-binary-carries) reports
-the heap by share — the loaded program, the running program's values,
-each task and http worker — and is cheap enough to serve from a
+[`runtime.memory()`](stdlib.md#runtime-what-this-binary-carries) reports
+the heap by share (the loaded program, the running program's values,
+each task and http worker) and is cheap enough to serve from a
 `/profile` route.

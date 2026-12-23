@@ -12,6 +12,7 @@ Part of [the olang book](README.md).
 - [Updating](#updating)
 - [Uninstalling](#uninstalling)
 - [Other ways to install](#other-ways-to-install)
+- [The native compiler](#the-native-compiler)
 - [Platforms](#platforms)
 - [How downloads are checked](#how-downloads-are-checked)
 - [Troubleshooting](#troubleshooting)
@@ -63,7 +64,8 @@ into the window you have with `source` and the file the installer names
 olang --version
 ```
 
-That's it. Head to [A tour of olang](tour.md) next.
+It should print the version you installed. [A tour of
+olang](tour.md) is the next chapter to read.
 
 Running the installer again updates olang to the newest release, and
 does nothing at all when you already have it. The same files are also
@@ -75,7 +77,7 @@ at `https://raw.githubusercontent.com/open-lang/olang/main/install.sh` (and
 The installer takes a few options. Put them after `sh -s --`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/open-lang/olang/main/install.sh | sh -s -- --version v1.0.0
+curl -fsSL https://raw.githubusercontent.com/open-lang/olang/main/install.sh | sh -s -- --version v1.2.0
 ```
 
 | Option | Environment variable | Effect |
@@ -92,12 +94,12 @@ curl -fsSL https://raw.githubusercontent.com/open-lang/olang/main/install.sh | s
 
 `TAG` is a release's tag exactly as the [releases
 page](https://github.com/open-lang/olang/releases) lists it: a `v`, then
-the version, such as `v1.0.0`. A tag that is not on that page is
+the version, such as `v1.2.0`. A tag that is not on that page is
 refused with the list's address, so check there for the release you
 want.
 
 On Windows, set the environment variable first, for example
-`$env:OLANG_VERSION = 'v1.0.0'; irm https://raw.githubusercontent.com/open-lang/olang/main/install.ps1 | iex`.
+`$env:OLANG_VERSION = 'v1.2.0'; irm https://raw.githubusercontent.com/open-lang/olang/main/install.ps1 | iex`.
 
 In CI, a typical line is:
 
@@ -130,6 +132,10 @@ checks the release's signature as the installer does. `otc update
 keep several releases side by side and switch between them in one
 command, `otc use <version>`; `otc toolchain list --available` lists
 every release ([Packages](packages.md#updating-and-toolchains)).
+
+If you [compile programs to machine code](native.md), update the native
+compiler as well, with `otc toolchain native`: it installs the one that
+matches the olang you now have.
 
 Homebrew users update with `brew upgrade olang`, and Cargo users by
 running their `cargo install` command again. If Homebrew refuses the
@@ -194,11 +200,10 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 
 The first line prints `Verified OK` when the checksums came from olang.
 
-With the GitHub CLI, `gh attestation verify olang-1.0.0-macos-arm64.tar.gz
---owner ooyeku` checks that the file was built by olang's release
-workflow. That is for releases up to 1.1.3, built before the repository
-moved from `ooyeku/olang` to `open-lang/olang`. For a later release, use
-`--repo open-lang/olang`.
+With the GitHub CLI, `gh attestation verify olang-1.2.0-macos-arm64.tar.gz
+--repo open-lang/olang` checks that the file was built by olang's release
+workflow. For a release up to 1.1.3, use `--owner ooyeku` instead: those
+were built before the repository moved from `ooyeku/olang`.
 
 On a Mac, a file downloaded with a web browser is marked as coming from
 the internet, and Gatekeeper refuses to run the programs inside, because
@@ -281,9 +286,25 @@ Programs give the same results. Hot code stays on the bytecode VM, so
 numeric loops are slower. `runtime.features().jit` is `false` there, and
 `runtime.build().features` lists the features of any olang.
 
+## The native compiler
+
+`olang build --native` turns a program into machine code. It needs a
+compiler that the olang download leaves out, because most programs run
+well without it, and a C compiler. On a Mac with Apple silicon or on
+Linux x86-64 with glibc:
+
+```bash
+otc toolchain native          # the native compiler for the olang you use
+otc doctor                    # checks it, the C compiler and everything else
+```
+
+On other computers the first command says that there is no native
+compiler for them, and the rest of olang works as usual. [Compiling to
+machine code](native.md) covers the rest.
+
 ## Platforms
 
-olang 1.0 is built, tested and supported on macOS; the installer also
+olang is built, tested and supported on macOS; the installer also
 runs on Linux and Windows, where olang is an unsupported preview.
 [Stability and compatibility](stability.md#platforms) says what that
 means.
@@ -467,7 +488,7 @@ sessions in `~/.olang/state/history`.
 Commands beginning with a colon control the session; `:help` lists them,
 `:type <expr>` reports an expression's type, and `:time <expr>` wall-clocks
 one evaluation. `it` always holds the last printed result. A mistyped
-command suggests the nearest real one, and `:help <module>` opens any module — including
+command suggests the nearest real one, and `:help <module>` opens any module, including
 `collections` and its submodules (`:help collections.heap.push`). Type
 `:quit` or press Control-D to exit.
 
