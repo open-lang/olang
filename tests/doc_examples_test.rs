@@ -221,3 +221,8 @@ fn llms_chapter_examples_work() {
 fn extensions_chapter_examples_work() {
     run_doc_file("docs/extensions.md", include_str!("../docs/extensions.md"));
 }
+
+#[test]
+fn native_chapter_examples_work() {
+    run_doc_file("docs/native.md", include_str!("../docs/native.md"));
+}

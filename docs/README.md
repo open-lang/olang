@@ -54,6 +54,7 @@ examples do what the text says they do.
 | [Notebooks](notebooks.md) | Notebooks as plain Markdown files with olang cells that run, take parameters, and keep their output. |
 | [Writing fast olang](performance.md) | How to write code the fast engines like, how to see what they decided, and how olang measures up. |
 | [Rust extensions](extensions.md) | Adding modules written in Rust or Zig to a project: `[extensions]`, `olang ext build`, and writing one with `olang-ext` or `olang_ext.zig`. |
+| [Compiling to machine code](native.md) | `olang build --native`: one executable that runs without olang, which functions compile to fast code, and how to read `olang check --native`. Experimental. |
 | [Editor support](editors.md) | Setting up VS Code, Zed or any other editor that speaks the language server protocol. |
 
 ### The browser

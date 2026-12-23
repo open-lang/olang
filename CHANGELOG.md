@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Programs compiled to machine code.** `olang build --native FILE -o
+  OUT` makes one executable that runs without olang and does what the
+  program does under `olang run`. Functions whose kinds the compiler can
+  work out run as fast code; the rest call olang's own runtime, linked in.
+  `olang check --native` says which functions are which, and why.
+  `[native]` in olang.toml keeps a project's settings, `otc native` shows
+  and sets them, and `otc toolchain native` installs what a build needs.
+  It is for Macs with Apple silicon and Linux on x86-64. The compiler is
+  the crate `olang-aot`. The guide is [Compiling to
+  machine code](docs/native.md). Experimental.
 - **Zig extensions.** A module can be written in Zig: list its source
   in olang.toml (`strdist = { zig = "zig/strdist.zig" }`) and `olang ext
   build` compiles it with Zig 0.17 and builds it in beside the Rust ones,
@@ -25,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Jaro-Winkler distances and a nearest-word index. `OLANG_ZIG` and
   `OLANG_ZIG_OPTIMIZE` choose the `zig` and its optimize mode. The guide
   is [Writing an extension in Zig](docs/extensions.md#writing-an-extension-in-zig).
-- **`pg`, a PostgreSQL client** (OL-680). `pg.connect(url, options)`
+- **`pg`, a PostgreSQL client**. `pg.connect(url, options)`
   answers a pool that tasks and the workers of `http.serve` share;
   `pg.execute`, `pg.query` and `pg.query_one` take it as `db`'s take a
   connection, with `$1, $2, ...` parameters bound by the type the server
@@ -38,8 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   arrays as Lists. Options: `max_connections`, `connect_timeout_ms`,
   `statement_timeout_ms` and `tls` (`"disable"` or `"require"`). It
   needs the `net` capability. Experimental.
-- **http: `pin_sha256`, a request that trusts its server by its key**
-  (OL-681). With the SHA-256 of the server's public key (its leaf
+- **http: `pin_sha256`, a request that trusts its server by its key**.
+  With the SHA-256 of the server's public key (its leaf
   certificate's SubjectPublicKeyInfo, as hex, or a list of them), a
   request is accepted only by that key, whoever signed the certificate
   and whatever name it carries: a self-signed server, or one reached by
@@ -65,7 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   memory, and hot functions run on the bytecode VM with the same results.
   `runtime.features().jit` and `runtime.build().features` say which one
   is running.
-- **Field shorthand in record literals** (OL-592). `{ holes, depth }`
+- **Field shorthand in record literals**. `{ holes, depth }`
   is `{ holes: holes, depth: depth }`, as a pattern's and a parameter's
   fields already read. Shorthand fields can sit beside written fields
   and spreads (`{ ...base, name, size: 2 }`), and a declared struct's
@@ -73,12 +83,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   is still the block that answers `x`. An object of one shorthand field
   is written `{ x, }`. A loop's body is still a body: `for x in xs { y }`
   does not read `xs { y }` as a struct literal.
-- **Compound assignment** (OL-311). `n += e` is `n = n + e`, with
+- **Compound assignment**. `n += e` is `n = n + e`, with
   `-=`, `*=`, `/=` and `%=` beside it, under every rule an assignment
   has: the binding is `let mut`, and the assignment answers `()`.
   `xs[i] += e` and `m.k[i] += e` write one element, and the index is
   evaluated once. `olang fmt` keeps each operator as one token.
-- **Slices** (OL-309). `xs[a..b]`, `xs[a..=b]`, `xs[a..]` and `xs[..b]`
+- **Slices**. `xs[a..b]`, `xs[a..=b]`, `xs[a..]` and `xs[..b]`
   take part of a list, of a string (by character) or of a Bytes (a
   view), by the rule `col.slice`, `str.substring` and `bytes.slice`
   share: a bound past the end stops at the end, `a` at or past `b` is
@@ -159,7 +169,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   eases the view to its line over 240 ms. A line further than three views
   off is jumped to but for the last three, which glide; where motion is
   reduced it jumps; the wheel, a scroll bar or a key stops the glide where
-  it is. Olang Studio glides to an agent's edit while following it.
+  it is.
 
 - **Rust extensions.** A project lists Rust crates under `[extensions]`
   in olang.toml (crates.io, git or path, as Cargo dependencies), and

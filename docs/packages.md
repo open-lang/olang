@@ -32,6 +32,7 @@ writes.
   - [Libraries from GitHub](#libraries-from-github)
   - [Outdated and upgrade](#outdated-and-upgrade)
   - [otc as data](#otc-as-data)
+  - [Settings for native builds](#settings-for-native-builds)
 - [The library shelf](#the-library-shelf)
   - [The starter libraries](#the-starter-libraries)
   - [Pinning and drift](#pinning-and-drift)
@@ -291,6 +292,7 @@ println(to_string(area(5, 5)))
 | `[capabilities]` | what the package's code may touch, and each dependency's attenuation | [Capabilities](#capabilities) |
 | `[check] rules` | rules files (`rules = ["tools/rules.ol"]`, relative to the project root) that `olang check` runs with no `--rules` | [Project rules](tooling.md#project-rules) |
 | `[check] promote` | advisory classes `olang check` treats as errors | [Promoting advisories](tooling.md#promoting-advisories) |
+| `[native]` | how `olang build --native` builds it | [Settings for native builds](#settings-for-native-builds) |
 | `[check] native` | functions pinned to native code | [What the tier refuses](tooling.md#what-the-tier-refuses) |
 
 ```toml
@@ -473,14 +475,55 @@ person go to stderr), always `#{ format: 1, kind, … }`:
 
 | Command | `kind` | Holds |
 |---|---|---|
-| `otc status` | `status` | `olang` (what runs, the default, a shadowing line and its fix), `project` (root, pin, version, dependencies), `shelf` (file, libraries, size), `next` (at most three commands) |
+| `otc status` | `status` | `olang` (what runs, the default, a shadowing line and its fix), `project` (root, pin, version, dependencies), `shelf` (file, libraries, size), `native` (`ready`, `targets`, `folder`, `files_problem`, `c_compiler`, `c_compiler_problem`), `next` (at most three commands) |
 | `otc toolchain list` | `toolchains` | `default`, `active`, `shadowed`, `fix`, `project`, `toolchains` (each `#{ version, olang, real, kind, folder, active, default, on_path, linked }`), and with `--available`: `available` (each `#{ version, date, prerelease, installed, default, active, newer }`), `available_age_s`, `available_note` |
 | `otc list` | `deps` | `package`, `version`, `root`, `olang`, `dependencies` (each `#{ name, source, spec, version, dir, rev, rule, dependencies, problem }`) |
 | `otc shelf list` | `shelf` | `shelf`, `home`, `size`, `libraries` (each `#{ name, gives, default, local, copies }`, a copy `#{ version, source, from, ref, commit, checksum, dir, fetched, size, present, users }`) |
 | `otc shelf info NAME` | `library` | one library as in `shelf`, with `capabilities` and `doc` |
 | `otc outdated`, `otc shelf outdated` | `outdated` | `scope` (`project` or `shelf`), one row per dependency or library |
+| `otc native show` | `native-settings` | `root`, `settings` (what olang.toml sets), `dev` and `release` (the profiles, defaults filled in) |
 | any change | `change` | `command`, `dry_run`, `changes` (each `#{ action, what, detail }`), `now` (what is in use after) |
 | any failure | `error` | `command`, `error`, `next` (exit code 1) |
+
+### Settings for native builds
+
+`olang build --native` ([Compiling to machine code](native.md)) follows
+the `[native]` section of `olang.toml`. It is Experimental.
+Every key is optional:
+
+```toml
+[native]
+targets = ["linux-x64", "macos-arm64"]  # the machines it is built for; a build is made on one of them
+capabilities = ["files_read", "time"]   # all the program may reach; the build fails when it can reach more
+recordings = ["bench/session.olt"]      # recorded runs to tune it by (not used yet)
+required = true                         # for a library that works only in a native build
+
+[native.release]   # olang build --native
+opt = 3            # 0 to 3 (default 2), or "s" or "z" for a small program
+cpu = "native"     # for this machine's processor; "any" (the default) runs on older ones too
+debug = true       # debug information beside the program (the default)
+
+[native.dev]       # olang build --native --dev
+opt = 0            # the default here
+```
+
+An option on the command line wins over the file (`-O1`). The names
+`capabilities` takes are network, files_read, files_write, processes,
+environment, database, clipboard, windows, devices, time and randomness;
+an empty list allows none of them.
+
+```bash
+otc native show                              # the settings, defaults in brackets
+otc native set release.opt=3 release.cpu=native
+otc native set capabilities=files_read,time  # `none` allows nothing
+otc native set release.opt=                  # back to the default
+otc native show --format json                # as data; saved to native.json, it goes back with:
+otc native set --from native.json
+```
+
+`otc native set` refuses a value that a build would not take, says why,
+and leaves the rest of `olang.toml` as it was. `otc list` marks a
+dependency whose own `olang.toml` says `required = true`.
 
 ## The library shelf
 
@@ -781,15 +824,17 @@ manage it:
   which copy wins; version agreement between `olang` and `otc`; files
   and directories the layout does not hold; the shelf (copies changed
   since they were fetched, folders recorded nowhere, entries pointing
-  nowhere); a project lock (the one the working directory is in) behind
+  nowhere); each version's native files (the right version, as
+  installed) and the C compiler they need; a project lock (the one the working directory is in) behind
   the shelf, as a note; and the sizes of the prunable parts. The default
   run is read-only; `otc doctor --fix` applies the safe repairs (stray
   files removed, the REPL history moved into `state/`, an old layout
-  moved to this one) and never touches installations owned by other
+  moved to this one, native files installed again) and never touches installations owned by other
   package managers.
 - **`otc clean`** reclaims the prunable parts: the dependency cache by
   default, `--state` for regenerable runtime state, `--shelf` for the
-  shelf's copies nothing uses, `--all` for all three. Sizes are reported
+  shelf's copies nothing uses, `--native` for the objects native builds
+  keep, `--all` for all four. Sizes are reported
   as they are reclaimed; `--dry-run` only says them. The toolchains are
   never clean's business (`otc toolchain prune`).
 - **`otc use`** and **`otc update`** install releases. See the next
@@ -849,6 +894,8 @@ otc toolchain list --available        # and every release on GitHub, newest firs
 otc toolchain list --available --stable   # without prereleases
 otc toolchain list --available --offline  # the releases as last fetched, no network
 otc toolchain add 0.88.0              # install without switching (alias: install)
+otc toolchain native                  # what `olang build --native` needs, for the olang in use
+otc toolchain native 1.2.0            # for another version
 otc toolchain remove 0.80.0           # remove one; names the projects that pin it first
 otc toolchain prune                   # what no project pins and is not the default (removes nothing)
 otc toolchain prune --yes             # remove those

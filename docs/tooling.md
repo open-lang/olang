@@ -64,6 +64,8 @@ talk to ([Editor support](editors.md)).
 | `olang fix units [path]` | Rewrite `to_int(math.floor(e))` (and `ceil`, `round`, `trunc`) as `math.floor(e)` |
 | `olang test [path]` | Discover and run `test` blocks; `--coverage` reports coverage |
 | `olang build <file>` | Compile to a self-contained executable; `-o OUT` names it; `--app` carries the program's modules, its dependencies', and their assets |
+| `olang build --native <file>` | Compile to machine code; `-o OUT`, `-O 0-3`, `-O s`, `-j N`, `--profile`. Needs a C compiler and the native compiler (`otc toolchain native` installs it). Experimental: [Compiling to machine code](native.md) |
+| `olang check --native <file>` | Whether a program compiles to machine code, and which of its functions are typed (fast) or boxed, and why; `--file PATH` lists one file's functions, `--all` every function, `--format json` for tools |
 | `olang ext build [path]` | Build the project its own olang, with the Rust and Zig extensions olang.toml lists ([Rust extensions](extensions.md)) |
 | `olang ext list` | The Rust extension modules this olang carries, with their functions and capabilities |
 | `olang inspect <binary>` | Read a built binary's source, manifest, capabilities, provenance |
