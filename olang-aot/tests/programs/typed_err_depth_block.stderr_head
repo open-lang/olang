@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Maximum call depth (100000) exceeded - possible infinite
+  │ recursion or very deep call stack
+   ╭─[tests/programs/typed_err_depth_block.ol:5:5]
+ 4 │     let m = n - 1
+ 5 │     if n == 0 => 0 else => 1 + down(m)
+   ·     ▲
+   ·     ╰── error occurred here
+ 6 │ }
+   ╰────
+
+  Call stack (outermost first):
+    → down
+    → down

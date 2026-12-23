@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Runtime error: Float overflow in multiplication (the result is not a
+  │ finite number)
+   ╭─[tests/programs/err_float_region_endless.ol:6:9]
+ 5 │     while k >= 0 {
+ 6 │         s = s * 1.5 + 1.0
+   ·         ▲
+   ·         ╰── error occurred here
+ 7 │         k = (k + 1) % 100
+   ╰────
+
+  Call stack (outermost first):
+    → spin
+
+ERROR: Error executing file: Execution failed

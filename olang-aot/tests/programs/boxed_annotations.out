@@ -1,0 +1,21 @@
+12
+5?
+Err("parameter 'w' of area expects Int, got String")
+Err("parameter 'h' of area expects Int, got Float")
+Err("return value of wrong expects String, got Int")
+a
+Err("parameter 'kind' of pick expects \"a\" | \"b\", got \"c\"")
+1 s
+Err("parameter 'v' of either expects Int | String, got Float")
+3
+Err("parameter 'f' of apply expects (Int) -> Int, got a function taking 2 parameters")
+3
+Err("parameter 'b' of <lambda> expects Int, got String")
+Err("parameter 'p' of label expects Point, got Int")
+{ a: 1 } [2] 3
+Err("parameter 'v' of id expects Int | String, got Float")
+3 3 ok
+Err("let binding 's' expects String, got Int")
+Err("let binding 'n' expects Int | String, got Float")
+Err("shown: argument 1 of type Int does not implement trait Describe")
+P1

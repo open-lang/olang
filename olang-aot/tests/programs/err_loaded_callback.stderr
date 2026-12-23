@@ -1,0 +1,17 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 6 out of bounds for list of length 1
+   ╭─[tests/programs/err_loaded_callback.ol:6:5]
+ 5 │     let xs = [1]
+ 6 │     xs[n + 5]
+   ·     ▲
+   ·     ╰── error occurred here
+ 7 │ }
+   ╰────
+
+  Call stack (outermost first):
+    → outer
+    → calls_back (lib/plugin.ol)
+    → angry
+
+ERROR: Error executing file: Execution failed

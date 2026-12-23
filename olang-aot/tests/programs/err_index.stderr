@@ -1,0 +1,11 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 3 out of bounds for list of length 3
+   ╭─[tests/programs/err_index.ol:3:1]
+ 2 │ let i = 3
+ 3 │ println(xs[i])
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+ERROR: Error executing file: Execution failed

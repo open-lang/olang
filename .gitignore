@@ -64,3 +64,9 @@ examples/*/*/ledger
 !/dist/release/
 !/dist/macos/
 !/dist/signing/
+
+# The compiler's bench times, one file a machine (olang-aot/bench/run.sh --record).
+/olang-aot/bench/baseline-*.txt
+
+# The native compiler's release folder (dist/release/build-native.sh)
+/olang-native-*

@@ -1,0 +1,11 @@
+ring_a begins
+ring_b begins
+["Circular dependency detected", 3]
+ring_b begins
+ring_a begins
+["Circular dependency detected", 3]
+ring_self begins
+["Circular dependency detected", 2]
+side_base runs once
+23
+9

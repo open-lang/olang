@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 3 out of bounds for list of length 3
+   ╭─[tests/programs/err_any_frames.ol:8:3]
+ 7 │ fn outer() = {
+ 8 │   let r = any(xs, (k) => len(inner(k)) > 9)
+   ·   ▲
+   ·   ╰── error occurred here
+ 9 │   r
+   ╰────
+
+  Call stack (outermost first):
+    → <lambda>
+    → outer
+
+ERROR: Error executing file: Execution failed

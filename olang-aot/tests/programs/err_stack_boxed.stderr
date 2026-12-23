@@ -1,0 +1,19 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+   ╭─[tests/programs/lib/fails.ol:3:5]
+ 2 │     let scaled = a * 10
+ 3 │     scaled / b
+   ·     ▲
+   ·     ╰── error occurred here
+ 4 │ }
+   ╰────
+
+  Call stack (outermost first):
+    → run
+    → apply_all
+    → <lambda>
+    → risky
+    → ratio (lib/fails.ol)
+
+ERROR: Error executing file: Execution failed

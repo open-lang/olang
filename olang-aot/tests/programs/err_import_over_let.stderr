@@ -1,0 +1,14 @@
+
+═══ Execution Error ═══
+  × Runtime error: importing `one` would replace `one`, which this program
+  │ already binds — an import never replaces a program's own name. Alias the
+  │ import (`one as other_name`) or rename the binding
+   ╭─[tests/programs/err_import_over_let.ol:6:1]
+ 5 │ println(one)
+ 6 │ use lib.rebinds { two, one }
+   · ▲
+   · ╰── error occurred here
+ 7 │ println("not reached")
+   ╰────
+
+ERROR: Error executing file: Execution failed

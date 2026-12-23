@@ -1,0 +1,11 @@
+[6, 15, 105]
+[1, 2, 3]
+true
+[4, 6]
+[5, 7]
+111
+[2, 4]
+Err("no two")
+[5040, false, true, 13, [6, 24]]
+[11, 19, 26]
+Err("break cannot cross a par for boundary")

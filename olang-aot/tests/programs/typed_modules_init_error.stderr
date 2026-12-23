@@ -1,0 +1,12 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 3 out of bounds for list of length 2
+   ╭─[tests/programs/lib/typed_init_fails.ol:2:1]
+ 1 │ println("init")
+ 2 │ let z = [1, 2][3]
+   · ▲
+   · ╰── error occurred here
+ 3 │ share fn f() = 1
+   ╰────
+
+ERROR: Error executing file: Execution failed

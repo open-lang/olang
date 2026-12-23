@@ -1,0 +1,46 @@
+{ a: 1, b: 2, c: [3], d: 4 }
+{ a: 1, b: "two", c: [3] }
+Object
+{ a: 9, b: "two", c: 0, e: 5 }
+{ first: 0, a: 1, b: "two", c: [3] }
+#{"k": 2, "1": "one", "true": "yes", "z": 3}
+#{"k": 1, "1": "one", "true": "yes"}
+Object
+#{"a": 1, "b": "two", "c": [3]}
+{}
+[1, (), (), "one", "yes"]
+[true, false, true]
+[2, 3, 5, 0]
+[7, 8, (), 2, "h", "é"]
+["open", "3", "[1, \"a\"]"]
+2
+false
+get: Err("map_get: first argument must be a map or object")
+key: Err("map_get: key must be string, integer, float, or boolean")
+has: Err("map_has_key: first argument must be a map or object")
+len: Err("len: argument must be a list, string, or tuple")
+first: Err("first: argument must be a list, tuple, string or Bytes, got Int")
+spread: Err("a spread `...` takes a map or an object, got List")
+base: Err("a spread `...` takes a map or an object, got Int")
+[[[0, 0, 0], ["s0", 0, 0], ["s1", 2, 0], ["s2", 2, 3]], ["s3", 2, 3]]
+write: Err("Index 5 out of bounds for list of length 2")
+write negative: Err("Index -1 out of bounds for list of length 2")
+[[1, 2], [1, 2, 3], [1, 2], [1, 2]]
+[3, 6, 4]
+arity: Err("Arity mismatch: expected 1, got 2")
+[0, 1, 2, 3]
+[0, 6, 5, 4]
+[0, "-", 7, "-"]
+[0, "-", "-", "-"]
+[0, 8, "-", "-"]
+[0, 11, "x", "-"]
+[1, 1, 2, 3]
+[1, 6, 5, 4]
+[1, "-", 7, "-"]
+[1, "-", "-", "-"]
+[1, 8, "-", "-"]
+[1, 11, "x", "-"]
+[[#{"n": 0}, #{"n": 0, "k0": 0}, #{"n": 1, "k0": 0, "k1": 1}, #{"n": 2, "k0": 2, "k1": 1}], #{"n": 3, "k0": 2, "k1": 3}, 3, true]
+[12, 0]
+fold: Err("Invalid binary operation: cannot apply '*' to String and Int")
+map_set: Err("map_set: first argument must be a map or object")

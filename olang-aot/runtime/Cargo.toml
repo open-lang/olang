@@ -1,0 +1,30 @@
+[package]
+name = "olang-aot-runtime"
+version = "0.0.0"
+edition = "2024"
+authors = ["Ola Yeku <ooyeku@gmail.com>"]
+description = "The runtime a natively compiled olang program links when it holds boxed values."
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[features]
+# The whole engine, windows and games included (olang's default
+# features). Without it, `cargo build -p olang-aot-runtime --release
+# --no-default-features` builds the lean runtime: olang with `native`,
+# `jit` and `full` only, about a third of the size. olang-aot links the lean one
+# (`libolang_aot_runtime_lean.a`) into a program that cannot reach `gui`
+# or `toad` (capabilities.rs, `needs_whole_engine`).
+default = ["whole-engine"]
+whole-engine = ["olang/default"]
+
+[dependencies]
+olang = { path = "../..", default-features = false, features = ["native", "jit", "full"] }
+serde_json = "1.0"
+# The allocator of a boxed binary, built under names of its own
+# (`_rjem_malloc`): it is in the archive but nothing calls it until the link
+# of a binary points `malloc` at it (../src/allocator.rs). Needs a C
+# compiler, sh and make.
+tikv-jemalloc-sys = "0.8"

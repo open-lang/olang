@@ -1,0 +1,17 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 3 out of bounds for list of length 3
+    ╭─[tests/programs/typed_err_find_lambda.ol:10:5]
+  9 │     println(found)
+ 10 │     map([1, 2, 3], (k) => at(xs, k))
+    ·     ▲
+    ·     ╰── error occurred here
+ 11 │ }
+    ╰────
+
+  Call stack (outermost first):
+    → last_of
+    → <lambda>
+    → at
+
+ERROR: Error executing file: Execution failed

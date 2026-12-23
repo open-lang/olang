@@ -1,0 +1,13 @@
+
+═══ Execution Error ═══
+  × Undefined variable: countr
+   ╭─[tests/programs/err_undefined_top.ol:6:1]
+ 5 │ println(attempt(() => prntln(1)))
+ 6 │ println(countr)
+   · ▲
+   · ╰── error occurred here
+ 7 │ let countrs = 2
+   ╰────
+  help: did you mean: counter?
+
+ERROR: Error executing file: Execution failed

@@ -1,0 +1,5 @@
+[Ok(1), Ok("two"), Ok(())]
+[6, 6, ()]
+["el", "x", true, 2]
+Err("str.substring: argument 1 must be a string, got Int")
+Err("chan: expected a channel (from chan.new), got Int")

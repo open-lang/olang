@@ -1,0 +1,1 @@
+Type error: a condition must be a Bool, got String: say what is meant (`len(xs) > 0`, `x != ()`, `s != ""`)

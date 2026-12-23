@@ -1,0 +1,1 @@
+importing `one` would replace `one`, which this program already binds — an import never replaces a program's own name. Alias the import (`one as other_name`) or rename the binding

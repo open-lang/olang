@@ -1,0 +1,14 @@
+[1, 2, 30, "imported"]
+30
+[31, 31, 30, 100]
+1
+[10, 10]
+[2, 31]
+["mine", 31, 10]
+2
+Err("importing `two` would replace `two`, which this program already binds — an import never replaces a program's own name. Alias the import (`two as other_name`) or rename the binding")
+[5, 2]
+[5, 30]
+30
+[6, 30]
+[Red, Green(2)]

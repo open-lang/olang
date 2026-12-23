@@ -1,0 +1,14 @@
+Err("unknown struct type 'Entry' — declare it with `type Entry = struct { ... }`, or use an anonymous object `{ ... }` for a free-form record")
+Entry { size: 1 }
+[Entry { id: 100 }, Entry { name: "b", size: 1 }]
+[Open, Shut(1), Open(2), Shut]
+["open a", "shut a 1", "not a's", "not a's"]
+["not b's", "not b's", "open b 2", "shut b"]
+Ok(1)
+Err("parameter 'k' of key_a expects Int, got String")
+Ok("one")
+Err("parameter 'k' of key_b expects String, got Int")
+Entry { size: 2, kind: "new" }
+Err("struct 'Entry' is missing field 'kind' (declared fields: size, kind)")
+Err("Undefined variable: Late")
+[Late, Early]

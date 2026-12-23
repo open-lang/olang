@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 3 out of bounds for list of length 3
+   ╭─[tests/programs/err_after_block.ol:5:3]
+ 4 │   let extra = 1
+ 5 │   extra
+   ·   ▲
+   ·   ╰── error occurred here
+ 6 │ } else => 2) + sizes[k + 2]
+   ╰────
+
+  Call stack (outermost first):
+    → pick
+
+ERROR: Error executing file: Execution failed

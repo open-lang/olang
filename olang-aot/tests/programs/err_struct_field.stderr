@@ -1,0 +1,11 @@
+
+═══ Execution Error ═══
+  × Type error: Point has no field or method 'z'
+   ╭─[tests/programs/err_struct_field.ol:4:1]
+ 3 │ println(p.x)
+ 4 │ println(p.z)
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+ERROR: Error executing file: Execution failed

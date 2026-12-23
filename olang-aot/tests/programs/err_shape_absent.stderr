@@ -1,0 +1,11 @@
+
+═══ Execution Error ═══
+  × Type error: to_float: cannot convert value to float
+   ╭─[tests/programs/err_shape_absent.ol:3:1]
+ 2 │ println(to_float(ops[0].size))
+ 3 │ println(to_float(ops[1].size))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+ERROR: Error executing file: Execution failed

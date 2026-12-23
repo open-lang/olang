@@ -1,0 +1,11 @@
+
+═══ Execution Error ═══
+  × Runtime error: math.trunc: 6e300 is outside the Int range
+   ╭─[tests/programs/fuzz_err_line_after_call.ol:8:1]
+ 7 │ println(typeof(grow))
+ 8 │ println(math.trunc(grow(3.0)))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+ERROR: Error executing file: Execution failed

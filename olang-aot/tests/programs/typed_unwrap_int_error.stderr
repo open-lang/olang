@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Unwrap failed on error: -7
+   ╭─[tests/programs/typed_unwrap_int_error.ol:3:5]
+ 2 │ fn run(n) = {
+ 3 │     let v = unwrap(check(n))
+   ·     ▲
+   ·     ╰── error occurred here
+ 4 │     v * 2
+   ╰────
+
+  Call stack (outermost first):
+    → run
+
+ERROR: Error executing file: Execution failed

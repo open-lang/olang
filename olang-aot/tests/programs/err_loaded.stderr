@@ -1,0 +1,20 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 3 out of bounds for list of length 1
+    ╭─[tests/programs/lib/plugin.ol:29:5]
+ 28 │     let i = len(xs) + 2
+ 29 │     xs[i]
+    ·     ▲
+    ·     ╰── error occurred here
+ 30 │ }
+    ╰────
+
+  Call stack (outermost first):
+    → outer
+    → calls_back (lib/plugin.ol)
+    → middle
+    → deep_broken (lib/plugin.ol)
+    → deep_broken (lib/plugin.ol)
+    → broken (lib/plugin.ol)
+
+ERROR: Error executing file: Execution failed

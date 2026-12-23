@@ -1,0 +1,7 @@
+
+═══ Execution Error ═══
+  File: tests/programs/err_try_top.ol
+
+'?' propagated an Err outside of a function
+
+ERROR: Error executing file: Execution failed

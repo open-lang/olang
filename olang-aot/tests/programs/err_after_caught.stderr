@@ -1,0 +1,14 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 5 out of bounds for list of length 1
+   ╭─[tests/programs/err_after_caught.ol:8:1]
+ 7 │ fn uncaught() = xs[5]
+ 8 │ println(uncaught())
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+  Call stack (outermost first):
+    → uncaught
+
+ERROR: Error executing file: Execution failed

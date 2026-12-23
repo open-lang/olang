@@ -1,0 +1,5 @@
+# Known differences for differential.sh: a label, then a few
+# words why, and what will remove it. Remove a line once its case
+# agrees (the harness says which). Never list a case to make the gate pass
+# without a reason.
+examples/language/capabilities/  by design: orchestrates olang subprocesses, prints that it is not for a binary

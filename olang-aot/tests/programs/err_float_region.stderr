@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Runtime error: Float overflow in multiplication (the result is not a
+  │ finite number)
+    ╭─[tests/programs/err_float_region.ol:10:13]
+  9 │         for i in 0..len(ys) {
+ 10 │             let big = ys[i] *
+    ·             ▲
+    ·             ╰── error occurred here
+ 11 │                 ys[i]
+    ╰────
+
+  Call stack (outermost first):
+    → grow
+
+ERROR: Error executing file: Execution failed

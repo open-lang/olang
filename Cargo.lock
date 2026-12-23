@@ -2358,6 +2358,10 @@ name = "gimli"
 version = "0.32.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e629b9b98ef3dd8afe6ca2bd0f89306cec16d43d907889945bc5d6687f2f13c7"
+dependencies = [
+ "fallible-iterator 0.3.0",
+ "stable_deref_trait",
+]
 
 [[package]]
 name = "gimli"
@@ -4326,6 +4330,26 @@ dependencies = [
  "winit",
  "xxhash-rust",
  "zune-jpeg 0.5.15",
+]
+
+[[package]]
+name = "olang-aot"
+version = "0.0.0"
+dependencies = [
+ "gimli 0.32.3",
+ "memmap2",
+ "object 0.37.3",
+ "olang",
+ "serde_json",
+]
+
+[[package]]
+name = "olang-aot-runtime"
+version = "0.0.0"
+dependencies = [
+ "olang",
+ "serde_json",
+ "tikv-jemalloc-sys",
 ]
 
 [[package]]
@@ -6563,6 +6587,16 @@ dependencies = [
  "quick-error 2.0.1",
  "weezl",
  "zune-jpeg 0.4.21",
+]
+
+[[package]]
+name = "tikv-jemalloc-sys"
+version = "0.8.0+5.4.0-1-g27ab18cd0c6e61b78bd38b900d106509f257fd72"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0252802f9e9ec5523cf1d5c0c961757c30782f53f96f5828c874690ec93f1a05"
+dependencies = [
+ "cc",
+ "libc",
 ]
 
 [[package]]

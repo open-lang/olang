@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 3 out of bounds for list of length 3
+   ╭─[tests/programs/typed_err_any_lambda.ol:8:5]
+ 7 │     let first = 1
+ 8 │     map(0..n, (i) => all([i, first], (k) => has_big(xs)))
+   ·     ▲
+   ·     ╰── error occurred here
+ 9 │ }
+   ╰────
+
+  Call stack (outermost first):
+    → rows
+    → <lambda>
+
+ERROR: Error executing file: Execution failed

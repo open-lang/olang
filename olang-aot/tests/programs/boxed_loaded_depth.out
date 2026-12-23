@@ -1,0 +1,3 @@
+[Ok(90000), Err("Maximum call depth (100000) exceeded - possible infinite recursion or very deep call stack")]
+[Ok(90000), Err("Maximum call depth (100000) exceeded - possible infinite recursion or very deep call stack")]
+[Ok(90000), Err("Maximum call depth (100000) exceeded - possible infinite recursion or very deep call stack"), 4]

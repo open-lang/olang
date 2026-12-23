@@ -1,0 +1,10 @@
+<function: plain>
+[<function: plain>, <function: after>, <function: nested>]
+#{"f": <function: plain>}
+{ f: <function: plain> }
+it is <function: plain>
+Ok(<function: plain>)
+<function>
+<function>
+[<function: down>, 0]
+[1, 1]

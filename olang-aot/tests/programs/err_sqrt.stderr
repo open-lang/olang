@@ -1,0 +1,10 @@
+
+═══ Execution Error ═══
+  × Runtime error: sqrt: cannot take square root of negative number
+   ╭─[tests/programs/err_sqrt.ol:1:1]
+ 1 │ println(math.sqrt(0.0 - 4.0))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+ERROR: Error executing file: Execution failed

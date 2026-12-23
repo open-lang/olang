@@ -1,0 +1,16 @@
+[{ n: 0, big: false, was: 0, name: "p0" }, { n: 3, big: false, was: 0, name: "p1" }, { n: 6, big: false, was: 0, name: "p2" }, { n: 9, big: false, was: 0, name: "p3" }]
+[{ n: 3, big: false, was: 1, name: "p0" }, { n: 9, big: false, was: 6, name: "p1" }, { n: 15, big: true, was: 11, name: "p2" }, { n: 21, big: true, was: 16, name: "p3" }]
+{ x: 1.0, y: 2.0 }
+[{ x: 0.0, y: 2.0 }, { x: 0.0, y: 2.0 }, { x: 0.0, y: 2.0 }]
+a! 11 true 1
+b! 11 true 2
+a! 22 true 2
+c! 11 false 2
+a! 11 true 3
+b! 22 true 3
+() 0 22
+#{"b!": 0, "c!": 11, "a!": 11}
+[{ v: 2 }, { v: 4 }]
+[{ v: 2097152 }, { v: 4194304 }]
+[{ v: 2199023255552 }, { v: 4398046511104 }]
+[{ v: 2305843009213693952 }, { v: 4611686018427387904 }]

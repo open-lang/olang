@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Maximum call depth (100000) exceeded - possible infinite
+  │ recursion or very deep call stack
+   ╭─[tests/programs/boxed_err_depth.ol:8:1]
+ 7 │ println(is_err(attempt(() => down(99999))))
+ 8 │ println(down(100000))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+  Call stack (outermost first):
+    → down
+    → down
+    → down

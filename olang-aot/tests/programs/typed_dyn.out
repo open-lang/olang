@@ -1,0 +1,54 @@
+3
+none
+got none and 4
+5!
+true
+true
+true
+false
+false
+1
+one
+2.5
+()
+true
+[1, 2]
+{ a: 1, b: "b" }
+3.75
+3
+0
+2.5
+()
+15.0
+true
+true
+14.0
+3.0
+-8.0
+ab
+true
+[1, "two", 3.0, true, ()]
+1
+two
+3.0
+true
+()
+two
+5
+true
+1
+()
+1
+two
+3.0
+true
+nothing
+0
+one
+[2]
+[0, "one", [2]]
+false
+true
+true
+false
+true

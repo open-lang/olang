@@ -1,0 +1,19 @@
+Err("Index 3 out of bounds for list of length 1")
+[["boxed_last_error.ol", 8, "broken"], ["boxed_last_error.ol", 10, "deep"], ["boxed_last_error.ol", 16, "<lambda>"]]
+[["boxed_last_error.ol", 8, "broken"], ["boxed_last_error.ol", 18, "<lambda>"]]
+[["boxed_last_error.ol", 14, "typed"], ["boxed_last_error.ol", 22, "<lambda>"]]
+[["boxed_last_error.ol", 26, "<lambda>"]]
+[["boxed_last_error.ol", 11, "forever"]]
+Err("Index 3 out of bounds for list of length 1")
+[["plugin.ol", 29, "broken"], ["plugin.ol", 31, "deep_broken"], ["boxed_last_error.ol", 31, "<lambda>"]]
+Err("Index 3 out of bounds for list of length 1")
+[["boxed_last_error.ol", 8, "broken"], ["boxed_last_error.ol", 33, "<lambda>"], ["plugin.ol", 33, "calls_back"], ["boxed_last_error.ol", 33, "<lambda>"]]
+[["boxed_last_error.ol", 8, "broken"], ["boxed_last_error.ol", 10, "deep"], ["boxed_last_error.ol", 35, "<lambda>"]]
+Err("Index 8 out of bounds for list of length 2")
+[["last_error_typed.ol", 4, "pick"], ["last_error_typed.ol", 7, "through"], ["boxed_last_error.ol", 38, "<lambda>"]]
+Err("Index 3 out of bounds for list of length 2")
+[["last_error_typed.ol", 10, "short"], ["last_error_typed.ol", 11, "between"], ["last_error_typed.ol", 14, "shorter"], ["boxed_last_error.ol", 40, "<lambda>"]]
+Err("Index 6 out of bounds for list of length 1")
+[["boxed_last_error.ol", 45, "blocky"], ["boxed_last_error.ol", 54, "<lambda>"]]
+Err("Index 1 out of bounds for list of length 1")
+[["boxed_last_error.ol", 51, "untaken"], ["boxed_last_error.ol", 56, "<lambda>"]]

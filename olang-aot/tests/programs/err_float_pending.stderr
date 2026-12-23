@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Runtime error: Float overflow in multiplication (the result is not a
+  │ finite number)
+   ╭─[tests/programs/err_float_pending.ol:2:5]
+ 1 │ fn f(a: Float, xs: List) -> Float = {
+ 2 │     let x = a * a
+   ·     ▲
+   ·     ╰── error occurred here
+ 3 │     let y = x + 1.0
+   ╰────
+
+  Call stack (outermost first):
+    → f
+
+ERROR: Error executing file: Execution failed

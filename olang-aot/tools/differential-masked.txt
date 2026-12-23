@@ -1,0 +1,20 @@
+# Cases differential.sh always compares with every run of digits masked:
+# programs that print timings, so two runs of `olang run` can agree by
+# chance and still differ from the native run. Masking also happens on its
+# own when two runs of `olang run` differ; this list makes it certain.
+# One label per line; keep it to programs that print times. A label
+# followed by `spaces` also has every run of spaces made one (timings
+# padded to their width).
+examples/concurrency/nbody/
+examples/concurrency/pargrep/
+examples/concurrency/parmap/
+examples/data-processing/crunch/  spaces
+examples/data-processing/meterflow/
+examples/data-processing/statlab/
+examples/language/capabilities/
+examples/language/instrument/
+examples/language/minilisp/
+examples/language/packages/demo/
+examples/tools/oshell/
+examples/tools/watch/
+examples/web/loadtest/

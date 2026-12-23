@@ -1,0 +1,15 @@
+[{ op: "line", x: 0.5, w: 1.0, size: 3 }, { op: "rect", x: 0.0, w: 4.5, fill: "danger" }, { op: "text", x: 1.0, text: "hi", size: 12 }, { op: "circle", cx: 2.0, r: 2.0 }, { op: "rect", x: 3.0, w: 4.5, fill: "danger" }, { op: "text", x: 4.0, text: "hi", size: 12 }]
+line none -
+rect danger -
+text none hi
+circle none -
+rect danger -
+text none hi
+7.5
+27
+[{ op: "text", x: 2.0, text: "hi", size: 12 }, { op: "text", x: 3.0, text: "hi", size: 12 }]
+12.0
+hi
+false
+6
+39.0

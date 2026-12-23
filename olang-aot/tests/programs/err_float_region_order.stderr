@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Runtime error: Float overflow in addition (the result is not a finite
+  │ number)
+   ╭─[tests/programs/err_float_region_order.ol:7:9]
+ 6 │     for i in 0..len(at) {
+ 7 │         s = s + xs[at[i]] * 1e308
+   ·         ▲
+   ·         ╰── error occurred here
+ 8 │         k = k + 1
+   ╰────
+
+  Call stack (outermost first):
+    → add_up
+
+ERROR: Error executing file: Execution failed

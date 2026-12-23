@@ -1,0 +1,85 @@
+16
+héllo, wörld
+[héllo, wörld  ]
+[  héllo, wörld]
+[x]
+él
+
+llo
+true
+true
+true
+true
+false
+["a", "b", "", "c"]
+["a", "b", ""]
+["h", "é", "y"]
+["", "h", "é", "y", ""]
+["a", "b"]
+2
+()
+0
+bbbbbb
+-a-b-
+he he
+ababab
+
+x-y-z
+
+1, 2, 3
+1.5|2.0
+ab
+["h", "é"]
+Ok(42)
+Ok(7)
+Ok(-9223372036854775808)
+Err("cannot parse '9223372036854775808' as an integer")
+Err("cannot parse '4x' as an integer")
+Err("cannot parse '-' as an integer")
+é
+()
+true
+2
+2
+true
+false
+1
+()
+x
+o
+2.5
+[3, 2, 1]
+["b", "a"]
+[1, 1, 2, 3]
+["a", "ab", "b"]
+[-0.0, 0.0, 1.0, 2.5]
+6
+0
+[0, 1, 2]
+[1, 2, 3]
+[0, 3, 6, 9]
+[5, 3, 1]
+[]
+[(0, "a"), (1, "b")]
+0: x
+1: y
+[1, 2]
+[1, 2, 3]
+[3]
+[]
+2
+()
+c
+true
+false
+true
+[2, 3]
+[]
+["b"]
+1
+()
+["a", "d", "bb", "ccc"]
+[3, 2, 1]
+[{ n: "a" }, { n: "b" }]
+["quick", "brown", "jumps"]
+43

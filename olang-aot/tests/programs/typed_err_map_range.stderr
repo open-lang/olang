@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 1 out of bounds for list of length 1
+   ╭─[tests/programs/typed_err_map_range.ol:5:5]
+ 4 │     let row = rows[0]
+ 5 │     row[j]
+   ·     ▲
+   ·     ╰── error occurred here
+ 6 │ })
+   ╰────
+
+  Call stack (outermost first):
+    → columns
+    → <lambda>
+
+ERROR: Error executing file: Execution failed

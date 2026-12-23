@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: negative input
+   ╭─[tests/programs/typed_assert_msg_error.ol:2:5]
+ 1 │ fn checked(n) = {
+ 2 │     assert(n >= 0, "negative input")
+   ·     ▲
+   ·     ╰── error occurred here
+ 3 │     n + 1
+   ╰────
+
+  Call stack (outermost first):
+    → checked
+
+ERROR: Error executing file: Execution failed

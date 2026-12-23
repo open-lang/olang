@@ -1,0 +1,1 @@
+Type error: 'number' is an Int, not a function — it cannot be called. If a function named 'number' exists elsewhere, this local binding shadows it

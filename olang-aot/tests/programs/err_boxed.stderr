@@ -1,0 +1,14 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 7 out of bounds for list of length 2
+   ╭─[tests/programs/err_boxed.ol:4:1]
+ 3 │ fn pick(v) = v[7]
+ 4 │ println(pick(xs))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+  Call stack (outermost first):
+    → pick
+
+ERROR: Error executing file: Execution failed

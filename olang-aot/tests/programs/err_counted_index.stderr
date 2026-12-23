@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 3 out of bounds for list of length 3
+   ╭─[tests/programs/err_counted_index.ol:5:9]
+ 4 │         println(i)
+ 5 │         s = s + xs[i]
+   ·         ▲
+   ·         ╰── error occurred here
+ 6 │     }
+   ╰────
+
+  Call stack (outermost first):
+    → sum_to
+
+ERROR: Error executing file: Execution failed

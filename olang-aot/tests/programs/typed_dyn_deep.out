@@ -1,0 +1,23 @@
+[1, "a"]
+[1, 2, 3]
+[[1], [2, "b"]]
+1
+2
+#{"a": 1, "b": "two"}
+true
+["x", 2.5]
+[1, 2, "three"]
+1
+x
+[1, 2]
+a
+0
+true
+false
+true
+false
+true
+false
+true
+[1]
+["x"]

@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Undefined variable: countr
+   ╭─[tests/programs/err_undefined_in_block.ol:5:5]
+ 4 │     let countz = [counts, "a"]
+ 5 │     if len(countz) > 0 => countr else => counter
+   ·     ▲
+   ·     ╰── error occurred here
+ 6 │ }
+   ╰────
+  help: did you mean: countz?
+
+  Call stack (outermost first):
+    → f
+
+ERROR: Error executing file: Execution failed

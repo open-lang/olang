@@ -1,0 +1,12 @@
+
+═══ Execution Error ═══
+  × Runtime error: str.pad_start: a width of 300000000 is more than a string
+  │ holds (268435456 at most)
+   ╭─[tests/programs/typed_str_pad_error.ol:2:1]
+ 1 │ println(str.pad_end("a", 3, "."))
+ 2 │ println(str.pad_start("a", 300000000, " "))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+ERROR: Error executing file: Execution failed

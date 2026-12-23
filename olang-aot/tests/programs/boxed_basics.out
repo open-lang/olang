@@ -1,0 +1,32 @@
+1
+one
+["a", "b", "c"]
+3
+List
+[2, 4, 6]
+[10, 12, 14]
+10
+4611686018427387904
+3.5
+n=one k=10 f=2.5
+(1, "a", true)
+ada
+{ name: "ada", age: 36 }
+2
+none
+zero
+small
+negative
+big
+Ok(10)
+Err("divide by zero")
+ok 4
+Err("Index 5 out of bounds for list of length 2")
+hello, bo
+hi, bo
+55
+1
+3
+[1, 2, 3]
+Ok("{\"a\":[1,2]}")
+[10, 20]

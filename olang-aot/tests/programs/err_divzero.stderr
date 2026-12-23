@@ -1,0 +1,14 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+   ╭─[tests/programs/err_divzero.ol:3:1]
+ 2 │ println(ratio(4, 2))
+ 3 │ println(ratio(1, 0))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+  Call stack (outermost first):
+    → ratio
+
+ERROR: Error executing file: Execution failed

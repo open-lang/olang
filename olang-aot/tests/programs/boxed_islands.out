@@ -1,0 +1,7 @@
+[4.0, 0.0, 14.0]
+[6.0, 0.0, 21.0]
+[2.0, 4.0]
+10 3.5
+-2.0 Err("Index 7 out of bounds for list of length 3")
+[6.0, 0.0, 21.0]
+Err("Float overflow in multiplication (the result is not a finite number)")

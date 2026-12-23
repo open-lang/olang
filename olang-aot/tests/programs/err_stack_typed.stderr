@@ -1,0 +1,17 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+   ╭─[tests/programs/err_stack_typed.ol:4:5]
+ 3 │     let y = x * 2
+ 4 │     y / (x - 4)
+   ·     ▲
+   ·     ╰── error occurred here
+ 5 │ }
+   ╰────
+
+  Call stack (outermost first):
+    → outer
+    → middle
+    → inner
+
+ERROR: Error executing file: Execution failed

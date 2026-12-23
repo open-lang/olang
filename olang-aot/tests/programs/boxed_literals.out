@@ -1,0 +1,9 @@
+{ x: 1, y: 2, label: "p1" }
+[1, "p1", "Object", ["x", "y", "label"]]
+[#{"a": 4, "b": [2, 3]}, "Map", 4, #{}]
+[10, "x", 3, 4, 5]
+one=1
+two=2
+[-2.5, -3, 2.5]
+true
+Err("Pattern match failed")

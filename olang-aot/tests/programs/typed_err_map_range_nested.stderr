@@ -1,0 +1,18 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+    ╭─[tests/programs/typed_err_map_range_nested.ol:9:9]
+  8 │         let top = i + first
+  9 │         map(0..n, (j) => ratio(top, 2 - j))
+    ·         ▲
+    ·         ╰── error occurred here
+ 10 │     })
+    ╰────
+
+  Call stack (outermost first):
+    → table
+    → <lambda>
+    → <lambda>
+    → ratio
+
+ERROR: Error executing file: Execution failed

@@ -1,0 +1,17 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+   ╭─[tests/programs/lib/island_deep.ol:3:5]
+ 2 │     let q = a * 10
+ 3 │     q / b
+   ·     ▲
+   ·     ╰── error occurred here
+ 4 │ }
+   ╰────
+
+  Call stack (outermost first):
+    → outer (lib/island_deep.ol)
+    → middle (lib/island_deep.ol)
+    → inner (lib/island_deep.ol)
+
+ERROR: Error executing file: Execution failed

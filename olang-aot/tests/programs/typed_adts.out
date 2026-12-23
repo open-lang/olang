@@ -1,0 +1,40 @@
+(1, "a", 2.5)
+2
+a
+3
+1 a 2.5
+("one", 1)
+true
+false
+Point { x: 1, y: 2 }
+3
+Point { x: 11, y: 2 }
+true
+false
+22
+2
+[Circle(1.0), Rect(2.0, 3.0), Empty, Circle(0.5)]
+9.75
+true
+false
+true
+Ok(2)
+Err("odd: 3")
+Ok(2)
+Err("odd: 3")
+Err("odd: 5")
+big 2
+small 1
+failed: odd: 3
+true
+true
+zero
+few
+some
+many
+empty
+one: 7
+first 7, 2 more
+1=a
+2=b
+yes

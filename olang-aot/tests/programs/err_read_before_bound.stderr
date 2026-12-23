@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Undefined variable: totals
+   ╭─[tests/programs/err_read_before_bound.ol:5:1]
+ 4 │ println(total)
+ 5 │ println(sum_up())
+   · ▲
+   · ╰── error occurred here
+ 6 │ let totals = [1]
+   ╰────
+
+  Call stack (outermost first):
+    → sum_up
+
+ERROR: Error executing file: Execution failed

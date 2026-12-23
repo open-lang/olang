@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+   ╭─[tests/programs/typed_err_lambda.ol:3:1]
+ 2 │ println(ratios([4, 8], 2))
+ 3 │ println(ratios([4, 8], 0))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+  Call stack (outermost first):
+    → ratios
+    → <lambda>
+
+ERROR: Error executing file: Execution failed

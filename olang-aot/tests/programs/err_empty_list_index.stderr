@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 0 out of bounds for list of length 0
+   ╭─[tests/programs/err_empty_list_index.ol:5:28]
+ 4 │   let mut total = 0
+ 5 │   for i in 0..=len(rows) { total = total + len(rows[i]) }
+   ·                            ▲
+   ·                            ╰── error occurred here
+ 6 │   total
+   ╰────
+
+  Call stack (outermost first):
+    → total_length
+
+ERROR: Error executing file: Execution failed

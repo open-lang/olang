@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 5 out of bounds for list of length 2
+   ╭─[tests/programs/lib/typed_fails.ol:4:5]
+ 3 │     let n = len(xs)
+ 4 │     xs[i] + n
+   ·     ▲
+   ·     ╰── error occurred here
+ 5 │ }
+   ╰────
+
+  Call stack (outermost first):
+    → pick (lib/typed_fails.ol)
+
+ERROR: Error executing file: Execution failed

@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+   ╭─[tests/programs/boxed_err_statement_place.ol:6:5]
+ 5 │     let mut left = start
+ 6 │     while 8 / left > 0 { left = left - 1 }
+   ·     ▲
+   ·     ╰── error occurred here
+ 7 │     seen
+   ╰────
+
+  Call stack (outermost first):
+    → halvings
+
+ERROR: Error executing file: Execution failed

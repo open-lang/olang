@@ -1,0 +1,18 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 4 out of bounds for list of length 3
+   ╭─[tests/programs/typed_err_sort_by_lambda.ol:4:5]
+ 3 │     let twice = k * 2
+ 4 │     xs[twice]
+   ·     ▲
+   ·     ╰── error occurred here
+ 5 │ })
+   ╰────
+
+  Call stack (outermost first):
+    → both
+    → <lambda>
+    → sorted
+    → <lambda>
+
+ERROR: Error executing file: Execution failed

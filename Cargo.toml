@@ -12,7 +12,7 @@ keywords = ["language", "repl", "interpreter", "functional"]
 categories = ["development-tools"]
 
 [workspace]
-members = [".", "otc", "playground", "olang-ods", "olang-ext", "olang-ext-macros", "extensions/image", "ext-demo", "xtask"]
+members = [".", "otc", "playground", "olang-ods", "olang-ext", "olang-ext-macros", "extensions/image", "ext-demo", "olang-aot", "olang-aot/runtime", "xtask"]
 # Patched dependencies (see [patch.crates-io] below), not members.
 # extensions/strdist is Zig and needs Zig 0.17 to build: not a member, so a
 # plain `cargo build` or `cargo test` never needs Zig. `make test-zig`

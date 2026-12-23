@@ -1,0 +1,11 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 2 out of bounds for list of length 2
+   ╭─[tests/programs/err_range_map_frames.ol:8:1]
+ 7 │ println(attempt(() => map(0..3, (k) => at([1, 2], k))))
+ 8 │ println(map(0..3, (k) => at([1, 2], k)))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+ERROR: Error executing file: Execution failed

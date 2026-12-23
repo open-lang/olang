@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+   ╭─[tests/programs/typed_modules_lambda_error.ol:3:1]
+ 2 │ println(apply([1, 2]))
+ 3 │ println(apply([1, 0]))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+  Call stack (outermost first):
+    → apply (lib/typed_fails.ol)
+    → <lambda> (lib/typed_fails.ol)
+
+ERROR: Error executing file: Execution failed

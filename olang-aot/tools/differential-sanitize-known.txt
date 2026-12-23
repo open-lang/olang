@@ -1,0 +1,3 @@
+# Known sanitizer findings for `differential.sh --sanitize`: a label, then
+# a few words why, and what will remove it. Same rules as
+# differential-known.txt; a listed case's output is still held to that file.

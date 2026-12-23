@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+   ╭─[tests/programs/typed_err_statement_place_after.ol:4:5]
+ 3 │ fn share_of(total, parts) = {
+ 4 │     let each = (if total > 0 => {
+   ·     ▲
+   ·     ╰── error occurred here
+ 5 │         let start = total
+   ╰────
+
+  Call stack (outermost first):
+    → share_of
+
+ERROR: Error executing file: Execution failed

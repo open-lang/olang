@@ -1,0 +1,14 @@
+
+═══ Execution Error ═══
+  × Pattern match failed
+   ╭─[tests/programs/err_match.ol:6:1]
+ 5 │ println(sign(1))
+ 6 │ println(sign(7))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+  Call stack (outermost first):
+    → sign
+
+ERROR: Error executing file: Execution failed

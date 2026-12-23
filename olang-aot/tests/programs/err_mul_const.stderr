@@ -1,0 +1,15 @@
+
+═══ Execution Error ═══
+  × Runtime error: Integer overflow in multiplication (bigint.of gives
+  │ arbitrary precision)
+   ╭─[tests/programs/err_mul_const.ol:3:1]
+ 2 │ println(grow(3074457345618258602))
+ 3 │ println(grow(3074457345618258603))
+   · ▲
+   · ╰── error occurred here
+   ╰────
+
+  Call stack (outermost first):
+    → grow
+
+ERROR: Error executing file: Execution failed

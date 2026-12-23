@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Runtime error: Division by zero
+   ╭─[tests/programs/typed_err_lambda_value.ol:5:5]
+ 4 │     let y = x + 1
+ 5 │     f(y)
+   ·     ▲
+   ·     ╰── error occurred here
+ 6 │ }
+   ╰────
+
+  Call stack (outermost first):
+    → apply
+    → <lambda>
+
+ERROR: Error executing file: Execution failed

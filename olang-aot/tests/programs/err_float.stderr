@@ -1,0 +1,13 @@
+
+═══ Execution Error ═══
+  × Runtime error: Float overflow in multiplication (the result is not a
+  │ finite number)
+   ╭─[tests/programs/err_float.ol:4:5]
+ 3 │ while k < 5 {
+ 4 │     x = x * 1e10 + 1.0
+   ·     ▲
+   ·     ╰── error occurred here
+ 5 │     k = k + 1
+   ╰────
+
+ERROR: Error executing file: Execution failed

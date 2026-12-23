@@ -1,0 +1,18 @@
+20 1 10 Ok(true) 1 Dot
+8
+Function 'hidden' not found in module 'lib.shares'
+Function 'secret' not found in module 'lib.shares'
+Function 'hidden' not found in module 'lib.shares'
+Function 'Kept' not found in module 'lib.shares'
+Function 'wide' not found in module 'lib.shares'
+Function 'are' not found in module 'lib.shares'
+Function 'unshown' not found in module 'lib.deep.nested'
+Function 'hidden' not found in module 'lib.shares_front'
+Function 'unit' not found in module 'lib.shares_front'
+Function 'no_such_name' not found in module 'lib.shares_front'
+Function 'secret' not found in module 'lib.shares_all'
+Function 'nowhere' not found in module 'lib.shares'
+lib/shares_wrong.ol runs
+Function 'hidden' not found in module 'shares'
+lib/shares_wrong.ol runs
+Function 'hidden' not found in module 'shares'

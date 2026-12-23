@@ -1,0 +1,16 @@
+
+═══ Execution Error ═══
+  × Runtime error: Index 3 out of bounds for list of length 3
+   ╭─[tests/programs/err_sort_by_frames.ol:4:3]
+ 3 │ fn longest(xs) = col.sort_by(xs, (k) => {
+ 4 │   let key = xs[k + 2]
+   ·   ▲
+   ·   ╰── error occurred here
+ 5 │   key
+   ╰────
+
+  Call stack (outermost first):
+    → longest
+    → <lambda>
+
+ERROR: Error executing file: Execution failed
