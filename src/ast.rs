@@ -1769,9 +1769,9 @@ impl FieldTypeCheck {
     /// outer runtime type name; `result_payload` is `Some((is_ok,
     /// payload_type_name))` when the value is an Ok/Err. Returns the
     /// `(expected, actual)` pair for an "expects X, got Y" message on
-    /// violation, `None` when the promise holds. Payload checks are one
-    /// O(1) name comparison — a Result holds a single payload, so this
-    /// never walks anything.
+    /// violation, `None` when the promise holds. For an Ok/Err, `scalar`
+    /// is its payload's view. A Result holds a single payload, so its
+    /// check is O(1) too: this never walks anything.
     pub fn check_value(
         &self,
         type_name: &str,
@@ -1779,6 +1779,13 @@ impl FieldTypeCheck {
         fn_arity: Option<(usize, usize)>,
         scalar: Option<ScalarView>,
     ) -> Option<(String, String)> {
+        // An Ok/Err is no scalar itself: the view it came with is its
+        // payload's, for the Result check below.
+        let given = scalar;
+        let (scalar, payload_scalar) = match result_payload {
+            Some(_) => (None, given),
+            None => (given, None),
+        };
         // Literals compare by value — before the name-based paths, which
         // can never satisfy them.
         if let Self::Literal(lit) = self {
@@ -1808,7 +1815,7 @@ impl FieldTypeCheck {
         // inside a union too).
         if let Self::Union(branches) = self {
             if branches.iter().any(|b| {
-                b.check_value(type_name, result_payload, fn_arity, scalar)
+                b.check_value(type_name, result_payload, fn_arity, given)
                     .is_none()
             }) {
                 return None;
@@ -1856,16 +1863,69 @@ impl FieldTypeCheck {
         if let (Self::Result { ok, err }, Some((is_ok, payload))) = (self, result_payload) {
             let side = if is_ok { ok } else { err };
             if let Some(check) = side
-                && !check.accepts(payload)
+                && let Some((_, got)) = check.check_value(payload, None, None, payload_scalar)
             {
                 return Some((
                     self.display_name(),
-                    format!("{}({})", if is_ok { "Ok" } else { "Err" }, payload),
+                    format!("{}({})", if is_ok { "Ok" } else { "Err" }, got),
                 ));
             }
         }
         None
     }
+}
+
+/// Whether `name` is the runtime type name of a value olang itself makes
+/// (a channel, a date, a frame ...): a type an annotation may name with no
+/// declaration, as `typeof` spells it. A new `NativeObject` that programs
+/// can hold goes here too.
+pub fn is_built_in_type(name: &str) -> bool {
+    matches!(
+        name,
+        "Function"
+            | "Builtin"
+            | "Range"
+            | "Result"
+            | "Unit"
+            | "Tuple"
+            | "Type"
+            | "Object"
+            | "JsonObject"
+            | "BigInt"
+            | "Bytes"
+            | "BytesBuilder"
+            | "CancelToken"
+            | "Cell"
+            | "Channel"
+            | "ChunkReader"
+            | "ConnectionHandle"
+            | "Cursor"
+            | "Date"
+            | "DropGuard"
+            | "PegGrammar"
+            | "PgPool"
+            | "PgTransaction"
+            | "Shared"
+            | "Task"
+            | "Weak"
+            // ods
+            | "Expr"
+            | "Frame"
+            | "GroupBy"
+            | "HoltWinters"
+            | "Matrix"
+            | "Model"
+            | "Node"
+            | "Reader"
+            | "Rng"
+            | "Series"
+            // sim
+            | "Disk"
+            | "Property"
+            | "Run"
+            | "State"
+            | "World"
+    )
 }
 
 /// Reduce a parameter list to its runtime checks, position-aligned.

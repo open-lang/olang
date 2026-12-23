@@ -132,6 +132,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **A tuple or a literal type inside `Result`.** A function declared
+  `-> Result<(Int, Int), String>` or `-> Result<"a" | "b", String>` was
+  refused its own right answer at runtime, on the `Ok` side and the `Err`
+  side, while `olang check` passed it. The payload is now checked as the
+  same annotation is anywhere else: a tuple by its length, a literal by its
+  value. The error names the value: `got Ok(a 3-tuple)`, `got Ok("c")`.
+- **Annotations that name a type olang makes.** A wrong argument for
+  `c: Channel` was reported as `names unknown type 'Channel'`. It now says
+  `expects Channel, got Int`, and the same goes for `Date`, `Bytes`,
+  `Frame` and the other built-in types.
 - **`olang fmt` no longer spaces an inclusive range** as `1..= 4`: `..=`
   is one token and glues to its bounds as `..` does.
 - **A name bound by a `match` arm stays in the arm.** In a function that

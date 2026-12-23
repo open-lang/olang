@@ -1,0 +1,9 @@
+took Ok((1, 2))
+return value of pair expects Result<(Int, Int), String>, got Ok(a 3-tuple)
+took Ok("b")
+return value of mode expects Result<"a" | "b", String>, got Ok("c")
+took Err((1, "x"))
+return value of failed expects Result<Int, (Int, String)>, got Err(String)
+parameter 'x' of bare expects "a", got Result
+took 1
+parameter 'c' of send expects Channel, got Int

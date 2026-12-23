@@ -1,5 +1,6 @@
 //! The lang tests in one binary: one link instead of one per file.
 
+mod annotation_payload_test;
 mod any_type_test;
 mod assert_close_test;
 mod bigint_test;

@@ -1456,8 +1456,13 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         (v.type_name(), payload, arity)
     }
 
-    /// The scalar leg of the view, for literal-type checks.
-    fn scalar_view(v: &Value) -> Option<crate::ast::ScalarView<'_>> {
+    /// The scalar leg of the view, for literal and tuple checks; an
+    /// Ok/Err gives its payload's.
+    pub fn scalar_view(v: &Value) -> Option<crate::ast::ScalarView<'_>> {
+        let v = match v {
+            Value::Ok(p) | Value::Err(p) => p.as_ref(),
+            v => v,
+        };
         match v {
             Value::Integer(i) => Some(crate::ast::ScalarView::Int(*i)),
             Value::String(s) => Some(crate::ast::ScalarView::Str(s.as_ref())),
@@ -3103,12 +3108,15 @@ the function it shadows is the usual cause; `olang check` names the parameter",
         }
     }
 
-    /// Is `name` a declared type — a struct or an enum? Primitive checks
+    /// Is `name` a declared type — a struct or an enum — or one of olang's
+    /// own (`Channel`, `Date`)? Primitive checks
     /// never reach here (they are their own `FieldTypeCheck` variants), so a
     /// `Named` check that is neither a known struct nor a known enum names a
     /// type that does not exist, and the enforcer says so.
     fn is_declared_type(&self, name: &str) -> bool {
-        self.struct_defs.contains_key(name) || self.enum_type_names.contains(name)
+        self.struct_defs.contains_key(name)
+            || self.enum_type_names.contains(name)
+            || crate::ast::is_built_in_type(name)
     }
 
     /// A declared struct that `builtin` (map_set, map_merge, …) answered,

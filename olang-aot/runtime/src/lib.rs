@@ -3370,13 +3370,7 @@ fn passes(check: &olang::ast::FieldTypeCheck, v: &Value) -> bool {
         )),
         _ => None,
     };
-    let scalar = match v {
-        Value::Integer(i) => Some(olang::ast::ScalarView::Int(*i)),
-        Value::String(s) => Some(olang::ast::ScalarView::Str(s.as_ref())),
-        Value::Boolean(b) => Some(olang::ast::ScalarView::Bool(*b)),
-        Value::Tuple(items) => Some(olang::ast::ScalarView::Tuple(items.len())),
-        _ => None,
-    };
+    let scalar = olang::interpreter::Interpreter::scalar_view(v);
     check
         .check_value(
             &v.type_name(),

@@ -2212,10 +2212,13 @@ impl BytecodeVm {
         new
     }
 
-    /// A struct or enum the program declared. Shared by the four annotation
+    /// A struct or enum the program declared, or a type of olang's own
+    /// (`Channel`, `Date`). Shared by the four annotation
     /// enforcement sites to distinguish an unknown type from a mismatch.
     fn is_declared_type(&self, name: &str) -> bool {
-        self.struct_defs.contains_key(name) || self.enum_type_names.contains(name)
+        self.struct_defs.contains_key(name)
+            || self.enum_type_names.contains(name)
+            || crate::ast::is_built_in_type(name)
     }
 
     /// Error text for a failed annotation check, identical to the
@@ -17611,7 +17614,12 @@ fn ovm_value_view(v: &OvmValue) -> OvmValueView<'_> {
         ValueData::Closure(c) => Some(counts(&c.template.parameters)),
         _ => None,
     };
-    let scalar = match &v.data {
+    // an Ok/Err gives its payload's
+    let inner = match &v.data {
+        ValueData::Result(r) => r.ok.as_ref().or(r.err.as_ref()).map_or(v, |p| p),
+        _ => v,
+    };
+    let scalar = match &inner.data {
         ValueData::Integer(i) => Some(crate::ast::ScalarView::Int(*i)),
         ValueData::String(s) => Some(crate::ast::ScalarView::Str(s.as_str())),
         ValueData::Boolean(b) => Some(crate::ast::ScalarView::Bool(*b)),
