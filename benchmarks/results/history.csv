@@ -1,0 +1,1127 @@
+olang,version_from,shipped_in,published,suite,benchmark,measured,value,unit,note,machine,method,commit,source
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,fib(20) (recursive calls),Interpreter,837,ms,,"Apple silicon laptop, model not stated",examples/tier_compare,28ec4a58,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,fib(20) (recursive calls),Bytecode tier,6.9,ms,,"Apple silicon laptop, model not stated",examples/tier_compare,28ec4a58,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,100k-iteration while loop,Interpreter,27.9,ms,,"Apple silicon laptop, model not stated",examples/tier_compare,28ec4a58,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,100k-iteration while loop,Bytecode tier,4.2,ms,,"Apple silicon laptop, model not stated",examples/tier_compare,28ec4a58,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,300k-iteration loop across 4 functions,Interpreter,38.9,s,,"Apple silicon laptop, model not stated",examples/tier_compare,d772e220,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,300k-iteration loop across 4 functions,Bytecode tier,0.40,s,,"Apple silicon laptop, model not stated",examples/tier_compare,d772e220,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,100k-iteration loop dominated by sum/range,Interpreter,23.2,s,,"Apple silicon laptop, model not stated",examples/tier_compare,59f3b6d8,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,100k-iteration loop dominated by sum/range,Bytecode tier,7.2,s,,"Apple silicon laptop, model not stated",examples/tier_compare,59f3b6d8,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,2M-iteration for loop with match and continue,Interpreter,55.8,s,,"Apple silicon laptop, model not stated",examples/tier_compare,e4e51570,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-03,tiers,2M-iteration for loop with match and continue,Bytecode tier,1.28,s,,"Apple silicon laptop, model not stated",examples/tier_compare,e4e51570,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-04,tiers,1M-iteration loop over Result construction and matching,Interpreter,64.0,s,,"Apple silicon laptop, model not stated",examples/tier_compare,08ec83e4,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-04,tiers,1M-iteration loop over Result construction and matching,Bytecode tier,1.37,s,,"Apple silicon laptop, model not stated",examples/tier_compare,08ec83e4,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-04,tiers,2000 × 500-element map/filter/fold pipeline,Interpreter,93.2,s,,"Apple silicon laptop, model not stated",examples/tier_compare,7406b873,docs/ovm.md
+0.23.0-dev,commit,0.23.0,2026-08-04,tiers,2000 × 500-element map/filter/fold pipeline,Bytecode tier,3.58,s,,"Apple silicon laptop, model not stated",examples/tier_compare,7406b873,docs/ovm.md
+0.23.0,commit,0.25.0,2026-08-04,tiers,fib(27) (recursive calls),Interpreter,0.27,s,,"Apple silicon laptop, model not stated",examples/tier_compare,d68d39c2,docs/ovm.md
+0.23.0,commit,0.25.0,2026-08-04,tiers,fib(27) (recursive calls),Bytecode tier,0.18,s,,"Apple silicon laptop, model not stated",examples/tier_compare,d68d39c2,docs/ovm.md
+0.23.0,commit,0.25.0,2026-08-04,tiers,100k-iteration while loop,Interpreter,26.6,ms,,"Apple silicon laptop, model not stated",examples/tier_compare,d68d39c2,docs/ovm.md
+0.23.0,commit,0.25.0,2026-08-04,tiers,100k-iteration while loop,Bytecode tier,3.5,ms,,"Apple silicon laptop, model not stated",examples/tier_compare,d68d39c2,docs/ovm.md
+0.23.0,commit,0.25.0,2026-08-04,tiers,1M-iteration Result construct + match loop,Interpreter,1.32,s,,"Apple silicon laptop, model not stated",examples/tier_compare,d68d39c2,docs/ovm.md
+0.23.0,commit,0.25.0,2026-08-04,tiers,1M-iteration Result construct + match loop,Bytecode tier,1.11,s,,"Apple silicon laptop, model not stated",examples/tier_compare,d68d39c2,docs/ovm.md
+0.23.0,commit,0.25.0,2026-08-04,tiers,2000 × 500-element map/filter/fold pipeline,Interpreter,1.25,s,,"Apple silicon laptop, model not stated",examples/tier_compare,d68d39c2,docs/ovm.md
+0.23.0,commit,0.25.0,2026-08-04,tiers,2000 × 500-element map/filter/fold pipeline,Bytecode tier,1.01,s,,"Apple silicon laptop, model not stated",examples/tier_compare,d68d39c2,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Rust,2.8,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Node,6,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Bun,8,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),CPython,416,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Ruby,468,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),olang,415,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),olang --no-ovm,23.6,s,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Rust,1.3,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Node,4,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Bun,5,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),CPython,46,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Ruby,44,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),olang,89,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),olang --no-ovm,1.1,s,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Rust,0,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Node,9,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Bun,4,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",CPython,31,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Ruby,21,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",olang,26,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.36,stated,0.36.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",olang --no-ovm,370,ms,,"Apple silicon laptop, model not stated",,70ec1b06,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Rust,2.5,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Node,6,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Bun,8,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),CPython,404,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Ruby,474,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),olang,400,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),Rust,5,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),Node,17,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),Bun,12,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),CPython,16,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),Ruby,62,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),olang,26,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Rust,0,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Node,9,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Bun,4,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",CPython,24,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Ruby,21,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",olang,27,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Rust,1.4,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Node,4,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Bun,4,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),CPython,46,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Ruby,44,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.38,stated,0.38.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),olang,89,ms,,"Apple silicon laptop, model not stated",,253d67b7,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Rust,0,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Node,9,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Bun,4,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",CPython,24,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Ruby,21,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",olang,13,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Rust,1.4,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Node,4,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Bun,4,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),CPython,46,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Ruby,44,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.40.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),olang,5,ms,,"Apple silicon laptop, model not stated",,dfb9bcd9,docs/ovm.md
+0.40,stated,0.41.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Rust,2.5,ms,,"Apple silicon laptop, model not stated",,cfea6392,docs/ovm.md
+0.40,stated,0.41.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Node,6,ms,,"Apple silicon laptop, model not stated",,cfea6392,docs/ovm.md
+0.40,stated,0.41.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Bun,8,ms,,"Apple silicon laptop, model not stated",,cfea6392,docs/ovm.md
+0.40,stated,0.41.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),CPython,404,ms,,"Apple silicon laptop, model not stated",,cfea6392,docs/ovm.md
+0.40,stated,0.41.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Ruby,474,ms,,"Apple silicon laptop, model not stated",,cfea6392,docs/ovm.md
+0.40,stated,0.41.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),olang,322,ms,,"Apple silicon laptop, model not stated",,cfea6392,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Rust,2.5,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Node,6,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Bun,8,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),CPython,396,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),Ruby,470,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",N-body (120 bodies × 150 steps),olang,48,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),Rust,5,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),Node,16,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),Bun,12,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),CPython,15,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),Ruby,61,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",Word frequency (50k tokens × 20),olang,26,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Rust,0,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Node,9,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Bun,4,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",CPython,23,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",Ruby,21,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set","map(λ) |> sum pipeline, 1M elements",olang,20,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Rust,1.2,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Node,4,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Bun,4,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),CPython,46,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),Ruby,43,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.43,stated,0.44.0,2026-08-09,"languages, first set",fib(30) (2.7M recursive calls),olang,4,ms,,"Apple silicon laptop, model not stated",best of 3,45d36dd9,docs/ovm.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"sum, 10M",ods seq,1.01,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"sum, 10M",ods par,0.41,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"sum, 10M",NumPy,1.12,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"mean, 10M",ods seq,1.01,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"mean, 10M",NumPy,1.13,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"std, 10M",ods seq,2.06,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"std, 10M",NumPy,5.11,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"a * b + 1.0, 10M",ods seq,6.19,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"a * b + 1.0, 10M",ods par,2.42,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"a * b + 1.0, 10M",NumPy,3.24,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"sort, 10M",ods seq,121.5,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"sort, 10M",ods par,24.1,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"sort, 10M",NumPy,324.3,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"null-aware mean, 10% nulls, 10M",ods seq,4.71,ms,,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"null-aware mean, 10% nulls, 10M",NumPy,7.84,ms,`nanmean`,"Apple silicon, model not stated",best of 15,26f060d5,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"OLS fit (coef + SE + t + p + R²), 1M x 20",ods seq,90,ms,,"Apple silicon, model not stated",best of 15,66804b3e,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"OLS fit (coef + SE + t + p + R²), 1M x 20",ods par,36.4,ms,,"Apple silicon, model not stated",best of 15,66804b3e,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"OLS fit (coef + SE + t + p + R²), 1M x 20",NumPy,137.8,ms,"`lstsq`, SVD","Apple silicon, model not stated",best of 15,66804b3e,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"group-by aggregate, 10M rows, 1,000 groups",ods,27.2,ms,single-threaded,"Apple silicon, model not stated",best of 15,82a34043,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"group-by aggregate, 10M rows, 1,000 groups",Polars 1.43,24.0,ms,18 threads,"Apple silicon, model not stated",best of 15,82a34043,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"examples/dataproc, 200k-row CSV",Frame pipeline,0.06,s,Frame pipeline,"Apple silicon, model not stated",,82a34043,docs/design/ods.md
+0.39.0,commit,0.40.0,2026-08-09,ods columns,"examples/dataproc, 200k-row CSV",records and fold,3.0,s,"records + fold pipeline, same binary","Apple silicon, model not stated",,82a34043,docs/design/ods.md
+0.44.0,commit,0.45.0,2026-08-10,"languages, first set",N-body (120 bodies × 150 steps),Rust,2.5,ms,,"Apple silicon laptop, model not stated",best of 3,31454343,docs/ovm.md
+0.44.0,commit,0.45.0,2026-08-10,"languages, first set",N-body (120 bodies × 150 steps),Node,6,ms,,"Apple silicon laptop, model not stated",best of 3,31454343,docs/ovm.md
+0.44.0,commit,0.45.0,2026-08-10,"languages, first set",N-body (120 bodies × 150 steps),Bun,8,ms,,"Apple silicon laptop, model not stated",best of 3,31454343,docs/ovm.md
+0.44.0,commit,0.45.0,2026-08-10,"languages, first set",N-body (120 bodies × 150 steps),CPython,396,ms,,"Apple silicon laptop, model not stated",best of 3,31454343,docs/ovm.md
+0.44.0,commit,0.45.0,2026-08-10,"languages, first set",N-body (120 bodies × 150 steps),Ruby,470,ms,,"Apple silicon laptop, model not stated",best of 3,31454343,docs/ovm.md
+0.44.0,commit,0.45.0,2026-08-10,"languages, first set",N-body (120 bodies × 150 steps),olang,26,ms,,"Apple silicon laptop, model not stated",best of 3,31454343,docs/ovm.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,load (1M-row CSV),ods,76,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,load (1M-row CSV),pandas,175,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,load (1M-row CSV),Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"clean (drop nulls, derive)",ods,69,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"clean (drop nulls, derive)",pandas,54,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"clean (drop nulls, derive)",Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,filter,ods,39,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,filter,pandas,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,filter,Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"group (2 keys, 3 aggs)",ods,33,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"group (2 keys, 3 aggs)",pandas,50,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"group (2 keys, 3 aggs)",Polars,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,join (dimension table),ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,join (dimension table),pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,join (dimension table),Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,sort,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,sort,pandas,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,sort,Polars,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"daily (group, sort, rolling 7)",ods,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"daily (group, sort, rolling 7)",pandas,20,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"daily (group, sort, rolling 7)",Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,write CSV,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,write CSV,pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,write CSV,Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,whole pipeline,ods,223,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,whole pipeline,pandas,308,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,whole pipeline,Polars,34,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,6c3f1dc8,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,load (1M-row CSV),ods,70,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,load (1M-row CSV),pandas,172,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,load (1M-row CSV),Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"clean (drop nulls, derive)",ods,21,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"clean (drop nulls, derive)",pandas,53,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"clean (drop nulls, derive)",Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,filter,ods,14,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,filter,pandas,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,filter,Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"group (2 keys, 3 aggs)",ods,33,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"group (2 keys, 3 aggs)",pandas,50,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"group (2 keys, 3 aggs)",Polars,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,join (dimension table),ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,join (dimension table),pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,join (dimension table),Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,sort,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,sort,pandas,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,sort,Polars,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"daily (group, sort, rolling 7)",ods,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"daily (group, sort, rolling 7)",pandas,20,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"daily (group, sort, rolling 7)",Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,write CSV,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,write CSV,pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,write CSV,Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,whole pipeline,ods,145,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,whole pipeline,pandas,305,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,whole pipeline,Polars,35,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,347dbec3,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,load (1M-row CSV),ods,52,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,load (1M-row CSV),pandas,179,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,load (1M-row CSV),Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"clean (drop nulls, derive)",ods,20,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"clean (drop nulls, derive)",pandas,53,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"clean (drop nulls, derive)",Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,filter,ods,13,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,filter,pandas,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,filter,Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"group (2 keys, 3 aggs)",ods,35,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"group (2 keys, 3 aggs)",pandas,51,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"group (2 keys, 3 aggs)",Polars,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,join (dimension table),ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,join (dimension table),pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,join (dimension table),Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,sort,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,sort,pandas,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,sort,Polars,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"daily (group, sort, rolling 7)",ods,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"daily (group, sort, rolling 7)",pandas,21,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,"daily (group, sort, rolling 7)",Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,write CSV,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,write CSV,pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,write CSV,Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,whole pipeline,ods,126,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,whole pipeline,pandas,313,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.71.0,stated,0.72.0,2026-08-24,pipeline,whole pipeline,Polars,34,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,4a27b8a5,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),ods,40,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),pandas,173,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",ods,12,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",pandas,53,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,ods,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,pandas,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",ods,13,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",pandas,50,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",Polars,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,pandas,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,Polars,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",ods,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",pandas,20,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,ods,80,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,pandas,308,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,Polars,35,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,c3db8835,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),ods,34,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),pandas,171,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",ods,12,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",pandas,52,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,ods,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,pandas,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",ods,14,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",pandas,50,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",Polars,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,pandas,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,Polars,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",ods,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",pandas,20,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,pandas,3,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,ods,74,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,pandas,305,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,Polars,34,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,94736e44,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),ods,27,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),pandas,174,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",ods,11,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",pandas,53,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,ods,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,pandas,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",ods,14,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",pandas,50,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,pandas,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,Polars,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",ods,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",pandas,20,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,ods,68,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,pandas,309,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,Polars,32,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,66dc853d,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),ods,14,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),pandas,177,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",ods,12,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",pandas,54,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,ods,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,pandas,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",ods,14,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",pandas,51,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",Polars,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,pandas,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,Polars,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",ods,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",pandas,21,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,ods,55,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,pandas,314,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,Polars,35,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,5288573b,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),ods,10,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),pandas,177,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",ods,11,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",pandas,53,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,ods,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,pandas,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",ods,14,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",pandas,51,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",Polars,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,pandas,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,Polars,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",ods,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",pandas,21,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,ods,51,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,pandas,313,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,Polars,33,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,d02dd295,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),ods,10,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),pandas,174,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,load (1M-row CSV),Polars,7,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",ods,12,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",pandas,54,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"clean (drop nulls, derive)",Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,ods,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,pandas,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,filter,Polars,5,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",ods,4,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",pandas,50,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"group (2 keys, 3 aggs)",Polars,8,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,join (dimension table),Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,pandas,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,sort,Polars,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",ods,2,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",pandas,21,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,"daily (group, sort, rolling 7)",Polars,6,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,ods,0,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,pandas,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,write CSV,Polars,1,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,ods,38,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,pandas,310,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,stated,0.79.0,2026-08-29,pipeline,whole pipeline,Polars,34,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 7,bdd4dcbf,docs/ods.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"fib(32), naive recursion",olang,10,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"fib(32), naive recursion",C++,2,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"fib(32), naive recursion",Rust,3,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"fib(32), naive recursion",Go,4,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"fib(32), naive recursion",Java,3,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"fib(32), naive recursion",Node,15,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"fib(32), naive recursion",Lua,59,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"fib(32), naive recursion",Python,117,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"fib(32), naive recursion",R,709,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"collatz, 1..300k",olang,49,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"collatz, 1..300k",C++,24,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"collatz, 1..300k",Rust,24,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"collatz, 1..300k",Go,37,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"collatz, 1..300k",Java,44,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"collatz, 1..300k",Node,222,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"collatz, 1..300k",Lua,395,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"collatz, 1..300k",Python,1145,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"collatz, 1..300k",R,3000,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,sieve to 10M,olang,922,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,sieve to 10M,C++,10,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,sieve to 10M,Rust,10,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,sieve to 10M,Go,12,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,sieve to 10M,Java,19,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,sieve to 10M,Node,25,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,sieve to 10M,Lua,271,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,sieve to 10M,Python,1425,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,sieve to 10M,R,771,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"n-body, 2M steps",olang,611,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"n-body, 2M steps",C++,39,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"n-body, 2M steps",Rust,35,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"n-body, 2M steps",Go,57,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"n-body, 2M steps",Java,71,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"n-body, 2M steps",Node,81,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"n-body, 2M steps",Lua,1829,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"n-body, 2M steps",Python,12009,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"n-body, 2M steps",R,6550,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,matmul 300×300,olang,192,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,matmul 300×300,C++,18,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,matmul 300×300,Rust,17,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,matmul 300×300,Go,29,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,matmul 300×300,Java,18,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,matmul 300×300,Node,27,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,matmul 300×300,Lua,234,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,matmul 300×300,Python,1698,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,matmul 300×300,R,719,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"string build, 2M appends",olang,263,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"string build, 2M appends",C++,13,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"string build, 2M appends",Rust,31,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"string build, 2M appends",Go,20,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"string build, 2M appends",Java,12,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"string build, 2M appends",Node,45,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"string build, 2M appends",Lua,145,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"string build, 2M appends",Python,92327,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"string build, 2M appends",R,1081,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"word frequency, 3M words",olang,1178,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"word frequency, 3M words",C++,104,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"word frequency, 3M words",Rust,143,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"word frequency, 3M words",Go,130,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"word frequency, 3M words",Java,90,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"word frequency, 3M words",Node,358,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"word frequency, 3M words",Lua,301,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"word frequency, 3M words",Python,636,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"word frequency, 3M words",R,7214,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"k-means, 200k points",olang,189,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"k-means, 200k points",C++,10,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"k-means, 200k points",Rust,10,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"k-means, 200k points",Go,61,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"k-means, 200k points",Java,76,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"k-means, 200k points",Node,75,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"k-means, 200k points",Lua,615,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"k-means, 200k points",Python,4530,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.78.0,commit,0.79.0,2026-08-30,xlang,"k-means, 200k points",R,2206,ms,,"Apple silicon laptop, model not stated",median,bff2a636,docs/ovm.md
+0.85.0,stated,0.86.0,2026-09-20,memory,idle (time.sleep),resident,10,MB,,not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,idle (time.sleep),resident,10,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,idle (time.sleep),runtime.memory() heap,0.3,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.85.0,stated,0.86.0,2026-09-20,memory,the same after runtime.wasm(),resident,99,MB,,not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,the same after runtime.wasm(),resident,10,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,the same after runtime.wasm(),runtime.memory() heap,0.3,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.85.0,stated,0.86.0,2026-09-20,memory,"one file of 4,000 one-line functions",resident,137,MB,,not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"one file of 4,000 one-line functions",resident,43,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"one file of 4,000 one-line functions",runtime.memory() heap,15,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.85.0,stated,0.86.0,2026-09-20,memory,the same as an imported module,resident,140,MB,,not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,the same as an imported module,resident,49,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,the same as an imported module,runtime.memory() heap,15,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.85.0,stated,0.86.0,2026-09-20,memory,"an application of 56 files and three packages, loaded",resident,433,MB,,not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"an application of 56 files and three packages, loaded",resident,173,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"an application of 56 files and three packages, loaded",runtime.memory() heap,48,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.85.0,stated,0.86.0,2026-09-20,memory,"the same, served with 18 http workers",resident,950,MB,,not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"the same, served with 18 http workers",resident,446,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"the same, served with 18 http workers",runtime.memory() heap,125,MB,"before release, first pass",not stated,,d4e97f1d,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"one file of 4,000 one-line functions",resident,32,MB,,not stated,,df873d07,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"one file of 4,000 one-line functions",runtime.memory() heap,12,MB,,not stated,,df873d07,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,the same as an imported module,resident,39,MB,,not stated,,df873d07,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,the same as an imported module,runtime.memory() heap,12,MB,,not stated,,df873d07,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"an application of 56 files and three packages, served with 18 http workers",resident,445,MB,,not stated,,df873d07,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"an application of 56 files and three packages, served with 18 http workers",runtime.memory() heap,97,MB,,not stated,,df873d07,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"twenty thousand closures created in a function, on the interpreter",resident,82,MB,,not stated,,df873d07,docs/performance.md
+0.86.0,stated,0.86.0,2026-09-20,memory,"twenty thousand closures created in a function, on the interpreter",runtime.memory() heap,60,MB,,not stated,,df873d07,docs/performance.md
+0.85.0,stated,0.86.0,2026-09-20,memory,"twenty thousand closures created in a function, on the interpreter",heap,2.9,GB,of heap,not stated,,df873d07,docs/performance.md
+0.86.0,commit,0.87.0,2026-09-21,memory,"an application of 56 files and three packages, served with 18 http workers",resident,330,MB,after the flat expression grammar,not stated,,43fc63c2,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 50,000",sequential,9.3,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 50,000",parallel,7.3,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 250,000",sequential,48.4,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 250,000",parallel,48.2,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 500,000",sequential,95.8,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 500,000",parallel,76.9,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 1M",sequential,194,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 1M",parallel,120,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 10M",sequential,1943,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"mul, 10M",parallel,1033,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 50,000",sequential,15.5,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 50,000",parallel,15.7,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 250,000",sequential,77.5,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 250,000",parallel,73.3,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 500,000",sequential,157,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 500,000",parallel,123,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 1M",sequential,317,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 1M",parallel,203,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 10M",sequential,3166,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"a * b + 1.0 fused, 10M",parallel,1648,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 50,000",sequential,6.4,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 50,000",parallel,12.4,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 250,000",sequential,32.4,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 250,000",parallel,61.8,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 500,000",sequential,51.4,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 500,000",parallel,92.5,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 1M",sequential,99.1,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 1M",parallel,150,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 10M",sequential,1288,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"s + 1.5, 10M",parallel,686,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 50,000",sequential,4.1,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 50,000",parallel,4.2,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 250,000",sequential,20.8,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 250,000",parallel,53.0,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 500,000",sequential,41.7,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 500,000",parallel,54.5,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 1M",sequential,85.7,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 1M",parallel,48.1,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 10M",sequential,954,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sum, 10M",parallel,365,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 50,000",sequential,388,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 50,000",parallel,282,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 250,000",sequential,2463,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 250,000",parallel,727,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 500,000",sequential,5352,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 500,000",parallel,1365,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 1M",sequential,11249,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 1M",parallel,2507,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 10M",sequential,126423,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"sort, 10M",parallel,23939,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 50,000",sequential,145,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 50,000",parallel,145,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 250,000",sequential,620,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 250,000",parallel,619,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 500,000",sequential,1193,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 500,000",parallel,1029,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 1M",sequential,2417,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 1M",parallel,1393,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 10M",sequential,22441,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"group_by, 1,000 groups, 10M",parallel,7960,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 50,000",sequential,444,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 50,000",parallel,444,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 250,000",sequential,2160,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 250,000",parallel,1682,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 500,000",sequential,4706,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 500,000",parallel,2956,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 1M",sequential,9641,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 1M",parallel,5600,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 10M",sequential,94150,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods crossover,"join against 1,000 rows, 10M",parallel,66053,µs,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 15,000",all threads,0.150,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 15,000",one thread,0.015,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 15,000",all threads,0.004,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 15,000",one thread,0.005,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 15,000",all threads,0.201,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 15,000",one thread,0.023,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 15,000",all threads,0.005,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 15,000",one thread,0.005,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.dot(s, t), 15,000",all threads,0.175,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.dot(s, t), 15,000",one thread,0.015,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.dot(s, t), 15,000",all threads,0.011,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.dot(s, t), 15,000",one thread,0.011,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 50,000",all threads,0.198,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 50,000",one thread,0.034,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 50,000",all threads,0.014,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 50,000",one thread,0.014,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 50,000",all threads,0.297,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 50,000",one thread,0.069,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 50,000",all threads,0.016,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 50,000",one thread,0.016,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 1M",all threads,0.420,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 1M",one thread,0.536,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 1M",all threads,0.252,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 1M",one thread,0.281,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 1M",all threads,0.771,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 1M",one thread,1.234,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 1M",all threads,0.329,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 1M",one thread,0.357,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"group_by, 1M",all threads,1.40,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"group_by, 1M",one thread,5.27,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"group_by, 1M",all threads,1.33,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"group_by, 1M",one thread,4.22,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 10M",all threads,2.16,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 10M",one thread,5.49,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 10M",all threads,1.53,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s * t), 10M",one thread,3.01,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 10M",all threads,4.12,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 10M",one thread,12.02,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 10M",all threads,2.48,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.mean(s / t), 10M",one thread,3.98,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.len(s + 1.5), 10M",all threads,1.40,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.len(s + 1.5), 10M",one thread,4.02,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.len(s + 1.5), 10M",all threads,0.70,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"ods.len(s + 1.5), 10M",one thread,1.31,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"group_by, 10M",all threads,8.95,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"group_by, 10M",one thread,49.05,ms,,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"group_by, 10M",all threads,8.10,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"group_by, 10M",one thread,39.33,ms,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook churn, olang test",all threads,2.22,s,18.1 s system,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook churn, olang test",one thread,0.53,s,,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook churn, olang test",all threads,0.35,s,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook churn, olang test",one thread,0.35,s,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook segments, olang test",all threads,0.78,s,,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook segments, olang test",one thread,0.78,s,,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook segments, olang test",all threads,0.63,s,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook segments, olang test",one thread,0.63,s,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook energy, olang test",all threads,0.20,s,,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,stated,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook energy, olang test",one thread,0.21,s,,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook energy, olang test",all threads,0.21,s,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-18,ods parallelism,"notebook energy, olang test",one thread,0.21,s,after the change that shipped in rc.4,"Apple M5 Pro (6P+12E, 24 GB)",fastest of 3,e8f8aa4a,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,ods.len(s),Bytecode tier,113,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,ods.len(s),Interpreter (--no-ovm),320,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,s.len(),Bytecode tier,117,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,s.len(),Interpreter (--no-ovm),180,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,"ods.rank(s, ""min"")",Bytecode tier,290,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,"ods.rank(s, ""min"")",Interpreter (--no-ovm),490,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,"ods.rank(s, method: ""min"")",Bytecode tier,290,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,"ods.rank(s, method: ""min"")",Interpreter (--no-ovm),507,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,"s.rank(method: ""min"")",Bytecode tier,353,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,call dispatch,"s.rank(method: ""min"")",Interpreter (--no-ovm),427,ns,,Apple M5 Pro,best of 2,38ff7ee3,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,a * b,"ods, one thread",1.79,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,a * b,"ods, parallel",0.98,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,a * b,"eager, one thread",1.81,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,a * b,NumPy / pandas,1.96,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,a * 2.5,"ods, one thread",1.23,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,a * 2.5,"ods, parallel",0.61,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,a * 2.5,"eager, one thread",1.24,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,a * 2.5,NumPy / pandas,1.28,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"a * b, nulls","ods, one thread",1.82,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"a * b, nulls","ods, parallel",1.05,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"a * b, nulls","eager, one thread",1.84,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"a * b, nulls",NumPy / pandas,1.85,ms,pandas,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,exp(a),"ods, one thread",39.7,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,exp(a),"ods, parallel",3.24,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,exp(a),"eager, one thread",43.5,ms,`map`,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,exp(a),NumPy / pandas,40.4,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sqrt(abs(a)),"ods, one thread",4.29,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sqrt(abs(a)),"ods, parallel",0.94,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sqrt(abs(a)),NumPy / pandas,3.44,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sigmoid(a),"ods, one thread",43.3,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sigmoid(a),"ods, parallel",3.30,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sigmoid(a),NumPy / pandas,44.3,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,ln(abs(a) + 1),"ods, one thread",18.0,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,ln(abs(a) + 1),"ods, parallel",1.64,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,ln(abs(a) + 1),NumPy / pandas,18.4,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,(a*b + c)*0.5 - 1,"ods, one thread",5.05,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,(a*b + c)*0.5 - 1,"ods, parallel",1.48,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,(a*b + c)*0.5 - 1,"eager, one thread",6.15,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,(a*b + c)*0.5 - 1,NumPy / pandas,5.69,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"the same, nulls","ods, one thread",5.83,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"the same, nulls","ods, parallel",1.63,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"the same, nulls","eager, one thread",6.21,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"the same, nulls",NumPy / pandas,6.31,ms,pandas,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"i*3 + j, Int (checked)","ods, one thread",5.24,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"i*3 + j, Int (checked)","ods, parallel",1.19,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"i*3 + j, Int (checked)","eager, one thread",21.3,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"i*3 + j, Int (checked)",NumPy / pandas,4.89,ms,unchecked,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sum(a * b),"ods, one thread",2.28,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sum(a * b),"ods, parallel",0.70,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sum(a * b),"eager, one thread",2.84,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,sum(a * b),NumPy / pandas,2.95,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"dot(a, b)","ods, one thread",2.28,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"dot(a, b)","ods, parallel",0.70,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"dot(a, b)","eager, one thread",7.15,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"dot(a, b)",NumPy / pandas,0.92,ms,BLAS,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,mean((a - b)^2) (an RMSE),"ods, one thread",3.15,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,mean((a - b)^2) (an RMSE),"ods, parallel",0.75,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,mean((a - b)^2) (an RMSE),NumPy / pandas,4.15,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,mean(a > 0),"ods, one thread",1.02,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,mean(a > 0),"ods, parallel",0.35,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,mean(a > 0),NumPy / pandas,4.76,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"log loss (sigmoid, two ln, a mean)","ods, one thread",124,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"log loss (sigmoid, two ln, a mean)","ods, parallel",8.88,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"log loss (sigmoid, two ln, a mean)",NumPy / pandas,179,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"where(a > 0, a, b)","ods, one thread",3.98,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"where(a > 0, a, b)","ods, parallel",1.18,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"where(a > 0, a, b)",NumPy / pandas,4.52,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"clip(a, -100, 100)","ods, one thread",2.28,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"clip(a, -100, 100)","ods, parallel",0.73,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"clip(a, -100, 100)",NumPy / pandas,2.24,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"between(a, -100, 100)","ods, one thread",1.30,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"between(a, -100, 100)","ods, parallel",0.39,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"between(a, -100, 100)",NumPy / pandas,3.64,ms,pandas,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"coalesce(a, b), nulls","ods, one thread",4.76,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"coalesce(a, b), nulls","ods, parallel",1.03,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"coalesce(a, b), nulls",NumPy / pandas,7.17,ms,pandas `fillna`,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"fill_null(a, 0.0), nulls","ods, one thread",4.22,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"fill_null(a, 0.0), nulls","ods, parallel",0.65,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"fill_null(a, 0.0), nulls","eager, one thread",9.49,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"fill_null(a, 0.0), nulls",NumPy / pandas,5.79,ms,pandas,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"fill_null(s, ""ffill""), nulls",ods,8.35,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"fill_null(s, ""ffill""), nulls",NumPy / pandas,10.4,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"interpolate(s), nulls",ods,11.7,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"interpolate(s), nulls",NumPy / pandas,166,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,diff(s),ods,3.16,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,diff(s),NumPy / pandas,5.11,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,pct_change(s),ods,5.11,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,pct_change(s),NumPy / pandas,8.09,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,cumprod(s),ods,6.51,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,cumprod(s),NumPy / pandas,19.5,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,argmax(s),ods,4.43,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,argmax(s),NumPy / pandas,4.63,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"mode(s), Int, 1,000 values",ods,5.77,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"mode(s), Int, 1,000 values",NumPy / pandas,14.9,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"searchsorted, 1,000 probes",ods,0.06,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"searchsorted, 1,000 probes",NumPy / pandas,0.46,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"sort(s, true)",ods,115,ms,24.8 parallel,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"sort(s, true)",NumPy / pandas,281,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"argsort(s, true), stable",ods,165,ms,38.8 parallel,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"argsort(s, true), stable",NumPy / pandas,920,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"recode, 1,000-key text map",ods,21.3,ms,,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"recode, 1,000-key text map",NumPy / pandas,177,ms,`map`,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"over(mean, g)",ods,22.3,ms,7.5 parallel,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"over(mean, g)",NumPy / pandas,40.9,ms,`transform`,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"over(median, g)",ods,95.5,ms,21.4 parallel,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"over(median, g)",NumPy / pandas,126,ms,`transform`,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"sort_by(f, [""g"", ""a""], [false, true])",ods,901,ms,386 parallel,Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods expressions,"sort_by(f, [""g"", ""a""], [false, true])",NumPy / pandas,4498,ms,"`sort_values`, stable",Apple M5 Pro,fastest of 7,96a22fb8,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"to_datetime(), ISO text","ods, one thread",9.17,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"to_datetime(), ISO text",pandas,44.9,ms,"`to_datetime(format=""ISO8601"")`",Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"to_date(), ISO text","ods, one thread",6.83,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"to_date(), ISO text",pandas,47.2,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"to_datetime(""%d/%m/%Y %H:%M"")","ods, one thread",22.2,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"to_datetime(""%d/%m/%Y %H:%M"")",pandas,609,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,hour(),"ods, one thread",0.47,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,hour(),"ods, parallel",0.10,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,hour(),pandas,19.2,ms,`dt.hour`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,weekday(),"ods, one thread",0.70,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,weekday(),"ods, parallel",0.11,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,weekday(),pandas,20.9,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,year(),"ods, one thread",3.55,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,year(),"ods, parallel",0.47,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,year(),pandas,18.9,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,month(),"ods, one thread",3.09,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,month(),"ods, parallel",0.41,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,month(),pandas,19.0,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"floor(""1h"")","ods, one thread",0.77,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"floor(""1h"")","ods, parallel",0.12,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"floor(""1h"")",pandas,1.03,ms,"`dt.floor(""h"")`",Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"floor(""1mo"")","ods, one thread",11.4,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"floor(""1mo"")","ods, parallel",1.28,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"floor(""1mo"")",pandas,67.2,ms,"`to_period(""M"")`",Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,lower(),"ods, one thread",11.9,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,lower(),pandas,43.2,ms,`.str.lower`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,upper(),"ods, one thread",12.6,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,upper(),pandas,57.2,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,trim(),"ods, one thread",4.48,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,trim(),pandas,56.4,ms,`.str.strip`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"contains(""ark"")","ods, one thread",9.99,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"contains(""ark"")",pandas,45.1,ms,`regex=False`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"contains(""ark"", case: false)","ods, one thread",12.3,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"contains(""ark"", case: false)",pandas,59.9,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"replace(""o"", ""0"")","ods, one thread",23.9,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"replace(""o"", ""0"")",pandas,71.4,ms,`regex=False`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,len_chars(),"ods, one thread",2.82,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,len_chars(),pandas,22.0,ms,`.str.len`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"split_n("" "", 2)","ods, one thread",22.7,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"split_n("" "", 2)",pandas,293,ms,`.str.split().str[2]`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,to_category(),"ods, one thread",2.01,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,to_category(),pandas,29.5,ms,"`astype(""category"")`",Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"dummies, 20 levels","ods, one thread",1.94,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"dummies, 20 levels",pandas,6.40,ms,`get_dummies(dtype=float)`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,lower() of a Category,"ods, one thread",0.96,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,lower() of a Category,pandas,3.02,ms,`cat.str.lower`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"group_by a Category, sum","ods, one thread",1.09,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"group_by a Category, sum",pandas,5.51,ms,`observed=True`,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"group_by the same as text, sum","ods, one thread",1.82,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"group_by the same as text, sum",pandas,25.1,ms,,Apple M5 Pro,fastest of 7,9ac28164,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"col(cat) == ""Riverside"", an expression","ods, one thread",0.46,ms,,Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"col(cat) == ""Riverside"", an expression",pandas,0.03,ms,"`cat == …`, codes compared by NumPy",Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"col(cat) < ""Kingsway"", by level","ods, one thread",0.48,ms,,Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"col(cat) < ""Kingsway"", by level",pandas,0.07,ms,an ordered categorical,Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"col(text) + ""!"", an expression","ods, one thread",11.0,ms,,Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"col(text) + ""!"", an expression",pandas,41.3,ms,"`+ ""!""`",Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"add_months(col(n)), Dates","ods, one thread",12.3,ms,,Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"add_months(col(n)), Dates","ods, parallel",1.96,ms,,Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"format(""%b %d %Y""), Dates","ods, one thread",83.5,ms,,Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"format(""%b %d %Y""), Dates",pandas,1480,ms,`dt.strftime`,Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"format(""05d""), Ints","ods, one thread",66.8,ms,,Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,ods text and dates,"format(""05d""), Ints",pandas,104,ms,"`map(""{:05d}"".format)`",Apple M5 Pro,fastest of 7,ea9faf13,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"group_by(k).agg({…}): sum, mean, std, median, count","ods, all threads",3.18,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"group_by(k).agg({…}): sum, mean, std, median, count","ods, one thread",9.32,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"group_by(k).agg({…}): sum, mean, std, median, count",pandas,13.9,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"agg({ r: (col(""x"") * col(""y"")).sum() / col(""y"").sum() })","ods, all threads",0.71,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"agg({ r: (col(""x"") * col(""y"")).sum() / col(""y"").sum() })","ods, one thread",2.09,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"agg({ r: (col(""x"") * col(""y"")).sum() / col(""y"").sum() })",pandas,6.71,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"by.transform(col(""x"").mean())","ods, all threads",0.61,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"by.transform(col(""x"").mean())","ods, one thread",1.28,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"by.transform(col(""x"").mean())",pandas,1.89,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"with({ d: col(""x"") - col(""x"").mean().over(""k"") })","ods, all threads",1.22,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"with({ d: col(""x"") - col(""x"").mean().over(""k"") })","ods, one thread",2.35,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"with({ d: col(""x"") - col(""x"").mean().over(""k"") })",pandas,2.17,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"by.apply(fn), 1,000 groups (an olang call each)","ods, all threads",10.9,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"by.apply(fn), 1,000 groups (an olang call each)","ods, one thread",16.6,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"by.apply(fn), 1,000 groups (an olang call each)",pandas,42.3,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"crosstab(k2, k % 20)","ods, all threads",2.55,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"crosstab(k2, k % 20)","ods, one thread",3.76,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"crosstab(k2, k % 20)",pandas,14.6,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"join(f, right, [""k"", ""k2""], how: ""left"", validate: ""many_to_one""), 50,000 right rows","ods, all threads",9.58,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"join(f, right, [""k"", ""k2""], how: ""left"", validate: ""many_to_one""), 50,000 right rows","ods, one thread",11.2,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"join(f, right, [""k"", ""k2""], how: ""left"", validate: ""many_to_one""), 50,000 right rows",pandas,22.6,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"asof_join(f, right, ""t""), 10,000 right rows","ods, all threads",4.91,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"asof_join(f, right, ""t""), 10,000 right rows","ods, one thread",5.15,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"asof_join(f, right, ""t""), 10,000 right rows",pandas,4.25,ms,`merge_asof`,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"asof_join(f, right, ""t"", by: ""k2"")","ods, all threads",5.87,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"asof_join(f, right, ""t"", by: ""k2"")","ods, one thread",5.94,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"asof_join(f, right, ""t"", by: ""k2"")",pandas,39.8,ms,`merge_asof`,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"resample(f, ""ts"", ""1d"", …), sum and mean","ods, all threads",15.1,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"resample(f, ""ts"", ""1d"", …), sum and mean","ods, one thread",19.0,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"resample(f, ""ts"", ""1d"", …), sum and mean",pandas,15.6,ms,"parsed, 65.5 from text",Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"resample(f, ""ts"", ""1mo"", …)","ods, all threads",17.6,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"resample(f, ""ts"", ""1mo"", …)","ods, one thread",23.2,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"resample(f, ""ts"", ""1mo"", …)",pandas,12.6,ms,parsed,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""mean"")","ods, all threads",3.78,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""mean"")","ods, one thread",3.74,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""mean"")",pandas,3.89,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""mean"", exact: true)","ods, all threads",254,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""mean"", exact: true)","ods, one thread",223,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""std"")","ods, all threads",5.17,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""std"")","ods, one thread",5.30,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""std"")",pandas,9.01,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""max"")","ods, all threads",4.02,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""max"")","ods, one thread",4.01,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 365, ""max"")",pandas,4.62,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 24, ""median"", center: true)","ods, all threads",31.1,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 24, ""median"", center: true)","ods, one thread",31.4,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"rolling(x, 24, ""median"", center: true)",pandas,136,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"lookup(right, ""key"", q, ""w""), 10,000 single keys","ods, all threads",1.97,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"lookup(right, ""key"", q, ""w""), 10,000 single keys","ods, one thread",2.02,ms,,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,frames,"lookup(right, ""key"", q, ""w""), 10,000 single keys",pandas,5.11,ms,`.at`,Apple M5 Pro,fastest of 7,69fa0ec4,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.matrix(f, 10 columns)","ods, all threads",0.001,ms,shared,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.matrix(f, 10 columns)","ods, one thread",0.001,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.matrix(f, 10 columns)",NumPy / SciPy / pandas,0.001,ms,`df.to_numpy()`,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X @ b, 1M × 10","ods, all threads",0.71,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X @ b, 1M × 10","ods, one thread",1.32,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X @ b, 1M × 10",NumPy / SciPy / pandas,0.44,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X @ B, 1M × 10 times 10 × 3","ods, all threads",0.75,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X @ B, 1M × 10 times 10 × 3","ods, one thread",3.44,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X @ B, 1M × 10 times 10 × 3",NumPy / SciPy / pandas,10.7,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X.t() @ y, 1M × 10","ods, all threads",0.45,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X.t() @ y, 1M × 10","ods, one thread",2.67,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X.t() @ y, 1M × 10",NumPy / SciPy / pandas,0.45,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X.gram(), 1M × 10","ods, all threads",1.27,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X.gram(), 1M × 10","ods, one thread",13.1,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"X.gram(), 1M × 10",NumPy / SciPy / pandas,8.29,ms,`X.T @ X`,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.eigh, 20 × 20","ods, all threads",0.015,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.eigh, 20 × 20","ods, one thread",0.014,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.eigh, 20 × 20",NumPy / SciPy / pandas,0.015,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.eigh, 100 × 100","ods, all threads",0.71,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.eigh, 100 × 100","ods, one thread",0.68,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.eigh, 100 × 100",NumPy / SciPy / pandas,0.35,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.solve, 100 × 100","ods, all threads",0.065,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.solve, 100 × 100","ods, one thread",0.058,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.solve, 100 × 100",NumPy / SciPy / pandas,0.033,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.inv, 100 × 100","ods, all threads",0.15,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.inv, 100 × 100","ods, one thread",0.14,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.inv, 100 × 100",NumPy / SciPy / pandas,0.053,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.cdist, 10,000 × 8 centres, k = 10","ods, all threads",0.22,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.cdist, 10,000 × 8 centres, k = 10","ods, one thread",0.25,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.cdist, 10,000 × 8 centres, k = 10",NumPy / SciPy / pandas,0.17,ms,SciPy,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.cdist, 2,000 × 2,000 euclidean","ods, all threads",1.81,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.cdist, 2,000 × 2,000 euclidean","ods, one thread",9.37,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"mat.cdist, 2,000 × 2,000 euclidean",NumPy / SciPy / pandas,7.39,ms,SciPy,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.corr, Pearson, 1M × 10","ods, all threads",5.54,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.corr, Pearson, 1M × 10","ods, one thread",19.2,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.corr, Pearson, 1M × 10",NumPy / SciPy / pandas,77.7,ms,`df.corr()`,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.cov, 1M × 10","ods, all threads",5.62,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.cov, 1M × 10","ods, one thread",19.2,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.cov, 1M × 10",NumPy / SciPy / pandas,13.4,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.corr, Spearman, 100k × 10","ods, all threads",2.62,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.corr, Spearman, 100k × 10","ods, one thread",15.3,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"ods.corr, Spearman, 100k × 10",NumPy / SciPy / pandas,50.5,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"learn.linear(g, ""y ~ x0 + x1 + I(x0^2) + C(kind):C(hour)""), 1M rows, 75 columns","ods, all threads",296,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"learn.linear(g, ""y ~ x0 + x1 + I(x0^2) + C(kind):C(hour)""), 1M rows, 75 columns","ods, one thread",891,ms,,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,matrix,"learn.linear(g, ""y ~ x0 + x1 + I(x0^2) + C(kind):C(hour)""), 1M rows, 75 columns",NumPy / SciPy / pandas,761,ms,`get_dummies` + `lstsq`,Apple M5 Pro,fastest of 7,13cbb818,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.norm.cdf(s),"ods, all threads",1.02,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.norm.cdf(s),"ods, one thread",13.7,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.norm.cdf(s),NumPy / SciPy,11.7,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.norm.pdf(s),"ods, all threads",0.27,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.norm.pdf(s),"ods, one thread",3.03,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.norm.pdf(s),NumPy / SciPy,5.28,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.norm.ppf(s),"ods, all threads",0.88,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.norm.ppf(s),"ods, one thread",12.0,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.norm.ppf(s),NumPy / SciPy,10.8,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.t.cdf(s, 10)","ods, all threads",5.27,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.t.cdf(s, 10)","ods, one thread",75.9,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.t.cdf(s, 10)",NumPy / SciPy,70.4,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.gamma.cdf(s, 2.0)","ods, all threads",2.10,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.gamma.cdf(s, 2.0)","ods, one thread",31.4,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.gamma.cdf(s, 2.0)",NumPy / SciPy,29.5,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,g.normal(n),"ods, all threads",0.60,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,g.normal(n),"ods, one thread",5.30,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,g.normal(n),NumPy / SciPy,3.30,ms,`Generator.normal`,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,g.uniform(n),"ods, all threads",0.15,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,g.uniform(n),"ods, one thread",1.20,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,g.uniform(n),NumPy / SciPy,2.89,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"g.poisson(n, 3.0)","ods, all threads",0.44,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"g.poisson(n, 3.0)","ods, one thread",3.02,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"g.poisson(n, 3.0)",NumPy / SciPy,22.4,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"g.integers(n, 0, 100)","ods, all threads",0.19,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"g.integers(n, 0, 100)","ods, one thread",1.13,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"g.integers(n, 0, 100)",NumPy / SciPy,1.55,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"g.choice(50 values, n, weights:)","ods, all threads",0.37,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"g.choice(50 values, n, weights:)","ods, one thread",2.58,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"g.choice(50 values, n, weights:)",NumPy / SciPy,23.7,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.bootstrap(s, ""mean"", n: 10000), 10,000 values","ods, all threads",10.7,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.bootstrap(s, ""mean"", n: 10000), 10,000 values","ods, one thread",159,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.bootstrap(s, ""mean"", n: 10000), 10,000 values",NumPy / SciPy,204,ms,fancy-indexed means,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.bootstrap(s, ""median"", n: 2000), 10,000 values","ods, all threads",2.87,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.bootstrap(s, ""median"", n: 2000), 10,000 values","ods, one thread",39.5,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.bootstrap(s, ""median"", n: 2000), 10,000 values",NumPy / SciPy,192,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"ods.format(s, "",.2f"")","ods, one thread",82.3,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"ods.format(s, "",.2f"")",NumPy / SciPy,188,ms,`Series.map(format)`,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"ods.format(s, "".1%"")","ods, one thread",69.2,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"ods.format(s, "".1%"")",NumPy / SciPy,144,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.mad(s),"ods, one thread",3.96,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,stats.mad(s),NumPy / SciPy,13.9,ms,`median_abs_deviation`,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.ts.acf(s, 100)","ods, all threads",2.07,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.ts.acf(s, 100)","ods, one thread",27.1,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.ts.acf(s, 100)",NumPy / SciPy,23.0,ms,"NumPy FFT, statsmodels' method",Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.ts.acf(s, 336), 26,280 hours","ods, one thread",0.60,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.ts.acf(s, 336), 26,280 hours",NumPy / SciPy,0.44,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.ts.pacf(s, 48), 26,280 hours","ods, one thread",0.36,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.ts.decompose(s, 168), 26,280 hours","ods, one thread",0.18,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.ts.holt_winters(s, season: 7), 1,095 days, fitted","ods, one thread",1.03,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,stats,"stats.ts.holt_winters(s, season: 168), 26,280 hours, fitted","ods, one thread",26.6,ms,,Apple M5 Pro,fastest of 7,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand",energy: ACF to 336 lags by a stats.corr per lag,Before (the notebook's code),67.1,ms,,not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand",energy: ACF to 336 lags by a stats.corr per lag,After,0.83,ms,`stats.ts.acf`,not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand","energy: MAD by median(map(…, ""abs""))",Before (the notebook's code),0.61,ms,,not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand","energy: MAD by median(map(…, ""abs""))",After,0.19,ms,`stats.mad`,not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand","experiment: 2,000 bootstrap lifts, an olang closure per index",Before (the notebook's code),175,ms,,not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand","experiment: 2,000 bootstrap lifts, an olang closure per index",After,0.78,ms,"`stats.bootstrap([b, a], compare: ""ratio"")`",not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand",experiment: power by 600 simulated tests,Before (the notebook's code),9.3,ms,,not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand",experiment: power by 600 simulated tests,After,0.06,ms,"`stats.power_t`, exact",not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand","generators: 10,000 weighted picks, Poisson counts and lognormals, row by row",Before (the notebook's code),14.0,ms,,not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,"stats, by hand","generators: 10,000 weighted picks, Poisson counts and lognormals, row by row",After,0.41,ms,`random.rng` columns,not stated,,0829ed4f,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"OLS, 10 features",olang learn,1.6,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"OLS, 10 features",scikit-learn,5.1,ms,`LinearRegression`,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Lasso, alpha 0.01",olang learn,1.5,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Lasso, alpha 0.01",scikit-learn,1.5,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Logistic, C = 1",olang learn,17,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Logistic, C = 1",scikit-learn,19,ms,lbfgs,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Decision tree, depth 8 (classification)",olang learn,188,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Decision tree, depth 8 (classification)",scikit-learn,673,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Random forest, 100 trees (classification)",olang learn,525,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Random forest, 100 trees (classification)",scikit-learn,1416,ms,"`n_jobs=-1`), 18,759 ms (one core",Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Random forest, 100 trees (regression)",olang learn,1004,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Random forest, 100 trees (regression)",scikit-learn,2498,ms,`n_jobs=-1`,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Boosting, 100 trees of depth 3 (regression)",olang learn,168,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Boosting, 100 trees of depth 3 (regression)",scikit-learn,13711,ms,"`GradientBoosting`), 186 ms (`HistGradientBoosting`",Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Boosting, 300 trees of 31 leaves (regression)",olang learn,459,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Boosting, 300 trees of 31 leaves (regression)",scikit-learn,2360,ms,`HistGradientBoosting`,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Boosting, 100 trees of depth 3 (classification)",olang learn,194,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Boosting, 100 trees of depth 3 (classification)",scikit-learn,27281,ms,"`GradientBoosting`), 210 ms (`HistGradientBoosting`",Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Boosting, 300 trees of 31 leaves (classification)",olang learn,525,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"Boosting, 300 trees of 31 leaves (classification)",scikit-learn,2395,ms,`HistGradientBoosting`,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"k-nearest neighbours, k = 5 (fit and predict 20,000)",olang learn,349,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"k-nearest neighbours, k = 5 (fit and predict 20,000)",scikit-learn,235,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"k-means, k = 8, 10 starts (100,000 rows)",olang learn,599,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"k-means, k = 8, 10 starts (100,000 rows)",scikit-learn,902,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,Gaussian naive Bayes,olang learn,10,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,Gaussian naive Bayes,scikit-learn,8,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"PCA, 20 columns (100,000 rows)",olang learn,3.7,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"PCA, 20 columns (100,000 rows)",scikit-learn,1.9,ms,,Apple M5 Pro,"best of 3, one for the slowest",db626add,docs/ods.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,"learn.forest, before the 0/1 path",ms,101,ms,,Apple M5 Pro,fastest of 5,03f67091,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,learn.forest,ms,86,ms,,Apple M5 Pro,fastest of 5,03f67091,docs/performance.md
+1.0.0-rc.2,commit,1.0.0-rc.4,2026-10-20,learn,scikit-learn 1.9 RandomForestClassifier(n_jobs=-1) on get_dummies,ms,234,ms,,Apple M5 Pro,fastest of 5,03f67091,docs/performance.md
+1.0.0-rc.5,commit,1.0.0-rc.6,2026-10-27,sandbox,"the check folded (caps.allowed(""net""))",ms,750,ms,,"Apple-silicon Mac, model not stated",best of 5,f5ebfd7b,docs/performance.md
+1.0.0-rc.5,commit,1.0.0-rc.6,2026-10-27,sandbox,the check at run time (caps.allowed(NET)),ms,1200,ms,,"Apple-silicon Mac, model not stated",best of 5,f5ebfd7b,docs/performance.md
+1.0.0-rc.5,commit,1.0.0-rc.6,2026-10-27,sandbox,no network branch at all,ms,725,ms,,"Apple-silicon Mac, model not stated",best of 5,f5ebfd7b,docs/performance.md
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,json.parse,olang engine,1.6,ms,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,json.parse,native engine,1.6,ms,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"peg accepts, JSON",olang engine,31,ms,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"peg accepts, JSON",native engine,1.2,ms,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"peg tree, JSON",olang engine,158,ms,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"peg tree, JSON",native engine,18,ms,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"peg values, JSON",olang engine,178,ms,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"peg values, JSON",native engine,44,ms,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"query, accepts",olang engine,27,µs,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"query, accepts",native engine,1.3,µs,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"query, tree",olang engine,77,µs,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0-rc.6,stated,1.0.0-rc.6,2026-10-30,peg,"query, tree",native engine,8.5,µs,,"Apple M-series, model not stated",best of several,a114b05d,benchmarks/peg.ol
+1.0.0,stated,1.0.1,2026-11-15,xlang,"fib(32), naive recursion",olang,11,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"fib(32), naive recursion",C++,3,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"fib(32), naive recursion",Rust,3,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"fib(32), naive recursion",Go,4,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"fib(32), naive recursion",Java,3,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"fib(32), naive recursion",Node,15,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"fib(32), naive recursion",Lua,58,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"fib(32), naive recursion",Python,114,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"fib(32), naive recursion",R,730,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"collatz, 1..300k",olang,66,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"collatz, 1..300k",C++,24,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"collatz, 1..300k",Rust,24,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"collatz, 1..300k",Go,38,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"collatz, 1..300k",Java,45,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"collatz, 1..300k",Node,226,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"collatz, 1..300k",Lua,411,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"collatz, 1..300k",Python,1167,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"collatz, 1..300k",R,3087,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,sieve to 10M,olang,110,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,sieve to 10M,C++,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,sieve to 10M,Rust,9,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,sieve to 10M,Go,12,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,sieve to 10M,Java,19,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,sieve to 10M,Node,25,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,sieve to 10M,Lua,277,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,sieve to 10M,Python,1431,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,sieve to 10M,R,776,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"n-body, 2M steps",olang,663,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"n-body, 2M steps",C++,40,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"n-body, 2M steps",Rust,36,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"n-body, 2M steps",Go,58,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"n-body, 2M steps",Java,74,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"n-body, 2M steps",Node,82,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"n-body, 2M steps",Lua,1767,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"n-body, 2M steps",Python,12325,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"n-body, 2M steps",R,6757,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,matmul 300×300,olang,172,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,matmul 300×300,C++,17,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,matmul 300×300,Rust,18,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,matmul 300×300,Go,30,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,matmul 300×300,Java,19,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,matmul 300×300,Node,26,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,matmul 300×300,Lua,239,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,matmul 300×300,Python,1731,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,matmul 300×300,R,727,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"string build, 2M appends",olang,150,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"string build, 2M appends",C++,13,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"string build, 2M appends",Rust,34,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"string build, 2M appends",Go,21,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"string build, 2M appends",Java,12,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"string build, 2M appends",Node,46,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"string build, 2M appends",Lua,145,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"string build, 2M appends",Python,98361,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"string build, 2M appends",R,1086,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"word frequency, 3M words",olang,640,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"word frequency, 3M words",C++,107,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"word frequency, 3M words",Rust,143,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"word frequency, 3M words",Go,130,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"word frequency, 3M words",Java,92,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"word frequency, 3M words",Node,369,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"word frequency, 3M words",Lua,311,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"word frequency, 3M words",Python,628,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"word frequency, 3M words",R,7800,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"k-means, 200k points",olang,185,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"k-means, 200k points",C++,10,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"k-means, 200k points",Rust,10,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"k-means, 200k points",Go,62,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"k-means, 200k points",Java,77,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"k-means, 200k points",Node,74,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"k-means, 200k points",Lua,623,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"k-means, 200k points",Python,4472,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,stated,1.0.1,2026-11-15,xlang,"k-means, 200k points",R,2239,ms,,"Apple M5 Pro (6P+12E, 24 GB)",median of 5,ebdb6f29,docs/ovm.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,load (1M-row CSV),ods,12,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,load (1M-row CSV),pandas,177,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,load (1M-row CSV),Polars,7,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,"clean (drop nulls, derive)",ods,12,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,"clean (drop nulls, derive)",pandas,54,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,"clean (drop nulls, derive)",Polars,6,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,filter,ods,8,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,filter,pandas,9,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,filter,Polars,5,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,"group (2 keys, 3 aggs)",ods,5,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,"group (2 keys, 3 aggs)",pandas,51,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,"group (2 keys, 3 aggs)",Polars,8,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,join (dimension table),ods,0,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,join (dimension table),pandas,1,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,join (dimension table),Polars,1,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,sort,ods,0,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,sort,pandas,0,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,sort,Polars,0,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,"daily (group, sort, rolling 7)",ods,2,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,"daily (group, sort, rolling 7)",pandas,21,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,"daily (group, sort, rolling 7)",Polars,6,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,write CSV,ods,0,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,write CSV,pandas,1,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,write CSV,Polars,1,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,whole pipeline,ods,38,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,whole pipeline,pandas,314,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,commit,1.0.1,2026-11-15,pipeline,whole pipeline,Polars,34,ms,,Apple M5 Pro,median,ebdb6f29,docs/performance.md
+1.0.0,stated,1.0.1,2026-11-15,sandbox,"the check folded (caps.allowed(""net""))",ms,836,ms,,"Apple-silicon Mac, model not stated",best of 5,ebdb6f29,docs/performance.md
+1.0.0,stated,1.0.1,2026-11-15,sandbox,the check at run time (caps.allowed(NET)),ms,1331,ms,,"Apple-silicon Mac, model not stated",best of 5,ebdb6f29,docs/performance.md
+1.0.0,stated,1.0.1,2026-11-15,sandbox,no network branch at all,ms,801,ms,,"Apple-silicon Mac, model not stated",best of 5,ebdb6f29,docs/performance.md
+1.1.2,commit,1.2.0,2026-12-23,native,fib,olang-aot,5,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,fib,C++,3,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,fib,olang run,12,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,collatz,olang-aot,40,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,collatz,C++,25,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,collatz,olang run,52,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,nbody,olang-aot,85,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,nbody,C++,39,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,nbody,olang run,637,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,sieve,olang-aot,59,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,sieve,C++,9,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,sieve,olang run,114,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,matmul,olang-aot,20,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,matmul,C++,17,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,matmul,olang run,176,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,wordfreq,olang-aot,181,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,wordfreq,C++,106,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,wordfreq,olang run,573,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,kmeans,olang-aot,27,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,kmeans,C++,10,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,kmeans,olang run,184,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,particles,olang-aot,62,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,particles,C++,12,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,particles,olang run,5390,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,groupby,olang-aot,94,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,groupby,C++,48,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,groupby,olang run,618,ms,measured 2026-12-12,"Apple-silicon Mac, model not stated",median of 5 (olang run: 3),605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,fib,olang-aot,8,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,fib,C++,5,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,fib,olang run,13,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,collatz,olang-aot,60,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,collatz,C++,37,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,collatz,olang run,100,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,nbody,olang-aot,208,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,nbody,C++,96,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,nbody,olang run,15387,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,sieve,olang-aot,201,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,sieve,C++,48,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,sieve,olang run,737,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,matmul,olang-aot,31,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,matmul,C++,13,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
+1.1.2,commit,1.2.0,2026-12-23,native,matmul,olang run,958,ms,"measured 2026-12-12, before maps and records compiled","x86-64 Linux container, clang 18",,605591b8,olang-aot/README.md
