@@ -605,24 +605,28 @@ olang check --format json # every problem as data, as the language server publis
 olang check --against 1.2.0  # also: each @stable item removed or changed since 1.2.0
 ```
 
-**As data.** `--format json` prints one document: `#{ format: 1, kind:
+`--format json` prints one document: `#{ format: 1, kind:
 "check", olang, files, errors, warnings }`, each file `#{ file,
 diagnostics }` (`error` too when it could not be read), each diagnostic
 exactly what `olang lsp` publishes for that file (the same checker, so
 an editor's Problems and a pipeline's agree) as `#{ severity, code,
 message, tags, line, column, end_line, end_column, range }`:
-`severity` `error`, `warning`, `information` or `hint`; `code` the rule
-(`syntax`, `macro`, `scope`, `runtime`, `type`, `advisory`, an
-advisory's class (`shadow`, `exhaustiveness`, `shape`, `keys`,
-`result`, `copy`, `no_effect`, `pattern`) `unused` for a name nothing reads, `allow` for an
-[allow comment](#allowing-one-line) that names no class (a warning), `manifest` for olang.toml:
-a `[package] olang` that is not a version is an error, since it names the oldest olang the
-project runs on, see [packages.md](packages.md));
-`tags` `["unnecessary"]` on an unused name (a hint, faded by an editor,
-never a problem); `line`/`column` to `end_line`/`end_column` 1-based in
-characters, and `range` the server's own (0-based, UTF-16). The exit
-code is the text form's: 1 when any is an error. `--rules` and `--fix`
-are text-only; `--tier --format json` is the tier report below.
+
+- `severity` is `error`, `warning`, `information` or `hint`.
+- `code` is the rule: `syntax`, `macro`, `scope`, `runtime`, `type`,
+  `advisory`, or an advisory's class (`shadow`, `exhaustiveness`,
+  `shape`, `keys`, `result`, `copy`, `no_effect`, `pattern`). `unused` is
+  a name nothing reads, and `allow` is an
+  [allow comment](#allowing-one-line) that names no class. `manifest` is
+  a problem in `olang.toml`, such as an `olang` version that does not
+  parse.
+- `tags` is `["unnecessary"]` on an unused name, which an editor fades.
+- `line` and `column` to `end_line` and `end_column` count characters
+  from 1; `range` is the language server's own (from 0, in UTF-16).
+
+The exit code is 1 when any diagnostic is an error, as in the text form.
+`--rules` and `--fix` are text-only; `--tier --format json` is the tier
+report below.
 
 ```text
   × parameter 'a' of add expects Int, got String
@@ -896,10 +900,8 @@ declarations fail to evaluate, has its `error` and no functions. Only a
 file's own functions are compiled, so a file that imports a large
 library is checked in the time its own functions take.
 
-**Pins.** A function can be pinned *must be native*: a `// studio:
-native` comment on the line above its `fn` (comment lines between are
-allowed) or at the end of that line, or a pattern in the project's
-`olang.toml`:
+To require that a function reaches native code, name it under `native`
+in the project's `olang.toml`:
 
 ```toml
 [check]
@@ -1568,7 +1570,7 @@ that file's row would read as new next time. Add `--fail-on-regress` to turn any
 row into exit code 1: that flag is what makes a saved baseline a
 standing guard for performance work.
 
-**As data.** `--format json` prints line-delimited events instead of the
+`--format json` prints line-delimited events instead of the
 table, for an editor:
 
 ```bash

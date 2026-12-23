@@ -395,13 +395,13 @@ const COUNTER_MODEL: &str = r##"//! __P__'s state and the moves on it: pure valu
 //! from the window, so tests need none.
 
 /// The state a session starts with.
-share fn new_model() = { count: 0 }
+share fn new_model() -> Map = { count: 0 }
 
 /// `model` with one more counted.
-share fn with_one_more(model) = { count: model.count + 1 }
+share fn with_one_more(model: Map) -> Map = { count: model.count + 1 }
 
 /// The count in words, as the window says it.
-share fn count_words(model) -> String = `The count is ${model.count}.`
+share fn count_words(model: Map) -> String = `The count is ${model.count}.`
 
 test "one more counts one" {
     assert_eq(with_one_more(new_model()).count, 1)
@@ -426,13 +426,13 @@ const DESKTOP_APP: &str = r##"//! __P__'s window: the view and the messages, ove
 use loom { run, window, column, heading, text, button }
 use core.model { new_model, with_one_more, count_words }
 
-fn view(model) = window("main", #{ "title": "__P__", "size": (480, 320) },
+fn view(model: Map) -> Map = window("main", #{ "title": "__P__", "size": (480, 320) },
     column(#{ "pad": 24, "gap": 12 }, [
         heading(1, "__P__"),
         text("count", count_words(model)),
         button("inc", "Add one", "inc", #{ "primary": true })]))
 
-fn update(model, message) = match message.tag {
+fn update(model: Map, message: Map) -> (Map, [Any]) = match message.tag {
     "inc" => (with_one_more(model), []),
     _ => (model, [])
 }
@@ -441,7 +441,10 @@ fn update(model, message) = match message.tag {
 share let PROGRAM = #{ "init": (args) => (new_model(), []), "update": update, "view": view }
 
 /// Opens the window.
-share fn run_app() = run(PROGRAM)
+share fn run_app() -> () = {
+    run(PROGRAM)
+    ()
+}
 "##;
 
 const DESKTOP_TEST: &str = r##"use loom.lib.test { drive, click, model }
@@ -468,13 +471,13 @@ let KEYS = [
     key(["space"], "Add one", "inc"),
     key(["q"], "Quit", "quit")]
 
-fn update(model, message) = match message.tag {
+fn update(model: Map, message: Map) -> (Map, [Any]) = match message.tag {
     "inc" => (with_one_more(model), []),
     "quit" => (model, [quit()]),
     _ => (model, [])
 }
 
-fn view(model) = column([
+fn view(model: Map) -> Map = column([
     text("title", "__P__"),
     text("count", count_words(model)),
     text("help", "space adds one, q quits")], #{ "gap": 1 })
@@ -483,7 +486,10 @@ fn view(model) = column([
 share let PROGRAM = #{ "name": "__P__", "init": (args) => (new_model(), []), "update": update, "view": view, "keys": KEYS }
 
 /// Takes the terminal until q.
-share fn run_app() = run(PROGRAM)
+share fn run_app() -> () = {
+    run(PROGRAM)
+    ()
+}
 "##;
 
 const SERVICE_MAIN: &str = r##"//! __P__: an HTTP service. `olang main.ol` serves on 8080 (PORT changes it).
@@ -497,8 +503,8 @@ const SERVICE_API: &str = r##"//! The routes: a request in, a response out, so t
 //! with a request and no server.
 
 /// The answer to `request` (`method`, `path`, `body`, as http.serve gives it).
-share fn handle(request) = match request.path {
-    "/health" => http.response_with_headers(200, json.stringify(#{ "ok": true }), #{ "Content-Type": "application/json" }),
+share fn handle(request: HttpRequest | Map) -> HttpResponse | String = match request.path {
+    "/health" => http.response_with_headers(200, unwrap(json.stringify(#{ "ok": true })), #{ "Content-Type": "application/json" }),
     "/" => "__P__ is running",
     _ => http.response(404, "no route for " + request.path)
 }
@@ -508,6 +514,10 @@ const SERVICE_TEST: &str = r##"use lib.api { handle }
 
 test "the root says the service is running" {
     assert_eq(handle({ method: "GET", path: "/", body: "" }), "__P__ is running")
+}
+
+test "health answers 200" {
+    assert_eq(handle({ method: "GET", path: "/health", body: "" }).status, 200)
 }
 "##;
 
@@ -574,12 +584,12 @@ const GAME_MAIN: &str = r##"//! __P__: the scene and its controls, over core/wor
 use toad { game, scene, camera, box, light, look, material, action }
 use core.world { new_world, step_world }
 
-fn update(world, message) = match message.tag {
+fn update(world: Map, message: Map) -> (Map, [Any]) = match message.tag {
     "tick" => (step_world(world, action("move"), message.dt), []),
     _ => (world, [])
 }
 
-fn view(world) = scene(#{ "camera": camera((0.0, 0.0)), "look": look("night") }, [
+fn view(world: Map) -> Map = scene(#{ "camera": camera((0.0, 0.0)), "look": look("night") }, [
     box("floor", #{ "size": (1400.0, 900.0), "material": material("stone") }),
     light("ball", #{ "at": world.at, "size": 24.0, "color": "#ffd890", "power": 6.0 })])
 
@@ -596,11 +606,11 @@ const GAME_WORLD: &str = r##"//! __P__'s world and its rules: pure, so tests ste
 share let SPEED = 400.0
 
 /// The world a game starts with.
-share fn new_world() = { at: (0.0, 0.0) }
+share fn new_world() -> Map = { at: (0.0, 0.0) }
 
 /// `world` after `dt` seconds of moving in `direction` (a stick's or the
 /// keys' (x, y), each from -1 to 1).
-share fn step_world(world, direction, dt: Float) = { at: world.at + direction * SPEED * dt }
+share fn step_world(world: Map, direction: (Float, Float), dt: Float) -> Map = { at: world.at + direction * SPEED * dt }
 
 test "standing still stays put" {
     assert_eq(step_world(new_world(), (0.0, 0.0), 1.0).at, (0.0, 0.0))

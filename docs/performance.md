@@ -62,9 +62,10 @@ let total = sum_values(values, n)
 ```
 
 Moving the repository's n-body benchmark loop from the top level into a
-function makes it 24× faster on an Apple-silicon Mac, because the loop nest becomes an
-on-stack-replacement region compiled as a whole. When a script has one hot section, wrap that section in a
-function and call it once.
+function makes it 24× faster on an Apple-silicon Mac, because the loop
+nest becomes an on-stack-replacement region compiled as a whole. When a
+script has one hot section, wrap that section in a function and call it
+once.
 
 ## The rebind forms
 
@@ -198,6 +199,9 @@ percent provides continuous spot-checking for a few percent of overhead
 observable difference between `olang program.ol` and
 `olang --no-ovm program.ol` is by definition an engine bug worth
 reporting, never a behavior to code around.
+
+A program that is still too slow, or that starts too often to warm up,
+can be [compiled to machine code](native.md) ahead of time.
 
 ## Sandboxed code runs faster
 

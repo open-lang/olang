@@ -112,7 +112,7 @@ let routes = [
 
     rpc("notes.delete", (req, p) => {{
         let payload = match json.parse(req.body) {{ Ok(v) => v, Err(e) => #{{}} }}
-        let n = exec(conn, "DELETE FROM notes WHERE id = ?", [map_get(payload, "id")])
+        let n = exec(conn, "DELETE FROM notes WHERE id = ?", [payload.id])
         #{{ "deleted": n }}
     }})
 ]
@@ -146,21 +146,21 @@ use web {{ field, form_fields, stack, row, card, muted, list_card,
 
 let note_fields = [field("text", "Note", "text", #{{}})]
 
-fn note_row(n) = list_row([
-    span(#{{ "class": "grow" }}, [map_get(n, "text")]),
-    muted(map_get(n, "created_at")),
-    btn_confirm("Delete", "del:" + to_string(map_get(n, "id")))
+fn note_row(n: Map) -> Map = list_row([
+    span(#{{ "class": "grow" }}, [n.text]),
+    muted(n.created_at),
+    btn_confirm("Delete", "del:" + to_string(n.id))
 ])
 
-share fn home(s) = stack([
-    topbar("{name}", [muted(to_string(len(map_get(s, "notes"))) + " notes")]),
+share fn home(s: Map) -> Map = stack([
+    topbar("{name}", [muted(to_string(len(s.notes)) + " notes")]),
     card([row([
         span(#{{ "class": "grow", "style": "flex: 1" }},
-            [form_fields(note_fields, #{{}}, map_get(s, "errors"))]),
+            [form_fields(note_fields, #{{}}, s.errors)]),
         btn_primary("Add", "add")
     ])]),
-    if len(map_get(s, "notes")) == 0 => card([muted("Nothing yet — add the first note above.")])
-    else => list_card(map(map_get(s, "notes"), (n) => note_row(n)))
+    if len(s.notes) == 0 => card([muted("Nothing yet — add the first note above.")])
+    else => list_card(map(s.notes, (n) => note_row(n)))
 ])
 "##
     )
@@ -174,7 +174,7 @@ fn sdk_client_ol(name: &str) -> String {
 use web {{ mount, action, action_arg, apply, input_value, call, err_details }}
 use lib.pages {{ home }}
 
-fn refresh() =
+fn refresh() -> () =
     call("notes.list", #{{}}, (r) => {{
         match r {{
             Ok(notes) => {{ apply((s) => map_set(s, "notes", notes)) }},
@@ -224,7 +224,7 @@ main.ol        server: migrations, the rpc route table, serve(...) with
 lib/pages.ol   the view — plain data over the store, rendered by the
                server into the shell and by the browser on every change
 client.ol      browser: mount, and the actions calling the rpcs
-static/        olang_playground.wasm (copied in when found — see below)
+static/        files of your own
 ```
 
 The SDK (`use web`) supplies the shell, the design system (web.css,
@@ -237,22 +237,12 @@ from that same state. Grow the app by adding a table (a migration), an
 rpc (a route), and a view (a function returning nodes) — each seam
 appears once here.
 
-## The wasm runtime
+## The browser runtime
 
-The browser runs olang through `olang_playground.wasm`. The scaffold
-copies it into `static/` when it can find one (`$OLANG_WASM`, next to
-the `olang` executable, or `~/.olang/`); otherwise build it from the
-olang repository:
-
-```bash
-cargo build -p olang-playground --target wasm32-unknown-unknown --release
-cp target/wasm32-unknown-unknown/release/olang_playground.wasm static/
-```
-
-The server runs and the API works without it; only the browser frontend
-needs it. Drop a pre-compressed sibling next to it
-(`olang_playground.wasm.br` or `.gz`) and `serve` sends that to browsers
-that accept the encoding.
+The page runs on the WebAssembly runtime that the `olang` command
+carries, and `serve` sends it, so there is nothing to copy. An `olang`
+you built yourself may have been built without it: the server then says
+so when it starts, and the API still works.
 "##
     )
 }
@@ -323,37 +313,37 @@ if !fs.exists("static/olang_playground.wasm") => {{
     println("The API still works. See README.md for how to supply the wasm runtime.")
 }}
 
-fn page(req, params) =
+fn page(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, page_html,
         #{{ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }})
-fn shim(req, params) =
+fn shim(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, shim_js,
         #{{ "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" }})
-fn frontend_source(req, params) =
+fn frontend_source(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, app_ol,
         #{{ "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }})
-fn styles(req, params) =
+fn styles(req: HttpRequest, params: Map) -> HttpResponse =
     http.response_with_headers(200, style_css,
         #{{ "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-store" }})
 // The wasm is binary: body_file serves raw bytes straight from disk.
-fn wasm_binary(req, params) = {{
+fn wasm_binary(req: HttpRequest, params: Map) -> Map = {{
     status: 200,
     body_file: "static/olang_playground.wasm",
     headers: #{{ "Content-Type": "application/wasm" }}
 }}
 
 // ── the API ─────────────────────────────────────────────────────────
-fn notes_list(req, params) =
+fn notes_list(req: HttpRequest, params: Map) -> HttpResponse =
     json_response(200, {{
         items: unwrap(db.query(conn, "SELECT id, text, created_at FROM notes ORDER BY id DESC"))
     }})
 
-fn notes_create(req, params) = {{
+fn notes_create(req: HttpRequest, params: Map) -> HttpResponse = {{
     let body = if len(req.body) == 0 => "{{}}" else => req.body
     match json.parse(body) {{
         Err(e) => error_response(400, "bad_json", "body must be JSON"),
         Ok(doc) => {{
-            let text = if map_has_key(doc, "text") => str.trim(map_get(doc, "text")) else => ""
+            let text = if map_has_key(doc, "text") => str.trim(doc.text) else => ""
             if text == "" => error_response(422, "invalid", "text must not be empty")
             else => {{
                 let now = unwrap(dates.format_date(dates.today(), "%Y-%m-%d"))
@@ -365,7 +355,7 @@ fn notes_create(req, params) = {{
     }}
 }}
 
-fn notes_delete(req, params) = match str.parse_int(map_get(params, "id")) {{
+fn notes_delete(req: HttpRequest, params: Map) -> HttpResponse = match str.parse_int(params.id) {{
     Err(e) => error_response(400, "bad_id", "id must be an integer"),
     Ok(id) => {{
         let n = unwrap(db.execute(conn, "DELETE FROM notes WHERE id = ?", [id]))
@@ -374,8 +364,8 @@ fn notes_delete(req, params) = match str.parse_int(map_get(params, "id")) {{
     }}
 }}
 
-fn health(req, params) = {{
-    let count = map_get(unwrap(db.query_one(conn, "SELECT COUNT(*) AS n FROM notes")), "n")
+fn health(req: HttpRequest, params: Map) -> HttpResponse = {{
+    let count = unwrap(db.query_one(conn, "SELECT COUNT(*) AS n FROM notes")).n
     json_response(200, {{ status: "ok", notes: count }})
 }}
 
@@ -392,7 +382,7 @@ let routes = [
     route("DELETE", "/api/notes/:id", notes_delete)
 ]
 
-fn app(req) = dispatch(routes, req)
+fn app(req: HttpRequest) -> HttpResponse | Map = dispatch(routes, req)
 
 println(`{name} (db: ${{db_path}})`)
 match http.serve(port, app) {{
@@ -443,35 +433,35 @@ fn app_ol(name: &str) -> String {
 // ids (del-17), so no handler ever holds a stale element.
 
 // User text goes through esc() before set_html — always.
-fn esc(s) = show(s)
+fn esc(s: Any) -> String = show(s)
     |> str.replace("&", "&amp;")
     |> str.replace("<", "&lt;")
     |> str.replace(">", "&gt;")
     |> str.replace("\"", "&quot;")
 
-fn json_esc(s) = show(s)
+fn json_esc(s: Any) -> String = show(s)
     |> str.replace("\\", "\\\\")
     |> str.replace("\"", "\\\"")
     |> str.replace("\n", "\\n")
 
-fn row_html(n) = {{
-    let id = show(map_get(n, "id"))
-    "<div class=\"row\"><span class=\"date\">" + esc(map_get(n, "created_at")) +
-        "</span><span class=\"text\">" + esc(map_get(n, "text")) +
+fn row_html(n: Map) -> String = {{
+    let id = show(n.id)
+    "<div class=\"row\"><span class=\"date\">" + esc(n.created_at) +
+        "</span><span class=\"text\">" + esc(n.text) +
         "</span><button class=\"del\" id=\"del-" + id + "\">×</button></div>"
 }}
 
-fn render(items) =
+fn render(items: [Map]) -> () =
     dom.set_html(dom.query("#list"),
         if len(items) == 0 => "<div class=\"empty\">no notes yet — write one above</div>"
         else => items |> map(row_html) |> join(""))
 
-fn refresh() =
+fn refresh() -> () =
     dom.fetch_json("GET", "/api/notes", "", (resp) => {{
-        if map_has_key(resp, "items") => render(map_get(resp, "items"))
+        if map_has_key(resp, "items") => render(resp.items)
     }})
 
-fn add_note() = {{
+fn add_note() -> () = {{
     let text = str.trim(dom.value(dom.query("#new-text")))
     if text != "" => {{
         let body = "{{\"text\": \"" + json_esc(text) + "\"}}"
@@ -483,7 +473,7 @@ fn add_note() = {{
     }}
 }}
 
-fn on_list_click(tid) = {{
+fn on_list_click(tid: String) -> () = {{
     if starts_with(tid, "del-") => {{
         let id = str.substring(tid, 4, len(tid))
         dom.fetch_json("DELETE", "/api/notes/" + id, "", (resp) => {{ refresh() }})
@@ -492,7 +482,7 @@ fn on_list_click(tid) = {{
 
 dom.on(dom.query("#add-btn"), "click", (e) => {{ add_note() }})
 dom.on(dom.query("#new-text"), "enter", (e) => {{ add_note() }})
-dom.on(dom.query("#list"), "click", (e) => {{ on_list_click(map_get(e, "id")) }})
+dom.on(dom.query("#list"), "click", (e) => {{ on_list_click(e.id) }})
 
 refresh()
 "##

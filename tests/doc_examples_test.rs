@@ -226,3 +226,74 @@ fn extensions_chapter_examples_work() {
 fn native_chapter_examples_work() {
     run_doc_file("docs/native.md", include_str!("../docs/native.md"));
 }
+
+/// The named functions under `node` (a program as JSON, so one walk
+/// reaches every nested block) with a parameter or a return type left
+/// unannotated. `self` needs none.
+fn unannotated(node: &serde_json::Value, found: &mut Vec<String>) {
+    if let Some(decl) = node.as_object() {
+        if let (Some(name), Some(params), Some(returns), true) = (
+            decl.get("name").and_then(|n| n.as_str()),
+            decl.get("parameters").and_then(|p| p.as_array()),
+            decl.get("return_type"),
+            decl.contains_key("type_param_bounds"),
+        ) {
+            let open: Vec<&str> = params
+                .iter()
+                .filter(|p| p["type_annotation"].is_null())
+                .filter_map(|p| p["name"].as_str())
+                .filter(|p| *p != "self")
+                .collect();
+            if returns.is_null() || !open.is_empty() {
+                found.push(name.to_string());
+            }
+        }
+        decl.values().for_each(|v| unannotated(v, found));
+    } else if let Some(items) = node.as_array() {
+        items.iter().for_each(|v| unannotated(v, found));
+    }
+}
+
+/// Readers copy the book's samples, so each named function in them says
+/// what it takes and what it returns.
+#[test]
+fn documentation_functions_are_annotated() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = vec![root.join("README.md")];
+    files.extend(
+        std::fs::read_dir(root.join("docs"))
+            .expect("docs/")
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| p.extension().is_some_and(|x| x == "md")),
+    );
+    files.sort();
+
+    let parser = Parser::new();
+    let mut open = Vec::new();
+    let mut parsed = 0;
+    for path in files {
+        let text = std::fs::read_to_string(&path).expect("readable");
+        for block in extract_blocks("", &text) {
+            // A block that does not parse is the chapter tests' to report.
+            let Ok(program) = parser.parse(&block.code) else {
+                continue;
+            };
+            parsed += 1;
+            let mut names = Vec::new();
+            unannotated(
+                &serde_json::to_value(&program).expect("serializable"),
+                &mut names,
+            );
+            open.extend(names.into_iter().map(|name| {
+                let file = path.file_name().unwrap_or_default().to_string_lossy();
+                format!("{file}:{}: {name}", block.line)
+            }));
+        }
+    }
+    assert!(parsed > 400, "only {parsed} blocks parsed: extraction broken?");
+    assert!(
+        open.is_empty(),
+        "functions without a full signature:\n{}",
+        open.join("\n")
+    );
+}

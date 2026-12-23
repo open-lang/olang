@@ -1080,10 +1080,10 @@ read; see [Methods, names and fields](#methods-names-and-fields)):
 let sales = ods.read_csv("region,amount,qty\neast,25.5,10\nwest,320.0,3\n")
 println((sales["amount"] * sales.qty).to_list())   // [255.0, 960.0]
 ```
- A Series takes a position:
-`s[0]` is its first element and a position outside it (a negative one
-included) raises, the same rule lists and strings follow, so a column
-reads like the list it stands in for.
+
+A Series takes a position. `s[0]` is its first element, and a position
+outside it (a negative one included) is an error, as it is for lists and
+strings.
 
 A Frame also takes a mask, which is how filtering reads:
 

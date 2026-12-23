@@ -43,10 +43,10 @@ parse pairs ──► AST             src/parser.rs → src/ast.rs
 tree-walking evaluation         src/interpreter/
    │  hot functions promoted
    ▼
-register bytecode (OVM)         src/ovm/ — on by default
+register bytecode (OVM)         src/ovm/, on by default
    │  hot numeric functions compiled
    ▼
-native machine code (JIT)       src/ovm/jit.rs — Cranelift, on by default
+native machine code (JIT)       src/ovm/jit.rs, Cranelift, on by default
 ```
 
 **`grammar.pest`** is the single source of truth for syntax. pest generates
@@ -350,11 +350,10 @@ Gates for every change: `cargo test --workspace`, `cargo clippy
 for anything user-visible, verify through the installed binary, in both
 tiers.
 
-Run the full suite as `cargo test --workspace --profile fasttest`
-(about six minutes on an M-class Mac: four to build, two to run). The
+Run the full suite as `cargo test --workspace --profile fasttest`. The
 profile is release's optimization without its whole-program LTO, which
-would re-optimize all of olang once for each of the ~170 test binaries:
-hours, and tens of gigabytes. Never `cargo test --release`. Its LTO is
+would optimize all of olang again for each test binary: hours, and tens
+of gigabytes. Never `cargo test --release`. Its LTO is
 `"off"`, not `false`: `false` keeps rustc's thin-local LTO across codegen
 units, and an incremental rebuild after an edit could then link a test
 binary against a renamed internal symbol (`… .llvm.<hash>` undefined)

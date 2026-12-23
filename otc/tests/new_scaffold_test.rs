@@ -92,7 +92,7 @@ fn the_web_shape_is_three_files_on_the_sdk() {
     );
     let pages = std::fs::read_to_string(root.join("lib/pages.ol")).unwrap();
     assert!(
-        pages.contains("share fn home(s)") && pages.contains("btn_confirm"),
+        pages.contains("share fn home(s: Map)") && pages.contains("btn_confirm"),
         "{pages}"
     );
     let client = std::fs::read_to_string(root.join("client.ol")).unwrap();

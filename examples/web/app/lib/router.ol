@@ -3,9 +3,11 @@
 // and one JSON error envelope used everywhere.
 //
 // A handler takes the request and the path parameters. It returns a
-// response, or Err("..."), which dispatch turns into a 500 envelope.
+// response (what `http.response` builds, or a `{ status, body_file }`
+// record), or Err("..."), which dispatch turns into a 500 envelope.
 
-type Handler = (HttpRequest, Map) -> HttpResponse | Result<HttpResponse, String>
+type Response = HttpResponse | Map
+type Handler = (HttpRequest, Map) -> Response | Result<Response, String>
 
 share fn route(method: String, pattern: String, handler: Handler) -> Map = {
     method: method, pattern: pattern, handler: handler
@@ -108,7 +110,7 @@ fn find_match(routes: [Map], req: HttpRequest) -> Map = {
     { hit: hit, allowed: allowed }
 }
 
-share fn dispatch(routes: [Map], req: HttpRequest) -> HttpResponse = {
+share fn dispatch(routes: [Map], req: HttpRequest) -> Response = {
     let req_id = crypto.random_hex(6)
     let started = time.monotonic_ms()
 

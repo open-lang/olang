@@ -916,15 +916,15 @@ access, `math.sqrt` — runs as 6 promoted functions, 0 rejected.
 
 The VM appends to a string in place (`s = s + x`, fused when the
 right-hand side cannot observe the target), so building a string in a
-loop is linear. Reproduce any of this with
+loop is linear. You can measure your own code with
 [`olang bench`](tooling.md#olang-bench), which isolates each kernel in
 a subprocess and compares runs against saved baselines.
 
 `--ovm-stats` prints promotions, rejections, tier crossings, and
 instructions retired; `--verbose` names each promoted or refused
-function with the reason. To compare tiers on a program, run it twice —
-`olang run file.ol` and `olang --no-ovm run file.ol` — and diff the
-output; the differential test suites automate exactly this comparison
+function with the reason. To compare tiers on a program, run it twice,
+with `olang run file.ol` and with `olang --no-ovm run file.ol`, and diff
+the output; the differential test suites automate exactly this comparison
 across the corpus.
 
 `cargo bench` measures the interpreter itself (`benches/interpreter_bench.rs`,

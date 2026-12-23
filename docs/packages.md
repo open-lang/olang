@@ -102,10 +102,11 @@ every change), and `client.ol` (`mount`, `action`, `call`). The
 manifest depends on the shelf's `web` and `validate`; `otc install`
 resolves them. `--web-bare` writes the same application on the raw
 stdlib, with the router, static routes, escaping and schema written by
-hand, for studying what the SDK provides. Its README covers the one
-artifact the scaffold cannot write from source: the wasm runtime, which
-the scaffold copies in when it can find one (`OLANG_WASM`, or beside
-`otc`); the API works without it.
+hand, for studying what the SDK provides. That shape serves the
+WebAssembly runtime from `static/`, and the scaffold copies one in when
+it finds it (`OLANG_WASM`, or beside `otc`); its README says how to get
+one otherwise. A project on the SDK needs no copy, since `serve` sends
+the runtime that `olang` carries.
 
 A name may be hyphenated (`otc new date-range-query --lib`): the
 directory keeps it, and the package is imported by the identifier form
@@ -809,10 +810,10 @@ Everything the toolchain writes under the user's home lives in
 ```text
 ~/.olang/
   bin/              shims pointing at the default olang
-  toolchains/       <version>/bin/{olang, otc} — the installed releases
+  toolchains/       <version>/bin/{olang, otc}: the installed releases
   toolchains.toml   the default, the one before it, linked local builds
   shelf.toml        the shelf's index
-  shelf/            <name>/<version>/ — the shelf's copies of libraries
+  shelf/            <name>/<version>/: the shelf's copies of libraries
   cache/            git mirrors and checkouts, the releases list (prunable)
   state/            warm hints, REPL history, known projects (regenerable)
 ```
@@ -841,12 +842,12 @@ manage it:
 - **`otc use`** and **`otc update`** install releases. See the next
   section.
 
-**From an older layout.** A home written by olang 1.0.x keeps shelf
+A home written by olang 1.0.x has an older layout. It keeps shelf
 snapshots in `shelf/pins/<name>-<sha>/`, starters in `shelf/<name>/`,
-and linked builds as toolchain folders holding a symlink. 1.1 reads that
-shelf as it is, so one home serves 1.0.x and 1.1: a pinned library gives
+and linked builds as toolchain folders holding a symlink. Later releases
+read that shelf as it is, so one home serves both: a pinned library gives
 its snapshot, and a lock's commit is found among the snapshots. The file
-stays in 1.0's format until 1.1 changes the shelf (`otc shelf add`, or a
+stays in 1.0's format until a later release changes the shelf (`otc shelf add`, or a
 copy fetched for a lock); from then on it is format 2, which 1.0.x does
 not read. `otc doctor` reports the old layout and `otc doctor --fix`
 moves it: each snapshot and starter becomes a copy
