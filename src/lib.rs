@@ -49,6 +49,8 @@ pub mod layers; // Code layers: an application booting a signed program from out
 pub mod log;
 pub mod memory; // The accounting behind `runtime.memory()`
 pub mod native;
+#[cfg(feature = "native")]
+pub mod native_build; // `olang build --native`: the hand-off to the native compiler
 pub mod native_sig; // Native builtins' parameter names, defaults and methods (L1, L2)
 pub mod notebook; // A `.olmd` file read as a program
 #[cfg(feature = "native")]

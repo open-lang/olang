@@ -464,12 +464,14 @@ pub enum Handoff {
 
 /// Whether a command in `args` runs here or in the project's olang.
 /// `olang ext build` always runs here (it is how the project's olang is
-/// made), and so does every command when `OLANG_NO_HANDOFF` is set.
+/// made), `build` and `check` with `--native` (the native compiler links the
+/// extensions itself), and every command when `OLANG_NO_HANDOFF` is set.
 pub fn handoff(args: &[String]) -> Handoff {
     // a project's olang (one with extensions installed) never hands off
     if std::env::var_os("OLANG_NO_HANDOFF").is_some()
         || !crate::ext::installed().is_empty()
         || (args.get(1).is_some_and(|a| a == "ext") && args.get(2).is_some_and(|a| a == "build"))
+        || crate::native_build::asked(args)
     {
         return Handoff::Run;
     }

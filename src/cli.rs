@@ -7,6 +7,7 @@ use colored::*;
 use std::path::PathBuf;
 use std::process;
 
+use crate::native_build::settings::Settings;
 use crate::{
     log::{Logger, init_logger},
     parallel::{initialize_parallelization, set_parallel_threshold},
@@ -252,6 +253,18 @@ enum Commands {
         /// holding it) and report each `@stable` item removed or changed
         #[arg(long, value_name = "VERSION")]
         against: Option<String>,
+        /// Say whether one program (a file, or a folder's main.ol)
+        /// compiles to a native executable, which of its functions are
+        /// typed (fast) or boxed, and why
+        #[arg(long, conflicts_with_all = ["rules", "fix", "tier", "params", "against"])]
+        native: bool,
+        /// With --native: each function of this one file of the program,
+        /// typed or boxed, with the line and the reason
+        #[arg(long, value_name = "PATH", requires = "native")]
+        file: Option<PathBuf>,
+        /// With --native: each function of every file
+        #[arg(long, requires = "native", conflicts_with = "file")]
+        all: bool,
     },
 
     /// Evaluate a line of source and print its value
@@ -451,6 +464,27 @@ enum Commands {
         /// same bytes
         #[arg(long, value_name = "FILE")]
         warm: Option<PathBuf>,
+        /// Compile to machine code, with the native compiler and a C
+        /// compiler (`otc toolchain native` installs the first). FILE may
+        /// be a folder: its main.ol
+        #[arg(long, conflicts_with_all = ["app", "payload", "warm"])]
+        native: bool,
+        /// With --native: how hard the C compiler optimizes (default 2); s and
+        /// z make a small program
+        #[arg(short = 'O', long, value_name = "0-3|s|z", requires = "native")]
+        opt: Option<crate::native_build::settings::Opt>,
+        /// With --native: the project's dev profile, which builds fastest
+        /// (`[native.dev]` in olang.toml)
+        #[arg(long, requires = "native")]
+        dev: bool,
+        /// With --native: the program samples itself as it runs, and
+        /// writes where its time went to OUT.profile.json when it ends
+        #[arg(long, requires = "native")]
+        profile: bool,
+        /// With --native: C compilers to run at once (default: by the
+        /// machine's cores)
+        #[arg(short, long, value_name = "N", requires = "native")]
+        jobs: Option<usize>,
     },
 
     /// Inspect a built binary: embedded source, manifest, capabilities, provenance
@@ -1309,7 +1343,13 @@ fn run() -> i32 {
             format,
             params,
             against,
+            native,
+            file,
+            all,
         }) => {
+            if native {
+                return check_native(&paths, &format, file.as_deref(), all);
+            }
             if let Err(code) = notebook_params(&params) {
                 return code;
             }
@@ -1398,7 +1438,15 @@ fn run() -> i32 {
             app,
             payload,
             warm,
+            native,
+            opt,
+            dev,
+            profile,
+            jobs,
         }) => {
+            if native {
+                return build_native(&file, output.as_deref(), opt, dev, profile, jobs);
+            }
             let (out, only) = match payload {
                 Some(p) => (Some(p), true),
                 None => (output, false),
@@ -1945,6 +1993,95 @@ fn missing_path(command: &Commands) -> Option<i32> {
         Commands::Doc { paths, .. } => paths.iter().find(|p| gone(p)).and_then(|p| say("doc", p)),
         _ => None,
     }
+}
+
+/// `olang build --native`, as the [native] section of the project's
+/// olang.toml says. An option on the command line wins over it.
+fn build_native(
+    file: &std::path::Path,
+    output: Option<&std::path::Path>,
+    opt: Option<crate::native_build::settings::Opt>,
+    dev: bool,
+    profile: bool,
+    jobs: Option<usize>,
+) -> i32 {
+    let file = match crate::native_build::program(file) {
+        Ok(file) => file,
+        Err(why) => {
+            eprintln!("olang build: {why}");
+            return 1;
+        }
+    };
+    let out = output.map_or_else(
+        || PathBuf::from(file.file_stem().unwrap_or_default()),
+        std::path::Path::to_path_buf,
+    );
+    let mut args = vec!["-o".to_string(), out.to_string_lossy().into_owned()];
+    let root = file
+        .canonicalize()
+        .ok()
+        .and_then(|file| crate::pkg::manifest::Manifest::find_root(&file));
+    let settings = match root
+        .as_deref()
+        .map_or_else(|| Ok(Default::default()), Settings::load)
+    {
+        Ok(settings) => settings,
+        Err(why) => {
+            eprintln!("olang build: {why}");
+            return 1;
+        }
+    };
+    match settings.build_args(dev, opt) {
+        Ok(asked) => args.extend(asked),
+        Err(why) => {
+            eprintln!("olang build: {why}");
+            return 1;
+        }
+    }
+    if settings.recordings.is_some() {
+        eprintln!("note: the recordings in olang.toml's [native] section are not used yet");
+    }
+    if profile {
+        args.push("--profile".to_string());
+    }
+    if let Some(n) = jobs {
+        args.extend(["-j".to_string(), n.to_string()]);
+    }
+    let code = native_compiler("build", &file, &args);
+    if code == 0 {
+        println!("built {}", out.display());
+    }
+    code
+}
+
+/// `olang check --native`.
+fn check_native(paths: &[PathBuf], format: &str, file: Option<&std::path::Path>, all: bool) -> i32 {
+    if format != "text" && format != "json" {
+        eprintln!("olang check: --format is `text` or `json`, not `{format}`");
+        return 2;
+    }
+    let mut args = vec!["--format".to_string(), format.to_string()];
+    if let Some(file) = file {
+        args.extend(["--file".to_string(), file.to_string_lossy().into_owned()]);
+    }
+    if all {
+        args.push("--all".to_string());
+    }
+    match paths {
+        [] => native_compiler("check", std::path::Path::new("."), &args),
+        [path] => native_compiler("check", path, &args),
+        _ => {
+            eprintln!("olang check: --native takes one program");
+            2
+        }
+    }
+}
+
+fn native_compiler(command: &str, path: &std::path::Path, args: &[String]) -> i32 {
+    crate::native_build::hand_over(command, path, args).unwrap_or_else(|why| {
+        eprintln!("olang {command}: {why}");
+        1
+    })
 }
 
 fn run_program(

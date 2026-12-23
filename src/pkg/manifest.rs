@@ -96,6 +96,7 @@ pub const TOP_SECTIONS: &[&str] = &[
     "capabilities",
     "check",
     "extensions",
+    "native",
 ];
 
 /// The keys `[package]` takes.
@@ -530,6 +531,8 @@ impl Manifest {
             out.extend(m.promote_problems());
         }
         out.extend(Self::unknown_keys(&text));
+        #[cfg(feature = "native")]
+        out.extend(crate::native_build::settings::Settings::problem(&text));
         out
     }
 
