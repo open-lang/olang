@@ -1,0 +1,148 @@
+# Publish: put a release together from files that are already built, sign
+# it and make it public. Run by hand (Actions, Publish, Run workflow).
+#
+# The macOS packages are built on a Mac from the tag and uploaded to a
+# draft release of that tag; their checksums are typed in when this runs,
+# and it stops if the draft's files differ. Everything else comes from a
+# run of release.yml for the same tag. Nothing is public until every file
+# is signed and uploaded: the last step takes the draft mark off.
+#
+# The GitHub build attestation covers the files built on GitHub. The two
+# macOS packages have the signed SHA256SUMS only.
+
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release tag, e.g. v1.2.0 (a draft release of it must exist)"
+        required: true
+        type: string
+      run_id:
+        description: "The release.yml run for that tag, whose finished builds are used"
+        required: true
+        type: string
+      macos_arm64_sha256:
+        description: "SHA-256 of olang-VERSION-macos-arm64.tar.gz"
+        required: true
+        type: string
+      macos_x64_sha256:
+        description: "SHA-256 of olang-VERSION-macos-x64.tar.gz"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag }}
+  RUN_ID: ${{ inputs.run_id }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  publish:
+    name: Sign and publish
+    if: ${{ github.repository == 'open-lang/olang' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read        # the other run's files
+      contents: write      # upload to the release and publish it
+      id-token: write      # the attestation's signing certificate
+      attestations: write  # store the attestations
+    steps:
+      - name: Check the tag and the run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::'$TAG' is not a release tag like v1.0.0"; exit 1 ;;
+          esac
+          case "$TAG" in *[!A-Za-z0-9.-]*) echo "::error::unexpected characters in '$TAG'"; exit 1 ;; esac
+          case "$RUN_ID" in ''|*[!0-9]*) echo "::error::'$RUN_ID' is not a run id"; exit 1 ;; esac
+          commit=$(gh api "repos/$GH_REPO/commits/$TAG" -q .sha)
+          run=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" -q '.path + " " + .head_sha')
+          if [ "$run" != ".github/workflows/release.yml $commit" ]; then
+            echo "::error::run $RUN_ID is '$run', not a release.yml run of $TAG ($commit)"; exit 1
+          fi
+          draft=$(gh release view "$TAG" --json isDraft -q .isDraft)
+          [ "$draft" = true ] || { echo "::error::$TAG has no draft release (isDraft: $draft)"; exit 1; }
+
+      # for install.sh's public key, which the signature must match
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: assets
+          pattern: build-*
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Record what GitHub built
+        run: |
+          mkdir built
+          # a macOS package built on GitHub gives way to the draft's
+          rm -f "assets/olang-${TAG#v}-macos-arm64.tar.gz" "assets/olang-${TAG#v}-macos-x64.tar.gz"
+          cp assets/* built/
+          ls -l built
+
+      - name: Add the macOS packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARM64: ${{ inputs.macos_arm64_sha256 }}
+          X64: ${{ inputs.macos_x64_sha256 }}
+        run: |
+          V="${TAG#v}"
+          gh release download "$TAG" --dir assets \
+            --pattern "olang-$V-macos-arm64.tar.gz" --pattern "olang-$V-macos-x64.tar.gz"
+          cd assets
+          printf '%s  %s\n' "$ARM64" "olang-$V-macos-arm64.tar.gz" "$X64" "olang-$V-macos-x64.tar.gz" | sha256sum --check --strict -
+          for f in macos-arm64.tar.gz macos-x64.tar.gz linux-x64.tar.gz linux-arm64.tar.gz linux-x64-musl.tar.gz linux-arm64-musl.tar.gz; do
+            [ -s "olang-$V-$f" ] || { echo "::error::olang-$V-$f is missing"; exit 1; }
+          done
+          for f in "olang-native-$V-macos-arm64.tar.gz" "olang-native-$V-linux-x64.tar.gz" "olang-playground-$V.wasm"; do
+            [ -s "$f" ] || { echo "::error::$f is missing"; exit 1; }
+          done
+
+      - name: Write SHA256SUMS
+        run: |
+          cd assets
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          cat SHA256SUMS
+
+      - name: Sign SHA256SUMS
+        env:
+          SIGNING_KEY: ${{ secrets.OLANG_SIGNING_KEY }}
+        run: |
+          sed -n '/^SIGNING_KEY="-----BEGIN PUBLIC KEY-----/,/-----END PUBLIC KEY-----"$/p' install.sh |
+            sed 's/^SIGNING_KEY="//; s/"$//' > "$RUNNER_TEMP/install.pub"
+          [ -n "$SIGNING_KEY" ] || { echo "::error::the OLANG_SIGNING_KEY secret is not set"; exit 1; }
+          umask 077
+          printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/release.key"
+          openssl dgst -sha256 -sign "$RUNNER_TEMP/release.key" -out assets/SHA256SUMS.sig assets/SHA256SUMS
+          rm -f "$RUNNER_TEMP/release.key"
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/install.pub" -signature assets/SHA256SUMS.sig assets/SHA256SUMS || {
+            echo "::error::the signature does not verify with install.sh's SIGNING_KEY"; exit 1; }
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: built/*
+
+      - name: Upload and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chmod 644 assets/*
+          gh release upload "$TAG" assets/* --clobber
+          case "$TAG" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release edit "$TAG" --draft=false "$kind"
+          gh release view "$TAG" --json url,assets -q '.url, (.assets[].name)'

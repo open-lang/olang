@@ -200,10 +200,12 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 
 The first line prints `Verified OK` when the checksums came from olang.
 
-With the GitHub CLI, `gh attestation verify olang-1.2.0-macos-arm64.tar.gz
---repo open-lang/olang` checks that the file was built by olang's release
-workflow. For a release up to 1.1.3, use `--owner ooyeku` instead: those
-were built before the repository moved from `ooyeku/olang`.
+With the GitHub CLI, `gh attestation verify olang-1.2.0-linux-x64.tar.gz
+--repo open-lang/olang` checks that the file came from olang's workflows
+on GitHub. From 1.2.0 on, the two macOS packages of `olang` and `otc` are
+built on a Mac outside GitHub and have no attestation; the signed checksums
+above cover them. For a release up to 1.1.3, use `--owner ooyeku` instead:
+those were built before the repository moved from `ooyeku/olang`.
 
 On a Mac, a file downloaded with a web browser is marked as coming from
 the internet, and Gatekeeper refuses to run the programs inside, because
@@ -378,10 +380,10 @@ On a Linux without `openssl` the installer still checks the checksum,
 and says that it could not check the signature. Set
 `OLANG_REQUIRE_SIGNATURE=1` to make that an error instead.
 
-Releases built by the current release workflow also carry a GitHub
-build attestation for each file, a signed record of the workflow run
-that built it, which `gh attestation verify` checks. Homebrew pins each file's checksum in the formula, and
-`cargo install --locked` builds exactly the dependencies in olang's
+Files built on GitHub also have a build attestation, a signed record of
+the workflow run they came from, which `gh attestation verify` checks.
+Homebrew pins each file's checksum in the formula, and `cargo install
+--locked` builds exactly the dependencies in olang's
 `Cargo.lock`.
 
 ## Troubleshooting

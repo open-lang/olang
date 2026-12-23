@@ -59,8 +59,9 @@ does not verify against `install.sh`'s key.
 
 - `SHA256SUMS`, the checksums of every download;
 - `SHA256SUMS.sig`, a DER-encoded ECDSA signature of it;
-- a GitHub build provenance attestation for each download, which
-  records the workflow run that built it.
+- a GitHub build provenance attestation for each download built on
+  GitHub, which records the workflow run it came from. From 1.2.0 on, the
+  macOS packages of `olang` and `otc` are built on a Mac and have none.
 
 To check a download by hand, put it, `SHA256SUMS`, `SHA256SUMS.sig`
 and `olang-release.pub` in one folder and run:
