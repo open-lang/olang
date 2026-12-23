@@ -1,6 +1,6 @@
 // window.ol — a window with a text field, a button and a list, drawn by
-// olang's own window engine (`gui`, the layer a UI framework builds on) and laid out by
-// hand.
+// olang's own window engine (`gui`, the layer a UI framework builds on)
+// and laid out by hand.
 //
 //   olang examples/gui/window.ol                     open the window
 //   olang examples/gui/window.ol --headless out.png  no display: draw the
@@ -30,7 +30,7 @@ let w = if headless_png != "" => gui.headless(#{ "size": (520, 380), "scale": 2 
 let events = gui.events()
 
 // ── the model ───────────────────────────────────────────────────────
-// One map, changed only by `update`, drawn only by `view` — the shape a
+// One map, changed only by `update`, drawn only by `view`: the shape a
 // UI framework gives an app, written by hand.
 let initial = #{
     "name": "", "rev": 0, "at": 0, "width": 520.0, "height": 380.0,
