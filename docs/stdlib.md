@@ -882,7 +882,7 @@ the by-move calling convention) are ordinary language surface: your
 own data-structure libraries get the same speed by following the same
 rebind discipline.
 
-**Measured** (release build, M5 Pro, 200k operations): `table` runs a
+Measured with olang 0.70 in August 2026 (M5 Pro, 200k operations): `table` runs a
 put-and-probe workload ~46× faster than driving the builtin persistent
 map through the same loop (5.8s against 269s; flat probing against
 per-write structural copies); `dsu` unions cost ~6µs each; `heap`
@@ -4643,8 +4643,8 @@ same values, same order, same first error, nothing for record/replay to
 see. Anything the proof cannot vouch for stays sequential, so effects
 always happen in element order; `set_parallel(false)` disables the
 fan-out entirely, and `OLANG_DEBUG_AUTOPAR=1` explains any decision.
-Measured on an Apple-silicon Mac (an M5 Pro, 18 cores): a 3M-element
-pure map runs ~3.7× faster with no change to the program.
+Measured with olang 0.69 in August 2026 on an M5 Pro with 18 cores, a
+3M-element pure map ran ~3.7× faster with no change to the program.
 
 <a id="ods-read_csv"></a>The data stack fans out the same way. `ods.read_csv` splits large text
 at record boundaries (quote-aware, so embedded newlines never split a
@@ -4654,7 +4654,7 @@ concurrently and reports the lowest-numbered bad line, exactly as a
 probe, gather, and aggregate across cores above ~100k rows. Every
 fan-out joins in a fixed order, so results are cell-identical to the
 sequential run (a grouped float `sum` may differ in the last ULPs), and `set_parallel(false)` turns all of it
-off. Measured at 1M rows on the same Mac, against
+off. Measured then at 1M rows on the same Mac, against
 `set_parallel(false)`: JSONL parse 4.3× faster, CSV parse 2.7×, sort_by
 ~1.9×.
 

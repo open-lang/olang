@@ -277,7 +277,8 @@ benchmarks the compiler takes (`benchmarks/xlang`) and two of its own in
 `groupby` (2 million sales summed per region into a map of records).
 Checksums agree with C++ and `olang run` on every row. Apple Silicon Mac,
 Apple clang for both sides (`-O3`, `-ffp-contract=off`), median of 5
-(`olang run`: 3), ms, 12 December 2026:
+(`olang run`: 3), ms, built from olang 1.1.2 on 12 December 2026. These
+are not olang 1.2.0 results:
 
 | bench     | olang-aot | C++ | ratio | `olang run` |
 |-----------|----------:|----:|------:|------------:|
@@ -300,8 +301,8 @@ Apple clang for both sides (`-O3`, `-ffp-contract=off`), median of 5
   are still separate blocks behind pointers, where C++ has them in one
   array.
 
-The first table, x86_64 Linux container, clang 18 for both sides, before
-maps and records:
+The first table, also from olang 1.1.2 on 12 December 2026:
+x86_64 Linux container, clang 18 for both sides, before maps and records:
 
 | bench   | olang-aot | C++ (clang -O3) | ratio | `olang run` (JIT) |
 |---------|----------:|----------------:|------:|------------------:|

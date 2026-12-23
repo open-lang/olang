@@ -1849,8 +1849,8 @@ small trailing marker. At startup the binary notices that marker,
 deserializes the AST, and runs it with the full process argv, so a
 bundled tool's own flags and arguments behave exactly as they would
 under `olang program.ol`. Embedding the parsed form means a built tool
-never re-parses at startup: deserializing is roughly 20× faster than the
-parser on an Apple-silicon Mac, which trims cold-start latency for a large program (the original
+never re-parses at startup: deserializing was roughly 20× faster than the
+parser when measured with olang 0.57 in August 2026, which trims cold-start latency for a large program (the original
 source rides along too, so runtime error messages still show a code
 snippet). The program is parse-checked as it is built, so a broken
 program never produces a binary.

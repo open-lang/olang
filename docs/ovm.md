@@ -69,8 +69,8 @@ which is why the default can never change program behavior.
 function that has no id yet, the compiler gives the callee one on the spot
 and emits a direct call to it; the callee is *owed*, compiled when that
 call first runs, not before its caller, so a program compiles only the
-functions it calls. (The first frame of one large desktop application
-compiles about 480 functions in 45 ms; compiling every reachable function
+functions it calls. (In October 2026 the first frame of one large desktop application
+compiled about 480 functions in 45 ms; compiling every reachable function
 with its caller took 235 ms for about 1,800.) The rules are the eager route's, only later:
 
 - a callee is owed only where the eager route would have compiled it by
@@ -106,8 +106,8 @@ The decision logic lives in `src/ovm/tier.rs`.
 
 A compile is kept between runs (`src/compile_cache.rs`,
 `src/ovm/bytecode/cached.rs`): a large application whose first frame
-compiles ~545 functions (~65 ms) takes ~8 ms to use what an earlier
-launch compiled.
+compiles ~545 functions took ~65 ms to compile them and ~8 ms to use
+what an earlier launch had compiled (olang 0.88.0, October 2026).
 
 - **An entry** is one compile: the function's bytecode and its lambdas'
   (a group), each constant written as where it came from, a literal, or
@@ -655,11 +655,12 @@ runaway recursion errors exactly as it does on bytecode instead of
 overflowing the native stack, and a deopt anywhere in a native call
 chain unwinds the whole chain back to the bytecode entry.
 
-Measured against the bytecode VM alone: fib(30) 89 ms → **4 ms**, and
+Measured against the bytecode VM alone in August 2026, with olang 0.40
+to 0.44: fib(30) 89 ms → 4 ms, and
 fib split across two mutually recursive
 functions runs at the same speed, where a self-call-only design managed
 94 ms; N-body (structs, floats, lists, tuples, and `math.sqrt` in a
-hot loop) 400 ms → **26 ms**, its force loops compiling whole; integer
+hot loop) 400 ms → 26 ms, its force loops compiling whole; integer
 loop kernels 20–30×; float kernels (Mandelbrot-style orbit loops)
 ~4.5×; a struct-field kernel 143 ms → 18 ms (8×); and `par_map` (or
 `par for`) over a jitted kernel multiplies further: workers carry
@@ -756,10 +757,8 @@ function's provenance, which every compiled function carries. So
 `caps.allowed("net")` with a literal name compiles to a Boolean
 constant, the branch it guards folds to a plain jump, and an
 unreachable-code sweep retires the side that can never run. The
-practical consequence inverts the usual sandbox trade: the degradation
-branch a program writes for the denied case vanishes from the compiled
-function, so its calls stop counting against JIT qualification of the
-code that does run: sandboxed code gets faster, not slower. Gated
+calls on that side stop counting against JIT qualification of the code
+that does run. Gated
 builtin calls the manifest provably grants also skip the runtime
 gate's per-call table walk; denied calls keep the full gate, whose
 error message is the point, and `--trace-caps` recording is untouched.
@@ -869,17 +868,18 @@ the user's definition in compiled code too.
 
 The repository carries a reproducible cross-language suite,
 [`benchmarks/xlang/`](../benchmarks/xlang/): eight benchmarks
-implemented identically — same algorithm, plain loops, the language's
-natural containers, no vectorization libraries — in olang, C++, Rust,
+implemented identically (same algorithm, plain loops, the language's
+natural containers, no vectorization libraries) in olang, C++, Rust,
 Go, Java, JavaScript (Node), Lua, Python, and R. Every implementation
 prints a checksum the runner validates across languages, and times its
 own measured section; the runner medians the repetitions. The tiers
 are on by default, so the olang numbers are what a plain
 `olang program.ol` gets, with no flags.
 
-Median milliseconds of five runs with olang 1.0.0 on an Apple M5 Pro (6P+12E, 24 GB),
-macOS 27.3 (Node 26, OpenJDK 25, Go 1.26, CPython 3.14, Lua 5.5 without LuaJIT, R 4.6;
-C++ and Rust at `-O3`/`-O`):
+Median milliseconds of five runs with olang 1.0.0 on 15 November 2026,
+on an Apple M5 Pro (6P+12E, 24 GB), macOS 27.3 (Node 26, OpenJDK 25,
+Go 1.26, CPython 3.14, Lua 5.5 without LuaJIT, R 4.6; C++ and Rust at
+`-O3`/`-O`):
 
 | Bench | olang | C++ | Rust | Go | Java | Node | Lua | Python | R |
 |---|---|---|---|---|---|---|---|---|---|
@@ -892,27 +892,30 @@ C++ and Rust at `-O3`/`-O`):
 | word frequency, 3M words | 640 | 107 | 143 | 130 | 92 | 369 | 311 | 628 | 7800 |
 | k-means, 200k points | 185 | 10 | 10 | 62 | 77 | 74 | 623 | 4472 | 2239 |
 
-olang runs ahead of Node on fib and collatz, and ahead of Lua, Python
-and R on six of the eight rows. Float- and array-heavy loops (sieve,
-n-body, matmul, k-means) run 2.4–9× slower than Node and the JVM.
-The remaining distance to C and Rust — an order of magnitude or more
-on those loops — is the price of guards, value-semantics copies at
+These are not olang 1.2.0 results. Collatz was slowed by a problem in
+1.0.0 that 1.1.2 fixed.
+
+In these runs olang was ahead of Node on fib and collatz, and ahead of
+Lua, Python and R on six of the eight rows. Float- and array-heavy loops
+(sieve, n-body, matmul, k-means) ran 2.4 to 9 times slower than Node and the JVM.
+The remaining distance to C and Rust, an order of magnitude or more on
+those loops, is the price of guards, value-semantics copies at
 ownership boundaries, and the refusal rules around allocation in
 loops.
 
 For data-frame workloads the comparison that matters is
 [`benchmarks/run.sh`](../benchmarks/), the checksum-locked pipeline
-against pandas and Polars; the ods engine runs the full pipeline
-within about 12% of Polars and about 8× ahead of pandas. The
+against pandas and Polars; with olang 1.0.0 the ods engine ran the full
+pipeline within about 12% of Polars and about 8 times faster than pandas.
 [Writing fast olang](performance.md#the-data-stack-against-other-engines)
 holds the per-operation numbers.
 
-Against its own interpreter (`--no-ovm`), the tiers are worth roughly
-140× (n-body: 92 s against 663 ms) to 220× (fib, bytecode + JIT). The
+Against its own interpreter (`--no-ovm`), the tiers of olang 1.0.0 were
+worth roughly 140× (n-body: 92 s against 663 ms) to 220× (fib, bytecode + JIT). The
 whole N-body simulation in
-[`examples/concurrency/nbody`](../examples/concurrency/nbody/) —
-construction, stepping, capturing lambdas, struct building, field
-access, `math.sqrt` — runs as 6 promoted functions, 0 rejected.
+[`examples/concurrency/nbody`](../examples/concurrency/nbody/)
+(construction, stepping, capturing lambdas, struct building, field
+access, `math.sqrt`) runs as 6 promoted functions, 0 rejected.
 
 The VM appends to a string in place (`s = s + x`, fused when the
 right-hand side cannot observe the target), so building a string in a

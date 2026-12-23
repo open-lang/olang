@@ -19,6 +19,13 @@ compares with NumPy, pandas, Polars and scikit-learn. [The execution
 model](ovm.md) describes the tiers themselves and has the comparisons
 with other languages.
 
+None of the figures in this chapter were measured on olang 1.2.0. Each
+one is given with the olang version and the date it comes from. The
+tables dated October 2026 were timed on development builds between
+1.0.0-rc.2 and 1.0.0-rc.4. Every result the project has published, with
+its version, is in
+[`benchmarks/results/history.csv`](../benchmarks/results/history.csv).
+
 ## Table of contents
 
 - [Put hot loops in functions](#put-hot-loops-in-functions)
@@ -27,7 +34,7 @@ with other languages.
 - [What declines the fast path](#what-declines-the-fast-path)
 - [Reading the tier's decisions](#reading-the-tiers-decisions)
 - [Verifying a hot program](#verifying-a-hot-program)
-- [Sandboxed code runs faster](#sandboxed-code-runs-faster)
+- [Sandboxed code](#sandboxed-code)
 - [Bulk data belongs in ods](#bulk-data-belongs-in-ods)
 - [The data stack against other engines](#the-data-stack-against-other-engines)
 - [Automatic parallelism in ods](#automatic-parallelism-in-ods)
@@ -62,7 +69,8 @@ let total = sum_values(values, n)
 ```
 
 Moving the repository's n-body benchmark loop from the top level into a
-function makes it 24× faster on an Apple-silicon Mac, because the loop
+function made it 24× faster on an Apple-silicon Mac (olang 0.79.0, August
+2026), because the loop
 nest becomes an on-stack-replacement region compiled as a whole. When a
 script has one hot section, wrap that section in a function and call it
 once.
@@ -110,8 +118,8 @@ because they are what people write and mean exactly the same thing:
 
 The second is every reducer: `fold` hands its accumulator over rather
 than sharing it, so a `fold` that builds a list or a map extends it in
-place; 20,000 keys through `fold` and `map_set` take about 5 ms, as the
-equivalent loop does. A temporary that *is* read
+place; 20,000 keys through `fold` and `map_set` took about 5 ms in October
+2026, as the equivalent loop did. A temporary that *is* read
 again holds a second reference, and a prepend (`out = [x] + out`) moves
 every element; neither can happen in place, and `olang check` says so
 where the loop is written (class `copy` of
@@ -203,36 +211,18 @@ reporting, never a behavior to code around.
 A program that is still too slow, or that starts too often to warm up,
 can be [compiled to machine code](native.md) ahead of time.
 
-## Sandboxed code runs faster
+## Sandboxed code
 
-In most systems a sandbox makes code slower, because every risky call
-has to be checked. In olang it can make code faster. A program run under
-a fixed grant (`--deny`, or `olang.toml`'s `[capabilities]`) tells the
-compiler what it may touch, and the compiler uses that
-([the OVM](ovm.md#compile-time-knowledge)). A `caps.allowed("net")`
-with a literal name becomes a constant, so only the branch for the
-denied case is compiled. The network call disappears with the other
-branch, and with it the reason the function couldn't be compiled to
-native code. The check that a sandbox would normally pay on every call
-is simply gone.
+A program run under a fixed grant (`--deny`, or `olang.toml`'s
+`[capabilities]`) tells the compiler what it may touch, and the compiler
+uses that ([the OVM](ovm.md#compile-time-knowledge)). A
+`caps.allowed("net")` with a literal name becomes a constant, so only
+the branch for the denied case is compiled. The network call goes with
+the other branch, and a function that call kept off native code can then
+be compiled.
 
-[benchmarks/sandbox.ol](../benchmarks/sandbox.ol) calls a price lookup
-three million times under `olang --deny net`: it asks a service when it
-may and computes the price when it may not. The same check through a
-variable (`caps.allowed(NET)`) is decided at run time, as a sandbox
-usually decides; the plain function has no network branch at all.
-Every way sums the same; the best of five runs on an Apple-silicon Mac:
-
-| Sandboxed `price`, 3M calls | ms |
-|---|---:|
-| the check folded (`caps.allowed("net")`) | 836 |
-| the check at run time (`caps.allowed(NET)`) | 1,331 |
-| no network branch at all | 801 |
-
-The sandboxed function runs 1.6× faster than with the check left to
-run time, and within 5% of the function written without the branch
-(3M calls under `olang --deny net`, the best of five runs on an
-Apple-silicon Mac).
+Write the capability's name in the call. A name read from a variable,
+`caps.allowed(NET)`, is checked while the program runs.
 
 ## Bulk data belongs in ods
 
@@ -253,7 +243,8 @@ avoid. The rest of this chapter measures the data stack.
 positional one at compile time, and a method resolves through one table
 built at startup (two hashes of short strings). Per call, on a
 three-element Series so that the dispatch is all there is to measure
-(300,000 calls in a function, best of two runs, Apple M5 Pro):
+(300,000 calls in a function, best of two runs, Apple M5 Pro, October
+2026):
 
 | Call | Bytecode tier | Interpreter (`--no-ovm`) |
 |---|---:|---:|
@@ -272,8 +263,8 @@ column of any size the kernel is the cost.
 ## The data stack against other engines
 
 Column kernels on 10M elements against NumPy 2.5, and grouping on 10M
-rows against Polars 1.43, on an Apple M5 Pro (18 threads), best of
-fifteen:
+rows against Polars 1.43, on Apple silicon (18 threads), best of
+fifteen, with olang 0.40.0 in August 2026:
 
 | Operation | ods, one thread | ods, parallel | Reference |
 |---|---:|---:|---|
@@ -288,7 +279,7 @@ A dense `sum` keeps eight accumulators so that it vectorizes, so its
 order of additions differs from left to right, as NumPy's pairwise sum
 does.
 
-**The pipeline benchmark.** [`benchmarks/run.sh`](../benchmarks/) runs
+[`benchmarks/run.sh`](../benchmarks/) runs
 one end-to-end ETL pass over a generated 1M-row CSV (load, clean,
 filter, group, join, sort, a daily rolling series, write) written with
 identical semantics in olang, pandas 3.0.5 and Polars 1.44.1. Every
@@ -296,7 +287,7 @@ stage prints a checksum, and the runner refuses a result where any
 checksum disagrees across engines or repetitions. Medians of seven runs
 on an Apple M5 Pro, each engine as it ships (ods with its automatic
 parallelism, pandas single-threaded, Polars on its thread pool), timed
-inside each process:
+inside each process, with olang 1.0.0 on 15 November 2026:
 
 | Stage | ods | pandas | Polars |
 |---|---|---|---|
@@ -314,8 +305,8 @@ The CSV reader finds delimiters and parses each field into its column's
 typed builder in one scan per chunk of records, in parallel; an unquoted
 numeric column is parsed straight from the file without becoming text.
 A quote anywhere, or a row whose field count disagrees with the header,
-takes the general parser. `benchmarks/run.sh [reps] [rows]` reproduces
-the table.
+takes the general parser. `benchmarks/run.sh [reps] [rows]` runs the
+benchmark.
 
 ## Automatic parallelism in ods
 
@@ -323,7 +314,8 @@ A `Series` or `Frame` operation fans out across the thread pool on its
 own, but only where that pays. Waking the pool's workers and joining
 them costs tens to a couple of hundred microseconds whatever the work,
 so each kernel class has a threshold below which it runs on its
-caller's thread (`olang_ods::ParClass`, and the frame kernels' own):
+caller's thread (`olang_ods::ParClass`, and the frame kernels' own). The
+times are from October 2026, on an Apple M5 Pro:
 
 | Kernel class | Parallel from | Sequential at the threshold |
 |---|---|---|
@@ -347,8 +339,8 @@ work follow [the expression engine](#the-expression-engine)'s cost model.
 The thresholds are read off `benches/crossover.rs` in olang-ods, which
 times every kernel with its sequential path and its parallel path
 forced, across sizes (`cargo bench -p olang-ods --bench crossover`).
-Measured on an Apple M5 Pro (6P+12E, 18 threads, 24 GB), macOS 27.0;
-microseconds per call, sequential / parallel:
+Measured on an Apple M5 Pro (6P+12E, 18 threads, 24 GB), macOS 27.0,
+in October 2026; microseconds per call, sequential / parallel:
 
 | Kernel | 50,000 | 250,000 | 500,000 | 1M | 10M |
 |---|---|---|---|---|---|
@@ -391,7 +383,7 @@ own path, so it costs what it did.
 Measured with `cargo bench -p olang-ods --bench expr` (the engine) and
 `olang-ods/benches/expr.py` (the same shapes in NumPy 2.5.1 and pandas
 3.0.5), 10M rows, 10% nulls where marked, 1,000 groups; milliseconds,
-fastest of seven, Apple M5 Pro (18 threads). "Eager" is a kernel per
+fastest of seven, Apple M5 Pro (18 threads), October 2026. "Eager" is a kernel per
 operation, materializing each intermediate, for comparison.
 
 | Kernel | ods, one thread | ods, parallel | eager, one thread | NumPy / pandas |
@@ -418,7 +410,7 @@ operation, materializing each intermediate, for comparison.
 | `fill_null(a, 0.0)`, nulls | 4.22 | 0.65 | 9.49 | 5.79 (pandas) |
 
 The column kernels around the engine, against pandas (they are not
-elementwise, so one thread):
+elementwise, so one thread), from the same runs:
 
 | Kernel | ods | NumPy / pandas |
 |---|---|---|
@@ -474,7 +466,7 @@ codes.
 Measured with `cargo bench -p olang-ods --bench dtypes` and
 `olang-ods/benches/dtypes.py` (pandas 3.0.5 with its default `str`
 dtype, no pyarrow), 1M rows, milliseconds, fastest of seven, Apple M5
-Pro (18 threads). Text is about fourteen bytes a cell; categories have
+Pro (18 threads), October 2026. Text is about fourteen bytes a cell; categories have
 twenty levels, and the group-bys 1,000.
 
 | Kernel | ods, one thread | ods, parallel | pandas |
@@ -524,7 +516,7 @@ The Frame verbs, as a program calls them
 (`benchmarks/frames_pandas.py`, which writes it: a million rows of an
 hourly timestamp as ISO text, two Int keys of 1,000 and 50 values, two
 Floats). Milliseconds per call, the fastest of seven, Apple M5 Pro (18
-threads):
+threads), October 2026:
 
 | Operation | ods, all threads | ods, one thread | pandas |
 |---|---:|---:|---:|
@@ -573,7 +565,7 @@ The kernels behind `stats`, `stats.ts`, `random.rng` and number
 formatting (`olang-ods/benches/stats.rs`) against NumPy 2.5.1, SciPy
 1.18.0 and pandas 3.0.5 on the same work (`olang-ods/benches/stats.py`):
 a million values unless the row says otherwise. Milliseconds, the
-fastest of seven, Apple M5 Pro (18 threads):
+fastest of seven, Apple M5 Pro (18 threads), October 2026:
 
 | Operation | ods, all threads | ods, one thread | NumPy / SciPy |
 |---|---:|---:|---:|
@@ -617,7 +609,7 @@ shape alone. Holt-Winters fits by bounded Nelder–Mead from the best of
 a coarse grid, a few hundred passes of Winters' recursions.
 
 The built-ins against the same work written in olang, on the sizes of
-the repository's notebooks (milliseconds):
+the repository's notebooks (milliseconds, October 2026):
 
 | Work | Written in olang | Built-in |
 |---|---:|---:|
@@ -634,7 +626,7 @@ fit (`benchmarks/matrix.ol`) are compared here with NumPy 2.5
 (Accelerate), SciPy 1.18 and pandas 3.0 on the same data
 (`benchmarks/matrix_numpy.py`). Both scripts build the data themselves.
 Times are milliseconds per call, the fastest of seven, on an Apple M5
-Pro (18 threads):
+Pro (18 threads), October 2026:
 
 | Operation | ods, all threads | ods, one thread | NumPy / SciPy / pandas |
 |---|---:|---:|---:|
@@ -665,7 +657,7 @@ their Gram matrix. A column with nulls falls back to pairwise-complete
 rows, as pandas does.
 
 A formula fit spends its time building the 71 dense cell columns and
-their Gram matrix. pandas' `get_dummies` with `lstsq` does the same work
+their Gram matrix. pandas' `get_dummies` with `lstsq` did the same work
 in 761 ms.
 
 ## Against scikit-learn
@@ -674,7 +666,7 @@ Fit times on 80,000 training rows (sklearn's `make_friedman1` with 10
 features for regression, `make_classification` with 20 for
 classification), and the test score on the other 20,000 rows: RMSE for
 regression, AUC for classification. These were measured on an Apple M5
-Pro (18 cores) against scikit-learn 1.9 with numpy 2. Each time is the
+Pro (18 cores) against scikit-learn 1.9 with numpy 2, in October 2026. Each time is the
 best of three runs, one for the slowest.
 
 | Model | olang `learn` | scikit-learn | Score (olang / sklearn) |
@@ -718,7 +710,7 @@ level, as scikit-learn's `OneHotEncoder` feeds its forests. A 0/1 column
 the node's rows, with no sort; the split found is the one the sort finds.
 A churn model's forest (20,000 rows; 6 numeric columns and region,
 contract and segment as 16 features; 300 trees, `min_samples_leaf: 20`),
-the fastest of five on an Apple M5 Pro:
+the fastest of five on an Apple M5 Pro, October 2026:
 
 | Fit | ms |
 |---|---:|
@@ -745,7 +737,7 @@ sibling shadows a builtin of its name, and a later redefinition does not
 reach back, because each run keeps a table of its members by position,
 consulted after the closure by both tiers.
 
-Measured on an Apple M5 Pro (6P+12E, 24 GB), macOS 27.0:
+Measured with olang 0.86.0 in September 2026:
 
 | Program | Resident | `runtime.memory()` heap |
 |---|---|---|

@@ -58,7 +58,8 @@ anything row by row, and on large columns it also runs in parallel.
 [`examples/data-processing/dataproc/`](../examples/data-processing/dataproc/)
 holds the same job written as a fold over a list of maps (`records.ol`)
 and as Frame operations (`main.ol`); on 200,000 generated rows, on an
-Apple-silicon Mac, the second is about eighty times faster.
+Apple-silicon Mac, the second was about eighty times faster (October
+2026).
 
 Two rules follow from that, and the rest of the chapter builds on them:
 
@@ -993,8 +994,8 @@ let some = unwrap(ods.read_frame("sales.olc", ["region", "revenue"]))
 
 The second argument names the columns to decode, in the order wanted;
 everything else is stepped over using the byte lengths in the header.
-Over 500,000 rows and six columns, a CSV load takes 138 ms and the same
-data from a columnar file 50 ms, or 26 ms for one column. The header is
+Over 500,000 rows and six columns, a CSV load took 138 ms and the same
+data from a columnar file 50 ms, or 26 ms for one column (October 2026). The header is
 UTF-8 text, readable with `head`:
 
 ```text
