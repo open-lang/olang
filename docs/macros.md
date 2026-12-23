@@ -151,8 +151,7 @@ declarations plus its imports.
 
 A decorator sits above a `type`, `fn`, or `let`, `share`d or not: over
 `share let SPEC = ...` the macro receives the declaration with its
-`share`, and what it emits is exported as the author wrote it, so a
-shaped resource is one declaration, not two.
+`share`, and what it emits is exported as the author wrote it.
 
 `@name` above a `type` declaration passes the declaration's source to
 the macro and replaces the declaration with what it returns: usually
@@ -162,8 +161,8 @@ pattern; the macro reads the type's own field list through `meta.parse`:
 ```olang
 meta fn getters(decl: String) -> String = {
     let t = head(unwrap(meta.parse(decl)))
-    let fields = t.fields |> map((f) => f.name)
-    let fns = fields |> map((f) => `fn get_${f}(v) = v.${f}`) |> join("\n")
+    let getter = (f) => `fn get_${f.name}(v: ${t.name}) -> ${f.type} = v.${f.name}`
+    let fns = t.fields |> map(getter) |> join("\n")
     `${decl}
 ${fns}`
 }
@@ -307,8 +306,8 @@ relative to the importing file's directory; a local meta fn of the same name
 shadows an imported one, and an imported module's own imports are not
 walked. The module file's content is an expansion input exactly like
 the source itself. The module's `share fn`s come along too: a meta fn
-body may call them, under the same purity rule every meta fn body
-obeys, one that reaches for an effect fails at the call.
+body may call them. They follow the purity rule of a meta fn body: one
+that has an effect fails at the call.
 
 ## Decorating functions and lets
 
@@ -323,10 +322,11 @@ meta fn noisy(decl: String) -> String = {
     let node = head(unwrap(meta.parse(decl)))
     let name = node.name
     let impl_name = meta.fresh(name)
-    let params = node.params |> join(", ")
+    let params = node.parameters |> map((p) => `${p.name}: ${p.type.text}`) |> join(", ")
+    let args = node.params |> join(", ")
     let renamed = str.replace(decl, `fn ${name}(`, `fn ${impl_name}(`)
     renamed + `
-fn ${name}(${params}) = ${impl_name}(${params}) * 10`
+fn ${name}(${params}) -> ${node.return_type.text} = ${impl_name}(${args}) * 10`
 }
 
 @noisy

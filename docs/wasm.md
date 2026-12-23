@@ -84,12 +84,11 @@ build of `olang` embeds both:
 
 | Profile | Contents | Raw | gzip | brotli | From olang |
 |---|---|---|---|---|---|
-| browser | everything above except the `re` module and RSA | 9.2 MB | 2.8 MB | 2.3 MB | `runtime.wasm()` |
-| full | the whole standard library, for a playground that runs any program | 10.9 MB | 3.3 MB | 2.7 MB | `runtime.wasm("full")` |
+| browser | everything above except the `re` module and RSA | 10.8 MB | 3.3 MB | 2.7 MB | `runtime.wasm()` |
+| full | the whole standard library, for a playground that runs any program | 12.2 MB | 3.7 MB | 3.1 MB | `runtime.wasm("full")` |
 
-`re` alone is 1.3 MB of the difference, 0.3 MB brotli: a seventh more on
-the wire for every page of every app, which a frontend that matches no
-patterns does not pay. A program asks which profile it is in, and what
+The browser profile is about 0.4 MB smaller to download with brotli. A
+program asks which profile it is in, and what
 a profile has, with [`runtime.features()`](stdlib.md#runtime-what-this-binary-carries).
 
 The build refuses an artifact that can reach std's unsupported-platform

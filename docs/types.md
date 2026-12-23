@@ -243,6 +243,8 @@ Details worth knowing:
 - **Generic type parameters are erased.** In `fn first<T>(xs: List<T>)
   -> T`, the `T` has no runtime identity and is never checked, but the
   `List` base still is, and trait *bounds* on generics are enforced.
+  A function declared inside another cannot use the outer function's
+  `T`; give it a type parameter of its own.
 - **Checks are precomputed.** The work happens once, at declaration, and
   a call pays one tag comparison per annotated site.
 
