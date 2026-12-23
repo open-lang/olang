@@ -1,5 +1,5 @@
-//! The 1.x compatibility promise, held as a test (docs/stability.md,
-//! "The 1.x compatibility check"; tools/release.sh runs it before every tag).
+//! The 1.x compatibility promise, held as a test
+//! (tools/release.sh runs it before every tag).
 //!
 //! Two checks, both reading `tests/compat/`:
 //!
@@ -36,8 +36,8 @@
 //! it when it cuts an x.y.0.
 //!
 //! An intended break is never silent. A 1.x release may change behavior
-//! only as a bug fix, or an Experimental surface in a minor release
-//! (docs/stability.md, Versioning). When such a change alters a
+//! only as a bug fix, or an Experimental surface in a minor release.
+//! When such a change alters a
 //! program's output or removes a surface name:
 //!
 //! 1. add a `[[break]]` entry to `tests/compat/allow.toml`: `what` (the
@@ -77,8 +77,7 @@ struct Allowed {
     reason: String,
 }
 
-/// The kinds of break a 1.x release may make (docs/stability.md,
-/// Versioning): a bug fix, a change to an Experimental surface, or a new
+/// The kinds of break a 1.x release may make: a bug fix, a change to an Experimental surface, or a new
 /// major version.
 const KINDS: &[&str] = &["bug-fix", "experimental", "major"];
 
@@ -283,7 +282,7 @@ fn compat_programs_keep_their_output() {
     }
     assert!(
         broken.is_empty(),
-        "{} compatibility program{} broke the 1.x promise (docs/stability.md). \
+        "{} compatibility program{} broke the 1.x promise. \
          Fix the regression; a break that is intended goes in tests/compat/allow.toml, reviewed.\n\n{}",
         broken.len(),
         if broken.len() == 1 { "" } else { "s" },
@@ -293,7 +292,7 @@ fn compat_programs_keep_their_output() {
 
 // ── the surface ─────────────────────────────────────────────────────
 
-/// The Experimental modules (docs/stability.md): a minor release may
+/// The Experimental modules: a minor release may
 /// change or remove their members, so the surface leaves them out.
 /// `toad` is in no tier yet, so it is not promised here either.
 const EXPERIMENTAL: &[&str] = &[
@@ -460,7 +459,7 @@ fn compat_surface_still_stands() {
     }
     assert!(
         missing.is_empty(),
-        "{} name{} of an earlier release's surface no longer exist{} (docs/stability.md: \
+        "{} name{} of an earlier release's surface no longer exist{} (\
          the stdlib is append-mostly; a rename keeps the old name as an alias). Restore \
          {}, or list an intended removal in tests/compat/allow.toml as `surface:<name>`:\n  {}",
         missing.len(),

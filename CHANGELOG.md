@@ -114,9 +114,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   refuses such a module at start, naming the type.
 - **`olang-ext` moves with olang's version by itself.** Its API version
   is its crate's major and minor, and a release bumps the extension
-  crates, the C header and the Zig package with olang. Stability and
-  compatibility now has an [Extensions](docs/stability.md#extensions)
-  section: extensions are Experimental, and it lists what already holds.
+  crates, the C header and the Zig package with olang.
+  Extensions are Experimental.
 - `otc new` (an application) writes `main.ol` at the package root, beside
   `lib/commands.ol`, instead of `src/main.ol`, as `--web` and olang's own
   applications already did.

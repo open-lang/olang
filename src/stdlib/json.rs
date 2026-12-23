@@ -1050,7 +1050,7 @@ fn json_deep_clone(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>
 
 /// Convert serde_json::Value to olang Value.
 ///
-/// Numeric fidelity is the contract (docs/stability.md): integers within
+/// Numeric fidelity is the contract: integers within
 /// i64 arrive losslessly as Int, JSON decimals arrive as the nearest
 /// Float (the standard IEEE reading), and an integer OUTSIDE i64 is an
 /// error rather than a silently-lossy Float — `99999999999999999999` used

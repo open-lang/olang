@@ -8,7 +8,7 @@
 # tools/release.sh refuses one whose entries for that version the
 # CHANGELOG section does not mention by issue.
 #
-# What a 1.x release may break (docs/stability.md, Versioning):
+# What a 1.x release may break:
 #   kind = "bug-fix"       behavior that was a bug (recorded under Fixed)
 #   kind = "experimental"  an Experimental surface, in a minor release only
 #   kind = "major"         anything else, and only in a new major version

@@ -1,6 +1,6 @@
 //! The macro fuzzer, committed.
 //!
-//! The stability chapter's macro-graduation criteria cite a 10,000-program
+//! The criteria for calling macros stable include a 10,000-program
 //! fuzzing campaign (expansion determinism, tier agreement, clean refusal)
 //! that originally ran from a throwaway harness. This file is the
 //! permanent, reproducible replacement: a seeded, fully deterministic

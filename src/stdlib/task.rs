@@ -151,8 +151,8 @@ fn raise(message: String) -> InterpreterError {
 pub(crate) fn settle(outcome: Result<Value, String>) -> Value {
     match outcome {
         Ok(v) => Value::Ok(Box::new(v)),
-        // the message as `raise` gave it, as `attempt` hands it back
-        // (docs/stability.md): not the reporter's "Runtime error: "
+        // the message as `raise` gave it, as `attempt` hands it back:
+        // not the reporter's "Runtime error: "
         Err(e) => Value::Err(Box::new(Value::String(Arc::new(
             crate::builtin::strip_error_prefixes(&e),
         )))),

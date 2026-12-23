@@ -1399,7 +1399,7 @@ fn removed_names_are_gone() {
     );
 }
 
-// ── stability.md agrees with the binary ─────────────────────────────
+// ── the 1.x contract agrees with the binary ─────────────────────────
 #[test]
 fn the_contract_agrees_with_the_binary() {
     // the typeof table, a union alias enforced (not reserved), attempt

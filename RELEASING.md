@@ -20,8 +20,7 @@ its compare link.
 A change that breaks the 1.x promise also needs an entry in
 `tests/compat/allow.toml` for this version, and the changelog has to mention
 that entry's `issue`. The comments at the top of the file say what each kind
-of release may break. [docs/stability.md](docs/stability.md) has the promise
-itself.
+of release may break.
 
 ### 2. Rehearse
 

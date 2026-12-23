@@ -3,7 +3,7 @@
 //! markers, and this test parses a program that uses every form and
 //! checks both directions — each kind and field the parser produces is
 //! documented, and each documented kind and field is produced. The
-//! format is a public one (stability.md); kinds and fields are only
+//! format is a public one; kinds and fields are only
 //! ever added, and an addition fails here until the table has it.
 
 use olang::Parser;

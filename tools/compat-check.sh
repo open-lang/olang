@@ -3,7 +3,7 @@
 #
 #   tools/compat-check.sh [--against VERSION] [--olang BIN]
 #
-# The release-time half of the compatibility promise (docs/stability.md).
+# The release-time half of the compatibility promise.
 # tests/compat_test.rs is the other half, runs with the test suite, and
 # says how the fixtures work. This script checks, against VERSION
 # (default 1.0.0):

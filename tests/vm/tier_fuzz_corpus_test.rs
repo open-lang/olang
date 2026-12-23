@@ -1,7 +1,6 @@
 //! The tier-differential fuzzer, committed.
 //!
-//! The stability chapter cites a 10,000-program differential campaign as
-//! evidence that the bytecode tier agrees with the interpreter. The
+//! A 10,000-program differential campaign is the evidence that the bytecode tier agrees with the interpreter. The
 //! original campaign ran from a throwaway harness; this file is the
 //! permanent, reproducible replacement. The generator is fully
 //! deterministic (seeded xorshift, no clock, no global RNG), so seed N
