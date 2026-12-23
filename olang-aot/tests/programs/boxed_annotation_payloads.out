@@ -7,3 +7,4 @@ return value of failed expects Result<Int, (Int, String)>, got Err(String)
 parameter 'x' of bare expects "a", got Result
 took 1
 parameter 'c' of send expects Channel, got Int
+[3, "a"]

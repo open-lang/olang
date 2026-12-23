@@ -1996,7 +1996,7 @@ impl OvmValue {
                     // at call time, and a rebuilt `insert` that lost it
                     // could not call itself.
                     name: c.template.name.clone(),
-                    param_checks: crate::ast::param_checks_of(&c.template.parameters, &[]),
+                    param_checks: c.template.param_checks.clone(),
                     return_check: None,
                     parameters: c.template.parameters.clone(),
                     body: c.template.body.clone(),

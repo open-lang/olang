@@ -6305,6 +6305,19 @@ mod tests {
     }
 
     #[test]
+    fn a_bytes_call_may_leave_out_its_optional_argument() {
+        let d = check(
+            "let b = bytes.from_list([1, 2, 3, 4])\nbytes.join([b])\nbytes.index_of(b, 3)\nbytes.unpack(\"u8\", b)\nbytes.get_u32(b, 0)\nbytes.get_u32(b, 0, \"be\")\nbytes.get_f32(b, 0)\n",
+        );
+        assert!(
+            d.iter().all(|d| !d.message.contains("missing argument")),
+            "{d:?}"
+        );
+        let d = check("bytes.get_u32(bytes.from_list([1]))\n");
+        assert!(d[0].message.contains("missing argument 2"), "{d:?}");
+    }
+
+    #[test]
     fn a_wrong_argument_count_to_a_builtin_is_reported() {
         let d = check("println(str.thousands(1234))\n");
         assert_eq!(d.len(), 1, "{:?}", d);

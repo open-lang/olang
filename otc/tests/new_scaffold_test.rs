@@ -108,6 +108,34 @@ fn the_web_shape_is_three_files_on_the_sdk() {
 }
 
 #[test]
+fn only_the_bare_web_shape_needs_a_browser_runtime_of_its_own() {
+    let ws = workspace("webruntime");
+    let runtime = ws.join("runtime.wasm");
+    std::fs::write(&runtime, b"wasm").unwrap();
+    let new = |name: &str, kind: &str, wasm: &std::path::Path| {
+        let out = Command::new(env!("CARGO_BIN_EXE_otc"))
+            .args(["new", name, kind])
+            .current_dir(&ws)
+            .env("HOME", &ws)
+            .env("OLANG_WASM", wasm)
+            .output()
+            .expect("run otc");
+        assert!(out.status.success());
+        let copied = ws.join(name).join("static/olang_playground.wasm").exists();
+        (String::from_utf8_lossy(&out.stdout).to_string(), copied)
+    };
+    let (_, copied) = new("sdk", "--web", &runtime);
+    assert!(!copied, "`serve` sends the runtime olang carries");
+    let (out, _) = new("sdk2", "--web", &ws.join("none"));
+    assert!(!out.contains("olang_playground.wasm"), "{out}");
+    let (_, copied) = new("bare", "--web-bare", &runtime);
+    assert!(copied);
+    let (out, _) = new("bare2", "--web-bare", &ws.join("none"));
+    assert!(out.contains("no olang_playground.wasm"), "{out}");
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+#[test]
 fn the_bare_web_shape_keeps_every_seam() {
     let ws = workspace("webbare");
     let (out, ok) = otc(&ws, &["new", "notes", "--web-bare"]);

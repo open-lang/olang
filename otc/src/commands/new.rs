@@ -298,7 +298,10 @@ fn write_plan(plan: &Plan, options: &Options, verbose: bool) -> Result<()> {
     }
     if matches!(plan.kind, Kind::Web | Kind::WebBare) {
         fs::create_dir_all(root.join("static")).context("Failed to create static directory")?;
-        if let Some(found) = super::web::wasm_runtime() {
+        // the web SDK's `serve` sends the runtime olang carries
+        if plan.kind == Kind::WebBare
+            && let Some(found) = super::web::wasm_runtime()
+        {
             fs::copy(&found, root.join("static/olang_playground.wasm"))
                 .with_context(|| format!("Failed to copy {}", found.display()))?;
         }
@@ -355,7 +358,7 @@ fn narrate(name: &str, plan: &Plan) {
         );
         println!("   use {} {{ greet }}", plan.ident);
     }
-    if matches!(plan.kind, Kind::Web | Kind::WebBare) && super::web::wasm_runtime().is_none() {
+    if plan.kind == Kind::WebBare && super::web::wasm_runtime().is_none() {
         println!("   NOTE: no olang_playground.wasm found on this machine — the API works,");
         println!("   the browser frontend needs it. README.md says how to supply one.");
     }

@@ -207,6 +207,7 @@ pub fn bytes_of(value: &Value) -> Result<&[u8], String> {
 
 pub fn create_bytes_module() -> Value {
     let mut module = crate::ast::ValueMap::default();
+    // the fewest arguments each takes, which `olang check` holds a call to
     for (name, arity) in [
         ("from_list", 1),
         ("to_list", 1),
@@ -219,24 +220,24 @@ pub fn create_bytes_module() -> Value {
         ("from_hex", 1),
         ("to_string_lossy", 1),
         ("decode", 2),
-        ("join", 2),
+        ("join", 1),
         ("builder", 0),
         ("push", 2),
         ("build", 1),
-        ("index_of", 3),
+        ("index_of", 2),
         ("compare", 2),
         ("pack", 2),
-        ("unpack", 3),
+        ("unpack", 2),
         ("get_u8", 2),
         ("get_i8", 2),
-        ("get_u16", 3),
-        ("get_i16", 3),
-        ("get_u32", 3),
-        ("get_i32", 3),
-        ("get_u64", 3),
-        ("get_i64", 3),
-        ("get_f32", 3),
-        ("get_f64", 3),
+        ("get_u16", 2),
+        ("get_i16", 2),
+        ("get_u32", 2),
+        ("get_i32", 2),
+        ("get_u64", 2),
+        ("get_i64", 2),
+        ("get_f32", 2),
+        ("get_f64", 2),
     ] {
         module.insert(
             name.to_string(),

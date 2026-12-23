@@ -13735,7 +13735,7 @@ impl BytecodeCompiler {
                 body,
                 return_type,
                 line,
-            } => self.compile_lambda(parameters, body, None, return_type.as_ref(), line.0),
+            } => self.compile_lambda(&[], parameters, body, None, return_type.as_ref(), line.0),
 
             Expr::Tuple(items) => {
                 // The empty tuple is Unit — `()` in source. The
@@ -14212,6 +14212,7 @@ impl BytecodeCompiler {
     /// interpreted copies recurse through call-time self-definition.
     fn compile_lambda(
         &mut self,
+        type_params: &[String],
         parameters: &[crate::ast::Parameter],
         body: &Expr,
         self_name: Option<&str>,
@@ -14327,6 +14328,7 @@ impl BytecodeCompiler {
         let lambda_src = || crate::compile_cache::LambdaSrc {
             self_name: self_name.map(str::to_string),
             return_type: return_type.cloned(),
+            type_params: type_params.to_vec(),
             params: parameters.to_vec(),
             body: body.clone(),
             captured: captured.keys().cloned().collect(),
@@ -14337,8 +14339,8 @@ impl BytecodeCompiler {
 
         let function = crate::ast::Function {
             name: self_name.map(|n| n.to_string()),
-            param_checks: crate::ast::param_checks_of(parameters, &[]),
-            return_check: crate::ast::return_check_of(return_type, &[]),
+            param_checks: crate::ast::param_checks_of(parameters, type_params),
+            return_check: crate::ast::return_check_of(return_type, type_params),
             parameters: parameters.to_vec(),
             body: std::sync::Arc::new(body.clone()).into(),
             // Values cloned from the enclosing snapshot — free
@@ -14387,7 +14389,7 @@ impl BytecodeCompiler {
             FunctionDecl {
                 name_span: (line > 0).then_some((line, 1)),
                 name: self_name.unwrap_or("<lambda>").to_string(),
-                type_params: Vec::new(),
+                type_params: type_params.to_vec(),
                 type_param_bounds: Vec::new(),
                 parameters: hidden_params,
                 return_type: return_type.cloned(),
@@ -16100,6 +16102,7 @@ impl BytecodeCompiler {
                         let (name, parameters, body, return_type, line) =
                             self_named.expect("checked");
                         self.compile_lambda(
+                            &[],
                             parameters,
                             body,
                             Some(name),
@@ -16152,6 +16155,7 @@ impl BytecodeCompiler {
                 // id and an escaped copy (which carries the name) recurses
                 // interpreted via the call-time self-definition.
                 let value_reg = self.compile_lambda(
+                    &decl.type_params,
                     &decl.parameters,
                     &decl.body,
                     Some(&decl.name),

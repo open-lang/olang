@@ -65,7 +65,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 const MAGIC: &[u8; 4] = b"olcc";
 /// The entry layout; part of every key.
-const FORMAT: u16 = 2;
+const FORMAT: u16 = 3;
 
 /// A compile's key: the first 16 bytes of a SHA-256.
 pub type Key = [u8; 16];
@@ -215,6 +215,9 @@ pub struct LambdaSrc {
     /// The lambda's return annotation, checked at each return.
     #[serde(default)]
     pub return_type: Option<crate::ast::TypeAnnotation>,
+    /// A nested generic function's type parameters, which nothing checks.
+    #[serde(default)]
+    pub type_params: Vec<String>,
     pub params: Vec<Parameter>,
     pub body: Expr,
     pub captured: Vec<String>,

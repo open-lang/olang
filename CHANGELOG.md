@@ -142,6 +142,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `c: Channel` was reported as `names unknown type 'Channel'`. It now says
   `expects Channel, got Int`, and the same goes for `Date`, `Bytes`,
   `Frame` and the other built-in types.
+- **A generic function declared inside another function.** Once the outer
+  function was compiled to bytecode, a call to the inner one failed with
+  `names unknown type 'T'`. Its type parameters are kept now.
+- **`olang check` and the optional arguments of `bytes`.** Calls such as
+  `bytes.get_u32(b, 4)` and `bytes.index_of(b, 255)` were reported as
+  missing an argument. The same is fixed for `bytes.join`, `bytes.unpack`
+  and the other `bytes.get_` functions.
+- `otc new --web` no longer copies a browser runtime into the project, or
+  warns that it has none: `serve` sends the one olang carries.
 - **`olang fmt` no longer spaces an inclusive range** as `1..= 4`: `..=`
   is one token and glues to its bounds as `..` does.
 - **A name bound by a `match` arm stays in the arm.** In a function that

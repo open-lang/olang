@@ -468,8 +468,8 @@ impl BytecodeCompiler {
         }
         Some(crate::ast::Function {
             name: src.self_name.clone(),
-            param_checks: crate::ast::param_checks_of(&src.params, &[]),
-            return_check: crate::ast::return_check_of(src.return_type.as_ref(), &[]),
+            param_checks: crate::ast::param_checks_of(&src.params, &src.type_params),
+            return_check: crate::ast::return_check_of(src.return_type.as_ref(), &src.type_params),
             parameters: src.params.clone(),
             body: Arc::new(src.body.clone()).into(),
             closure: Arc::new(closure),

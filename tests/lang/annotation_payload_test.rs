@@ -121,3 +121,38 @@ said(() => odd(3))
     assert!(lines[2].contains("expects Date, got Int"), "{out}");
     assert!(lines[3].contains("names unknown type 'Widget'"), "{out}");
 }
+
+#[test]
+fn a_nested_generic_functions_type_parameter_is_not_checked() {
+    let out = run(
+        "nested",
+        r#"fn plain(n) = {
+    fn put<T>(x: T) -> T = x
+    put(n)
+}
+fn capturing(n, k) = {
+    fn both<T>(x: T, y: List<T>) -> Result<T, String> = if k > 0 => Ok(x) else => Ok(y[0])
+    both(n, [n])
+}
+fn escaping(k) = {
+    fn keep<T>(x: T) -> T = if k > 0 => x else => x
+    keep
+}
+println(show([plain(3), plain("a"), capturing(3, 1), capturing("a", 0)]))
+println(show(map([1, 2], escaping(1))))
+println(fold(range(0, 400), 0, (acc, i) => acc + plain(i)))
+fn wrong() = {
+    fn put<T>(x: T, n: Int) -> T = x
+    put(1, "s")
+}
+match attempt(wrong) { Ok(_) => println("unchecked"), Err(e) => println(show(e)) }
+println(show(bytes.get_u16(bytes.from_list([1, 2]), 0)))
+println(show(bytes.get_u16(bytes.from_list([1, 2]), 0, "be")))
+"#,
+    );
+    assert_eq!(
+        out,
+        "[3, \"a\", Ok(3), Ok(\"a\")]\n[1, 2]\n79800\n\
+         parameter 'n' of put expects Int, got String\n513\n258\n"
+    );
+}

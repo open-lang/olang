@@ -18,3 +18,9 @@ said(() => failed("x"))
 said(() => bare(Ok("a")))
 said(() => send(chan.new()))
 said(() => send(3))
+// a generic function inside another keeps its type parameter
+fn outer(n) = {
+    fn put<T>(x: T) -> T = x
+    put(n)
+}
+println(show([outer(3), outer("a")]))

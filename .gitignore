@@ -70,3 +70,6 @@ examples/*/*/ledger
 
 # The native compiler's release folder (dist/release/build-native.sh)
 /olang-native-*
+
+# the builds olang-aot/tools/gate.sh checks
+/.bin/
