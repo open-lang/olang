@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - A program built with `--native` compares two strings with `<`, `<=`, `>`
   and `>=` in compiled code. Each comparison went through the interpreter,
   which slowed code that reads text one character at a time.
+- A program built with `--native` calls the most used builtins (`typeof`,
+  `show`, `to_string`, `to_float`, `contains`, `max`, `len`, `first`,
+  `last`, `unwrap_or` and the `map_` reads) without looking them up by name,
+  and answers the common kinds of argument without copying them.
 
 ### Fixed
 

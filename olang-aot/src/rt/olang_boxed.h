@@ -119,6 +119,8 @@ extern olv olr_closure(olv (*)(const olv *, const olv *, size_t), const olv *, s
    made with olr_closure(..., 1): the lambda then owns it. */
 #define OL_HAND0 ((size_t)1 << 62)
 extern olv olr_call(olv, const olv *, size_t);
+/* olr_call of a builtin the compiler knew: its place in KNOWN_BUILTINS. */
+extern olv olr_call_known(int32_t, olv, const olv *, size_t);
 extern void olr_name_callee(olv, const char *, int);
 extern olv olr_call_named(olv, const olv *, size_t, const char *const *, const olv *, size_t);
 extern olv olr_global(int64_t);
@@ -152,12 +154,14 @@ static __thread int ol_prof_seen;
 #define OL_PROF_INLINE static inline __attribute__((always_inline))
 OL_PROF_INLINE olv ol_prof_eval(int64_t s, const olv *v, size_t n) { OL_PROF_AROUND((uintptr_t)s << 1 | 1, olr_eval(s, v, n)) }
 OL_PROF_INLINE olv ol_prof_call(olv f, const olv *a, size_t n) { OL_PROF_AROUND(f, olr_call(f, a, n)) }
+OL_PROF_INLINE olv ol_prof_call_known(int32_t k, olv f, const olv *a, size_t n) { OL_PROF_AROUND(f, olr_call_known(k, f, a, n)) }
 OL_PROF_INLINE olv ol_prof_call_move(olv f, const olv *a, size_t n) { OL_PROF_AROUND(f, olr_call_move(f, a, n)) }
 OL_PROF_INLINE olv ol_prof_call_named(olv f, const olv *a, size_t n, const char *const *k, const olv *v, size_t m) { OL_PROF_AROUND(f, olr_call_named(f, a, n, k, v, m)) }
 static inline int64_t ol_prof_site(const char *json, size_t n) { int64_t s = olr_site(json, n); ol_prof_note_site(s, json); return s; }
 static inline olv ol_prof_global(int64_t s) { olv v = olr_global(s); ol_prof_note_callee(v, s); return v; }
 #define olr_eval ol_prof_eval
 #define olr_call ol_prof_call
+#define olr_call_known ol_prof_call_known
 #define olr_call_move ol_prof_call_move
 #define olr_call_named ol_prof_call_named
 #define olr_site ol_prof_site

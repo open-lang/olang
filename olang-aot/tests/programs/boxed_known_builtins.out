@@ -1,0 +1,54 @@
+["Int", "1", "1"]
+["Int", "4611686018427387904", "4611686018427387904"]
+["Float", "1.5", "1.5"]
+["Float", "-0.0", "-0.0"]
+["Float", "1e300", "1e300"]
+["String", "a\"b", "a\"b"]
+["String", "", ""]
+["Bool", "true", "true"]
+["Bool", "false", "false"]
+["Unit", "()", "()"]
+["List", "[1, \"a\"]", "[1, \"a\"]"]
+["Tuple", "(1, 2)", "(1, 2)"]
+["Map", "#{\"k\": 1}", "#{\"k\": 1}"]
+["Object", "{ a: 1 }", "{ a: 1 }"]
+["Point", "Point { x: 1, y: 2 }", "Point { x: 1, y: 2 }"]
+["Shade", "Dark", "Dark"]
+["Shade", "Light(3)", "Light(3)"]
+["Result", "Ok(1)", "Ok(1)"]
+["Result", "Err(\"no\")", "Err(\"no\")"]
+["Range", "0..3", "0..3"]
+["Builtin", "<builtin: len>", "<builtin: len>"]
+Function
+["Integer", "Int", true]
+[3.0, -3.0, 2.5, 4.611686018427388e18, 4.5]
+to_float text: Err("Cannot convert string 'four' to float")
+to_float list: Err("to_float: cannot convert value to float")
+[2, 2, -5, 1, 1.0, 1.5, 1.5]
+[4611686018427387904, 1e300, 9007199254740993]
+["b", true, 9, 5]
+max kinds: Err("max: cannot order String and Int: `<` orders numbers, strings, dates, tuples and lists")
+max one: Err("max: pass a list (max([a, b])) or two or more values (max(a, b))")
+max mix: Err("max: pass one list, or scalars — not a mix")
+max empty: Err("max: cannot take max of an empty list")
+[true, true, true, false, false, true, false]
+[true, true, true, true]
+[true, false, true, true]
+contains string: Err("contains: first argument must be a list")
+contains function: Err("cannot compare with ==: a Builtin has no equality, and a list, map or record holding one has none either; compare the parts that hold data")
+contains function after: Ok(true)
+[1, "default", "default", "one", "yes", "default"]
+[5, "default", 2, "default"]
+map_get_or list: Err("map_get_or: first argument must be a map or object")
+map_get_or key: Err("map_get_or: key must be string, integer, float, or boolean")
+[[1], [2]]
+unwrap_or: Err("unwrap_or: first argument must be a Result type (Ok or Err)")
+[4, 1, 2, 0]
+map_len: Err("map_len: argument must be a map or object")
+typeof arity: Err("Arity mismatch: expected 1, got 2")
+contains arity: Err("Arity mismatch: expected 2, got 1")
+map_get_or arity: Err("Arity mismatch: expected 3, got 2")
+[true, "Int", 7]
+["Int", "1", 1.0]
+[-1, 30]
+mine

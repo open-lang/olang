@@ -18,6 +18,9 @@ pub(crate) mod loop_promo;
 mod modules;
 pub(crate) use modules::macro_names_in;
 pub(crate) mod ops;
+/// The orders and equality compiled code answers builtins with
+/// (olang-aot/runtime).
+pub use ops::{search_eq, value_ordering};
 
 /// The recursion limit that turns runaway recursion into a clean
 /// "maximum call depth exceeded" error. It is a *logical* cap, not a

@@ -2695,6 +2695,28 @@ const WRITES_FIRST_IN_PLACE: &[&str] = &[
     "map_merge",
 ];
 
+/// The builtins the runtime answers from their arguments where they lie,
+/// called by their place here: `KNOWN` in the runtime (runtime/src/lib.rs)
+/// has the same names in the same order.
+const KNOWN_BUILTINS: &[&str] = &[
+    "map_get",
+    "map_has_key",
+    "len",
+    "first",
+    "last",
+    "map_set",
+    "to_string",
+    "__spread",
+    "typeof",
+    "show",
+    "contains",
+    "to_float",
+    "max",
+    "map_get_or",
+    "unwrap_or",
+    "map_len",
+];
+
 fn see_through(e: &Expr) -> &Expr {
     match e {
         Expr::At { expr, .. } => see_through(expr),
@@ -6223,7 +6245,22 @@ impl<'a> Gen<'a> {
         } else if named.is_empty() {
             let arr = self.array(&pos);
             let t = self.temp();
-            self.emit(format!("{t} = olr_call({}, {arr}, {});", f.c, pos.len()));
+            let known = match see_through(callee) {
+                Expr::Identifier(n) | Expr::LocalRef { name: n, .. }
+                    if self.lookup(n).is_none() && self.top_name(n).is_none() =>
+                {
+                    KNOWN_BUILTINS.iter().position(|known| known == n)
+                }
+                _ => None,
+            };
+            match known {
+                Some(known) => self.emit(format!(
+                    "{t} = olr_call_known({known}, {}, {arr}, {});",
+                    f.c,
+                    pos.len()
+                )),
+                None => self.emit(format!("{t} = olr_call({}, {arr}, {});", f.c, pos.len())),
+            }
             self.close_array(&arr);
             self.check_called(&t, &f, callee);
             V { c: t, owned: true }

@@ -2697,7 +2697,7 @@ fn direct_builtin(name: &str, words: &[Olv]) -> Option<Olv> {
 /// before that step, so it does too; a struct written through a map
 /// builtin is checked as `BuiltinFunctions::call` checks it.
 fn direct_unprefixed(name: &str, words: &[Olv]) -> Option<Olv> {
-    if let Some(answer) = borrowed_builtin(name, words) {
+    if let Some(answer) = Known::of(name).and_then(|known| borrowed_builtin(known, words)) {
         return Some(answer);
     }
     if !unprefixed_goes_direct(name) {
@@ -2707,7 +2707,7 @@ fn direct_unprefixed(name: &str, words: &[Olv]) -> Option<Olv> {
     if let Some(answer) = compiled_loop(name, &args) {
         return Some(called(answer, || (Some(name), over_range(words))));
     }
-    if matches!(name, "map" | "filter" | "fold") {
+    if counting() && matches!(name, "map" | "filter" | "fold") {
         let shape = args
             .iter()
             .map(|a| match a {
@@ -2766,11 +2766,111 @@ fn set_key(mut target: Value, key: Olv, value: Olv) -> Result<Olv, Value> {
     Ok(enc(target))
 }
 
+/// The builtins answered by `borrowed_builtin`. The compiler writes a call
+/// of one, by a name nothing rebinds, as its number here
+/// (`KNOWN_BUILTINS` in olang-aot/src/boxed.rs has them in this order), so
+/// the call does not look the name up.
+#[derive(Clone, Copy, PartialEq, Eq)]
+#[repr(i32)]
+enum Known {
+    MapGet,
+    MapHasKey,
+    Len,
+    First,
+    Last,
+    MapSet,
+    ToString,
+    Spread,
+    TypeOf,
+    Show,
+    Contains,
+    ToFloat,
+    Max,
+    MapGetOr,
+    UnwrapOr,
+    MapLen,
+}
+
+const KNOWN: [(&str, Known); 16] = [
+    ("map_get", Known::MapGet),
+    ("map_has_key", Known::MapHasKey),
+    ("len", Known::Len),
+    ("first", Known::First),
+    ("last", Known::Last),
+    ("map_set", Known::MapSet),
+    ("to_string", Known::ToString),
+    ("__spread", Known::Spread),
+    ("typeof", Known::TypeOf),
+    ("show", Known::Show),
+    ("contains", Known::Contains),
+    ("to_float", Known::ToFloat),
+    ("max", Known::Max),
+    ("map_get_or", Known::MapGetOr),
+    ("unwrap_or", Known::UnwrapOr),
+    ("map_len", Known::MapLen),
+];
+
+impl Known {
+    fn of(name: &str) -> Option<Known> {
+        KNOWN
+            .iter()
+            .find(|(n, _)| *n == name)
+            .map(|(_, known)| *known)
+    }
+}
+
+/// `olr_call` of the builtin `KNOWN[known]`, which `f` is.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn olr_call_known(known: i32, f: Olv, args: *const Olv, n: usize) -> Olv {
+    let words = unsafe { std::slice::from_raw_parts(args, n) };
+    if matches!(peek(f), Some(Value::Builtin(_)))
+        && let Some((_, known)) = KNOWN.get(known as usize)
+        && let Some(answer) = borrowed_builtin(*known, words)
+    {
+        return answer;
+    }
+    unsafe { olr_call(f, args, n) }
+}
+
+/// The name of `v`'s kind as `typeof` gives it: one String for each of the
+/// common kinds, made once and shared.
+fn kind_word(v: Olv) -> Option<Olv> {
+    static WORDS: [std::sync::OnceLock<Olv>; 8] = [const { std::sync::OnceLock::new() }; 8];
+    let (at, name) = match peek(v) {
+        None if v & 1 == 1 => (0, "Int"),
+        None if v == UNIT => (1, "Unit"),
+        None => (2, "Bool"),
+        Some(Value::Integer(_)) => (0, "Int"),
+        Some(Value::Float(_)) => (3, "Float"),
+        Some(Value::String(_)) => (4, "String"),
+        Some(Value::List(_)) => (5, "List"),
+        Some(Value::Map(_)) => (6, "Map"),
+        Some(Value::Tuple(_)) => (7, "Tuple"),
+        Some(Value::Struct { type_name, .. }) => {
+            return Some(enc(Value::String(Arc::new(type_name.to_string()))));
+        }
+        _ => return None,
+    };
+    let word = *WORDS[at].get_or_init(|| enc(Value::String(Arc::new(name.to_string()))));
+    Some(olr_dup_heap(word))
+}
+
+/// The text of a number, a Bool or `()`, which `show` and `to_string` give
+/// alike.
+fn scalar_text(v: Olv) -> Option<Olv> {
+    match peek(v) {
+        None | Some(Value::Integer(_) | Value::Float(_)) => {
+            Some(enc(Value::String(Arc::new(dec(v).to_string()))))
+        }
+        _ => None,
+    }
+}
+
 /// The builtins boxed code calls most, on the kinds it calls them with,
 /// answered from the arguments where they lie: no copy of them, no list
 /// of them, no interpreter. Any other kind, and so every error, is the
 /// engine's (None), as is everything inside a simulated world.
-fn borrowed_builtin(name: &str, words: &[Olv]) -> Option<Olv> {
+fn borrowed_builtin(known: Known, words: &[Olv]) -> Option<Olv> {
     if olang::sim::in_world() {
         return None;
     }
@@ -2783,9 +2883,9 @@ fn borrowed_builtin(name: &str, words: &[Olv]) -> Option<Olv> {
         Some(Value::String(s)) => Some(s.as_str()),
         _ => None,
     };
-    match (name, words) {
-        ("map_get", &[UNIT, _]) => Some(UNIT),
-        ("map_get", &[map, key]) => {
+    match (known, words) {
+        (Known::MapGet, &[UNIT, _]) => Some(UNIT),
+        (Known::MapGet, &[map, key]) => {
             let key = text_of(key)?;
             let found = match peek(map)? {
                 Value::Map(m) => m.get(key).cloned(),
@@ -2795,17 +2895,19 @@ fn borrowed_builtin(name: &str, words: &[Olv]) -> Option<Olv> {
             };
             Some(found.map_or(UNIT, enc))
         }
-        ("map_has_key", &[map, key]) => Some(bool_olv(fields_of(map)?.contains_key(text_of(key)?))),
-        ("len", &[of]) => match peek(of)? {
+        (Known::MapHasKey, &[map, key]) => {
+            Some(bool_olv(fields_of(map)?.contains_key(text_of(key)?)))
+        }
+        (Known::Len, &[of]) => match peek(of)? {
             Value::List(items) | Value::Tuple(items) => {
                 Some(enc(Value::Integer(items.len() as i64)))
             }
             Value::String(s) => Some(enc(Value::Integer(s.chars().count() as i64))),
             _ => None,
         },
-        ("first" | "last", &[of]) => match peek(of)? {
+        (Known::First | Known::Last, &[of]) => match peek(of)? {
             Value::List(items) | Value::Tuple(items) => {
-                let item = if name == "first" {
+                let item = if known == Known::First {
                     items.first()
                 } else {
                     items.last()
@@ -2814,13 +2916,77 @@ fn borrowed_builtin(name: &str, words: &[Olv]) -> Option<Olv> {
             }
             _ => None,
         },
-        ("map_set", &[target, key, value]) => {
+        (Known::MapSet, &[target, key, value]) => {
             fields_of(target)?;
             set_key(dec(target), key, value).ok()
         }
         // a string is its own text: the same word again
-        ("to_string", &[of]) if text_of(of).is_some() => Some(olr_dup_heap(of)),
-        ("__spread", &[base, first, ref rest @ ..]) => {
+        (Known::ToString | Known::Show, &[of]) if text_of(of).is_some() => Some(olr_dup_heap(of)),
+        (Known::ToString | Known::Show, &[of]) => scalar_text(of),
+        (Known::TypeOf, &[of]) => kind_word(of),
+        (Known::ToFloat, &[of]) => match peek(of) {
+            Some(Value::Float(_)) => Some(olr_dup_heap(of)),
+            None if of & 1 == 1 => Some(enc(Value::Float(((of as i64) >> 1) as f64))),
+            _ => None,
+        },
+        // two numbers; the first where they are equal, as the engine keeps
+        // the best it has
+        (Known::Max, &[a, b]) => {
+            let number = |w: Olv| w & 1 == 1 || matches!(peek(w), Some(Value::Float(_)));
+            if !number(a) || !number(b) {
+                return None;
+            }
+            let order = if a & b & 1 == 1 {
+                (b as i64).cmp(&(a as i64))
+            } else {
+                olang::interpreter::value_ordering(&dec(b), &dec(a)).ok()?
+            };
+            Some(olr_dup_heap(if order.is_gt() { b } else { a }))
+        }
+        // a short list, looked through in order; an item that cannot be
+        // compared is the engine's error
+        (Known::Contains, &[list, item]) => {
+            let Some(Value::List(items)) = peek(list) else {
+                return None;
+            };
+            if items.len() > 256 {
+                return None;
+            }
+            let small;
+            let item = match peek(item) {
+                Some(item) => item,
+                None => {
+                    small = dec(item);
+                    &small
+                }
+            };
+            for held in items.iter() {
+                if olang::interpreter::search_eq(held, item).ok()? {
+                    return Some(TRUE);
+                }
+            }
+            Some(FALSE)
+        }
+        (Known::MapGetOr, &[UNIT, _, default]) => Some(olr_dup_heap(default)),
+        (Known::MapGetOr, &[map, key, default]) => {
+            let key = text_of(key)?;
+            let found = match peek(map)? {
+                Value::Map(m) => m.get(key).cloned(),
+                Value::Struct { fields, .. } => fields.get_value(key),
+                _ => return None,
+            };
+            Some(match found {
+                None | Some(Value::Unit) => olr_dup_heap(default),
+                Some(present) => enc(present),
+            })
+        }
+        (Known::UnwrapOr, &[of, default]) => match peek(of)? {
+            Value::Ok(inner) => Some(enc((**inner).clone())),
+            Value::Err(_) => Some(olr_dup_heap(default)),
+            _ => None,
+        },
+        (Known::MapLen, &[of]) => Some(enc(Value::Integer(fields_of(of)?.len() as i64))),
+        (Known::Spread, &[base, first, ref rest @ ..]) => {
             // `{ ...r, f: v }` is `__spread({}, r, { f: v })`: r's map
             // copied whole (its table as it is, no key hashed again), then
             // the other parts written over it, as the engine does one
@@ -3082,14 +3248,19 @@ fn count_call(callee: &Value) {
 }
 
 fn count_site(site_id: i64) {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *ON.get_or_init(|| std::env::var_os("OLANG_AOT_COUNT").is_some()) {
+    if counting() {
         count_name(&format!("site {site_id}"));
     }
 }
 
+/// Whether OLANG_AOT_COUNT is set.
+fn counting() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("OLANG_AOT_COUNT").is_some())
+}
+
 fn count_name(name: &str) {
-    if std::env::var_os("OLANG_AOT_COUNT").is_none() {
+    if !counting() {
         return;
     }
     *CALL_COUNTS
@@ -3131,7 +3302,7 @@ pub unsafe extern "C" fn olr_call_move(f: Olv, args: *const Olv, n: usize) -> Ol
     // answered from where the arguments lie only read it
     if let Some(name) = builtin
         && *name != "map_set"
-        && let Some(answer) = borrowed_builtin(name, words)
+        && let Some(answer) = Known::of(name).and_then(|known| borrowed_builtin(known, words))
     {
         olr_drop_heap(first);
         return answer;
