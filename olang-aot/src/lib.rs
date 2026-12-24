@@ -400,14 +400,27 @@ fn runtime_link_args(runtime: &Path) -> Vec<String> {
         return s.split_whitespace().map(String::from).collect();
     }
     if let Ok(s) = std::fs::read_to_string(runtime.with_extension("link")) {
-        return s.split_whitespace().map(String::from).collect();
+        return weak_core_audio(&s);
     }
     let s = if cfg!(target_os = "macos") {
         include_str!("rt/link_macos.txt")
     } else {
         include_str!("rt/link_linux.txt")
     };
-    s.split_whitespace().map(String::from).collect()
+    weak_core_audio(s)
+}
+
+/// The words of `libraries`, with CoreAudio linked weakly: the runtime
+/// names two of its functions that only macOS 14.2 and later have, and
+/// never calls them (olang's build.rs says more).
+fn weak_core_audio(libraries: &str) -> Vec<String> {
+    let mut words: Vec<String> = libraries.split_whitespace().map(String::from).collect();
+    for at in 1..words.len() {
+        if words[at] == "CoreAudio" && words[at - 1] == "-framework" {
+            words[at - 1] = "-weak_framework".into();
+        }
+    }
+    words
 }
 
 /// The project folder holding `file`: the nearest olang.toml above it.

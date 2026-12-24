@@ -315,7 +315,7 @@ we don't promise how it behaves there.
 
 | Computer | Download | Notes |
 |---|---|---|
-| Mac with Apple silicon | `macos-arm64` | macOS 14.2 or later. The installer picks it even from a Terminal running under Rosetta. |
+| Mac with Apple silicon | `macos-arm64` | macOS 11 or later; olang 1.2.0 and older need 14.2. The installer picks it even from a Terminal running under Rosetta. |
 | Intel Mac | `macos-x64` | macOS 11 or later |
 | Linux, x86-64 | `linux-x64` | glibc 2.28 or later: Ubuntu 20.04, Debian 10, Fedora 29, RHEL 8 and anything newer. WSL works the same way. |
 | Linux, ARM 64-bit | `linux-arm64` | the same distributions, and Raspberry Pi OS (64-bit) on a Pi 3, 4 or 5 |

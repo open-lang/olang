@@ -44,9 +44,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `gzip`, `deflate` or `br`. It gave the program the compressed bytes.
 - `db.execute` runs a `PRAGMA` that answers a row, such as `PRAGMA
   journal_mode = WAL`, and an `INSERT ... RETURNING`. Both were an `Err`.
-- The installation guide and the installer gave too old a macOS. `olang`
-  needs macOS 14.2 or later on Apple silicon and macOS 11 or later on Intel.
-  They said 11 and 10.12.
+- `olang`, `otc` and programs built with `--native` start on Apple silicon
+  Macs older than macOS 14.2. They need macOS 11. They named two audio
+  functions that macOS 14.2 added, and stopped as they started without
+  them.
+- The installation guide and the installer gave too old a macOS for Intel
+  Macs: `olang` needs macOS 11 there, and they said 10.12.
 
 ## [1.2.0] - 2026-12-23
 

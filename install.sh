@@ -620,7 +620,7 @@ install_download() {
                 add_system_libs "$src/olang" "$out" ;;
             *"macOS"*|*"Mac OS X"*|*"dyld"*)
                 fail "the downloaded olang needs a newer macOS than $(sw_vers -productVersion 2>/dev/null)." \
-                    "olang runs on macOS 14.2 (Sonoma) or later on Apple silicon, 11 (Big Sur) or later on Intel." \
+                    "olang runs on macOS 11 (Big Sur) or later. On Apple silicon, 1.2.0 and older need macOS 14.2 (Sonoma)." \
                     "Update macOS in System Settings, then run the install command again." ;;
             *)
                 fail "the downloaded olang would not start on this computer." \

@@ -39,6 +39,14 @@ fn main() {
     {
         println!("cargo:rustc-link-arg-bins=-Wl,-fixup_chains");
     }
+    // cpal can record what the Mac plays, with two CoreAudio functions of
+    // macOS 14.2. olang only opens microphones and never calls them, but
+    // with chained fixups a function the system lacks stops the program as
+    // it starts. Linked weakly, it is a null pointer instead, and olang
+    // starts on macOS 11. otc/build.rs has the same.
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rustc-link-arg-bins=-Wl,-weak_framework,CoreAudio");
+    }
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
     let dest = out_dir.join("olang_runtime.wasm");
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));

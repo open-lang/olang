@@ -68,6 +68,50 @@ $found"
     done
 }
 
+# check_macos FILE ARCH: nothing it needs to start is newer than macOS
+# $OLDEST_MACOS. Names every function, constant and class the file takes from
+# the system in a source file, but for those linked weakly, and has clang
+# compare them with the SDK's headers. A name in no header read here is
+# refused too, as its age is not known: find its header and add it, or, for
+# one Apple does not declare, add the name to UNDECLARED.
+OLDEST_MACOS=11.0
+UNDECLARED='CGSMainConnectionID|CGSSetWindowBackgroundBlurRadius|_.*|objc_.*'
+check_macos() {
+    local source=$WORK/needs.m said found header
+    {
+        {
+            otool -L "$1" | sed -n 's|.*/\([A-Za-z]*\)\.framework/.*|\1/\1.h|p'
+            for header in CoreAudio/AudioHardwareTapping.h IOKit/IOKitLib.h IOKit/hid/IOHIDManager.h \
+                IOKit/hid/IOHIDLib.h IOKit/pwr_mgt/IOPMLib.h CommonCrypto/CommonCrypto.h \
+                CommonCrypto/CommonRandom.h dispatch/dispatch.h libkern/OSCacheControl.h mach-o/dyld.h \
+                mach/mach.h mach/mach_time.h malloc/malloc.h net/if.h objc/message.h objc/runtime.h \
+                os/lock.h os/log.h sys/clonefile.h sys/event.h sys/ioctl.h sys/mman.h sys/mount.h \
+                sys/random.h sys/resource.h sys/socket.h sys/stat.h sys/sysctl.h sys/time.h sys/uio.h \
+                sys/wait.h sys/xattr.h copyfile.h crt_externs.h dirent.h dlfcn.h execinfo.h fcntl.h \
+                iconv.h ifaddrs.h libproc.h math.h netdb.h poll.h pthread.h signal.h spawn.h stdio.h \
+                stdlib.h string.h termios.h time.h unistd.h util.h; do
+                echo "$header"
+            done
+        } | while read -r header; do
+            printf '#if __has_include(<%s>)\n#include <%s>\n#endif\n' "$header" "$header"
+        done
+        echo 'void needs(void) {'
+        nm -m -u "$1" | sed -n '/ weak external /!s/.* external _\([^ ]*\) (from .*/\1/p' | sort -u |
+            sed -e 's/^OBJC_CLASS_\$_\(.*\)/(void)[\1 class];/' -e t -e '/\$/d' -e 's/.*/(void)\&&;/'
+        echo '}'
+    } > "$source"
+    said=$(xcrun clang -target "$2-apple-macos$OLDEST_MACOS" -fsyntax-only -fobjc-arc -ferror-limit=0 \
+        -Wno-everything -Wunguarded-availability "$source" 2>&1 || true)
+    [ "$(grep -c '(void)' "$source")" -gt 100 ] || die "could not read what $1 needs from macOS"
+    found=$(printf '%s\n' "$said" | sed -n "s/.*warning: \('.*' is only available on macOS [0-9.]*\).*/\1/p" | sort -u)
+    [ -z "$found" ] || die "$1 does not start on macOS $OLDEST_MACOS:
+$found"
+    found=$(printf '%s\n' "$said" | sed -n 's/.*error: //p' |
+        grep -v -E "^use of undeclared identifier '($UNDECLARED)'" | sort -u || true)
+    [ -z "$found" ] || die "cannot tell which macOS $1 needs:
+$found"
+}
+
 # package_programs NAME TARGET MACOS: olang and otc, for that macOS and later
 package_programs() {
     local stage="olang-$VERSION-$1" bin
@@ -78,6 +122,7 @@ package_programs() {
     strip "$stage/olang" "$stage/otc"
     for bin in olang otc; do
         check_paths "$stage/$bin"
+        check_macos "$stage/$bin" "${2%%-*}"
         [ "$("./$stage/$bin" --version)" = "$bin $VERSION" ] || die "$stage/$bin is not $VERSION"
     done
     check_program "$PWD/$stage/olang"
@@ -136,7 +181,7 @@ build() {
     done
 
     cd "$SRC"
-    # The oldest macOS each one runs on: Rust's own defaults, said here so
+    # The oldest macOS each one is built for: Rust's own defaults, said here so
     # that the C libraries are built for them too. Left out, those are built
     # for this Mac's version, and linking a native program warns about it.
     package_programs macos-arm64 aarch64-apple-darwin 11.0
@@ -144,6 +189,7 @@ build() {
     step "the native compiler, macos-arm64"
     MACOSX_DEPLOYMENT_TARGET=11.0 dist/release/build-native.sh "$VERSION" macos-arm64
     check_paths "olang-native-$VERSION-macos-arm64/olang-aot"
+    check_macos "olang-native-$VERSION-macos-arm64/olang-aot" arm64
     mv "olang-native-$VERSION-macos-arm64.tar.gz" "$OUT/"
     step "built"
     (cd "$OUT" && shasum -a 256 -- *.tar.gz)
