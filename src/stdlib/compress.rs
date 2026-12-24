@@ -169,13 +169,33 @@ fn decode_args<'a>(args: &'a [Value], name: &str) -> Result<(&'a [u8], u64), Str
 /// Read a decoder to its end, but no further than `cap` bytes: one byte
 /// past it is an Err rather than more memory.
 fn capped(reader: impl Read, cap: u64, name: &str) -> Value {
-    let mut out = Vec::new();
-    match reader.take(cap.saturating_add(1)).read_to_end(&mut out) {
-        Ok(_) if out.len() as u64 > cap => err(format!(
+    match read_capped(reader, cap) {
+        Ok(Some(out)) => Value::Ok(Box::new(bytes::to_value(out))),
+        Ok(None) => err(format!(
             "{name}: the decoded data is larger than max_bytes ({cap} bytes)"
         )),
-        Ok(_) => Value::Ok(Box::new(bytes::to_value(out))),
         Err(e) => err(format!("{name}: {e}")),
+    }
+}
+
+/// The decoder's output, or `None` past `cap` bytes.
+fn read_capped(reader: impl Read, cap: u64) -> std::io::Result<Option<Vec<u8>>> {
+    let mut out = Vec::new();
+    reader.take(cap.saturating_add(1)).read_to_end(&mut out)?;
+    Ok((out.len() as u64 <= cap).then_some(out))
+}
+
+/// A decoder's output under the default limit for `input_len` bytes of
+/// input: what the HTTP client decodes a response body with.
+#[cfg(feature = "native")]
+pub(crate) fn decoded(reader: impl Read, input_len: usize, name: &str) -> Result<Vec<u8>, String> {
+    let cap = default_cap(input_len);
+    match read_capped(reader, cap) {
+        Ok(Some(out)) => Ok(out),
+        Ok(None) => Err(format!(
+            "{name}: the decoded body is larger than {cap} bytes"
+        )),
+        Err(e) => Err(format!("{name}: {e}")),
     }
 }
 

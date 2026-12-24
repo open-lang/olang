@@ -3929,6 +3929,13 @@ how a request carries headers, a timeout, and authentication:
 | `"bytes"` | `true`: the response `body` is `Bytes`, not text (an image, an archive) |
 | `"pin_sha256"` | the SHA-256 of the server's public key as 64 hex digits, or a list of them: the TLS connection is accepted only when the leaf certificate's SubjectPublicKeyInfo hashes to one of them, whoever signed it and whatever name it carries (a self-signed server, one reached by its IP address). The handshake is still checked against that key. A key that matches none is `Err("... the server's key did not match pin_sha256 (its SHA-256 is <hex>)")`. `openssl x509 -in cert.pem -pubkey -noout \| openssl pkey -pubin -outform der \| shasum -a 256` prints a certificate's pin |
 
+A body the server compressed (`Content-Encoding: gzip`, `deflate` or
+`br`) arrives decompressed, as text or as `Bytes`, and the response's
+`headers` then have no `content-encoding` or `content-length`. The client
+asks for no compression by itself: send `"Accept-Encoding": "gzip"` in
+`"headers"` for it. A body in any other encoding is left as it was sent,
+and one that does not decompress is an `Err`.
+
 A request that fails otherwise answers an `Err` that says its cause (a
 refused connection, a body cut short, a URL that does not parse).
 An unknown option key raises rather than being ignored: a typo'd option
@@ -4058,7 +4065,7 @@ test suite.
 | Function | Description |
 |---|---|
 | <a id="db-open"></a>`db.open(path)` / `db.open(path, opts)` | open or create (`":memory:"` for in-memory); options below |
-| <a id="db-execute"></a>`db.execute(conn, sql)` / `db.execute(conn, sql, params)` | run a statement; `?` placeholders: `Ok(rows changed)` |
+| <a id="db-execute"></a>`db.execute(conn, sql)` / `db.execute(conn, sql, params)` | run a statement; `?` placeholders: `Ok(rows changed)`. A `PRAGMA` that answers a row (`PRAGMA journal_mode = WAL`) and a write with `RETURNING` run too, and their rows are dropped; a `SELECT` is an `Err`: read it with `db.query` |
 | <a id="db-query"></a>`db.query(conn, sql)` / with `params` | `Ok` of the rows, as a list of maps |
 | <a id="db-query_one"></a>`db.query_one(conn, sql)` / with `params` | `Ok(row)`, the first row as a map, or `Ok(())` when there is none (unambiguous, since a row is always a map) |
 | <a id="db-query_rows"></a>`db.query_rows(conn, sql)` / with `params` | the columns and the rows as SQL has them: `#{ "columns": [#{ "name", "decltype", "index" }], "rows": [[value, …]] }` |

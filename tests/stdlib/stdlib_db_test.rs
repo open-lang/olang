@@ -323,3 +323,46 @@ assert(str.contains(err_text(pg.connect("postgres://postgres:test@127.0.0.1:1/po
         assert_eq!(answer, Value::String("done".to_string().into()));
     }
 }
+
+#[test]
+fn execute_runs_a_pragma_that_answers_a_row() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("p.db");
+    let src = format!(
+        r#"
+let c = unwrap(db.open({:?}))
+let wal = db.execute(c, "PRAGMA journal_mode = WAL")
+let busy = db.execute(c, "PRAGMA busy_timeout = 50")
+let mode = unwrap(db.query_one(c, "PRAGMA journal_mode"))
+unwrap(db.close(c))
+[show(wal), show(busy), mode.journal_mode]
+"#,
+        path.display().to_string()
+    );
+    assert_eq!(eval(&src).to_string(), r#"["Ok(0)", "Ok(0)", "wal"]"#);
+}
+
+#[test]
+fn execute_runs_a_write_with_returning_to_its_end() {
+    let src = r#"
+let c = unwrap(db.open(":memory:"))
+unwrap(db.execute(c, "CREATE TABLE t (id INTEGER PRIMARY KEY, n TEXT)"))
+let added = unwrap(db.execute(c, "INSERT INTO t (n) VALUES (?), (?), (?) RETURNING id", ["a", "b", "c"]))
+let none = unwrap(db.execute(c, "DELETE FROM t WHERE id = 99 RETURNING id"))
+let left = len(unwrap(db.query(c, "SELECT * FROM t")))
+unwrap(db.close(c))
+show([added, none, left])
+"#;
+    assert_eq!(eval(src), Value::String("[3, 0, 3]".to_string().into()));
+}
+
+#[test]
+fn execute_still_refuses_a_select() {
+    let src = r#"
+let c = unwrap(db.open(":memory:"))
+let got = db.execute(c, "SELECT 1")
+unwrap(db.close(c))
+is_err(got)
+"#;
+    assert_eq!(eval(src), Value::Boolean(true));
+}

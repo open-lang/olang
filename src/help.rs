@@ -7594,7 +7594,7 @@ if banner != () => dom.set_text(banner, "hello") else => ()"##],
         });
         self.add_function(FunctionDoc {
             name: "db.execute".to_string(),
-            description: "Run a statement that changes data (CREATE/INSERT/UPDATE/DELETE). Returns rows affected. Bind values with ? placeholders.".to_string(),
+            description: "Run a statement that changes data (CREATE/INSERT/UPDATE/DELETE). Returns rows affected. A PRAGMA that answers a row and a write with RETURNING run too, their rows dropped; a SELECT is an Err (use db.query). Bind values with ? placeholders.".to_string(),
             syntax: "db.execute(conn, sql[, params][, #{ \"timeout_ms\": Int }])".to_string(),
             parameters: vec![],
             return_type: "Result".to_string(),

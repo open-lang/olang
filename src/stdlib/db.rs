@@ -1368,6 +1368,24 @@ fn open_with(
     }))
 }
 
+/// Whether a statement is a PRAGMA: its first word, past any comments.
+fn is_pragma(sql: &str) -> bool {
+    let mut rest = sql.trim_start();
+    loop {
+        let after = if let Some(line) = rest.strip_prefix("--") {
+            line.split_once('\n').map(|(_, after)| after)
+        } else if let Some(block) = rest.strip_prefix("/*") {
+            block.split_once("*/").map(|(_, after)| after)
+        } else {
+            return rest
+                .get(..6)
+                .is_some_and(|word| word.eq_ignore_ascii_case("pragma"));
+        };
+        let Some(after) = after else { return false };
+        rest = after.trim_start();
+    }
+}
+
 /// db.execute(conn, sql[, params][, opts]) -> Result<Int> (rows
 /// affected). For statements that change data (CREATE/INSERT/UPDATE/DELETE).
 fn db_execute(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
@@ -1385,7 +1403,24 @@ fn db_execute(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     let params: Vec<Param> = tail.params.into_iter().map(Param).collect();
     let outcome = with_conn("execute", &args[0], tail.timeout_ms, |st| {
         let bound: Vec<&dyn ToSql> = params.iter().map(|p| p as &dyn ToSql).collect();
-        Ok(open_conn(st).execute(&sql, bound.as_slice())?)
+        let conn = open_conn(st);
+        let mut stmt = conn.prepare(&sql)?;
+        // A SELECT here is a mistake (its rows would be lost), and is
+        // refused; a PRAGMA that answers its new value and an
+        // `INSERT ... RETURNING` do what they are run for, and their rows
+        // are read to the end and dropped.
+        if stmt.column_count() == 0 || (stmt.readonly() && !is_pragma(&sql)) {
+            return Ok(stmt.execute(bound.as_slice())?);
+        }
+        let before = conn.total_changes();
+        let mut rows = stmt.query(bound.as_slice())?;
+        while rows.next()?.is_some() {}
+        // SQLite's count stays the last write's when nothing was written.
+        Ok(if conn.total_changes() == before {
+            0
+        } else {
+            conn.changes() as usize
+        })
     });
     Ok(match outcome {
         Ok(affected) => ok(Value::Integer(affected as i64)),

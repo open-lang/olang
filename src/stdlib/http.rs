@@ -399,16 +399,31 @@ fn perform(
         let status = response.status().as_u16() as i64;
         // Response headers, lowercased for predictable lookup; a
         // repeated header (`set-cookie`) keeps every value, as a list.
-        let headers = multi_map(response.headers().iter().filter_map(|(name, value)| {
+        let mut headers = multi_map(response.headers().iter().filter_map(|(name, value)| {
             value
                 .to_str()
                 .ok()
                 .map(|v| (name.as_str().to_lowercase(), v.to_string()))
         }));
+        // A compressed body is decoded as a browser's `fetch` decodes it,
+        // whichever way `body` is asked for. With a coding olang does not
+        // know, the body stays as sent.
+        let codings: Vec<Coding> = match headers.get("content-encoding") {
+            Some(Value::String(names)) => codings_of(names),
+            Some(Value::List(lines)) => codings_of(
+                &lines
+                    .iter()
+                    .map(|line| line.to_string())
+                    .collect::<Vec<_>>()
+                    .join(","),
+            ),
+            _ => Vec::new(),
+        };
         // Where a call can be stopped (a cancellable call, a budget, the
         // REPL's interrupt), the body is read a piece at a time, a stop
         // looked at while each waits.
-        let body: Result<Value, reqwest::Error> = if crate::interrupt::armed() {
+        let body: Result<Value, reqwest::Error> = if crate::interrupt::armed() || !codings.is_empty()
+        {
             let mut response = response;
             let mut all = Vec::new();
             let read: Result<(), reqwest::Error> = loop {
@@ -419,6 +434,22 @@ fn perform(
                     Some(Err(e)) => break Err(e),
                 }
             };
+            // no body to decode answers a HEAD, or a 304
+            if read.is_ok() && !codings.is_empty() && !all.is_empty() {
+                match decode_body(&codings, all) {
+                    Ok(plain) => {
+                        // Both describe the body as it was sent.
+                        headers.shift_remove("content-encoding");
+                        headers.shift_remove("content-length");
+                        all = plain;
+                    }
+                    Err(e) => {
+                        return Ok(Value::Err(Box::new(Value::String(Arc::new(format!(
+                            "Failed to read response body: {e}"
+                        ))))));
+                    }
+                }
+            }
             read.map(|()| {
                 if opts.bytes {
                     crate::stdlib::bytes::to_value(all)
@@ -455,6 +486,66 @@ fn perform(
             )))))),
         }
     })
+}
+
+/// A `Content-Encoding` the client decodes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Coding {
+    Gzip,
+    Deflate,
+    Brotli,
+}
+
+/// The codings a `Content-Encoding` names, in the order they were applied:
+/// empty when there are none, or when any is not one the client decodes.
+fn codings_of(names: &str) -> Vec<Coding> {
+    let mut out = Vec::new();
+    for name in names.split(',') {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "" | "identity" => {}
+            "gzip" | "x-gzip" => out.push(Coding::Gzip),
+            "deflate" => out.push(Coding::Deflate),
+            "br" => out.push(Coding::Brotli),
+            _ => return Vec::new(),
+        }
+    }
+    out
+}
+
+/// A body with its codings undone, the last applied first. Each decode is
+/// held to `compress`'s default limit.
+fn decode_body(codings: &[Coding], mut body: Vec<u8>) -> Result<Vec<u8>, String> {
+    use crate::stdlib::compress;
+    for coding in codings.iter().rev() {
+        body = match coding {
+            Coding::Gzip => compress::decoded(
+                flate2::read::MultiGzDecoder::new(body.as_slice()),
+                body.len(),
+                "gzip",
+            ),
+            // The standard's `deflate` is a zlib stream; some servers send
+            // the raw one.
+            Coding::Deflate => compress::decoded(
+                flate2::read::ZlibDecoder::new(body.as_slice()),
+                body.len(),
+                "deflate",
+            )
+            .or_else(|e| {
+                compress::decoded(
+                    flate2::read::DeflateDecoder::new(body.as_slice()),
+                    body.len(),
+                    "deflate",
+                )
+                .map_err(|_| e)
+            }),
+            Coding::Brotli => compress::decoded(
+                ::brotli::Decompressor::new(body.as_slice(), 4096),
+                body.len(),
+                "br",
+            ),
+        }?;
+    }
+    Ok(body)
 }
 
 /// `pin_sha256`: a TLS connection accepted by its server's key alone.

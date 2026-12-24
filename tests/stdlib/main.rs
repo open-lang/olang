@@ -19,6 +19,7 @@ mod fs_watch_test;
 mod gg_gallery_test;
 mod graphemes_test;
 mod http_abuse_test;
+mod http_encoding_test;
 mod http_serve_test;
 mod json_value_introspection_test;
 mod keepalive_drain_test;
