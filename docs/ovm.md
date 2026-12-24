@@ -129,7 +129,9 @@ what an earlier launch had compiled (olang 0.88.0, October 2026).
   whatever the value turns out to be, and the value's kind is met at
   run time (an inline cache keyed by a struct's shape, a hash read for a
   map's key), no entry depends on a shape the compiler assumed. `a ??
-  b` asks nothing either (a test of the left for `()`, and a branch).
+  b` asks nothing either (a test of the left for `()`, and a branch;
+  `xs[i] ?? b` reads the item with `IndexGetOrUnit`, which answers `()`
+  outside a list).
   Each answer is hashed as far as the compile looks at it, a
   function's name and whether it is the known one, a builtin's name, a
   constructor's arity, a Boolean's value (a constant condition folds and

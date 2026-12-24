@@ -7,8 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `use lib.geometry as geo` binds a module's namespace under another name,
+  so `core.search` and `face.search` can both be reached in one file. It
+  was a parse error.
+- `xs[i] ?? d` is `d` when `i` is outside the list. It raised the index
+  error before `??` was reached. An index outside a tuple or a string
+  still raises.
+- `olang check` reports more of what it can prove:
+  - mistakes inside a template string, a `return`, a `break` value, a
+    `spawn`, a record literal's fields and an `assert`, none of which it
+    looked into
+  - `len`, `map`, `fold` and the other list functions given a map or a
+    record
+  - a record literal's fields against the shape it is given to
+  - a record where a `String`, a number, a list or a function is declared,
+    and the result of a function whose whole body is a literal
+    (`fn items() = [1, 2]`) where another type is declared
+  - a misspelt type name in an annotation (`x: Strng`), with the name it
+    resembles
+
 ### Fixed
 
+- The HTTP client decompresses a response sent with `Content-Encoding`
+  `gzip`, `deflate` or `br`. It gave the program the compressed bytes.
+- `db.execute` runs a `PRAGMA` that answers a row, such as `PRAGMA
+  journal_mode = WAL`, and an `INSERT ... RETURNING`. Both were an `Err`.
 - The installation guide and the installer gave too old a macOS. `olang`
   needs macOS 14.2 or later on Apple silicon and macOS 11 or later on Intel.
   They said 11 and 10.12.

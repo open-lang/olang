@@ -2289,6 +2289,64 @@ impl FnGen<'_, '_> {
         }
     }
 
+    /// `o[i] ?? b` on a list, whose items are `at`s: the item, or `b` when
+    /// there is none at `i` or it is `()`.
+    fn item_or(&mut self, o: &Expr, i: &Expr, at: &Ty, b: &Expr, ty: &Ty, ln: Where) -> V {
+        let ot = self.ty(o);
+        let ov = self.ex(o);
+        let ov = self.spill(ov, &ot);
+        let iv = self.ex(i);
+        let iv = self.spill(iv, &Ty::Int);
+        self.flush_all();
+        // A list that may be `()`: olang's type error when it is.
+        if matches!(ot, Ty::Opt(_)) {
+            self.emit(format!(
+                "if (OL_UNLIKELY(!{})) {{ OL_AT({ln}); ol_fail_type(\"Only lists, tuples, and strings can be indexed\"); }}",
+                ov.c
+            ));
+        }
+        let r = self.temp(ty, zero(ty));
+        let found = self.temp(&Ty::Bool, "false");
+        let (inner, may_be_unit) = match at {
+            Ty::Opt(inner) => ((**inner).clone(), true),
+            other => (other.clone(), false),
+        };
+        if !matches!(inner, Ty::Unit | Ty::Bot) {
+            self.emit(format!(
+                "if ((uint64_t)({}) < (uint64_t){}->len) {{",
+                iv.c, ov.c
+            ));
+            self.depth += 1;
+            let x = if is_bytes(ot.base()) {
+                format!("ol_blist_get({}, {}, {ln})", ov.c, iv.c)
+            } else {
+                slot_read(at, &format!("ol_list_get({}, {}, {ln})", ov.c, iv.c))
+            };
+            let x = self.temp(at, &x);
+            let (there, val) = if may_be_unit {
+                opt_parts(&inner, &x)
+            } else {
+                ("true".to_string(), x)
+            };
+            let c = self.conv(&V::plain(val), &inner, ty);
+            self.emit(format!("if ({there}) {{ {r} = {c}; {found} = true; }}"));
+            self.depth -= 1;
+            self.emit("}");
+        }
+        self.drop_v(&ov);
+        self.emit(format!("if (!{found}) {{"));
+        self.depth += 1;
+        let bt = self.ty(b);
+        let bv = self.ex(b);
+        if bt != Ty::Bot {
+            let c = self.conv(&bv, &bt, ty);
+            self.emit(format!("{r} = {c};"));
+        }
+        self.depth -= 1;
+        self.emit("}");
+        V::new(r, ty.is_heap())
+    }
+
     fn ex_raw(&mut self, e: &Expr) -> V {
         if !self.pending.is_empty() && !self.transparent(e) {
             self.flush_all();
@@ -3052,6 +3110,13 @@ impl FnGen<'_, '_> {
                 } else {
                     self.spread_rec(parts, &ty)
                 }
+            }
+            K::Coalesce(a, b) if matches!(&a.kind, K::Index(o, _) if matches!(self.ty(o).base(), Ty::List(_))) =>
+            {
+                let K::Index(o, i) = &a.kind else {
+                    unreachable!("matched above")
+                };
+                self.item_or(o, i, &self.ty(a), b, &ty, ln)
             }
             K::Coalesce(a, b) => {
                 let at = self.ty(a);

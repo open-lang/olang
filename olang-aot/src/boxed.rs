@@ -66,7 +66,8 @@ pub(crate) enum Name {
 /// file binds that name itself.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Asked {
-    /// Listed, the item at this place: an error.
+    /// Listed, the item at this place (the module's alias: the place
+    /// after the last): an error.
     Listed(usize),
     /// By `*`: the file's own stays.
     Everything,
@@ -292,7 +293,7 @@ pub(crate) struct Loader {
     /// module whose members this compiler cannot list.
     unlisted_wildcards: Vec<UseDecl>,
     /// What each `use` inside a block binds there.
-    pub(crate) nested_uses: HashMap<(ModId, Vec<String>, Vec<UseItem>), Vec<Import>>,
+    pub(crate) nested_uses: HashMap<(ModId, UseDecl), Vec<Import>>,
     /// The names a file binds more than once.
     pub(crate) rebound: HashMap<(ModId, String), Rebound>,
     /// By a top-level statement's place in its file.
@@ -308,7 +309,7 @@ pub(crate) struct Loader {
     olang_first: Vec<(ModId, GlobalId, String)>,
     methods_run: HashMap<(ModId, usize), usize>,
     /// A `use` inside a block that did not resolve: its error.
-    nested_errors: HashMap<(ModId, Vec<String>, Vec<UseItem>), String>,
+    nested_errors: HashMap<(ModId, UseDecl), String>,
     /// The entry file as it was named, and its source: an uncaught
     /// error's report shows them as `olang run` does.
     entry_shown: String,
@@ -685,7 +686,7 @@ impl Loader {
                 // a module's `share use` binds nothing in the module
                 Statement::ShareDecl(ShareDecl::Use(_)) if m != 0 => {}
                 Statement::UseDecl(u) | Statement::ShareDecl(ShareDecl::Use(u)) => {
-                    out.extend(u.path.last().cloned());
+                    out.extend(u.namespace().cloned());
                     let target = self
                         .uses
                         .get(&(m, u.path.clone()))
@@ -773,8 +774,7 @@ impl Loader {
         if self.loading.is_empty() && r.is_ok() {
             for (m, u, line) in std::mem::take(&mut self.unsettled_uses) {
                 let names = self.import(m, &u, line)?;
-                self.nested_uses
-                    .insert((m, u.path.clone(), u.items.clone()), names);
+                self.nested_uses.insert((m, u.clone()), names);
             }
         }
         r.map_err(|e| {
@@ -878,10 +878,15 @@ impl Loader {
                 // names but that is not there) fails where it runs, as
                 // under `olang run`; what it would bind is unknown
                 Err(e) if e.message.starts_with("`use ") => {
-                    self.nested_errors
-                        .insert((m, u.path.clone(), u.items.clone()), e.message);
+                    self.nested_errors.insert((m, u.clone()), e.message);
                     let mut names = Vec::new();
-                    if u.items.is_empty() {
+                    if let Some(alias) = &u.alias {
+                        names.push(Import {
+                            name: alias.clone(),
+                            value: Name::Interp,
+                            asked: Asked::Listed(u.items.len()),
+                        });
+                    } else if u.items.is_empty() {
                         let name = u.path.last().cloned().unwrap_or_default();
                         names.push(Import {
                             name,
@@ -959,12 +964,10 @@ impl Loader {
                         {
                             self.unsettled_uses.push((m, u.clone(), line));
                         }
-                        self.nested_uses
-                            .insert((m, u.path.clone(), u.items.clone()), names);
+                        self.nested_uses.insert((m, u.clone()), names);
                     }
                     Err(e) => {
-                        self.nested_errors
-                            .insert((m, u.path.clone(), u.items.clone()), e.message);
+                        self.nested_errors.insert((m, u.clone()), e.message);
                     }
                 }
             }
@@ -1050,7 +1053,7 @@ impl Loader {
                                 Some(Binder::Own(value)) => {
                                     let refusal = Refusal {
                                         item,
-                                        message: import_refused(&u.items[item]),
+                                        message: import_refused(u, item),
                                         unless_same: None,
                                     };
                                     let imported = binders[&import.name].iter().rev().find_map(
@@ -1463,6 +1466,11 @@ impl Loader {
                     ),
                 }
             }
+            // `use str as s`: the interpreter's module, under that name
+            // (`olang_names`)
+            if let Some(alias) = &u.alias {
+                out.push(import(alias, Name::Interp, Asked::Listed(u.items.len())));
+            }
             return Ok(out);
         };
         // a file named as a module of olang's own gives the names asked
@@ -1511,8 +1519,11 @@ impl Loader {
                 }
             }
         }
-        // the module under its own name, whatever is listed
-        if !names_olang && let Some(name) = u.path.last() {
+        // the module under its alias or its own name, whatever is listed
+        if let Some(alias) = &u.alias {
+            let asked = Asked::Listed(u.items.len());
+            out.push(import(alias, Name::Module(target), asked));
+        } else if !names_olang && let Some(name) = u.path.last() {
             out.push(import(name, Name::Module(target), Asked::Module));
         }
         Ok(out)
@@ -1534,11 +1545,16 @@ fn shared_name(st: &Statement) -> Option<String> {
 
 /// The run's error for an import of a name that is the program's own
 /// (interpreter/modules.rs `bind_module_imports`).
-fn import_refused(item: &UseItem) -> String {
-    let (source, bound) = (
-        item.source_name().unwrap_or_default(),
-        item.bound_name().unwrap_or_default(),
-    );
+fn import_refused(u: &UseDecl, item: usize) -> String {
+    let module = u.path.join(".");
+    let (source, bound) = match u.items.get(item) {
+        Some(item) => (
+            item.source_name().unwrap_or_default(),
+            item.bound_name().unwrap_or_default(),
+        ),
+        // the module's alias, bound after what is listed
+        None => (module.as_str(), u.alias.as_deref().unwrap_or_default()),
+    };
     let shown = if source == bound {
         source.to_string()
     } else {
@@ -2529,7 +2545,7 @@ impl Assembly {
             for st in &m.statements {
                 let u = match unlocate(st, 0).1 {
                     Statement::UseDecl(u) | Statement::ShareDecl(ShareDecl::Use(u))
-                        if !u.items.is_empty()
+                        if (!u.items.is_empty() || u.alias.is_some())
                             && !shared.ld.uses.contains_key(&(id, u.path.clone()))
                             && shared.ld.olang_module(&u.path).is_some() =>
                     {
@@ -3809,7 +3825,7 @@ impl<'a> Gen<'a> {
                 | Statement::ShareDecl(ShareDecl::Impl(_)) => self.trait_or_impl(s)?,
                 Statement::UseDecl(u) | Statement::ShareDecl(ShareDecl::Use(u)) => {
                     self.use_decl(u, matches!(s, Statement::ShareDecl(_)), &effect.refused)?;
-                    if let Some(msg) = self.view.use_error(m, u.path.clone(), u.items.clone()) {
+                    if let Some(msg) = self.view.use_error(m, u.clone()) {
                         let msg = msg.split(": ").skip(1).collect::<Vec<_>>().join(": ");
                         let msg = msg
                             .strip_prefix("Runtime error: ")
@@ -3924,8 +3940,8 @@ impl<'a> Gen<'a> {
         }
         let importer = self.importer();
         let missing = self.not_shared(u);
-        // the items in order, as the run binds them
-        for item in 0..u.items.len() {
+        // the items in order, then the module's alias, as the run binds them
+        for item in 0..=u.items.len() {
             for refusal in refused.iter().filter(|refusal| refusal.item == item) {
                 let when = match &refusal.unless_same {
                     Some((g, name, value)) => {
@@ -4446,15 +4462,10 @@ impl<'a> Gen<'a> {
                 Ok(unit())
             }
             Statement::UseDecl(u) => {
-                let imports = self
-                    .view
-                    .nested_use(self.module(), u.path.clone(), u.items.clone());
+                let imports = self.view.nested_use(self.module(), u.clone());
                 let refused = self.refused_here(u, &imports);
                 self.use_decl(u, false, refused.as_slice())?;
-                if let Some(msg) =
-                    self.view
-                        .use_error(self.module(), u.path.clone(), u.items.clone())
-                {
+                if let Some(msg) = self.view.use_error(self.module(), u.clone()) {
                     let msg = msg.split(": ").skip(1).collect::<Vec<_>>().join(": ");
                     let msg = msg
                         .strip_prefix("Runtime error: ")
@@ -4500,7 +4511,7 @@ impl<'a> Gen<'a> {
             .find_map(|import| match import.asked {
                 Asked::Listed(item) => Some(Refusal {
                     item,
-                    message: import_refused(&u.items[item]),
+                    message: import_refused(u, item),
                     unless_same: None,
                 }),
                 _ => None,
@@ -5356,6 +5367,63 @@ impl<'a> Gen<'a> {
         Ok(())
     }
 
+    /// `left ?? right`; `or_unit` when it is itself the left of a `??`.
+    fn coalesce(&mut self, left: &Expr, right: &Expr, or_unit: bool) -> Result<V, CompileError> {
+        let r = self.temp();
+        let a = self.or_unit(left)?;
+        let o = self.own(a);
+        self.emit(format!("{r} = {o};"));
+        self.emit(format!("if ({r} == OLV_UNIT) {{"));
+        if or_unit && matches!(see_through(right), Expr::Index { .. }) {
+            self.fr().indent += 1;
+            self.fr().scopes.push(HashMap::new());
+            let depth = self.fr().scopes.len();
+            self.fr().unopened.push(depth);
+            let b = self.or_unit(right)?;
+            let o = self.own(b);
+            self.emit(format!("{r} = {o};"));
+            self.fr().unopened.pop();
+            self.fr().scopes.pop();
+            self.fr().indent -= 1;
+        } else {
+            self.branch(right, &r, false)?;
+        }
+        self.emit("}");
+        Ok(V { c: r, owned: true })
+    }
+
+    /// An operand a `??` follows: `xs[i]` there is `()` when `i` is
+    /// outside the list, as the interpreter answers the same site.
+    fn or_unit(&mut self, e: &Expr) -> Result<V, CompileError> {
+        match see_through(e) {
+            Expr::Index { object, index } => {
+                let o = self.ex(object)?;
+                let i = self.ex(index)?;
+                let site = self.site(
+                    &Expr::BinaryOp {
+                        left: Box::new(Expr::Index {
+                            object: Box::new(operand(0)),
+                            index: Box::new(operand(1)),
+                        }),
+                        op: BinaryOp::Coalesce,
+                        right: Box::new(Expr::Tuple(Vec::new().into())),
+                    },
+                    2,
+                );
+                let v = self.call_into(format!("olr_index({site}, {}, {})", o.c, i.c));
+                self.release(&o);
+                self.release(&i);
+                Ok(v)
+            }
+            Expr::BinaryOp {
+                left,
+                op: BinaryOp::Coalesce,
+                right,
+            } => self.coalesce(left, right, true),
+            _ => self.ex(e),
+        }
+    }
+
     fn binop(&mut self, left: &Expr, op: &BinaryOp, right: &Expr) -> Result<V, CompileError> {
         if matches!(op, BinaryOp::Add)
             && let Some(v) = self.handover_add(left, right)?
@@ -5401,14 +5469,7 @@ impl<'a> Gen<'a> {
                 return Ok(V { c: r, owned: true });
             }
             BinaryOp::Coalesce => {
-                let r = self.temp();
-                let a = self.ex(left)?;
-                let o = self.own(a);
-                self.emit(format!("{r} = {o};"));
-                self.emit(format!("if ({r} == OLV_UNIT) {{"));
-                self.branch(right, &r, false)?;
-                self.emit("}");
-                return Ok(V { c: r, owned: true });
+                return self.coalesce(left, right, false);
             }
             _ => {}
         }

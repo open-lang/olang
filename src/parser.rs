@@ -5315,9 +5315,35 @@ impl Parser {
             Rule::type_decl => Ok(ShareDecl::Type(
                 self.build_type_decl(inner_pair.into_inner())?,
             )),
-            Rule::use_decl => Ok(ShareDecl::Use(
-                self.build_use_decl(inner_pair.into_inner())?,
-            )),
+            Rule::use_decl => {
+                let (line, column) = inner_pair.line_col();
+                let decl = self.build_use_decl(inner_pair.clone().into_inner())?;
+                // A re-export shares names, never the module itself.
+                if let Some(alias) = &decl.alias {
+                    let text = sanitize_snippet(
+                        inner_pair
+                            .get_input()
+                            .lines()
+                            .nth(line.saturating_sub(1))
+                            .unwrap_or(""),
+                    );
+                    let snippet = format!(
+                        "{line:4} | {text}\n     | {}^",
+                        " ".repeat(column.saturating_sub(1))
+                    );
+                    let module = decl.path.join(".");
+                    return Err(ParseError::InvalidSyntaxWithPosition {
+                        message: format!(
+                            "`share use` re-exports names, and `as {alias}` names the module: \
+                             list what to share, `share use {module} {{ name }}`"
+                        ),
+                        line,
+                        column,
+                        snippet: snippet.into(),
+                    });
+                }
+                Ok(ShareDecl::Use(decl))
+            }
             Rule::trait_decl => Ok(ShareDecl::Trait(
                 self.build_trait_decl(inner_pair.into_inner())?,
             )),
@@ -5343,39 +5369,21 @@ impl Parser {
             }
         }
 
-        // `use a.b as x`: a whole module takes no alias, said where
-        // it is written rather than failing on `as` when the program runs
-        if let Some(alias) = pairs.next_if(|p| p.as_rule() == Rule::use_module_alias) {
-            let (line, column) = alias.line_col();
-            let module = path.join(".");
-            let last = path.last().cloned().unwrap_or_default();
-            let text = sanitize_snippet(
-                alias
-                    .get_input()
-                    .lines()
-                    .nth(line.saturating_sub(1))
-                    .unwrap_or(""),
-            );
-            let snippet = format!(
-                "{line:4} | {text}\n     | {}^",
-                " ".repeat(column.saturating_sub(1))
-            );
-            return Err(ParseError::InvalidSyntaxWithPosition {
-                message: format!(
-                    "a whole module takes no alias: write `use {module} {{}}` and call `{last}.name(...)`, \
-                     or name what you take, `use {module} {{ name as other }}`"
-                ),
-                line,
-                column,
-                snippet: snippet.into(),
+        // `use a.b as x`: the namespace under the name `x`.
+        let alias = pairs
+            .next_if(|p| p.as_rule() == Rule::use_module_alias)
+            .and_then(|p| {
+                p.into_inner()
+                    .find(|p| p.as_rule() == Rule::identifier)
+                    .map(|p| p.as_str().to_string())
             });
-        }
 
         // No `{ ... }`: a stdlib module (`use gg`, `use str`) binds its
         // namespace alone — `gg.plot(...)` — so its many short names
         // (`plot`, `summary`, `folds`, `text`) never land on a program's
         // own or on another module's; any other module (a file, a
-        // package) imports everything it shares, `use foo { * }`.
+        // package) imports everything it shares, `use foo { * }`. With an
+        // alias, the namespace alone.
         let Some(open) = pairs.next() else {
             let stdlib = match path.as_slice() {
                 [one] => {
@@ -5385,12 +5393,12 @@ impl Parser {
                 [std, one] if std == "std" => crate::stdlib::native_members().contains_key(one),
                 _ => false,
             };
-            let items = if stdlib {
+            let items = if stdlib || alias.is_some() {
                 Vec::new()
             } else {
                 vec![crate::ast::UseItem::Wildcard]
             };
-            return Ok(UseDecl { path, items });
+            return Ok(UseDecl { path, items, alias });
         };
         debug_assert_eq!(open.as_rule(), Rule::use_open);
         // `use m {}`: the namespace alone.
@@ -5398,6 +5406,7 @@ impl Parser {
             return Ok(UseDecl {
                 path,
                 items: Vec::new(),
+                alias,
             });
         };
         let mut items = Vec::new();
@@ -5428,7 +5437,7 @@ impl Parser {
             }
         }
 
-        Ok(UseDecl { path, items })
+        Ok(UseDecl { path, items, alias })
     }
 
     fn build_test_decl(&self, pairs: Pairs<Rule>) -> Result<TestDecl, ParseError> {

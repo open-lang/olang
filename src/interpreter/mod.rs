@@ -1910,6 +1910,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                         self.eval_use_decl(crate::ast::UseDecl {
                             path: vec![name.clone()],
                             items: Vec::new(),
+                            alias: None,
                         })?;
                         if let Some(v) = self.environment.get(name) {
                             return Ok(v);
@@ -2274,9 +2275,10 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                         let right = self.eval_expr(right)?;
                         self.eval_binary_op(left, op.clone(), right)
                     }
-                    // `a ?? b`: the right side only when the left is `()`.
+                    // `a ?? b`: the right side only when the left is `()`,
+                    // or reads a list outside its bounds (`xs[i] ?? b`).
                     BinaryOp::Coalesce => {
-                        let left = self.eval_expr(left)?;
+                        let left = self.eval_or_unit(left)?;
                         if matches!(left, Value::Unit) {
                             self.eval_expr(right)
                         } else {
@@ -2456,93 +2458,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                 let object_value = self.eval_expr(object)?;
                 let index_value = self.eval_expr(index)?;
 
-                match (object_value, index_value) {
-                    // A negative index is out of range, as one past the end
-                    // is (`last(xs)` reads the last element).
-                    (Value::List(ref list), Value::Integer(idx)) => {
-                        let index = if idx < 0 { usize::MAX } else { idx as usize };
-
-                        if index < list.len() {
-                            Ok(list[index].clone())
-                        } else {
-                            Err(InterpreterError::RuntimeError {
-                                message: format!(
-                                    "Index {} out of bounds for list of length {}",
-                                    idx,
-                                    list.len()
-                                ),
-                            })
-                        }
-                    }
-                    (Value::Tuple(ref tuple), Value::Integer(idx)) => {
-                        let index = if idx < 0 { usize::MAX } else { idx as usize };
-
-                        if index < tuple.len() {
-                            Ok(tuple[index].clone())
-                        } else {
-                            Err(InterpreterError::RuntimeError {
-                                message: format!(
-                                    "Index {} out of bounds for tuple of length {}",
-                                    idx,
-                                    tuple.len()
-                                ),
-                            })
-                        }
-                    }
-                    (Value::String(ref string), Value::Integer(idx)) => {
-                        let string_len = string.chars().count();
-                        let index = if idx < 0 { usize::MAX } else { idx as usize };
-
-                        if let Some(ch) = string.chars().nth(index) {
-                            // More efficient: create single-char string directly
-                            Ok(Value::String(ch.to_string().into()))
-                        } else {
-                            Err(InterpreterError::RuntimeError {
-                                message: format!(
-                                    "Index {} out of bounds for string of length {}",
-                                    idx, string_len
-                                ),
-                            })
-                        }
-                    }
-                    // A native value gets first refusal on its own
-                    // subscript, before either generic error: a Frame
-                    // indexed by a name it does not have can say which
-                    // names it does have.
-                    (Value::Native(ref handle), key) => match handle.0.index(&key) {
-                        Some(Ok(value)) => Ok(value),
-                        Some(Err(message)) => Err(InterpreterError::RuntimeError { message }),
-                        None => Err(InterpreterError::TypeError {
-                            message: format!("A {} cannot be indexed", handle.0.type_name()),
-                        }),
-                    },
-                    // A map, an object or a struct is read by key: `v[k]`
-                    // is exactly `map_get(v, k)` — the key's value, or `()`
-                    // when it is absent — so a key that is not a name
-                    // (`fit.params["log_price:product_x"]`) or one computed
-                    // at run time reads as `.` reads a name.
-                    (ref record @ (Value::Map(_) | Value::Struct { .. }), ref key) => {
-                        let fields = match record {
-                            Value::Map(m) => m.as_ref(),
-                            Value::Struct { fields, .. } => fields,
-                            _ => unreachable!("matched a map or a struct"),
-                        };
-                        match crate::builtin::index_key(key) {
-                            Some(k) => Ok(fields.get(k.as_ref()).cloned().unwrap_or(Value::Unit)),
-                            None => Err(InterpreterError::TypeError {
-                                message: crate::builtin::INDEX_KEY_ERROR.to_string(),
-                            }),
-                        }
-                    }
-                    // An absent record's key is absent, as `().k` is.
-                    (Value::Unit, Value::String(_)) => Ok(Value::Unit),
-                    (_, Value::Integer(_)) => Err(InterpreterError::TypeError {
-                        message: "Only lists, tuples, and strings can be indexed".to_string(),
-                    }),
-                    (_, _) => Err(InterpreterError::TypeError {
-                        message: "Index must be an integer".to_string(),
-                    }),
-                }
+                self.index_value(object_value, index_value)
             }
             Expr::Spawn(expression) => {
                 if self.meta_mode {
@@ -6447,6 +6363,124 @@ the function it shadows is the usual cause; `olang check` names the parameter",
             // makes them available to any module that loads this one.
             ShareDecl::Trait(trait_decl) => self.eval_trait_decl(trait_decl),
             ShareDecl::Impl(impl_decl) => self.eval_impl_decl(impl_decl),
+        }
+    }
+
+    /// An operand a `??` follows: `xs[i]` there is `()` when `i` is
+    /// outside the list, and so in each operand of `a ?? b ?? c` but the
+    /// last.
+    fn eval_or_unit(&mut self, e: &Expr) -> Result<Value, InterpreterError> {
+        match e.bare() {
+            Expr::Index { object, index } => {
+                let object = self.eval_expr(object)?;
+                let index = self.eval_expr(index)?;
+                match (&object, &index) {
+                    (Value::List(xs), Value::Integer(i)) if *i < 0 || *i as usize >= xs.len() => {
+                        Ok(Value::Unit)
+                    }
+                    _ => self.index_value(object, index),
+                }
+            }
+            Expr::BinaryOp {
+                left,
+                op: BinaryOp::Coalesce,
+                right,
+            } => match self.eval_or_unit(left)? {
+                Value::Unit => self.eval_or_unit(right),
+                value => Ok(value),
+            },
+            _ => self.eval_expr(e),
+        }
+    }
+
+    /// `object[index]`, both evaluated.
+    fn index_value(&self, object: Value, index: Value) -> Result<Value, InterpreterError> {
+        match (object, index) {
+            // A negative index is out of range, as one past the end
+            // is (`last(xs)` reads the last element).
+            (Value::List(ref list), Value::Integer(idx)) => {
+                let index = if idx < 0 { usize::MAX } else { idx as usize };
+
+                if index < list.len() {
+                    Ok(list[index].clone())
+                } else {
+                    Err(InterpreterError::RuntimeError {
+                        message: format!(
+                            "Index {} out of bounds for list of length {}",
+                            idx,
+                            list.len()
+                        ),
+                    })
+                }
+            }
+            (Value::Tuple(ref tuple), Value::Integer(idx)) => {
+                let index = if idx < 0 { usize::MAX } else { idx as usize };
+
+                if index < tuple.len() {
+                    Ok(tuple[index].clone())
+                } else {
+                    Err(InterpreterError::RuntimeError {
+                        message: format!(
+                            "Index {} out of bounds for tuple of length {}",
+                            idx,
+                            tuple.len()
+                        ),
+                    })
+                }
+            }
+            (Value::String(ref string), Value::Integer(idx)) => {
+                let string_len = string.chars().count();
+                let index = if idx < 0 { usize::MAX } else { idx as usize };
+
+                if let Some(ch) = string.chars().nth(index) {
+                    // More efficient: create single-char string directly
+                    Ok(Value::String(ch.to_string().into()))
+                } else {
+                    Err(InterpreterError::RuntimeError {
+                        message: format!(
+                            "Index {} out of bounds for string of length {}",
+                            idx, string_len
+                        ),
+                    })
+                }
+            }
+            // A native value gets first refusal on its own
+            // subscript, before either generic error: a Frame
+            // indexed by a name it does not have can say which
+            // names it does have.
+            (Value::Native(ref handle), key) => match handle.0.index(&key) {
+                Some(Ok(value)) => Ok(value),
+                Some(Err(message)) => Err(InterpreterError::RuntimeError { message }),
+                None => Err(InterpreterError::TypeError {
+                    message: format!("A {} cannot be indexed", handle.0.type_name()),
+                }),
+            },
+            // A map, an object or a struct is read by key: `v[k]`
+            // is exactly `map_get(v, k)` — the key's value, or `()`
+            // when it is absent — so a key that is not a name
+            // (`fit.params["log_price:product_x"]`) or one computed
+            // at run time reads as `.` reads a name.
+            (ref record @ (Value::Map(_) | Value::Struct { .. }), ref key) => {
+                let fields = match record {
+                    Value::Map(m) => m.as_ref(),
+                    Value::Struct { fields, .. } => fields,
+                    _ => unreachable!("matched a map or a struct"),
+                };
+                match crate::builtin::index_key(key) {
+                    Some(k) => Ok(fields.get(k.as_ref()).cloned().unwrap_or(Value::Unit)),
+                    None => Err(InterpreterError::TypeError {
+                        message: crate::builtin::INDEX_KEY_ERROR.to_string(),
+                    }),
+                }
+            }
+            // An absent record's key is absent, as `().k` is.
+            (Value::Unit, Value::String(_)) => Ok(Value::Unit),
+            (_, Value::Integer(_)) => Err(InterpreterError::TypeError {
+                message: "Only lists, tuples, and strings can be indexed".to_string(),
+            }),
+            (_, _) => Err(InterpreterError::TypeError {
+                message: "Index must be an integer".to_string(),
+            }),
         }
     }
 

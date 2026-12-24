@@ -1209,6 +1209,14 @@ pub enum Instruction {
 
     // Debug operations
     Nop,
+
+    /// The left of `xs[i] ?? d`: `IndexGet`, but `()` for an index
+    /// outside a list.
+    IndexGetOrUnit {
+        dst: Register,
+        object: Register,
+        index: Register,
+    },
 }
 
 /// Register identifier
@@ -7153,6 +7161,17 @@ impl BytecodeVm {
                     let result = Self::execute_index_get(object_value, index_value)?;
                     self.execution_state.set_register(*dst, result)?;
                 }
+
+                Instruction::IndexGetOrUnit { dst, object, index } => {
+                    let (object_value, index_value) =
+                        self.execution_state.register_pair(*object, *index)?;
+                    let result = if Self::outside_list(object_value, index_value) {
+                        OvmValue::new_unit()
+                    } else {
+                        Self::execute_index_get(object_value, index_value)?
+                    };
+                    self.execution_state.set_register(*dst, result)?;
+                }
             }
 
             pc += 1;
@@ -11873,6 +11892,22 @@ impl BytecodeVm {
         }
     }
 
+    /// Whether `object[index]` reads a list outside its bounds.
+    fn outside_list(object: &OvmValue, index: &OvmValue) -> bool {
+        use crate::ovm::value::ValueData;
+        let ValueData::Integer(i) = &index.data else {
+            return false;
+        };
+        let len = match &object.data {
+            ValueData::List(items) => items.len(),
+            ValueData::FloatList(items) => items.len(),
+            ValueData::IntList(items) => items.len(),
+            ValueData::AstList(items) => items.len(),
+            _ => return false,
+        };
+        *i < 0 || *i as usize >= len
+    }
+
     /// Subscript, matching `Interpreter`'s `Expr::Index`: lists, tuples, and
     /// strings with an integer index; out of bounds (a negative index
     /// included) is a runtime error with the same shape of message.
@@ -12847,28 +12882,8 @@ impl BytecodeCompiler {
                 // errors in the And instruction, exactly like the tree-walk).
                 // PatternEq never errors and always yields a Boolean, which
                 // makes it safe to branch on.
-                // `a ?? b`: the left's value, unless it is `()` — then the
-                // right, compiled behind a branch taken only in that case,
-                // so it is evaluated only when needed (as `&&`'s is).
                 if matches!(op, BinaryOp::Coalesce) {
-                    let left_reg = self.compile_expression(left)?;
-                    let dst_reg = self.register_allocator.allocate_register();
-                    self.emitter.emit_move(dst_reg, left_reg);
-                    let unit_const = self.emitter.add_constant(OvmValue::new_unit());
-                    let unit_reg = self.register_allocator.allocate_register();
-                    self.emitter.emit_load_const(unit_reg, unit_const);
-                    let is_unit = self.register_allocator.allocate_register();
-                    self.emitter.instructions.push(Instruction::PatternEq {
-                        dst: is_unit,
-                        value: dst_reg,
-                        other: unit_reg,
-                    });
-                    let end_label = self.emitter.create_label();
-                    self.emitter.emit_branch_if_false(is_unit, end_label);
-                    let right_reg = self.compile_expression(right)?;
-                    self.emitter.emit_move(dst_reg, right_reg);
-                    self.emitter.place_label(end_label);
-                    return Ok(dst_reg);
+                    return self.compile_coalesce(left, right, false);
                 }
                 if matches!(op, BinaryOp::And | BinaryOp::Or) {
                     let left_reg = self.compile_expression(left)?;
@@ -14161,20 +14176,7 @@ impl BytecodeCompiler {
                 Ok(dst)
             }
 
-            Expr::Index { object, index } => {
-                let first = self.register_allocator.next_register;
-                let object_reg = self.compile_expression(object)?;
-                let object_reg = self.shield_operand(object_reg, !Self::assignment_free(index));
-                let index_reg = self.compile_expression(index)?;
-                let dst = self.register_allocator.allocate_register();
-                self.emitter.instructions.push(Instruction::IndexGet {
-                    dst,
-                    object: object_reg,
-                    index: index_reg,
-                });
-                self.release_read_temp(object, object_reg, first);
-                Ok(dst)
-            }
+            Expr::Index { object, index } => self.compile_index(object, index, false),
 
             other => {
                 // Refuse to compile unsupported expressions — substituting a
@@ -15508,6 +15510,83 @@ impl BytecodeCompiler {
                 .instructions
                 .push(Instruction::Release { regs });
         }
+    }
+
+    /// `a ?? b`: the left's value, unless it is `()` — then the right,
+    /// compiled behind a branch taken only in that case, so it is
+    /// evaluated only when needed (as `&&`'s is). `or_unit` when the whole
+    /// is itself the left of a `??`.
+    fn compile_coalesce(
+        &mut self,
+        left: &Expr,
+        right: &Expr,
+        or_unit: bool,
+    ) -> Result<Register, BytecodeError> {
+        let left_reg = self.compile_or_unit(left)?;
+        let dst_reg = self.register_allocator.allocate_register();
+        self.emitter.emit_move(dst_reg, left_reg);
+        let unit_const = self.emitter.add_constant(OvmValue::new_unit());
+        let unit_reg = self.register_allocator.allocate_register();
+        self.emitter.emit_load_const(unit_reg, unit_const);
+        let is_unit = self.register_allocator.allocate_register();
+        self.emitter.instructions.push(Instruction::PatternEq {
+            dst: is_unit,
+            value: dst_reg,
+            other: unit_reg,
+        });
+        let end_label = self.emitter.create_label();
+        self.emitter.emit_branch_if_false(is_unit, end_label);
+        let right_reg = if or_unit {
+            self.compile_or_unit(right)?
+        } else {
+            self.compile_expression(right)?
+        };
+        self.emitter.emit_move(dst_reg, right_reg);
+        self.emitter.place_label(end_label);
+        Ok(dst_reg)
+    }
+
+    /// An operand a `??` follows: its `xs[i]` outside the list is `()`.
+    fn compile_or_unit(&mut self, e: &Expr) -> Result<Register, BytecodeError> {
+        match e.bare() {
+            Expr::Index { object, index } => self.compile_index(object, index, true),
+            Expr::BinaryOp {
+                left,
+                op: BinaryOp::Coalesce,
+                right,
+            } => self.compile_coalesce(left, right, true),
+            _ => self.compile_expression(e),
+        }
+    }
+
+    /// `object[index]`; `or_unit` for the left of a `??`, where an index
+    /// outside a list reads as `()`.
+    fn compile_index(
+        &mut self,
+        object: &Expr,
+        index: &Expr,
+        or_unit: bool,
+    ) -> Result<Register, BytecodeError> {
+        let first = self.register_allocator.next_register;
+        let object_reg = self.compile_expression(object)?;
+        let object_reg = self.shield_operand(object_reg, !Self::assignment_free(index));
+        let index_reg = self.compile_expression(index)?;
+        let dst = self.register_allocator.allocate_register();
+        self.emitter.instructions.push(if or_unit {
+            Instruction::IndexGetOrUnit {
+                dst,
+                object: object_reg,
+                index: index_reg,
+            }
+        } else {
+            Instruction::IndexGet {
+                dst,
+                object: object_reg,
+                index: index_reg,
+            }
+        });
+        self.release_read_temp(object, object_reg, first);
+        Ok(dst)
     }
 
     /// After a read out of a value nothing names (`b[8]` in `b[8][2]`, a
@@ -17319,7 +17398,7 @@ impl BytecodeOptimizer {
                 uses.push(value.0);
                 defs.push(target.0);
             }
-            I::IndexGet { dst, object, index } => {
+            I::IndexGet { dst, object, index } | I::IndexGetOrUnit { dst, object, index } => {
                 uses.push(object.0);
                 uses.push(index.0);
                 defs.push(dst.0);

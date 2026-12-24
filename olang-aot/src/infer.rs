@@ -1529,7 +1529,35 @@ impl<'a> Cx<'a> {
             K::Coalesce(a, b) => {
                 let at = self.expr(fr, a)?;
                 let bt = self.expr(fr, b)?;
-                coalesce(&at, &bt, line)?
+                // `xs[i] ?? d`: the default also stands in for an item
+                // outside the list.
+                let object = match &a.kind {
+                    K::Index(o, _) => fr.inst.exprs[o.id].clone(),
+                    _ => Ty::Unit,
+                };
+                match (object.base(), &at) {
+                    (Ty::List(_), Ty::Bot) => bt,
+                    (Ty::List(_), Ty::Opt(v)) if !v.is_heap() => {
+                        return bad(
+                            "`??` on an item of a list of numbers and `()` is not compiled natively yet"
+                                .into(),
+                        );
+                    }
+                    (Ty::List(_), Ty::Opt(_) | Ty::Unit) => coalesce(&at, &bt, line)?,
+                    (Ty::List(_), Ty::Dyn(ms)) if ms.contains(&Ty::Unit) => {
+                        return bad(
+                            "`??` on an item of several kinds is not compiled natively yet".into(),
+                        );
+                    }
+                    (Ty::List(_), _) => coalesce(&Ty::Opt(Box::new(at)), &bt, line)?,
+                    (Ty::Dyn(ms), _) if ms.iter().any(|m| matches!(m.base(), Ty::List(_))) => {
+                        return bad(
+                            "`??` on an index into a value of several kinds is not compiled natively yet"
+                                .into(),
+                        );
+                    }
+                    _ => coalesce(&at, &bt, line)?,
+                }
             }
             K::ForMap {
                 key,

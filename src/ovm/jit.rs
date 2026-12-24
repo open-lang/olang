@@ -6363,6 +6363,7 @@ pub(crate) fn instruction_name(inst: &Instruction) -> &'static str {
         Instruction::IterGet { .. } => "IterGet",
         Instruction::GetField { .. } => "GetField",
         Instruction::IndexGet { .. } => "IndexGet",
+        Instruction::IndexGetOrUnit { .. } => "IndexGetOrUnit",
         Instruction::BinImm { .. } => "BinImm",
         Instruction::Return { .. } => "Return",
         Instruction::MatchFail => "MatchFail",

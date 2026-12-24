@@ -171,7 +171,7 @@ pub fn lower_files(
                 return Err(CompileError::at(at, "`use` is not compiled natively yet"));
             };
             let mut bound: Vec<(String, Item)> = Vec::new();
-            if let Some(last) = u.path.last() {
+            if let Some(last) = u.namespace() {
                 bound.push((last.clone(), Item::Module(t)));
             }
             let shares = &scopes[t].shares;
@@ -1313,6 +1313,14 @@ impl<'a> FnCx<'a> {
                 let r = self.expr(right, true)?;
                 let op = match op {
                     BinaryOp::Coalesce => {
+                        // `a ?? b ?? c` as `a ?? (b ?? c)`, the same value:
+                        // each operand but the last is then the left of a
+                        // `??`, where an index may be outside its list
+                        let (mut l, mut r) = (l, r);
+                        while let K::Coalesce(first, then) = l.kind {
+                            r = self.mk(K::Coalesce(then, Box::new(r)));
+                            l = *first;
+                        }
                         return Ok(self.mk(K::Coalesce(Box::new(l), Box::new(r))));
                     }
                     BinaryOp::And => return Ok(self.mk(K::And(Box::new(l), Box::new(r)))),

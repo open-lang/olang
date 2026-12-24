@@ -1756,6 +1756,10 @@ impl Analyzer {
             });
         }
 
+        if let Some(alias) = &use_decl.alias {
+            self.bind(alias, false);
+        }
+
         // Track imported symbols in current scope
         for item in &use_decl.items {
             match item {

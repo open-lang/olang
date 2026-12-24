@@ -1875,72 +1875,74 @@ impl FieldTypeCheck {
     }
 }
 
-/// Whether `name` is the runtime type name of a value olang itself makes
+/// The runtime type names of the values olang itself makes
 /// (a channel, a date, a frame ...): a type an annotation may name with no
 /// declaration, as `typeof` spells it. A new `NativeObject` that programs
 /// can hold goes here too.
+pub const BUILT_IN_TYPES: &[&str] = &[
+    "Function",
+    "Builtin",
+    "Range",
+    "Result",
+    "Unit",
+    "Tuple",
+    "Type",
+    "Object",
+    "JsonObject",
+    "BigInt",
+    "Bytes",
+    "BytesBuilder",
+    "CancelToken",
+    "Cell",
+    "Channel",
+    "ChunkReader",
+    "ConnectionHandle",
+    "Cursor",
+    "Date",
+    "DropGuard",
+    "PegGrammar",
+    "PgPool",
+    "PgTransaction",
+    "Shared",
+    "Task",
+    "Weak",
+    // records the standard library gives
+    "Connection",
+    "HttpDeferred",
+    "HttpRequest",
+    "HttpResponse",
+    "KeyPair",
+    "Process",
+    "Pty",
+    "PublicKey",
+    "Response",
+    "Screen",
+    "StatusItem",
+    "Tty",
+    "Watch",
+    "Window",
+    // ods
+    "Expr",
+    "Frame",
+    "GroupBy",
+    "HoltWinters",
+    "Matrix",
+    "Model",
+    "Node",
+    "Reader",
+    "Rng",
+    "Series",
+    // sim
+    "Disk",
+    "Property",
+    "Run",
+    "State",
+    "World",
+];
+
+/// Whether `name` is one of `BUILT_IN_TYPES`.
 pub fn is_built_in_type(name: &str) -> bool {
-    matches!(
-        name,
-        "Function"
-            | "Builtin"
-            | "Range"
-            | "Result"
-            | "Unit"
-            | "Tuple"
-            | "Type"
-            | "Object"
-            | "JsonObject"
-            | "BigInt"
-            | "Bytes"
-            | "BytesBuilder"
-            | "CancelToken"
-            | "Cell"
-            | "Channel"
-            | "ChunkReader"
-            | "ConnectionHandle"
-            | "Cursor"
-            | "Date"
-            | "DropGuard"
-            | "PegGrammar"
-            | "PgPool"
-            | "PgTransaction"
-            | "Shared"
-            | "Task"
-            | "Weak"
-            // records the standard library gives
-            | "Connection"
-            | "HttpDeferred"
-            | "HttpRequest"
-            | "HttpResponse"
-            | "KeyPair"
-            | "Process"
-            | "Pty"
-            | "PublicKey"
-            | "Response"
-            | "Screen"
-            | "StatusItem"
-            | "Tty"
-            | "Watch"
-            | "Window"
-            // ods
-            | "Expr"
-            | "Frame"
-            | "GroupBy"
-            | "HoltWinters"
-            | "Matrix"
-            | "Model"
-            | "Node"
-            | "Reader"
-            | "Rng"
-            | "Series"
-            // sim
-            | "Disk"
-            | "Property"
-            | "Run"
-            | "State"
-            | "World"
-    )
+    BUILT_IN_TYPES.contains(&name)
 }
 
 /// Reduce a parameter list to its runtime checks, position-aligned.
@@ -2737,10 +2739,22 @@ impl UseItem {
 }
 
 // New UseDecl struct
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub struct UseDecl {
     pub path: Vec<String>,
     pub items: Vec<UseItem>,
+    /// `use a.b as x`: the name the module's namespace is bound under,
+    /// in place of the path's last.
+    #[serde(default)]
+    pub alias: Option<String>,
+}
+
+impl UseDecl {
+    /// The name the module itself is bound under: its alias, or the
+    /// path's last name.
+    pub fn namespace(&self) -> Option<&String> {
+        self.alias.as_ref().or(self.path.last())
+    }
 }
 
 // Test declaration struct

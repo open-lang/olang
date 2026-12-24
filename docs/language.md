@@ -970,6 +970,19 @@ let first = opts.margin ?? opts.pad ?? 0      // chains: the first that is not (
 println(first)                                // 2
 ```
 
+After a list index, `??` also stands in for an item that is not there:
+`xs[i] ?? d` is `d` when `i` is outside the list, a negative `i`
+included. In `a[i] ?? b[i] ?? d` that holds for both indexes. Without
+`??` after it such an index raises, and so does an index outside a
+tuple or a string, with or without it.
+
+```olang
+let xs = [10, 20]
+println(xs[1] ?? 0)     // 20
+println(xs[5] ?? 0)     // 0
+println(xs[-1] ?? 0)    // 0
+```
+
 ### Bitwise operators
 
 On integers: and `&`, or `|`, xor `^`, shifts `<<` `>>`:
@@ -2640,6 +2653,7 @@ use lib.geometry { area as region }    // aliased: bound as `region`
 use lib.geometry { * }                 // wildcard: everything shared
 use lib.geometry                       // sugar for the wildcard form
 use lib.geometry {}                    // the namespace alone: geometry.area
+use lib.geometry as geo                // the namespace under another name: geo.area
 use gg                                 // a stdlib module: its namespace alone
 
 // Long import lists may span lines and end with a trailing comma:
@@ -2651,8 +2665,14 @@ use lib.geometry {
 
 An aliased item looks up the export under its source name and binds
 only the alias: `area` itself is not brought into scope by
-`area as region`. `as` is contextual: it is a keyword only inside a
-`use` list.
+`area as region`. `as` is contextual: it is a keyword only in a `use`.
+
+`use lib.geometry as geo` binds the module's namespace as `geo` and
+nothing else: neither `geometry` nor the names it shares. A list may
+follow, `use lib.geometry as geo { area }`, and binds its names too. It
+works for a stdlib module (`use collections as coll`). An alias the
+program already binds is an error, as a listed name is, and
+`share use m as x` is refused: `share use` re-exports names.
 
 Importing a shared **enum type also imports its variant constructors**,
 so `Sq(2)` constructs in the importer. A `use` also binds the module's
@@ -2694,7 +2714,8 @@ import rebinds any earlier import of the same name,
 `olang check` warns when it can see the collision; the alias form is
 the resolution that keeps both names. Two modules of one last name
 (`use core.search {}` and `use face.search {}`) bind one namespace,
-`search`, the later winning; `olang check` warns at the second `use`.
+`search`, the later winning; `olang check` warns at the second `use`,
+and `use face.search as face_search` keeps both.
 
 `share use other { name }` re-exports an import (transitive
 sharing); `share use other { name as alias }` re-exports it under the
@@ -2828,7 +2849,8 @@ runtime does not enforce it, a map's keys are data, but
 [`olang check`](tooling.md#olang-check) reads it at every `map_get`,
 field, and index site with a literal key, so `r.summry`
 against `r: { summary: String, count: Int }` is reported with the key
-it resembles rather than answering Unit at runtime.
+it resembles rather than answering Unit at runtime. It also checks the
+fields a record literal writes against the shape it is given to.
 
 ## Appendix: keywords and grammar
 

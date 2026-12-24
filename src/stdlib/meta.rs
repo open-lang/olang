@@ -1422,11 +1422,15 @@ fn use_to_value(d: &UseDecl) -> Value {
             UseItem::Wildcard => s("*"),
         })
         .collect();
-    map(vec![
+    let mut pairs = vec![
         ("kind", s("use")),
         ("path", s(&d.path.join("."))),
         ("items", list(items)),
-    ])
+    ];
+    if let Some(alias) = &d.alias {
+        pairs.push(("alias", s(alias)));
+    }
+    map(pairs)
 }
 
 fn params_to_value(params: &[Parameter]) -> Value {

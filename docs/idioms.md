@@ -356,10 +356,10 @@ project.open(root)
 ```
 
 `use m {}` binds the module's namespace and nothing else. To take a
-single function under another name, write `use m { f as g }`. There is
-no alias for a whole module (`use m as x`), and two modules whose paths
-end in the same name (`core.search` and `face.search`) bind the same
-namespace, the later one winning; give one of them its own file name.
+single function under another name, write `use m { f as g }`. Two
+modules whose paths end in the same name (`core.search` and
+`face.search`) bind the same namespace, the later one winning; name one
+of them, `use face.search as face_search`.
 Where a project keeps prefixes, a whole word (`project_open`) reads
 better than two letters.
 
@@ -496,8 +496,8 @@ a rewrite for the record and `unwrap_or` forms, in `tools/idioms/`.
 A few things this chapter would like to recommend need the language to
 change first. The [roadmap](roadmap.md) lists them: an update form for
 nested fields, enum cases with named fields, string-prefix patterns in
-`match`, a placeholder in pipes (`map(_.name)`), an alias for a whole
-module, and an `olang fmt` that re-wraps long lines.
+`match`, a placeholder in pipes (`map(_.name)`), and an `olang fmt`
+that re-wraps long lines.
 
 olang 1.2.0 added three that older code works around: field shorthand in
 a record literal (`{ holes, depth }`), slices (`xs[a..b]`) and compound

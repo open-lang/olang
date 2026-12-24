@@ -1410,7 +1410,7 @@ pub fn defined_names(st: &crate::ast::Statement, uses: bool) -> Vec<String> {
     let mut out = Vec::new();
     let use_names = |u: &crate::ast::UseDecl, out: &mut Vec<String>| {
         if u.items.is_empty()
-            && let Some(last) = u.path.last()
+            && let Some(last) = u.namespace()
         {
             out.push(last.clone());
         }

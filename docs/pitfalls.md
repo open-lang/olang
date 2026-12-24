@@ -58,7 +58,8 @@ let z = m.z ?? 0
 println(show(a) + " " + show(z))   // 1 0
 ```
 
-`??` replaces only `()`: `m.flag ?? true` keeps a stored `false`.
+`??` replaces only `()`: `m.flag ?? true` keeps a stored `false`. After
+a list index it also covers an index outside the list: `xs[9] ?? 0`.
 
 A misspelt key is `Unit` too: `p.runing` reads nothing rather than
 raising (`olang check` reports a key that no map built in the module

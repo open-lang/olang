@@ -48,7 +48,7 @@ fn declaring(
             .items
             .iter()
             .any(|i| matches!(i, UseItem::Specific(n) if *n == name))
-            || u.items.is_empty()
+            || (u.items.is_empty() && u.alias.is_none())
             || u.items.iter().any(|i| matches!(i, UseItem::Wildcard));
         if !binds {
             continue;
@@ -275,9 +275,10 @@ pub fn rename_across(
                 .iter()
                 .any(|i| matches!(i, UseItem::Specific(n) if *n == name))
         });
-        let wild = hits
-            .iter()
-            .any(|u| u.items.is_empty() || u.items.iter().any(|i| matches!(i, UseItem::Wildcard)));
+        let wild = hits.iter().any(|u| {
+            (u.items.is_empty() && u.alias.is_none())
+                || u.items.iter().any(|i| matches!(i, UseItem::Wildcard))
+        });
         if listed {
             // the import's binding: its item in the list and every place
             // reading it
@@ -291,7 +292,7 @@ pub fn rename_across(
         places.extend(aliased(t, &name));
         // the namespace's `m.name`
         for u in &hits {
-            if let Some(ns) = u.path.last() {
+            if let Some(ns) = u.namespace() {
                 places.extend(qualified(t, ns, &name));
             }
         }

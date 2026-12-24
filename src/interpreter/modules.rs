@@ -1828,6 +1828,23 @@ already binds — an import never replaces a program's own name. Alias the impor
         let module = module?;
         self.bind_module_imports(&module, &module_path, &Some(use_decl.items.clone()))?;
 
+        // `use a.b as x`: the namespace is `x`, a name the program chose, so
+        // it is taken as a listed item's alias is: it replaces another
+        // import's binding and never the program's own.
+        if let Some(alias) = &use_decl.alias {
+            if self.bound_by_program(alias) {
+                return Err(InterpreterError::RuntimeError {
+                    message: format!(
+                        "importing `{module_path} as {alias}` would replace `{alias}`, which this \
+program already binds — an import never replaces a program's own name. Alias the import \
+(`{module_path} as other_name`) or rename the binding"
+                    ),
+                });
+            }
+            self.define_imported(alias.clone(), module);
+            return Ok(Value::Unit);
+        }
+
         // Also bind the module's own name as a namespace, so an imported
         // module is inspectable and callable as `name.fn(...)` — matching the
         // native stdlib modules (`col`, `math`, ...), which are always bound.

@@ -1,0 +1,13 @@
+none
+1
+two
+none
+[3]
+none
+1
+none
+2
+Err("Index 5 out of bounds for tuple of length 2")
+Err("Index 5 out of bounds for string of length 2")
+Err("Index must be an integer")
+Err("Only lists, tuples, and strings can be indexed")

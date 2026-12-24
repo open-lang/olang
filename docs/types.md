@@ -274,6 +274,17 @@ What it proves:
 - **Known return types**: a call to `fn mk() -> String` used where an
   `Int` is expected; and the reverse, a declared return contradicted by
   what the body provably produces (`fn g(x: Int) -> String = x * 2`).
+  A function with no declared return type whose body is a literal has
+  that literal's type: after `fn items() = [1, 2]`, `let x: String =
+  items()` is reported.
+- **Records where another kind is declared**: `f({ text: "" })` when `f`
+  declares `x: String`.
+- **Record literals against a shape**: with `type P = { a: Int }`,
+  `let p: P = { a: "x" }` reports `field 'a' of let binding 'p' expects
+  Int, got String`. A field the literal leaves out is not reported.
+- **Misspelt type names**: `x: Strng` is reported where it is written,
+  with the name it resembles. A name nothing known resembles is left
+  alone, for it may be a type the checker cannot see.
 - **Arity of calls to known functions**: too many arguments always, too
   few when the missing parameters have no defaults.
 - **Struct literals against their declarations**: mirroring the

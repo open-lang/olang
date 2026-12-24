@@ -257,10 +257,14 @@ impl<'a> Walker<'a> {
             }
             Rule::use_decl => {
                 let mut path = None;
+                let mut aliased = None;
                 let mut listed = false;
                 for c in p.into_inner() {
                     match c.as_rule() {
                         Rule::use_path => path = Some(c),
+                        Rule::use_module_alias => {
+                            aliased = c.into_inner().find(|n| n.as_rule() == Rule::identifier)
+                        }
                         Rule::use_list => {
                             listed = true;
                             for item in c.into_inner() {
@@ -286,8 +290,10 @@ impl<'a> Walker<'a> {
                         _ => {}
                     }
                 }
-                // `use module`: the module's name
-                if !listed
+                // `use module as name`: the name; `use module`: the module's
+                if let Some(name) = aliased {
+                    self.bind_pair(&name);
+                } else if !listed
                     && let Some(path) = path
                     && let Some(last) = path.into_inner().next_back()
                 {

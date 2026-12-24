@@ -913,14 +913,24 @@ fn declares_at_top(st: &Pair<'_, Rule>, name: &str) -> bool {
             }
             Rule::let_decl => return rebinds(&inner, name),
             Rule::use_decl => {
-                return inner
+                // `use a.b as name`
+                let aliased = inner
+                    .clone()
                     .into_inner()
-                    .filter(|k| k.as_rule() == Rule::use_list)
-                    .flat_map(|l| l.into_inner())
-                    .any(|item| {
-                        let t = item.as_str().trim();
-                        t == "*" || t == name || t.ends_with(&format!(" {name}"))
+                    .filter(|k| k.as_rule() == Rule::use_module_alias)
+                    .any(|k| {
+                        k.into_inner()
+                            .any(|n| n.as_rule() == Rule::identifier && n.as_str() == name)
                     });
+                return aliased
+                    || inner
+                        .into_inner()
+                        .filter(|k| k.as_rule() == Rule::use_list)
+                        .flat_map(|l| l.into_inner())
+                        .any(|item| {
+                            let t = item.as_str().trim();
+                            t == "*" || t == name || t.ends_with(&format!(" {name}"))
+                        });
             }
             _ => return false,
         }

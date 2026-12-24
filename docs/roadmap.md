@@ -203,6 +203,5 @@ Work that waited for 1.0 to ship.
 | `[olang]` `let ... else`, a binding that leaves when its pattern does not match | `let Ok(port) = str.parse_int(s) else => return Err("bad port")` is a two-arm `match` today |
 | `[olang]` `is`, a pattern test that answers a Bool | `e is { kind: "error" }` is a `match` with a `true` arm and a `_ => false` arm today, or a helper such as `is_ok` |
 | `[olang]` `defer`, cleanup that runs when its block is left | a block that opens a connection closes it before each `?` and `return` by hand today; to be the same on the interpreter, bytecode and native tiers and inside `spawn` |
-| `[olang]` Module aliases | `use m as x` is refused, so `core.search` and `face.search` cannot both be reached by namespace in one file (`olang check` warns at the collision) |
 | `[tooling]` `olang fix records`, and an `olang fmt` that re-wraps at a width | olang's `tools/idioms/fix.ol` does the records rewrite today; fmt does not re-wrap |
 

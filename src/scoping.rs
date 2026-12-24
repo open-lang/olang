@@ -279,8 +279,8 @@ impl Validator {
                 crate::ast::UseItem::Wildcard => {}
             }
         }
-        if let Some(last) = u.path.last() {
-            self.bind(last, false);
+        if let Some(name) = u.namespace() {
+            self.bind(name, false);
         }
     }
 

@@ -817,7 +817,7 @@ impl Walk<'_> {
     }
 
     fn use_decl(&mut self, u: &UseDecl, shared: bool) {
-        let key = (self.module, u.path.clone(), u.items.clone());
+        let key = (self.module, u.clone());
         if let Some(names) = self.ld.nested_uses.get(&key).cloned() {
             for import in names {
                 self.bind(&import.name, Some(import.value));
@@ -830,6 +830,10 @@ impl Walk<'_> {
         };
         if self.ld.uses.contains_key(&(self.module, u.path.clone())) || !is_module(module) {
             return;
+        }
+        // `use fs as f`: what is read through `f` is not followed
+        if u.alias.is_some() {
+            self.whole_module(module);
         }
         // a builtin taken by name counts here too: another module may take
         // it from this one under a third name

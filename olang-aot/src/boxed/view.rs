@@ -14,7 +14,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
 
-use olang::ast::{self, Statement, TypeAnnotation, TypeDecl, UseItem};
+use olang::ast::{self, Statement, TypeAnnotation, TypeDecl, UseDecl};
 
 use super::{
     Effect, FnId, FnInfo, GlobalId, Import, ModId, Name, Shared, VariantId, VariantInfo, fn_hands,
@@ -132,14 +132,14 @@ impl<T: Stored> Stored for Option<T> {
     }
 }
 
-/// A `use`'s path and items: what finds it in the loader's tables.
-impl Stored for UseItem {
+/// A `use` as written: what finds it in the loader's tables.
+impl Stored for UseDecl {
     fn put(&self, to: &mut Vec<u8>) {
         serde_json::to_string(self)
-            .expect("an item serializes")
+            .expect("a `use` serializes")
             .put(to);
     }
-    fn take(from: &mut &[u8]) -> Option<UseItem> {
+    fn take(from: &mut &[u8]) -> Option<UseDecl> {
         serde_json::from_str(&String::take(from)?).ok()
     }
 }
@@ -265,10 +265,10 @@ questions! {
     use_target(m: ModId, path: Vec<String>) -> Option<ModId> = |p| p.ld.uses.get(&(*m, path.clone())).copied();
     effect(m: ModId, statement: usize) -> Effect =
         |p| p.ld.effects.get(&(*m, *statement)).cloned().unwrap_or_default();
-    nested_use(m: ModId, path: Vec<String>, items: Vec<UseItem>) -> Vec<Import> =
-        |p| p.ld.nested_uses.get(&(*m, path.clone(), items.clone())).cloned().unwrap_or_default();
-    use_error(m: ModId, path: Vec<String>, items: Vec<UseItem>) -> Option<String> =
-        |p| p.ld.nested_errors.get(&(*m, path.clone(), items.clone())).cloned();
+    nested_use(m: ModId, u: UseDecl) -> Vec<Import> =
+        |p| p.ld.nested_uses.get(&(*m, u.clone())).cloned().unwrap_or_default();
+    use_error(m: ModId, u: UseDecl) -> Option<String> =
+        |p| p.ld.nested_errors.get(&(*m, u.clone())).cloned();
     /// Whether a name of the module is bound more than once, in this global.
     is_rebound(m: ModId, name: String, global: GlobalId) -> bool =
         |p| p.ld.rebound.get(&(*m, name.clone())).is_some_and(|r| r.global == *global);

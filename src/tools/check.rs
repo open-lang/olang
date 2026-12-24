@@ -810,11 +810,12 @@ fn unimported_names(
         else {
             continue;
         };
-        // `use a.b.c` binds `c`, the module itself, whatever else it brings.
-        if let Some(last) = u.path.last() {
+        // `use a.b.c` binds `c`, the module itself, whatever else it brings
+        // (`use a.b.c as x`: `x`).
+        if let Some(last) = u.namespace() {
             excused.insert(last.clone());
         }
-        let bare = u.items.is_empty()
+        let bare = (u.items.is_empty() && u.alias.is_none())
             || u.items
                 .iter()
                 .any(|i| matches!(i, crate::ast::UseItem::Wildcard));
@@ -1055,13 +1056,13 @@ the later binding wins silently for every importer; alias one of them \
         let module = u.path.join(".");
         // two modules of one last name bind one namespace, the later
         // winning, with nothing said
-        if let Some(last) = u.path.last() {
+        if let Some(last) = u.namespace() {
             match namespaces.iter().find(|(n, _, _)| n == last) {
                 Some((_, first, first_line)) if *first != module => warn(
                     format!(
                         "`use {module}` binds the namespace '{last}', which `use {first}` on line \
 {first_line} bound: '{last}' is {module} from here on, and `{last}.…` no longer reads \
-{first} — import what you need from one of them by name (`use {module} {{ name }}`)"
+{first} — give one of them another name (`use {module} as other_name`)"
                     ),
                     true,
                 ),
@@ -1160,6 +1161,20 @@ an import never replaces a file's own name — list it under another name \
                 explicit.push((n.to_string(), line));
             }
         }
+        // the module's alias, refused as a listed name is
+        if let Some(alias) = &u.alias {
+            if let Some((_, at)) = own.iter().find(|(o, _)| o == alias) {
+                warn(
+                    format!(
+                        "`use {module} as {alias}` would replace '{alias}', which this file binds on \
+line {at}: an import never replaces a file's own name — give the module another name \
+(`use {module} as other_name`) or rename the binding"
+                    ),
+                    false,
+                );
+            }
+            explicit.push((alias.clone(), line));
+        }
     }
     out
 }
@@ -1224,7 +1239,8 @@ pub fn shadow_warnings_in(program: &Program, source: &str) -> Vec<CheckDiagnosti
         .iter()
         .filter(|stmt| match stmt.unwrapped() {
             Statement::UseDecl(u) | Statement::ShareDecl(ShareDecl::Use(u)) => {
-                u.path.len() >= 2 && u.path.last().is_some_and(|l| stdlib.contains_key(l))
+                (u.path.len() >= 2 || u.alias.is_some())
+                    && u.namespace().is_some_and(|l| stdlib.contains_key(l))
             }
             Statement::FunctionDecl(f) | Statement::ShareDecl(ShareDecl::Function(f)) => {
                 f.parameters.iter().any(|p| callable.contains(&p.name))
@@ -1623,8 +1639,9 @@ calls — the call reaches the argument, not the function; rename the parameter"
                     }
                     other => list_of(other).iter().filter_map(str_of).collect::<Vec<_>>(),
                 };
-                if path.len() >= 2
-                    && let Some(leaf) = path.last()
+                let alias = field(node, "alias").and_then(|a| str_of(&a));
+                if (path.len() >= 2 || alias.as_ref().is_some_and(|a| path.last() != Some(a)))
+                    && let Some(leaf) = alias.as_ref().or(path.last())
                     && stdlib.contains(leaf)
                 {
                     out.push(CheckDiagnostic {
@@ -1632,10 +1649,17 @@ calls — the call reaches the argument, not the function; rename the parameter"
                         column,
                         message: format!(
                             "`use {}` binds `{}`, the name of a stdlib module: `{}.…` now reaches \
-this module, not the standard library — rename the file if that is not intended",
-                            path.join("."),
+this module, not the standard library — {} if that is not intended",
+                            match &alias {
+                                Some(a) => format!("{} as {a}", path.join(".")),
+                                None => path.join("."),
+                            },
                             leaf,
-                            leaf
+                            leaf,
+                            match &alias {
+                                Some(_) => "choose another alias",
+                                None => "rename the file",
+                            }
                         ),
                         runtime: false,
                         warning: true,
@@ -2555,6 +2579,11 @@ enum SType {
     /// annotation reduces to Unknown, silent like the runtime.
     Union(Vec<SType>),
     Named(std::string::String),
+    /// The value of a record literal, `{ name: v }`: what an expression
+    /// is, never what an annotation says. A record passes where a map, a
+    /// shape or a named type is declared, so it is only ever refused by
+    /// the kinds in `refuses_a_record`.
+    Object,
     /// `{ name: Type, ... }`: the keys a map or record is declared to
     /// carry. Checker-only — the runtime does not enforce a shape — so
     /// it never claims a base and never proves a violation; it answers
@@ -2725,7 +2754,28 @@ impl SType {
             // A shape is a promise about keys, not about the value's kind
             // (a `#{}` map and a `{ }` record both carry keys).
             SType::Record(_) => None,
+            // Its base would be compared by name, and a record satisfies
+            // more than one name; violation() handles it directly.
+            SType::Object => None,
         }
+    }
+
+    /// Whether the runtime refuses a record (`{ name: v }`) where this
+    /// type is declared: the scalars, the sequences, a Result and a
+    /// function. A map, a shape and a named type may take one.
+    fn refuses_a_record(&self) -> bool {
+        matches!(
+            self,
+            SType::Int
+                | SType::Float
+                | SType::Bool
+                | SType::String
+                | SType::List(_)
+                | SType::Tuple(_)
+                | SType::Result(_, _)
+                | SType::Function { .. }
+                | SType::Lit(_)
+        )
     }
 
     /// Deep display for element-level messages: `List<Int>`,
@@ -2772,9 +2822,102 @@ impl SType {
                     .collect::<Vec<_>>()
                     .join(", ")
             ),
+            SType::Object => "Object".to_string(),
             other => other.base_name().unwrap_or("?").to_string(),
         }
     }
+}
+
+/// The type a function with no declared return type answers when its body
+/// is a literal: `fn items() = [1, 2]` is always a list. Anything a call
+/// could change the kind of is Unknown.
+fn literal_type(e: &Expr) -> SType {
+    let agreed = |types: Vec<SType>| {
+        types
+            .into_iter()
+            .reduce(|a, b| unify(&a, &b))
+            .unwrap_or(SType::Unknown)
+    };
+    match e.bare() {
+        Expr::Integer(_) => SType::Int,
+        Expr::Float(_) => SType::Float,
+        Expr::Boolean(_) => SType::Bool,
+        Expr::String(_) | Expr::RawString(_) | Expr::TemplateString { .. } => SType::String,
+        Expr::List(items) => {
+            SType::List(Box::new(agreed(items.iter().map(literal_type).collect())))
+        }
+        // `()` is the absence value, with no type to judge by
+        Expr::Tuple(items) if !items.is_empty() => {
+            SType::Tuple(items.iter().map(literal_type).collect())
+        }
+        Expr::MapLiteral { entries } => SType::Map(
+            Box::new(agreed(
+                entries.iter().map(|e| literal_type(&e.key)).collect(),
+            )),
+            Box::new(agreed(
+                entries.iter().map(|e| literal_type(&e.value)).collect(),
+            )),
+        ),
+        Expr::AnonymousObject { .. } => SType::Object,
+        _ => SType::Unknown,
+    }
+}
+
+/// Every type name an annotation writes, in order.
+fn annotation_names<'a>(ann: &'a TypeAnnotation, out: &mut Vec<&'a str>) {
+    use TypeAnnotation as T;
+    match ann {
+        T::Custom(name) | T::TypeVariable(name) => out.push(name),
+        T::Generic {
+            base_type,
+            type_args,
+        } => {
+            out.push(base_type);
+            type_args.iter().for_each(|t| annotation_names(t, out));
+        }
+        T::List(t) => annotation_names(t, out),
+        T::Map {
+            key_type,
+            value_type,
+        } => {
+            annotation_names(key_type, out);
+            annotation_names(value_type, out);
+        }
+        T::Tuple(ts) | T::Union { types: ts } | T::Intersection { types: ts } => {
+            ts.iter().for_each(|t| annotation_names(t, out))
+        }
+        T::Function {
+            params,
+            return_type,
+        } => {
+            params.iter().for_each(|t| annotation_names(t, out));
+            annotation_names(return_type, out);
+        }
+        T::Record { fields } => fields
+            .iter()
+            .for_each(|f| annotation_names(&f.field_type, out)),
+        T::Result { ok_type, err_type } => {
+            annotation_names(ok_type, out);
+            annotation_names(err_type, out);
+        }
+        _ => {}
+    }
+}
+
+/// Whether `name` reads as a slip of the pen for `known`: one letter
+/// wrong, missing or extra; two in a longer name; or two neighbours
+/// swapped.
+fn looks_like(name: &str, known: &str) -> bool {
+    let (a, b): (Vec<char>, Vec<char>) = (name.chars().collect(), known.chars().collect());
+    let len = a.len().min(b.len());
+    if len < 3 || a.len().abs_diff(b.len()) > 2 {
+        return false;
+    }
+    let swapped = a.len() == b.len() && {
+        let differ: Vec<usize> = (0..len).filter(|&i| a[i] != b[i]).collect();
+        matches!(differ.as_slice(), [i, j] if *j == i + 1 && a[*i] == b[*j] && a[*j] == b[*i])
+    };
+    swapped || edit_distance(name, known) <= if len >= 6 { 2 } else { 1 }
 }
 
 /// Levenshtein distance, for the "did you mean" on a shape key.
@@ -3015,6 +3158,15 @@ fn violation(expected: &SType, actual: &SType) -> Option<(String, String, bool)>
         }
         return Some((expected.display(), actual.display(), all_runtime));
     }
+    if *actual == SType::Object {
+        return expected.refuses_a_record().then(|| {
+            let expected = match expected {
+                SType::Function { .. } | SType::Lit(_) => expected.display(),
+                _ => expected.base_name().unwrap_or("?").to_string(),
+            };
+            (expected, "Object".to_string(), true)
+        });
+    }
     // Literal expectations: provable only against a known literal value
     // (equal → satisfied, different → runtime-rejected) or a different
     // base. A plain same-base value stays silent — its value is unknown.
@@ -3095,7 +3247,8 @@ fn violation(expected: &SType, actual: &SType) -> Option<(String, String, bool)>
 #[derive(Debug, Clone, PartialEq)]
 enum Need {
     /// A list or a range — the first argument of `fold`, `map`, `len`, …
-    /// A number or a boolean there is refused by every one of them.
+    /// A number, a boolean, a map or a record there is refused by every
+    /// one of them.
     Sequence(String),
     /// A map, a record or an object — the first argument of `map_get` and
     /// its family. Anything else is refused.
@@ -3135,15 +3288,31 @@ impl Need {
             SType::String => "a String",
             SType::List(_) => "a List",
             SType::Function { .. } => "a function",
+            SType::Map(_, _) => "a Map",
+            SType::Object => "a record",
             _ => return None,
         };
         match self {
-            Need::Text => matches!(ty, SType::Int | SType::Float | SType::Bool | SType::List(_))
-                .then(|| {
-                    format!("{kind}, added to a string there: convert it with `to_string(...)`")
-                }),
-            Need::Sequence(builtin) => matches!(ty, SType::Int | SType::Float | SType::Bool)
-                .then(|| format!("{kind}, and `{builtin}` needs a list")),
+            Need::Text => matches!(
+                ty,
+                SType::Int
+                    | SType::Float
+                    | SType::Bool
+                    | SType::List(_)
+                    | SType::Map(_, _)
+                    | SType::Object
+            )
+            .then(|| format!("{kind}, added to a string there: convert it with `to_string(...)`")),
+            Need::Sequence(builtin) => matches!(
+                ty,
+                SType::Int | SType::Float | SType::Bool | SType::Map(_, _) | SType::Object
+            )
+            .then(|| match ty {
+                SType::Map(_, _) if builtin == "len" => {
+                    format!("{kind}, and `len` needs a list: count a map with `len(map_keys(m))`")
+                }
+                _ => format!("{kind}, and `{builtin}` needs a list"),
+            }),
             Need::MapLike(builtin) => matches!(
                 ty,
                 SType::Int | SType::Float | SType::Bool | SType::String | SType::List(_)
@@ -3329,10 +3498,18 @@ pub fn check_program_with_context(context: &[&Program], program: &Program) -> Ve
     // shapes has no signature here: unknown, and so never reported.
     let mut shapes: HashMap<String, (Vec<String>, usize, usize)> = HashMap::new();
     let mut ambiguous: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut returns: HashMap<String, SType> = HashMap::new();
+    let mut unsure: std::collections::HashSet<String> = std::collections::HashSet::new();
     for p in context {
         let mut one = Checker::default();
         one.collect(p);
         for (name, sig) in &one.sigs {
+            // two of one shape that answer different types: the shape
+            // still holds, the answer is unknown
+            if returns.get(name).is_some_and(|seen| *seen != sig.ret) {
+                unsure.insert(name.clone());
+            }
+            returns.insert(name.clone(), sig.ret.clone());
             let shape = (sig.param_names.clone(), sig.required, sig.total);
             match shapes.get(name) {
                 Some(seen) if *seen != shape => {
@@ -3361,6 +3538,11 @@ pub fn check_program_with_context(context: &[&Program], program: &Program) -> Ve
     }
     checker.sigs.retain(|name, _| !ambiguous.contains(name));
     checker.needs.retain(|name, _| !ambiguous.contains(name));
+    for name in &unsure {
+        if let Some(sig) = checker.sigs.get_mut(name) {
+            sig.ret = SType::Unknown;
+        }
+    }
     // A context module's functions are signatures for THIS file only
     // under the names it imported. `use web { rpc, route }` does not put
     // the SDK's `p(attrs, children)` in scope, and a local `p` called
@@ -3371,6 +3553,7 @@ pub fn check_program_with_context(context: &[&Program], program: &Program) -> Ve
         checker.needs.retain(|name, _| imported.contains(name));
     }
     checker.collect(program);
+    checker.known_types = known_types(context, program);
     checker.push_scope();
     // The program's last statement is its value (the REPL's result, a
     // notebook cell's output); the others' values are discarded.
@@ -3403,6 +3586,50 @@ pub fn check_program_with_context(context: &[&Program], program: &Program) -> Ve
 
     CHECK_ALIASES.with(|a| *a.borrow_mut() = None);
     checker.out
+}
+
+/// The type names an annotation of `program` may write: olang's own, and
+/// what the program and its context modules declare or import. An imported
+/// name counts whatever it is, for the module it comes from may be one
+/// this pass was not given.
+fn known_types(context: &[&Program], program: &Program) -> std::collections::HashSet<String> {
+    fn add(statements: &[Statement], out: &mut std::collections::HashSet<String>) {
+        for stmt in statements {
+            match stmt.unwrapped() {
+                Statement::TypeDecl(t) | Statement::ShareDecl(crate::ast::ShareDecl::Type(t)) => {
+                    out.insert(t.name.clone());
+                    out.extend(t.type_params.iter().cloned());
+                }
+                Statement::ErrorTypeDecl(t) => {
+                    out.insert(t.name.clone());
+                }
+                Statement::TraitDecl(t) | Statement::ShareDecl(crate::ast::ShareDecl::Trait(t)) => {
+                    out.insert(t.name.clone());
+                }
+                Statement::ImplDecl(i) | Statement::ShareDecl(crate::ast::ShareDecl::Impl(i)) => {
+                    out.insert(i.type_name.clone());
+                }
+                Statement::UseDecl(u) | Statement::ShareDecl(crate::ast::ShareDecl::Use(u)) => {
+                    out.extend(
+                        u.items
+                            .iter()
+                            .filter_map(|i| i.bound_name().map(str::to_string)),
+                    );
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut out: std::collections::HashSet<String> =
+        ["Int", "Float", "String", "Bool", "List", "Map", "Any"]
+            .iter()
+            .map(|n| n.to_string())
+            .chain(crate::ast::BUILT_IN_TYPES.iter().map(|n| n.to_string()))
+            .collect();
+    for p in context.iter().copied().chain(std::iter::once(program)) {
+        add(&p.statements, &mut out);
+    }
+    out
 }
 
 /// Top-level binding types as display text, for editor hover: function
@@ -3500,6 +3727,10 @@ struct Checker {
     /// the program's own, caught on purpose (`attempt(() => map_get(5,
     /// "k"))` is an `Err`), so a "would fail at runtime" report is false.
     caught: usize,
+    /// Every type name an annotation here may write (`known_types`), and
+    /// the type parameters of the declarations the walk is inside.
+    known_types: std::collections::HashSet<String>,
+    type_params: Vec<String>,
     out: Vec<CheckDiagnostic>,
 }
 
@@ -3709,12 +3940,13 @@ impl Checker {
                 // the module's (checked against its signatures).
                 let stdlib_module =
                     matches!(u.path.as_slice(), [one] if crate::stdlib::is_module_name(one));
-                if let Some(last) = u.path.last()
-                    && !stdlib_module
+                if let Some(last) = u.namespace()
+                    && (!stdlib_module || u.alias.is_some())
                 {
                     self.user_bound.insert(last.clone());
                 }
                 if let [one] = u.path.as_slice()
+                    && u.alias.is_none()
                     && crate::stdlib::embedded::is_embedded(one)
                 {
                     self.embedded_uses.insert(one.clone());
@@ -3924,7 +4156,7 @@ module's functions (`{name}.…`)"
                                 .return_type
                                 .as_ref()
                                 .map(|a| SType::from_annotation(a, &f.type_params))
-                                .unwrap_or(SType::Unknown),
+                                .unwrap_or_else(|| literal_type(&f.body)),
                         },
                     );
                 }
@@ -4940,6 +5172,7 @@ type's name (until 2.0.0) — test the type with a guard, \
             Expr::Tuple(elems) if elems.is_empty() => SType::Unknown,
             Expr::Tuple(elems) => SType::Tuple(elems.iter().map(|e| self.infer(e)).collect()),
             Expr::StructLiteral(lit) => SType::Named(lit.type_name.clone()),
+            Expr::AnonymousObject { .. } => SType::Object,
             Expr::ResultOk(e) => SType::Result(Box::new(self.infer(e)), Box::new(SType::Unknown)),
             Expr::ResultErr(e) => SType::Result(Box::new(SType::Unknown), Box::new(self.infer(e))),
             // `expr?` unwraps the Ok payload (or propagates the Err out).
@@ -4961,7 +5194,9 @@ type's name (until 2.0.0) — test the type with a guard, \
             }
             Expr::Call { callee, arguments } => {
                 if let Expr::Identifier(name) = callee.as_ref() {
-                    if let Some(sig) = self.sigs.get(name) {
+                    // a local of the same name is what the call means
+                    let local = self.scopes.iter().any(|scope| scope.contains_key(name));
+                    if !local && let Some(sig) = self.sigs.get(name) {
                         return sig.ret.clone();
                     }
                     // `Circle(1.0)`: a payload constructor builds its enum.
@@ -5148,6 +5383,85 @@ type's name (until 2.0.0) — test the type with a guard, \
         }
     }
 
+    /// The known type `name` is a misspelling of: `None` when the name is
+    /// known, and when nothing known resembles it (it may be a type this
+    /// pass cannot see).
+    fn misspelt_type(&self, name: &str) -> Option<&str> {
+        if self.known_types.contains(name) || self.type_params.iter().any(|p| p == name) {
+            return None;
+        }
+        self.known_types
+            .iter()
+            .map(String::as_str)
+            .chain(self.type_params.iter().map(String::as_str))
+            .filter(|known| looks_like(name, known))
+            .min_by_key(|known| (edit_distance(name, known), *known))
+    }
+
+    /// A type name nothing declares, one slip away from one that is: said
+    /// where the annotation is written. The run says it only when a value
+    /// crosses the annotation.
+    fn check_annotation(&mut self, ann: &TypeAnnotation, span: (u32, u32), site: &str) {
+        let mut names = Vec::new();
+        annotation_names(ann, &mut names);
+        for name in names {
+            if let Some(meant) = self.misspelt_type(name) {
+                let message =
+                    format!("{site} names unknown type '{name}' — did you mean `{meant}`?");
+                self.diag(span, false, message);
+            }
+        }
+    }
+
+    /// The annotations of a function or a lambda.
+    fn check_signature(
+        &mut self,
+        parameters: &[crate::ast::Parameter],
+        ret: Option<&TypeAnnotation>,
+        of: &str,
+        span: (u32, u32),
+    ) {
+        for p in parameters {
+            if let Some(ann) = &p.type_annotation {
+                self.check_annotation(ann, span, &format!("parameter '{}' of {of}", p.name));
+            }
+        }
+        if let Some(ann) = ret {
+            self.check_annotation(ann, span, &format!("return value of {of}"));
+        }
+    }
+
+    /// The annotations of a `type` declaration.
+    fn check_type_decl(&mut self, t: &crate::ast::TypeDecl, span: (u32, u32)) {
+        let outer = self.type_params.len();
+        self.type_params.extend(t.type_params.iter().cloned());
+        match &t.definition {
+            TypeDefinition::Struct { fields } => {
+                for f in fields {
+                    let site = format!("field '{}' of {}", f.name, t.name);
+                    self.check_annotation(&f.field_type, span, &site);
+                }
+            }
+            TypeDefinition::Alias { target } => {
+                self.check_annotation(target, span, &format!("type {}", t.name));
+            }
+            TypeDefinition::Union { types } => {
+                for ann in types {
+                    self.check_annotation(ann, span, &format!("type {}", t.name));
+                }
+            }
+            TypeDefinition::Enum { variants } => {
+                for v in variants {
+                    for ann in v.data.iter().flatten() {
+                        let site = format!("variant {} of {}", v.name, t.name);
+                        self.check_annotation(ann, span, &site);
+                    }
+                }
+            }
+        }
+        self.type_params.truncate(outer);
+    }
+
     // ── bidirectional checking: literals decompose against the annotation
 
     /// Check `expr` against a declared type. Literal containers decompose
@@ -5232,6 +5546,26 @@ type's name (until 2.0.0) — test the type with a guard, \
                     }
                 }
             }
+            // The fields a record literal writes, against the shape's. A
+            // missing one is not said: a shape may be filled in later.
+            (Expr::AnonymousObject { fields }, SType::Record(shape)) => {
+                for f in fields {
+                    if let Some((_, t)) = shape.iter().find(|(n, _)| *n == f.name) {
+                        let site = format!("field '{}' of {}", f.name, site);
+                        self.check_against_at(&f.value, t, span, &site, true, false);
+                    }
+                }
+            }
+            (Expr::MapLiteral { entries }, SType::Record(shape)) => {
+                for entry in entries {
+                    if let Expr::String(key) = &entry.key
+                        && let Some((_, t)) = shape.iter().find(|(n, _)| n == key.as_ref())
+                    {
+                        let site = format!("field '{key}' of {site}");
+                        self.check_against_at(&entry.value, t, span, &site, true, false);
+                    }
+                }
+            }
             (Expr::MapLiteral { entries }, SType::Map(k, v)) => {
                 for (i, entry) in entries.iter().enumerate() {
                     self.check_against_at(
@@ -5249,6 +5583,8 @@ type's name (until 2.0.0) — test the type with a guard, \
                     self.check_against_at(&entry.value, v, span, &value_site, true, false);
                 }
             }
+            // the annotation is the mistake, and is said where it is written
+            (_, SType::Named(name)) if self.misspelt_type(name).is_some() => {}
             _ => {
                 let actual = match expr {
                     Expr::Integer(i) => SType::Lit(crate::ast::LitCheck::Int(*i)),
@@ -5289,6 +5625,13 @@ type's name (until 2.0.0) — test the type with a guard, \
                     // name so later assignment isn't flagged as undeclared.
                     self.bind_pattern_unknown(&decl.pattern.clone());
                 }
+                if let Some(ann) = &decl.type_annotation {
+                    let site = match &decl.pattern {
+                        crate::ast::Pattern::Identifier(n) => format!("let binding '{n}'"),
+                        _ => "let binding 'value'".to_string(),
+                    };
+                    self.check_annotation(ann, span, &site);
+                }
                 if let Some(value) = &decl.value {
                     self.check_expr(value, span);
                     let annotated = decl
@@ -5324,6 +5667,9 @@ type's name (until 2.0.0) — test the type with a guard, \
                 }
             }
             Statement::FunctionDecl(f) => {
+                let outer_params = self.type_params.len();
+                self.type_params.extend(f.type_params.iter().cloned());
+                self.check_signature(&f.parameters, f.return_type.as_ref(), &f.name, span);
                 // Body scope: parameter annotations are trusted (runtime
                 // enforces them at every call).
                 self.push_scope();
@@ -5346,6 +5692,7 @@ type's name (until 2.0.0) — test the type with a guard, \
                     self.check_against(&f.body, &ret, span, &format!("return value of {}", f.name));
                 }
                 self.pop_scope(Merge::Function);
+                self.type_params.truncate(outer_params);
             }
             // `share` wraps a declaration; check what it wraps.
             Statement::ShareDecl(sd) => match sd {
@@ -5355,8 +5702,10 @@ type's name (until 2.0.0) — test the type with a guard, \
                 crate::ast::ShareDecl::Let(l) => {
                     self.check_statement(&Statement::LetDecl(l.clone()), span)
                 }
+                crate::ast::ShareDecl::Type(t) => self.check_type_decl(t, span),
                 _ => {}
             },
+            Statement::TypeDecl(t) => self.check_type_decl(t, span),
             // Declarations without checkable bodies.
             _ => {}
         }
@@ -5751,8 +6100,12 @@ type's name (until 2.0.0) — test the type with a guard, \
                 self.check_expr(body, span)
             }
             Expr::Lambda {
-                parameters, body, ..
+                parameters,
+                body,
+                return_type,
+                ..
             } => {
+                self.check_signature(parameters, return_type.as_ref(), "a lambda", span);
                 self.push_scope();
                 for p in parameters {
                     let ty = p
@@ -5836,9 +6189,49 @@ type's name (until 2.0.0) — test the type with a guard, \
                 self.check_expr(start, span);
                 self.check_expr(end, span);
             }
-            // Leaves and unmodeled shapes: nothing to walk (their nested
-            // calls, if any, are misses this pass accepts).
-            _ => {}
+            Expr::TemplateString { parts } => {
+                for part in parts {
+                    if let crate::ast::TemplatePart::Interpolation(e) = part {
+                        self.check_expr(e, span);
+                    }
+                }
+            }
+            Expr::AnonymousObject { fields } => {
+                for f in fields {
+                    self.check_expr(&f.value, span);
+                }
+            }
+            Expr::Return(value) | Expr::Break(value) => {
+                if let Some(e) = value {
+                    self.check_expr(e, span);
+                }
+            }
+            Expr::Spawn(e) | Expr::Spread(e) | Expr::Rest(e) => self.check_expr(e, span),
+            Expr::At { expr, .. } => self.check_expr(expr, span),
+            Expr::BitwiseOp { left, right, .. } => {
+                self.check_expr(left, span);
+                self.check_expr(right, span);
+            }
+            Expr::AssertEq {
+                actual, expected, ..
+            }
+            | Expr::AssertNe {
+                actual, expected, ..
+            } => {
+                self.check_expr(actual, span);
+                self.check_expr(expected, span);
+            }
+            Expr::Assert { condition: e, .. }
+            | Expr::AssertTrue { expression: e, .. }
+            | Expr::AssertFalse { expression: e, .. } => self.check_expr(e, span),
+            // Leaves: nothing to walk.
+            Expr::Integer(_)
+            | Expr::Float(_)
+            | Expr::String(_)
+            | Expr::RawString(_)
+            | Expr::Boolean(_)
+            | Expr::Continue
+            | Expr::MacroCall { .. } => {}
         }
     }
 }
@@ -6220,6 +6613,182 @@ mod tests {
         assert_eq!(d.len(), 1, "{d:?}");
         assert!(d[0].contains("`use core.search` on line 1"), "{d:?}");
         assert!(said("use core.search {}\nuse core.search { f }\nuse face.find {}\n").is_empty());
+    }
+
+    fn said(src: &str) -> Vec<String> {
+        check(src).into_iter().map(|d| d.message).collect()
+    }
+
+    #[test]
+    fn an_alias_keeps_two_modules_of_one_name_apart() {
+        let d = use_shadow_warnings(
+            &Parser::new()
+                .parse("use core.search {}\nuse face.search as fs2\n")
+                .expect("parses"),
+            None,
+        );
+        assert!(d.is_empty(), "{d:?}");
+    }
+
+    #[test]
+    fn calls_inside_templates_returns_and_records_are_walked() {
+        for body in [
+            "`x ${f(5)}`",
+            "{ return f(5) }",
+            "spawn { f(5) }",
+            "{ a: f(5) }",
+            "loop { break f(5) }",
+            "{ ...f(5), a: 1 }",
+            "f(5) & 1",
+        ] {
+            let d = said(&format!("fn f(s: String) = 1\nfn g() = {body}\n"));
+            assert_eq!(d, ["parameter 's' of f expects String, got Int"], "{body}");
+        }
+        let d = said("fn f(s: String) = 1\nassert_eq(f(5), 1)\n");
+        assert_eq!(d.len(), 1, "{d:?}");
+    }
+
+    #[test]
+    fn a_map_or_a_record_given_to_a_list_function_is_reported() {
+        assert_eq!(
+            said("println(len(#{ \"a\": 1 }))"),
+            [
+                "the first argument of `len` is a Map, and `len` needs a list: count a map with `len(map_keys(m))`"
+            ]
+        );
+        assert_eq!(
+            said("fn n(m: Map<String, Int>) = len(m)").len(),
+            1,
+            "an annotated map"
+        );
+        assert_eq!(
+            said("println(map({ a: 1 }, (x) => x))"),
+            ["the first argument of `map` is a record, and `map` needs a list"]
+        );
+        assert!(said("println(len(\"ab\"))\nprintln(len((1, 2)))\nprintln(len([1]))").is_empty());
+        assert!(said("println(attempt(() => len(#{ \"a\": 1 })))").is_empty());
+    }
+
+    #[test]
+    fn a_record_literal_is_checked_against_a_shape() {
+        let shape = "type P = { a: Int, b: String | () }\n";
+        for (src, site) in [
+            ("let p: P = { a: \"x\" }", "let binding 'p'"),
+            ("let p: P = #{ \"a\": \"x\" }", "let binding 'p'"),
+            ("fn f() -> P = { a: \"x\" }", "return value of f"),
+            ("fn f(p: P) = p.a\nf({ a: \"x\" })", "parameter 'p' of f"),
+            (
+                "let p: [P] = [{ a: \"x\" }]",
+                "element 0 of let binding 'p'",
+            ),
+        ] {
+            assert_eq!(
+                said(&format!("{shape}{src}\n")),
+                [format!("field 'a' of {site} expects Int, got String")],
+                "{src}"
+            );
+        }
+        for ok in [
+            "{ a: 1 }",
+            "{ a: 1, b: () }",
+            "{ a: 1, b: \"s\", c: 2.0 }",
+            "{ b: \"s\" }",
+        ] {
+            assert!(
+                said(&format!("{shape}let p: P = {ok}\n")).is_empty(),
+                "{ok}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_record_where_another_kind_is_declared_is_reported() {
+        for ty in [
+            "String",
+            "Int",
+            "[Int]",
+            "(Int, Int)",
+            "\"open\" | \"done\"",
+            "Result<Int, String>",
+        ] {
+            let d = said(&format!("fn f(s: {ty}) = 1\nf({{ text: \"\" }})\n"));
+            assert_eq!(d.len(), 1, "{ty}: {d:?}");
+            assert!(d[0].contains("got Object"), "{d:?}");
+        }
+        for ty in [
+            "Map<String, Any>",
+            "{ text: String }",
+            "Any",
+            "Object",
+            "String | Object",
+            "Thing",
+        ] {
+            let d = said(&format!("fn f(s: {ty}) = 1\nf({{ text: \"\" }})\n"));
+            assert!(d.is_empty(), "{ty}: {d:?}");
+        }
+    }
+
+    #[test]
+    fn a_function_whose_body_is_a_literal_has_its_type() {
+        assert_eq!(
+            said("fn items() = [1, 2]\nlet x: String = items()\n"),
+            ["let binding 'x' expects String, got List"]
+        );
+        assert_eq!(
+            said("fn st() = { text: \"\" }\nfn f(s: String) = 1\nf(st())\n"),
+            ["parameter 's' of f expects String, got Object"]
+        );
+        for quiet in [
+            "fn items() = [1, 2]\nlet x: [Int] = items()\n",
+            "fn none() = ()\nlet x: String = none()\n",
+            "fn st() = { text: \"\" }\nlet x: Map<String, Any> = st()\n",
+            "fn items() = [1, 2]\nfn f(items) = { let x: String = items()\n x }\n",
+            "fn items() = [1, 2]\nlet g = (items) => len(items()) + 1\n",
+            "fn pick(b) = if b => 1 else => \"a\"\nlet x: String = pick(true)\n",
+        ] {
+            assert!(said(quiet).is_empty(), "{quiet}: {:?}", said(quiet));
+        }
+    }
+
+    #[test]
+    fn a_misspelt_type_name_is_reported_where_it_is_written() {
+        for (src, want) in [
+            (
+                "fn f(x: Strng) = x\nf(\"a\")\n",
+                "parameter 'x' of f names unknown type 'Strng' — did you mean `String`?",
+            ),
+            (
+                "type Place = { a: Int }\nfn f(x: Plaec) = x\n",
+                "parameter 'x' of f names unknown type 'Plaec' — did you mean `Place`?",
+            ),
+            (
+                "fn f() -> [string] = []\n",
+                "return value of f names unknown type 'string' — did you mean `String`?",
+            ),
+            (
+                "let x: Itn = 1\n",
+                "let binding 'x' names unknown type 'Itn' — did you mean `Int`?",
+            ),
+            (
+                "type P = struct { a: Flaot }\n",
+                "field 'a' of P names unknown type 'Flaot' — did you mean `Float`?",
+            ),
+            (
+                "let g = (x: Boool) => x\n",
+                "parameter 'x' of a lambda names unknown type 'Boool' — did you mean `Bool`?",
+            ),
+        ] {
+            assert_eq!(said(src), [want], "{src}");
+        }
+        for quiet in [
+            "fn f(x: Elsewhere) = x\n",
+            "fn f<Strin>(x: Strin) = x\n",
+            "use lib.shapes { Strin }\nfn f(x: Strin) = x\n",
+            "type Strin = struct { a: Int }\nfn f(x: Strin) = x\n",
+            "fn f(x: Any, d: Date, r: Range, t: Task) = x\n",
+        ] {
+            assert!(said(quiet).is_empty(), "{quiet}: {:?}", said(quiet));
+        }
     }
 
     #[test]
