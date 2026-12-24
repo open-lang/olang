@@ -343,6 +343,13 @@ mod mac {
             std::thread::spawn(|| {
                 let prober = std::thread::spawn(|| {
                     let say = |s: String| SAID.lock().unwrap().push(s);
+                    // before the first frame: a window opened behind another
+                    // presents none
+                    let start = Instant::now();
+                    while !on_main(|| crate::gui_macos_screen::keep_in_front("olang busy")) {
+                        assert!(start.elapsed() < Duration::from_secs(20), "no window");
+                        std::thread::sleep(Duration::from_millis(10));
+                    }
                     let start = Instant::now();
                     while platform::frames_presented() == 0 {
                         assert!(start.elapsed() < Duration::from_secs(20), "no first frame");
@@ -387,10 +394,6 @@ mod mac {
                     say(format!("shown after: {}", turn_watch::shown()));
                     // the engine's answers with no turn running, then
                     // while a layout-heavy turn runs
-                    on_main(|| {
-                        let w = ns_window();
-                        let _: () = unsafe { msg_send![&*w, orderFrontRegardless] };
-                    });
                     std::thread::sleep(Duration::from_millis(200));
                     let idle = phases("idle");
                     olang::stdlib::gui::emit(vec![olang::stdlib::gui::values::event(

@@ -11,7 +11,9 @@
 //! frame the GPU drew agrees with the software renderer's drawing of the
 //! window's display list. Then the window is resized three times: each
 //! time the render thread presents a frame of the new size within a few
-//! refreshes, and it agrees with the software renderer too.
+//! refreshes, and it agrees with the software renderer too. Last, it is
+//! covered by another window, resized, and uncovered: a frame of the new
+//! size is drawn once it can be seen.
 //!
 //! The harness is off: AppKit needs the process's first thread, which
 //! `gui::platform::host` takes for winit's loop.
@@ -24,7 +26,7 @@ mod mac {
     use objc2::msg_send;
     use objc2::rc::Retained;
     use objc2::runtime::{AnyClass, AnyObject};
-    use objc2_foundation::NSString;
+    use objc2_foundation::{NSArray, NSRect, NSString};
     use olang::stdlib::gui::platform;
     use olang::stdlib::gui::{render, soft, windows};
     use olang::{Interpreter, Parser};
@@ -97,19 +99,86 @@ mod mac {
         *windows().lock().unwrap().keys().next().expect("a window")
     }
 
+    /// The test's window, once the program has shown it, kept in front.
     fn to_front() {
+        let start = Instant::now();
+        while !on_main(|| crate::gui_macos_screen::keep_in_front("olang render")) {
+            assert!(start.elapsed() < Duration::from_secs(20), "no window");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    fn ns_window() -> Retained<AnyObject> {
+        let cls = AnyClass::get(c"NSApplication").unwrap();
+        let app: Retained<AnyObject> = unsafe { msg_send![cls, sharedApplication] };
+        let wins: Retained<NSArray<AnyObject>> = unsafe { msg_send![&*app, windows] };
+        wins.to_vec()
+            .into_iter()
+            .find(|w| {
+                let t: Option<Retained<NSString>> = unsafe { msg_send![&**w, title] };
+                t.is_some_and(|t| t.to_string() == "olang render")
+            })
+            .expect("the test's window")
+    }
+
+    /// Whether any of the window can be seen (NSWindowOcclusionStateVisible).
+    fn in_view() -> bool {
         on_main(|| {
-            let cls = AnyClass::get(c"NSApplication").unwrap();
-            let app: Retained<AnyObject> = unsafe { msg_send![cls, sharedApplication] };
-            let wins: Retained<objc2_foundation::NSArray<AnyObject>> =
-                unsafe { msg_send![&*app, windows] };
-            for w in wins.to_vec() {
-                let t: Option<Retained<NSString>> = unsafe { msg_send![&*w, title] };
-                if t.is_some_and(|t| t.to_string() == "olang render") {
-                    let _: () = unsafe { msg_send![&*w, orderFrontRegardless] };
-                }
-            }
+            let st: usize = unsafe { msg_send![&*ns_window(), occlusionState] };
+            st & 2 != 0
         })
+    }
+
+    fn until(what: impl Fn() -> bool) -> bool {
+        let t = Instant::now();
+        while !what() {
+            if t.elapsed() > Duration::from_secs(5) {
+                return false;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        true
+    }
+
+    /// An opaque window of the test's own laid over the first, with room
+    /// around it; its address, for [`uncover`].
+    fn cover() -> usize {
+        on_main(|| unsafe {
+            let mut r: NSRect = msg_send![&*ns_window(), frame];
+            r.origin.x -= 200.0;
+            r.origin.y -= 200.0;
+            r.size.width += 400.0;
+            r.size.height += 400.0;
+            let cls = AnyClass::get(c"NSWindow").unwrap();
+            let w: *mut AnyObject = msg_send![cls, alloc];
+            // borderless, buffered
+            let w: *mut AnyObject = msg_send![w, initWithContentRect: r,
+                styleMask: 0usize, backing: 2usize, defer: false];
+            let _: () = msg_send![w, setReleasedWhenClosed: false];
+            let _: () = msg_send![w, setLevel: 4isize];
+            let _: () = msg_send![w, orderFrontRegardless];
+            w as usize
+        })
+    }
+
+    fn uncover(w: usize) {
+        on_main(move || {
+            let w = w as *mut AnyObject;
+            let _: () = unsafe { msg_send![w, close] };
+        })
+    }
+
+    fn resize(id: u64, lw: i64, lh: i64) {
+        platform::set(
+            id,
+            olang::stdlib::gui::values::map(vec![(
+                "size",
+                olang::Value::Tuple(std::sync::Arc::new(vec![
+                    olang::Value::Integer(lw),
+                    olang::Value::Integer(lh),
+                ])),
+            )]),
+        );
     }
 
     /// The band the patches paint (between the text and the box, the
@@ -206,13 +275,15 @@ mod mac {
             std::thread::spawn(|| {
                 let prober = std::thread::spawn(|| {
                     let say = |s: String| SAID.lock().unwrap().push(s);
+                    // before the first frame: a window opened behind another
+                    // presents none
+                    to_front();
                     let start = Instant::now();
                     while platform::frames_presented() == 0 {
                         assert!(start.elapsed() < Duration::from_secs(20), "no first frame");
                         std::thread::sleep(Duration::from_millis(20));
                     }
                     let id = the_window();
-                    to_front();
                     settle(Duration::from_millis(200));
                     say(format!(
                         "on the render thread: {}",
@@ -266,16 +337,7 @@ mod mac {
                             (lh as f32 * scale).round() as u32,
                         );
                         let t = Instant::now();
-                        platform::set(
-                            id,
-                            olang::stdlib::gui::values::map(vec![(
-                                "size",
-                                olang::Value::Tuple(std::sync::Arc::new(vec![
-                                    olang::Value::Integer(lw),
-                                    olang::Value::Integer(lh),
-                                ])),
-                            )]),
-                        );
+                        resize(id, lw, lh);
                         let mut got = None;
                         while t.elapsed() < Duration::from_secs(2) {
                             if let Some((w, h, _)) = render::kept(id)
@@ -297,6 +359,31 @@ mod mac {
                         ok &= got.is_some_and(|d| d < Duration::from_millis(250)) && a.is_ok();
                     }
                     say(format!("resized: {ok}"));
+                    // resized while covered: nothing is drawn until it is
+                    // seen again, and then a frame of the new size
+                    let want = (
+                        (340.0 * scale).round() as u32,
+                        (220.0 * scale).round() as u32,
+                    );
+                    let kept_size = || render::kept(id).map(|(w, h, _)| (w, h));
+                    let w = cover();
+                    let covered = until(|| !in_view());
+                    resize(id, 340, 220);
+                    std::thread::sleep(Duration::from_millis(300));
+                    let held = kept_size() != Some(want);
+                    uncover(w);
+                    let drawn = until(|| kept_size() == Some(want));
+                    settle(Duration::from_millis(200));
+                    let (_, _, gpu_px) = render::kept(id).expect("the kept frame");
+                    let (_, _, soft_px) = soft_now(id);
+                    let a = agree(&soft_px, &gpu_px);
+                    println!(
+                        "resized while covered ({covered}): held {held}, drawn once seen {drawn}: {a:?}"
+                    );
+                    say(format!(
+                        "resized while covered: {}",
+                        covered && held && drawn && a.is_ok()
+                    ));
                     olang::stdlib::gui::emit(vec![olang::stdlib::gui::values::event(
                         "test_done",
                         vec![],
@@ -320,7 +407,8 @@ mod mac {
                 "on the render thread: true",
                 "no torn frames: true",
                 "GPU and software agree: true",
-                "resized: true"
+                "resized: true",
+                "resized while covered: true"
             ]
         );
         println!("gui_macos_render_test: ok");

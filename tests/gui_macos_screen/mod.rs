@@ -15,7 +15,7 @@
 
 use objc2::msg_send;
 use objc2::rc::Retained;
-use objc2::runtime::AnyObject;
+use objc2::runtime::{AnyClass, AnyObject};
 use objc2_foundation::NSString;
 use std::ffi::c_void;
 
@@ -113,6 +113,31 @@ pub fn keep_awake() {
     let _ = std::process::Command::new("/usr/bin/caffeinate")
         .args(["-d", "-w", &std::process::id().to_string()])
         .spawn();
+}
+
+/// The window titled `title` kept above every ordinary window from here
+/// on (AppKit's floating level), without taking the person's keyboard:
+/// ordered to the front once, it was covered as soon as the person's own
+/// app came forward, and a covered window presents no frames. `false`
+/// while the program has not shown it. On the main thread only.
+pub fn keep_in_front(title: &str) -> bool {
+    let cls = AnyClass::get(c"NSApplication").unwrap();
+    // SAFETY: AppKit's documented selectors, on the main thread.
+    unsafe {
+        let app: Retained<AnyObject> = msg_send![cls, sharedApplication];
+        let wins: Retained<objc2_foundation::NSArray<AnyObject>> = msg_send![&*app, windows];
+        for w in wins.to_vec() {
+            let t: Option<Retained<NSString>> = msg_send![&*w, title];
+            let shown: bool = msg_send![&*w, isVisible];
+            if shown && t.is_some_and(|t| t.to_string() == title) {
+                const FLOATING: isize = 3;
+                let _: () = msg_send![&*w, setLevel: FLOATING];
+                let _: () = msg_send![&*w, orderFrontRegardless];
+                return true;
+            }
+        }
+    }
+    false
 }
 
 /// After olang's panic hook is set: a panic while the screen can't be

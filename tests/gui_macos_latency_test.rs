@@ -222,26 +222,18 @@ mod mac {
         let code = platform::host(|| {
             std::thread::spawn(|| {
                 let prober = std::thread::spawn(|| {
+                    // before the first frame: a window opened behind another
+                    // presents none
+                    let start = Instant::now();
+                    while !on_main(|| crate::gui_macos_screen::keep_in_front("olang latency")) {
+                        assert!(start.elapsed() < Duration::from_secs(20), "no window");
+                        std::thread::sleep(Duration::from_millis(10));
+                    }
                     let start = Instant::now();
                     while platform::frames_presented() == 0 {
                         assert!(start.elapsed() < Duration::from_secs(20), "no first frame");
                         std::thread::sleep(Duration::from_millis(20));
                     }
-                    // in front, so it can be seen (a covered window's display
-                    // link rests), without taking the person's keyboard
-                    on_main(|| {
-                        let app_cls = AnyClass::get(c"NSApplication").unwrap();
-                        let app: Retained<AnyObject> =
-                            unsafe { msg_send![app_cls, sharedApplication] };
-                        let wins: Retained<objc2_foundation::NSArray<AnyObject>> =
-                            unsafe { msg_send![&*app, windows] };
-                        for w in wins.to_vec() {
-                            let t: Option<Retained<NSString>> = unsafe { msg_send![&*w, title] };
-                            if t.is_some_and(|t| t.to_string() == "olang latency") {
-                                let _: () = unsafe { msg_send![&*w, orderFrontRegardless] };
-                            }
-                        }
-                    });
                     std::thread::sleep(Duration::from_millis(300));
                     let a = run(
                         "typing (a key every 60 ms, a turn of 1 ms)",
