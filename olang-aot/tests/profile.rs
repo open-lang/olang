@@ -35,11 +35,12 @@ println(json.parse(\"[1]\"))
 ";
 
 /// Inlined into the runtime's own entry at `-O2`: the builtin is still under
-/// the function that calls it.
+/// the function that calls it. `min` goes through the interpreter, so it is
+/// where most of the time is; `max` is answered without it.
 const INLINED: &str = "\
 use json
 let data = unwrap(json.parse(\"[3, 1, 2]\"))
-fn total(n) = fold(range(0, n), 0, (a, i) => a + max(i % 7, len(data)))
+fn total(n) = fold(range(0, n), 0, (a, i) => a + min(i % 7, len(data)))
 println(total(1500000))
 ";
 
@@ -140,7 +141,7 @@ fn a_profiled_program_writes_its_flame_graph() {
     let (_, inlined) = build_and_run(&dir, "inlined", INLINED);
     let folded = inlined["folded"].as_str().unwrap();
     assert!(
-        folded.starts_with("top level;total;fold;<lambda in total>;max "),
+        folded.starts_with("top level;total;fold;<lambda in total>;min "),
         "{folded}"
     );
     std::fs::remove_dir_all(&dir).unwrap();
