@@ -185,7 +185,7 @@ for f in $FILES; do
 done
 if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
     if gh attestation verify "$DL/$TARBALL" --repo "$REPO" >"$WORK/attest.log" 2>&1; then
-        ok "$TARBALL has a GitHub build attestation from $REPO's release workflow"
+        ok "$TARBALL has a GitHub build attestation from $REPO's workflows"
     elif case "$PLATFORM" in macos-*) semver_gt "$VERSION" 1.1.3 ;; *) false ;; esac; then
         echo "  - $TARBALL was built on a Mac, so it has no GitHub build attestation"
     else bad "$TARBALL's build attestation does not verify: $(tail -1 "$WORK/attest.log")"; fi

@@ -202,9 +202,10 @@ The first line prints `Verified OK` when the checksums came from olang.
 
 With the GitHub CLI, `gh attestation verify olang-1.2.0-linux-x64.tar.gz
 --repo open-lang/olang` checks that the file came from olang's workflows
-on GitHub. From 1.2.0 on, the two macOS packages of `olang` and `otc` are
-built on a Mac outside GitHub and have no attestation; the signed checksums
-above cover them. For a release up to 1.1.3, use `--owner ooyeku` instead:
+on GitHub. From 1.2.0 on, the macOS packages of `olang` and `otc`
+are built on a Mac outside GitHub and have no attestation, and neither has
+the macOS native compiler of later releases. The signed checksums above cover
+them. For a release up to 1.1.3, use `--owner ooyeku` instead:
 those were built before the repository moved from `ooyeku/olang`.
 
 On a Mac, a file downloaded with a web browser is marked as coming from

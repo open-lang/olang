@@ -342,17 +342,18 @@ ok "committed $(git rev-parse --short HEAD) \"$VERSION${SUMMARY:+: $SUMMARY}\" a
 
 cat <<EOF
 
-${B}Next, by hand (RELEASING.md, steps 4 to 8):${N}
+${B}Next, by hand (RELEASING.md, steps 4 to 10):${N}
 
   # look once more at what is about to go out
   git show --stat HEAD
 
-  # publish: main first, then the tag, which starts the release workflow
+  # publish: main first, then the tag, which starts GitHub's builds
   git push origin $BRANCH
   git push origin v$VERSION
 
-  # watch it build, sign and publish (about 30 minutes)
-  gh run watch \$(gh run list --repo $REPO --workflow release.yml --limit 1 --json databaseId --jq '.[0].databaseId') --repo $REPO
+  # build the macOS packages here, then have GitHub sign and publish the release
+  tools/release-mac.sh build $VERSION
+  tools/release-mac.sh publish $VERSION NOTES.md
 
   # then prove the published release: signature, checksums, a clean install, a smoke test
   tools/release-check.sh v$VERSION

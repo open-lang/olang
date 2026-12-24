@@ -1,14 +1,14 @@
 # Publish: put a release together from files that are already built, sign
 # it and make it public. Run by hand (Actions, Publish, Run workflow).
 #
-# The macOS packages are built on a Mac from the tag and uploaded to a
-# draft release of that tag; their checksums are typed in when this runs,
-# and it stops if the draft's files differ. Everything else comes from a
-# run of release.yml for the same tag. Nothing is public until every file
+# tools/release-mac.sh builds the three macOS packages from the tag,
+# uploads them to a draft release and starts this with their checksums; it
+# stops if the draft's files differ. Everything else comes from a run of
+# release.yml for the same tag. Nothing is public until every file
 # is signed and uploaded: the last step takes the draft mark off.
 #
-# The GitHub build attestation covers the files built on GitHub. The two
-# macOS packages have the signed SHA256SUMS only.
+# The GitHub build attestation covers the files built on GitHub. The macOS
+# packages have the signed SHA256SUMS only.
 
 name: Publish
 
@@ -29,6 +29,10 @@ on:
         type: string
       macos_x64_sha256:
         description: "SHA-256 of olang-VERSION-macos-x64.tar.gz"
+        required: true
+        type: string
+      macos_native_sha256:
+        description: "SHA-256 of olang-native-VERSION-macos-arm64.tar.gz"
         required: true
         type: string
 
@@ -89,8 +93,8 @@ jobs:
       - name: Record what GitHub built
         run: |
           mkdir built
-          # a macOS package built on GitHub gives way to the draft's
-          rm -f "assets/olang-${TAG#v}-macos-arm64.tar.gz" "assets/olang-${TAG#v}-macos-x64.tar.gz"
+          # a macOS package an older run built gives way to the draft's
+          rm -f assets/olang-*-macos-*.tar.gz
           cp assets/* built/
           ls -l built
 
@@ -99,12 +103,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ARM64: ${{ inputs.macos_arm64_sha256 }}
           X64: ${{ inputs.macos_x64_sha256 }}
+          NATIVE: ${{ inputs.macos_native_sha256 }}
         run: |
           V="${TAG#v}"
           gh release download "$TAG" --dir assets \
-            --pattern "olang-$V-macos-arm64.tar.gz" --pattern "olang-$V-macos-x64.tar.gz"
+            --pattern "olang-$V-macos-arm64.tar.gz" --pattern "olang-$V-macos-x64.tar.gz" \
+            --pattern "olang-native-$V-macos-arm64.tar.gz"
           cd assets
-          printf '%s  %s\n' "$ARM64" "olang-$V-macos-arm64.tar.gz" "$X64" "olang-$V-macos-x64.tar.gz" | sha256sum --check --strict -
+          printf '%s  %s\n' "$ARM64" "olang-$V-macos-arm64.tar.gz" "$X64" "olang-$V-macos-x64.tar.gz" \
+            "$NATIVE" "olang-native-$V-macos-arm64.tar.gz" | sha256sum --check --strict -
           for f in macos-arm64.tar.gz macos-x64.tar.gz linux-x64.tar.gz linux-arm64.tar.gz linux-x64-musl.tar.gz linux-arm64-musl.tar.gz; do
             [ -s "olang-$V-$f" ] || { echo "::error::olang-$V-$f is missing"; exit 1; }
           done

@@ -3,7 +3,7 @@
 Every release carries a `SHA256SUMS` file listing a checksum, a
 fingerprint, for each download. A checksum only proves a file arrived
 intact; it cannot prove who made it, because `SHA256SUMS` sits on the
-same server as the files it describes. So the release workflow also
+same server as the files it describes. So the publish workflow also
 signs `SHA256SUMS` with a private key that lives only in a GitHub
 secret, and the installers check that signature against the public key
 written into `install.sh` and `install.ps1`, and `otc update` checks it
@@ -51,7 +51,7 @@ Then, in one commit, before the first signed release was tagged:
    was checked; releases from it on must carry a good signature.
 
 `tests/apps/install_script_test.rs` checks that the four copies of the
-key agree. The release workflow refuses to publish when `install.sh`
+key agree. The publish workflow refuses to publish when `install.sh`
 carries a key but the secret is missing, or when the signature it made
 does not verify against `install.sh`'s key.
 
@@ -60,8 +60,9 @@ does not verify against `install.sh`'s key.
 - `SHA256SUMS`, the checksums of every download;
 - `SHA256SUMS.sig`, a DER-encoded ECDSA signature of it;
 - a GitHub build provenance attestation for each download built on
-  GitHub, which records the workflow run it came from. From 1.2.0 on, the
-  macOS packages of `olang` and `otc` are built on a Mac and have none.
+  GitHub, which records the workflow run it came from. The macOS packages
+  of 1.2.0 and later are built on a Mac and have none (1.2.0's native
+  compiler has one).
 
 To check a download by hand, put it, `SHA256SUMS`, `SHA256SUMS.sig`
 and `olang-release.pub` in one folder and run:
@@ -81,8 +82,9 @@ Releases up to 1.1.3 were attested before the repository moved to
 Make a new pair as above, replace the secret, the public key file,
 both installers' copies and otc's in one commit, and set `SIGNED_FROM` to the next
 release. Older releases signed with the old key then fail the check,
-so also re-run the release workflow for any release people still
-install by version, which re-signs it with the new key.
+so any release people still install by version has to be signed again:
+make it a draft, run the release workflow for its tag if that run's files
+have expired, and run the publish workflow.
 
 ## macOS notarisation (optional)
 
@@ -92,20 +94,7 @@ tarball downloaded with a browser is quarantined, and Gatekeeper refuses
 to open the programs until the user clears the mark. Notarised programs
 open normally.
 
-Notarisation needs a paid Apple Developer account. With one, add these
-secrets and the release workflow signs both programs with your
-Developer ID and the hardened runtime (`dist/macos/entitlements.plist`
-allows the JIT) and has Apple notarise them. Without them it skips the
-step.
-
-| Secret | What it holds |
-|---|---|
-| `APPLE_DEVELOPER_ID_P12` | your "Developer ID Application" certificate and key, exported from Keychain Access as a .p12, then `base64 -i cert.p12` |
-| `APPLE_DEVELOPER_ID_P12_PASSWORD` | the password you gave that .p12 |
-| `APPLE_NOTARY_KEY` | an App Store Connect API key (.p8, from Users and Access, Integrations), as `base64 -i AuthKey_XXXX.p8` |
-| `APPLE_NOTARY_KEY_ID` | that key's ID |
-| `APPLE_NOTARY_ISSUER_ID` | the issuer ID shown on the same page |
-
-Command-line programs cannot have the notarisation ticket stapled to
-them, so a Mac checks with Apple the first time it opens a quarantined
-copy, which needs a network connection.
+Notarisation needs a paid Apple Developer account, and olang's releases
+don't have it. With one, sign `olang` and `otc` with the Developer ID and the
+hardened runtime (`dist/macos/entitlements.plist` allows the JIT) and submit
+them with `xcrun notarytool` before `tools/release-mac.sh` packs them.

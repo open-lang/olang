@@ -2,10 +2,13 @@
 
 A release is one commit on `main` and its tag. `tools/release.sh` makes both
 on your own machine and never pushes. Pushing the tag starts
-`.github/workflows/release.yml`, which builds, signs and publishes.
+`.github/workflows/release.yml`, which builds the Linux and Windows packages.
+`tools/release-mac.sh` builds the macOS ones on your Mac and has GitHub sign
+and publish the release.
 
-You need `cargo`, `gh` signed in with access to `open-lang/olang`, `openssl`,
-and a C compiler for the native compiler's checks. The signing key and the
+You need an Apple silicon Mac with Rosetta, `rustup`, `gh` signed in with
+access to `open-lang/olang`, `openssl`, and a C compiler for the native
+compiler's checks. The signing key and the
 repository secrets are covered in
 [dist/signing/README.md](dist/signing/README.md).
 
@@ -65,15 +68,36 @@ git push origin main
 git push origin v1.2.0
 ```
 
-### 6. Watch the workflow
+### 6. Build the macOS packages
+
+GitHub builds the Linux and Windows packages and the browser runtime. The
+macOS packages are built on your Mac, from a fresh clone of the tag:
 
 ```bash
-gh run list --repo open-lang/olang --workflow release.yml --limit 1
-gh run watch RUN_ID --repo open-lang/olang
+tools/release-mac.sh build 1.2.0
 ```
 
-It publishes these files, with `SHA256SUMS`, its signature and a build
-attestation for each archive and the wasm file:
+It waits for the browser runtime from GitHub's run, builds `olang` and `otc`
+for Apple silicon and Intel and the native compiler for Apple silicon, and
+checks each one. The Intel programs run under Rosetta for that. Everything is
+in `/private/tmp/olang-release/1.2.0`, and the finished packages are in its
+`packages` folder. Rust writes the build folder's path into a program, so the
+script keeps to that folder and refuses a package that has another temporary
+path, your home folder or your user name in it. Words in
+`OLANG_RELEASE_REFUSE` are refused too.
+
+### 7. Sign and publish
+
+Write the release notes in a file, then:
+
+```bash
+tools/release-mac.sh publish 1.2.0 NOTES.md
+```
+
+It waits for GitHub's builds to finish, puts the macOS packages in a draft
+release and starts `.github/workflows/publish.yml` with their checksums. That
+workflow adds the files GitHub built, signs `SHA256SUMS` and publishes the
+release:
 
 | File | What is in it |
 |---|---|
@@ -82,16 +106,15 @@ attestation for each archive and the wasm file:
 | `olang-native-VERSION-PLATFORM.tar.gz` | the native compiler and its runtimes, for `macos-arm64` and `linux-x64` |
 | `olang-playground-VERSION.wasm` | the browser runtime |
 
-The release waits for every build except Windows. If a job fails for a
-passing reason, such as a download that timed out, rerun it. The workflow can
-also be started by hand with an existing tag, which rebuilds that release and
-replaces its files.
+`publish` has not been used for a release yet: 1.2.0's macOS packages were
+uploaded and `publish.yml` was started by hand. Watch it closely the first
+time.
 
-The last job updates the Homebrew formula, unless the version is a release
-candidate. [dist/homebrew/README.md](dist/homebrew/README.md) has the steps for
-doing it by hand.
+The files built on GitHub also get a build attestation. If a GitHub build
+fails for a passing reason, such as a download that timed out, rerun it and
+run `publish` again.
 
-### 7. Check the published release
+### 8. Check the published release
 
 ```bash
 tools/release-check.sh v1.2.0
@@ -102,9 +125,20 @@ a temporary folder with the public installer, runs programs with it (one of
 them compiled natively), and upgrades from the previous release. Add `--all`
 to download and checksum the files for other platforms too.
 
-### 8. Publish the crates
+### 9. Update Homebrew
 
 Release candidates skip this step.
+
+```bash
+tools/release-mac.sh homebrew 1.2.0
+```
+
+It prints the path of the new formula. Copy it over `Formula/olang.rb` in a
+clone of `ooyeku/homebrew-olang`, commit and push.
+
+### 10. Publish the crates
+
+Release candidates skip this step too.
 
 ```bash
 tools/publish-crates.sh --dry-run
@@ -113,7 +147,7 @@ tools/publish-crates.sh
 
 The `olang` name on crates.io belongs to someone else, so the package there is
 `olangc`. A version on crates.io can be yanked but never replaced, which is why
-this comes after the check in step 7.
+this comes after the check in step 8.
 
 ## Release candidates
 
@@ -136,7 +170,7 @@ gh release edit v1.2.0 --repo open-lang/olang --prerelease
 Then undo the other two channels:
 
 - Homebrew: revert the last commit in `ooyeku/homebrew-olang`.
-- crates.io, if step 8 was done: `cargo yank --version 1.2.0 olangc`, and the
+- crates.io, if step 10 was done: `cargo yank --version 1.2.0 olangc`, and the
   same for `olang-image`, `olang-ext`, `olang-ext-macros`, `olangc-ods` and
   `olangc-im`.
 

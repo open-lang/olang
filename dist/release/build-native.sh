@@ -1,9 +1,9 @@
 #!/bin/sh
 # Builds the native compiler's release tarball: what `otc toolchain native`
-# installs, and `olang build --native` needs beside a C compiler. The
-# release workflow (.github/workflows/release.yml) runs it on a Mac, and on
-# Linux in the manylinux container the olang binary is built in
-# (build-linux.sh).
+# installs, and `olang build --native` needs beside a C compiler.
+# tools/release-mac.sh runs it on a Mac, and the release workflow
+# (.github/workflows/release.yml) on Linux, in the manylinux container the
+# olang binary is built in (build-linux.sh).
 #
 #   dist/release/build-native.sh VERSION NAME     (NAME: macos-arm64, linux-x64)
 #

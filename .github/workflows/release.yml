@@ -1,14 +1,11 @@
-# Release: runs when a v* tag is pushed, or by hand for an existing tag
-# (Actions, Release, Run workflow, with the tag), which rebuilds and
-# re-uploads that release.
+# Release builds: runs when a v* tag is pushed, or by hand for an existing
+# tag (Actions, Release, Run workflow, with the tag).
 #
-# It builds olang and otc for every platform the installers know, and the
-# native compiler for the two it is tested on, writes
-# SHA256SUMS over all of them, signs SHA256SUMS with the key in the
-# OLANG_SIGNING_KEY secret, records a GitHub build attestation for each
-# file, and publishes the GitHub release. A last job moves the Homebrew
-# tap when the TAP_PUSH_TOKEN secret is set. dist/signing/README.md
-# covers the secrets, all optional until install.sh carries a key.
+# It builds olang and otc for Linux and Windows, the native compiler for
+# Linux and the browser runtime, and keeps them as this run's files. It
+# publishes nothing. The macOS packages are built on a Mac
+# (tools/release-mac.sh), and publish.yml puts the two together, signs
+# them and publishes the release. RELEASING.md has the steps.
 #
 # The Linux builds run in containers: manylinux_2_28 (glibc 2.28, so one
 # build runs on Linux from 2019 on) and Alpine (a static musl build for
@@ -42,125 +39,6 @@ env:
   TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
-  macos:
-    name: Build (${{ matrix.name }})
-    needs: wasm
-    runs-on: macos-latest
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: macos-arm64
-            target: aarch64-apple-darwin
-          - name: macos-x64
-            target: x86_64-apple-darwin
-    steps:
-      - name: Check the tag
-        run: |
-          case "$TAG" in
-            v[0-9]*.[0-9]*.[0-9]*) ;;
-            *) echo "::error::'$TAG' is not a release tag like v1.0.0"; exit 1 ;;
-          esac
-          case "$TAG" in *[!A-Za-z0-9.-]*) echo "::error::unexpected characters in '$TAG'"; exit 1 ;; esac
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.TAG }}
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
-        with:
-          toolchain: stable
-          targets: ${{ matrix.target }}
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: ${{ matrix.target }}
-
-      # The browser runtime the olang binary embeds (build.rs reads
-      # target/wasm32-unknown-unknown/release/olang_playground.wasm and
-      # target/wasm-full/olang.wasm), built once by the wasm job.
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: runtime-wasm
-          path: target
-
-      - name: Build
-        run: cargo build --release --locked --target ${{ matrix.target }} -p olang -p otc
-
-      - name: Stage
-        env:
-          NAME: ${{ matrix.name }}
-          TARGET: ${{ matrix.target }}
-        run: |
-          STAGE="olang-${TAG#v}-$NAME"
-          mkdir "$STAGE"
-          cp "target/$TARGET/release/olang" "target/$TARGET/release/otc" LICENSE README.md "$STAGE/"
-          strip "$STAGE/olang" "$STAGE/otc"
-          echo "STAGE=$STAGE" >> "$GITHUB_ENV"
-
-      # Developer ID signing and notarisation, only when the Apple secrets
-      # exist (dist/signing/README.md). Without them the programs keep the
-      # linker's ad-hoc signature, which the installer is fine with.
-      - name: Sign and notarise
-        env:
-          P12: ${{ secrets.APPLE_DEVELOPER_ID_P12 }}
-          P12_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
-          NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
-          NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
-          NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
-        run: |
-          if [ -z "$P12" ] || [ -z "$NOTARY_KEY" ]; then
-            echo "No Apple Developer ID secrets: keeping the ad-hoc signature."
-            exit 0
-          fi
-          umask 077
-          KEYCHAIN="$RUNNER_TEMP/release.keychain-db"
-          KEYCHAIN_PASSWORD=$(openssl rand -hex 24)
-          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
-          printf '%s' "$NOTARY_KEY" | base64 --decode > "$RUNNER_TEMP/notary.p8"
-          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
-          security set-keychain-settings -lut 3600 "$KEYCHAIN"
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
-          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
-          security list-keychains -d user -s "$KEYCHAIN"
-          IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -n 1)
-          [ -n "$IDENTITY" ] || { echo "::error::no Developer ID Application identity in APPLE_DEVELOPER_ID_P12"; exit 1; }
-          for bin in olang otc; do
-            codesign --force --timestamp --options runtime \
-              --entitlements dist/macos/entitlements.plist \
-              --sign "$IDENTITY" "$STAGE/$bin"
-            codesign --verify --strict --verbose=2 "$STAGE/$bin"
-          done
-          ditto -c -k "$STAGE" "$RUNNER_TEMP/notarise.zip"
-          xcrun notarytool submit "$RUNNER_TEMP/notarise.zip" \
-            --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" \
-            --wait --timeout 30m
-          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/notary.p8"
-          security delete-keychain "$KEYCHAIN"
-
-      - name: Package
-        run: |
-          tar -czf "$STAGE.tar.gz" "$STAGE"
-          shasum -a 256 "$STAGE.tar.gz"
-
-      # macos-latest runners are Apple silicon. The x64 build runs there
-      # under Rosetta when it is installed; skip its check otherwise.
-      - name: Smoke test
-        run: |
-          if "./$STAGE/olang" --version; then "./$STAGE/otc" --version
-          elif [ "${{ matrix.name }}" = macos-x64 ]; then echo "Rosetta is not available; skipping the x64 run."
-          else exit 1; fi
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: build-${{ matrix.name }}
-          path: olang-*.tar.gz
-          if-no-files-found: error
-
   linux:
     name: Build (${{ matrix.name }})
     needs: wasm
@@ -222,12 +100,13 @@ jobs:
           if-no-files-found: error
 
   # Windows is built when it can be: a failure here does not hold the
-  # release back, and install.ps1 points people to WSL when a release has
-  # no Windows download.
+  # release back (the run still succeeds), and install.ps1 points people to
+  # WSL when a release has no Windows download.
   windows:
     name: Build (windows-x64)
     needs: wasm
     runs-on: windows-latest
+    continue-on-error: true
     permissions:
       contents: read
     defaults:
@@ -347,44 +226,8 @@ jobs:
   # The native compiler and its runtime (`olang build --native`), a
   # download of its own that `otc toolchain native` installs. Built for the
   # two platforms native builds are tested on; olang::native_build::RELEASED
-  # names them. dist/release/build-native.sh is the recipe for both.
-  native-macos:
-    name: Build (native compiler, macos-arm64)
-    if: ${{ github.repository == 'open-lang/olang' }}
-    runs-on: macos-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Check the tag
-        run: |
-          case "$TAG" in
-            v[0-9]*.[0-9]*.[0-9]*) ;;
-            *) echo "::error::'$TAG' is not a release tag like v1.0.0"; exit 1 ;;
-          esac
-          case "$TAG" in *[!A-Za-z0-9.-]*) echo "::error::unexpected characters in '$TAG'"; exit 1 ;; esac
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.TAG }}
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10
-        with:
-          toolchain: stable
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: native-aarch64-apple-darwin
-
-      - name: Build
-        run: dist/release/build-native.sh "${TAG#v}" macos-arm64
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: build-native-macos-arm64
-          path: olang-native-*.tar.gz
-          if-no-files-found: error
-
+  # names them. dist/release/build-native.sh is the recipe for both, and
+  # tools/release-mac.sh runs it for macOS.
   native-linux:
     name: Build (native compiler, linux-x64)
     if: ${{ github.repository == 'open-lang/olang' }}
@@ -417,138 +260,3 @@ jobs:
           name: build-native-linux-x64
           path: olang-native-*.tar.gz
           if-no-files-found: error
-
-  release:
-    name: Sign and publish
-    needs: [macos, linux, wasm, windows, native-macos, native-linux]
-    # every build but Windows must succeed (see the windows job)
-    if: ${{ !cancelled() && github.repository == 'open-lang/olang' && needs.macos.result == 'success' && needs.linux.result == 'success' && needs.wasm.result == 'success' && needs.native-macos.result == 'success' && needs.native-linux.result == 'success' }}
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write      # create the release and upload its files
-      id-token: write      # the attestation's signing certificate
-      attestations: write  # store the attestations
-    steps:
-      # for install.sh's public key, which the signature must match
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.TAG }}
-          persist-credentials: false
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: assets
-          pattern: build-*
-          merge-multiple: true
-
-      - name: Write SHA256SUMS
-        run: |
-          cd assets
-          sha256sum -- * > SHA256SUMS
-          cat SHA256SUMS
-
-      - name: Sign SHA256SUMS
-        env:
-          SIGNING_KEY: ${{ secrets.OLANG_SIGNING_KEY }}
-        run: |
-          # install.sh's SIGNING_KEY, the public key every installer checks with
-          sed -n '/^SIGNING_KEY="-----BEGIN PUBLIC KEY-----/,/-----END PUBLIC KEY-----"$/p' install.sh |
-            sed 's/^SIGNING_KEY="//; s/"$//' > "$RUNNER_TEMP/install.pub"
-          if [ -z "$SIGNING_KEY" ]; then
-            if [ -s "$RUNNER_TEMP/install.pub" ]; then
-              echo "::error::install.sh checks signatures, but the OLANG_SIGNING_KEY secret is not set, so this release would not install."
-              exit 1
-            fi
-            echo "::notice::OLANG_SIGNING_KEY is not set: this release is not signed (dist/signing/README.md)."
-            exit 0
-          fi
-          umask 077
-          printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/release.key"
-          openssl dgst -sha256 -sign "$RUNNER_TEMP/release.key" -out assets/SHA256SUMS.sig assets/SHA256SUMS
-          rm -f "$RUNNER_TEMP/release.key"
-          if [ -s "$RUNNER_TEMP/install.pub" ]; then
-            openssl dgst -sha256 -verify "$RUNNER_TEMP/install.pub" -signature assets/SHA256SUMS.sig assets/SHA256SUMS || {
-              echo "::error::the signature does not verify with install.sh's SIGNING_KEY: the secret and the key in install.sh are not a pair."
-              exit 1
-            }
-          else
-            echo "::warning::signed, but install.sh has no SIGNING_KEY yet, so the installer does not check the signature."
-          fi
-
-      # A record, signed by GitHub, of which workflow run built each file:
-      # `gh attestation verify FILE --repo open-lang/olang` checks it.
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: |
-            assets/*.tar.gz
-            assets/*.zip
-            assets/*.wasm
-
-      - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
-        with:
-          tag_name: ${{ env.TAG }}
-          name: ${{ env.TAG }}
-          draft: false
-          # a version with a suffix (v1.0.0-rc.1) is a prerelease
-          prerelease: ${{ contains(env.TAG, '-') }}
-          overwrite_files: true
-          files: |
-            assets/*.tar.gz
-            assets/*.zip
-            assets/*.wasm
-            assets/SHA256SUMS
-            assets/SHA256SUMS.sig
-          body: |
-            See [CHANGELOG.md](https://github.com/open-lang/olang/blob/main/CHANGELOG.md) for what changed.
-
-            Install on macOS or Linux with `curl -fsSL https://raw.githubusercontent.com/open-lang/olang/main/install.sh | sh`, or with Homebrew: `brew install ooyeku/olang/olang`. The [installation guide](https://olang.dev/book/installation/) covers every other way.
-
-            `SHA256SUMS` lists a checksum for every file here, and `SHA256SUMS.sig` is its signature by olang's release key (when present). Each file also has a GitHub build attestation: `gh attestation verify FILE --repo open-lang/olang`. The `olang-native` downloads are the native compiler, which `otc toolchain native` installs. The `-musl` builds are static and run on any Linux, without windows (`gui`). On macOS, a tarball downloaded with a web browser is quarantined: run `xattr -d com.apple.quarantine olang otc` in its folder before the first run.
-
-  homebrew:
-    name: Update the Homebrew tap
-    needs: release
-    # a prerelease does not move the tap: `brew install` stays on the
-    # last release
-    if: ${{ !cancelled() && github.repository == 'open-lang/olang' && needs.release.result == 'success' && !contains(inputs.tag || github.ref_name, '-') }}
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.TAG }}
-          persist-credentials: false
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: assets
-          pattern: build-*
-          merge-multiple: true
-
-      - name: Push the formula to the tap
-        env:
-          TAP_PUSH_TOKEN: ${{ secrets.TAP_PUSH_TOKEN }}
-        run: |
-          if [ -z "$TAP_PUSH_TOKEN" ]; then
-            echo "TAP_PUSH_TOKEN is not set; skipping the tap update (dist/homebrew/README.md)."
-            exit 0
-          fi
-          VERSION="${TAG#v}"
-          sha() { sha256sum "assets/olang-${VERSION}-$1.tar.gz" | cut -d' ' -f1; }
-          git clone "https://x-access-token:${TAP_PUSH_TOKEN}@github.com/ooyeku/homebrew-olang.git" tap
-          sed -e "s/@VERSION@/${VERSION}/g" \
-              -e "s/@SHA_MACOS_ARM64@/$(sha macos-arm64)/" \
-              -e "s/@SHA_MACOS_X64@/$(sha macos-x64)/" \
-              -e "s/@SHA_LINUX_X64@/$(sha linux-x64)/" \
-              -e "s/@SHA_LINUX_ARM64@/$(sha linux-arm64)/" \
-              dist/homebrew/olang.rb.tmpl > tap/Formula/olang.rb
-          if grep -q '@[A-Z_0-9]*@' tap/Formula/olang.rb; then
-            echo "::error::the formula still has placeholders"; exit 1
-          fi
-          cd tap
-          git config user.name "olang-release"
-          git config user.email "release@olang.invalid"
-          git add Formula/olang.rb
-          git commit -m "olang ${VERSION}"
-          git push

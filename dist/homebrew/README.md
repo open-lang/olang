@@ -28,37 +28,18 @@ brew install olang` stops with "Refusing to load formula ... from
 untrusted tap" until `brew trust --formula ooyeku/olang/olang`, or
 `brew trust ooyeku/olang` for the whole tap).
 
-## Per-release update (automated)
+## Per-release update
 
-The release workflow's `homebrew` job renders `olang.rb.tmpl` with the
-new version and the four tarball checksums and pushes the result to the
-tap's `Formula/olang.rb`. It needs one secret in the olang repo:
-`TAP_PUSH_TOKEN`, a token with push access to `ooyeku/homebrew-olang`
-(a fine-grained PAT scoped to that one repo, Contents read/write). With
-the secret absent the job skips quietly and the manual procedure below
-still applies.
+After a release is published:
 
-## Per-release update (manual fallback)
-
-The release workflow (`.github/workflows/release.yml`) attaches a
-`SHA256SUMS` file to every GitHub Release alongside the tarballs. After
-a release is published:
-
-1. In the tap's `Formula/olang.rb`, set `version` to the new release
-   (tag without the leading `v` — e.g. tag `v1.0.0` → `"1.0.0"`).
-   The `url` lines derive from `version` and need no editing.
-2. Replace the four `sha256` placeholders/values with the matching
-   lines from the release's `SHA256SUMS`:
-   - `olang-<version>-macos-arm64.tar.gz` → `on_macos` / `on_arm`
-   - `olang-<version>-macos-x64.tar.gz` → `on_macos` / `on_intel`
-   - `olang-<version>-linux-arm64.tar.gz` → `on_linux` / `on_arm`
-   - `olang-<version>-linux-x64.tar.gz` → `on_linux` / `on_intel`
+1. Write the new formula. It is `olang.rb.tmpl` with the version and the four
+   checksums from the release's `SHA256SUMS`:
 
    ```bash
-   curl -LO https://github.com/open-lang/olang/releases/download/v1.0.0/SHA256SUMS
-   cat SHA256SUMS
+   tools/release-mac.sh homebrew 1.2.0
    ```
 
+2. Copy the file it names over the tap's `Formula/olang.rb`.
 3. Sanity-check locally, then commit and push the tap:
 
    ```bash

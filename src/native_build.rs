@@ -70,7 +70,7 @@ pub fn target() -> String {
 }
 
 /// The machines a release has native files for, as `target` names them
-/// (.github/workflows/release.yml builds them).
+/// (.github/workflows/release.yml and tools/release-mac.sh build them).
 pub const RELEASED: &[&str] = &["macos-arm64", "linux-x64"];
 
 /// Why no release has native files for the olang running here, if none has.
