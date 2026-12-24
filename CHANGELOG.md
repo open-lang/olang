@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `show`, `to_string`, `to_float`, `contains`, `max`, `len`, `first`,
   `last`, `unwrap_or` and the `map_` reads) without looking them up by name,
   and answers the common kinds of argument without copying them.
+- Maps and records hold a key of up to 23 bytes in place. Copying a record
+  copied each of its field names as a string of its own, one allocation a
+  field.
 
 ### Fixed
 

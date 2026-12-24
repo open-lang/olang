@@ -479,7 +479,7 @@ fn stats_fn(args: &[Value]) -> R {
         ("width", st.width),
         ("last_line_len", st.last_line_len),
     ] {
-        m.insert(k.to_string(), Value::Integer(v as i64));
+        m.insert(k, Value::Integer(v as i64));
     }
     Ok(Value::Map(Arc::new(m)))
 }

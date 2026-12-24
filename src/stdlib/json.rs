@@ -427,7 +427,7 @@ fn serialize_nested<S: serde::Serializer>(value: &Value, serializer: S) -> Resul
             // A `db` connection's handle is its owner, not its data: the
             // connection writes as the id and path it always did.
             // in the map's (the record's) own order
-            let keys: Vec<&String> = fields
+            let keys: Vec<&crate::ast::Key> = fields
                 .keys()
                 .filter(|k| !matches!(&fields[*k], Value::Native(h) if h.0.type_name() == "ConnectionHandle"))
                 .collect();
@@ -1155,7 +1155,7 @@ fn value_to_json_at(value: &Value, depth: usize) -> Result<serde_json::Value, Js
         Value::Struct { fields, .. } => {
             let mut obj = serde_json::Map::new();
             for (key, value) in fields.iter() {
-                obj.insert(key.clone(), olang_value_to_json(value)?);
+                obj.insert(String::from(key), olang_value_to_json(value)?);
             }
             Ok(serde_json::Value::Object(obj))
         }
@@ -1164,7 +1164,7 @@ fn value_to_json_at(value: &Value, depth: usize) -> Result<serde_json::Value, Js
         Value::Map(map) => {
             let mut obj = serde_json::Map::new();
             for (key, value) in map.iter() {
-                obj.insert(key.clone(), olang_value_to_json(value)?);
+                obj.insert(String::from(key), olang_value_to_json(value)?);
             }
             Ok(serde_json::Value::Object(obj))
         }

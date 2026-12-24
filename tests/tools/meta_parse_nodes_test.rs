@@ -113,7 +113,7 @@ fn walk(v: &Value, out: &mut BTreeMap<String, BTreeSet<String>>) {
                 let fields = out.entry(key).or_default();
                 for k in m.keys() {
                     if k != "kind" && k != "form" {
-                        fields.insert(k.clone());
+                        fields.insert(String::from(k));
                     }
                 }
             }

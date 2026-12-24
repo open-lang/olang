@@ -3930,7 +3930,7 @@ impl BuiltinFunctions {
             .iter()
             .map(|(k, v)| {
                 Value::Tuple(std::sync::Arc::from(vec![
-                    Value::String(std::sync::Arc::new(k.clone())),
+                    Value::String(std::sync::Arc::new(String::from(k))),
                     v.clone(),
                 ]))
             })
@@ -4485,7 +4485,7 @@ impl BuiltinFunctions {
         // `map_values` walk the same order, so the three agree elementwise.
         let keys: Vec<Value> = map
             .keys()
-            .map(|k| Value::String(std::sync::Arc::new(k.clone())))
+            .map(|k| Value::String(std::sync::Arc::new(String::from(k))))
             .collect();
 
         Ok(Value::List(std::sync::Arc::from(keys)))

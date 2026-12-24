@@ -723,7 +723,7 @@ fn module_dir(path: &str) -> std::path::PathBuf {
 fn map_value(pairs: Vec<(&str, Value)>) -> Value {
     let mut m = crate::ast::ValueMap::default();
     for (k, v) in pairs {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     Value::Map(Arc::new(m))
 }
@@ -1023,7 +1023,7 @@ pub fn shape_of(v: &Value, depth: usize) -> String {
     }
     match v {
         Value::Map(m) => {
-            let mut keys: Vec<&String> = m.keys().collect();
+            let mut keys: Vec<&crate::ast::Key> = m.keys().collect();
             keys.sort();
             format!(
                 "{{{}}}",
@@ -1038,7 +1038,7 @@ pub fn shape_of(v: &Value, depth: usize) -> String {
             None => "[]".to_string(),
         },
         Value::Struct { type_name, fields } => {
-            let mut keys: Vec<&String> = fields.keys().collect();
+            let mut keys: Vec<&crate::ast::Key> = fields.keys().collect();
             keys.sort();
             format!(
                 "{}{{{}}}",

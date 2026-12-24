@@ -597,9 +597,9 @@ fn diff(old: &Persistent, new: &Persistent) -> Value {
     }
     let list = |l: Vec<PKey>| Value::List(Arc::new(l.iter().map(|k| k.value()).collect()));
     let mut m = ValueMap::default();
-    m.insert("added".into(), list(added));
-    m.insert("removed".into(), list(removed));
-    m.insert("changed".into(), list(changed));
+    m.insert("added", list(added));
+    m.insert("removed", list(removed));
+    m.insert("changed", list(changed));
     Value::Map(Arc::new(m))
 }
 

@@ -176,8 +176,8 @@ fn resolve_names_what_each_name_reads() {
     let at = |name: &str, nth: usize| file.match_indices(name).nth(nth).unwrap().0 as i64;
     let def = |a: i64, b: i64| {
         let mut m = olang::ast::ValueMap::default();
-        m.insert("start".into(), Value::Integer(a));
-        m.insert("end".into(), Value::Integer(b));
+        m.insert("start", Value::Integer(a));
+        m.insert("end", Value::Integer(b));
         Value::Map(std::sync::Arc::new(m))
     };
     let f = Value::Boolean(false);

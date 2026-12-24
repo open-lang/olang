@@ -372,15 +372,12 @@ impl World {
         let node = st.task_node.get(me).copied().unwrap_or(0);
         let mut entry = op.clone();
         if !entry.contains_key("process") {
-            entry.insert(
-                "process".into(),
-                s(&format!("{}/{}", self.nodes[node].name, me)),
-            );
+            entry.insert("process", s(&format!("{}/{}", self.nodes[node].name, me)));
         }
-        entry.insert("node".into(), s(&self.nodes[node].name));
-        entry.insert("t".into(), Value::Integer(st.sched.now as i64));
+        entry.insert("node", s(&self.nodes[node].name));
+        entry.insert("t", Value::Integer(st.sched.now as i64));
         st.record_seq += 1;
-        entry.insert("index".into(), Value::Integer(st.record_seq as i64));
+        entry.insert("index", Value::Integer(st.record_seq as i64));
         let list = st.histories.entry(name.to_string()).or_default();
         Arc::make_mut(list).push(Value::Map(Arc::new(entry)));
         Ok(())
@@ -467,9 +464,9 @@ pub fn verdict_value(v: &Verdict) -> Value {
         Verdict::Violation(why) => (Value::Boolean(false), "violation", why.clone()),
         Verdict::Unknown(why) => (Value::Unit, "unknown", why.clone()),
     };
-    m.insert("ok".into(), ok);
-    m.insert("verdict".into(), s(name));
-    m.insert("reason".into(), s(&reason));
+    m.insert("ok", ok);
+    m.insert("verdict", s(name));
+    m.insert("reason", s(&reason));
     Value::Map(Arc::new(m))
 }
 

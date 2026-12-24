@@ -2868,7 +2868,7 @@ impl Session {
                 let h = self.hold(v, held);
                 let mut r = json!({ "k": "map", "t": t, "n": m.len(), "h": h, "s": preview(v) });
                 if depth < 2 {
-                    let keys: Vec<&String> = m.keys().collect();
+                    let keys: Vec<&crate::ast::Key> = m.keys().collect();
                     let entries: Vec<J> = keys
                         .into_iter()
                         .take(FIRST_ITEMS)
@@ -2883,7 +2883,7 @@ impl Session {
                 let mut r =
                     json!({ "k": "record", "t": t, "n": fields.len(), "h": h, "s": preview(v) });
                 if depth < 2 {
-                    let keys: Vec<&String> = fields.keys().collect();
+                    let keys: Vec<&crate::ast::Key> = fields.keys().collect();
                     let entries: Vec<J> = keys
                         .into_iter()
                         .take(FIRST_ITEMS)
@@ -3128,7 +3128,7 @@ impl Session {
                 }
             }
             Value::Map(m) => {
-                let keys: Vec<&String> = m.keys().collect();
+                let keys: Vec<&crate::ast::Key> = m.keys().collect();
                 let n = keys.len();
                 let out: Vec<J> = keys
                     .into_iter()
@@ -3139,7 +3139,7 @@ impl Session {
                 json!({ "ok": true, "n": n, "entries": out })
             }
             Value::Struct { fields, .. } => {
-                let keys: Vec<&String> = fields.keys().collect();
+                let keys: Vec<&crate::ast::Key> = fields.keys().collect();
                 let n = keys.len();
                 let out: Vec<J> = keys
                     .into_iter()
@@ -3526,13 +3526,13 @@ fn approx_bytes(v: &Value) -> u64 {
                 24 + scaled(items.len(), &mut |i| of(&items[i], depth + 1))
             }
             Value::Map(m) => {
-                let pairs: Vec<(&String, &Value)> = m.iter().collect();
+                let pairs: Vec<(&crate::ast::Key, &Value)> = m.iter().collect();
                 48 + scaled(pairs.len(), &mut |i| {
                     24 + pairs[i].0.len() as u64 + of(pairs[i].1, depth + 1)
                 })
             }
             Value::Struct { fields, .. } => {
-                let pairs: Vec<(&String, &Value)> = fields.iter().collect();
+                let pairs: Vec<(&crate::ast::Key, &Value)> = fields.iter().collect();
                 48 + scaled(pairs.len(), &mut |i| {
                     24 + pairs[i].0.len() as u64 + of(pairs[i].1, depth + 1)
                 })
@@ -3775,10 +3775,10 @@ fn table_columns(items: &[Value]) -> Option<Vec<String>> {
             Value::Struct { fields, .. } if loom_view_role(fields).is_none() => fields.as_ref(),
             _ => return None,
         };
-        let keys: Vec<&String> = fields.keys().collect();
+        let keys: Vec<&crate::ast::Key> = fields.keys().collect();
         for k in keys {
-            if cols.len() < 64 && !cols.contains(k) {
-                cols.push(k.clone());
+            if cols.len() < 64 && !cols.iter().any(|c| k == c) {
+                cols.push(String::from(k));
             }
         }
     }
@@ -3897,14 +3897,14 @@ fn value_fields(v: &Value) -> (&'static str, Vec<(String, String)>) {
         Value::Map(m) if loom_view_role(m).is_none() => (
             "map",
             m.iter()
-                .map(|(k, x)| (k.clone(), x.type_name().to_string()))
+                .map(|(k, x)| (String::from(k), x.type_name().to_string()))
                 .collect(),
         ),
         Value::Struct { fields, .. } if loom_view_role(fields).is_none() => (
             "record",
             fields
                 .iter()
-                .map(|(k, x)| (k.clone(), x.type_name().to_string()))
+                .map(|(k, x)| (String::from(k), x.type_name().to_string()))
                 .collect(),
         ),
         Value::List(items) => match table_columns(items) {
@@ -4514,8 +4514,8 @@ mod tests {
         assert_eq!(s["pts"].as_array().unwrap().len(), SERIES_POINTS);
         assert_eq!(s["hi"], json!(1999.0));
         let mut m = crate::ast::ValueMap::default();
-        m.insert("b".into(), Value::Integer(1));
-        m.insert("a".into(), Value::Integer(2));
+        m.insert("b", Value::Integer(1));
+        m.insert("a", Value::Integer(2));
         let rows = vec![Value::Map(Arc::new(m))];
         assert_eq!(
             table_columns(&rows),

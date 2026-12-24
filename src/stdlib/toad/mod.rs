@@ -502,13 +502,13 @@ pub fn call_toad_function(
                 let mut out = ValueMap::default();
                 if let Some(g) = &sw.gpu {
                     g.step(sw.cols.n, &u);
-                    out.insert("alive".into(), Value::Integer(sw.cols.n as i64));
-                    out.insert("died".into(), Value::Integer(0));
+                    out.insert("alive", Value::Integer(sw.cols.n as i64));
+                    out.insert("died", Value::Integer(0));
                 } else {
                     let dead = cpu::run(&sw.program, &mut sw.cols, &u);
                     let died = dead.map(|d| cpu::compact(&mut sw.cols, &d)).unwrap_or(0);
-                    out.insert("alive".into(), Value::Integer(sw.cols.n as i64));
-                    out.insert("died".into(), Value::Integer(died as i64));
+                    out.insert("alive", Value::Integer(sw.cols.n as i64));
+                    out.insert("died", Value::Integer(died as i64));
                 }
                 Ok(Value::Map(Arc::new(out)))
             })
@@ -662,8 +662,8 @@ pub fn call_toad_function(
                     };
                     g.collide(sw.cols.n, &w.gpu_shapes(), &c);
                     let mut out = ValueMap::default();
-                    out.insert("hits".into(), Value::List(Arc::new(Vec::new())));
-                    out.insert("died".into(), Value::Integer(0));
+                    out.insert("hits", Value::List(Arc::new(Vec::new())));
+                    out.insert("died", Value::Integer(0));
                     return Ok(Value::Map(Arc::new(out)));
                 }
                 if sw.gpu.is_some() {
@@ -682,8 +682,8 @@ pub fn call_toad_function(
                     })
                     .collect();
                 let mut out = ValueMap::default();
-                out.insert("hits".into(), Value::List(Arc::new(hits)));
-                out.insert("died".into(), Value::Integer(died as i64));
+                out.insert("hits", Value::List(Arc::new(hits)));
+                out.insert("died", Value::Integer(died as i64));
                 Ok(Value::Map(Arc::new(out)))
             })
         }
@@ -720,9 +720,9 @@ pub fn call_toad_function(
                         cpu::compact(&mut b_sw.cols, &db)
                     };
                     let mut out = ValueMap::default();
-                    out.insert("met".into(), Value::Integer(met));
-                    out.insert("died_a".into(), Value::Integer(died_a as i64));
-                    out.insert("died_b".into(), Value::Integer(died_b as i64));
+                    out.insert("met", Value::Integer(met));
+                    out.insert("died_a", Value::Integer(died_a as i64));
+                    out.insert("died_b", Value::Integer(died_b as i64));
                     Ok(Value::Map(Arc::new(out)))
                 })();
                 st.swarms.insert(sa, a_sw);
@@ -830,12 +830,12 @@ pub fn call_toad_function(
                 ))
             };
             let mut out = ValueMap::default();
-            out.insert("down".into(), list(down));
-            out.insert("pressed".into(), list(pressed));
-            out.insert("released".into(), list(released));
+            out.insert("down", list(down));
+            out.insert("pressed", list(pressed));
+            out.insert("released", list(released));
             // where the pointer is in the window, in points from its top left
             out.insert(
-                "mouse".into(),
+                "mouse",
                 match crate::stdlib::gui::keys::pointer() {
                     Some((x, y)) => Value::Tuple(Arc::new(vec![
                         Value::Float(x as f64),
@@ -850,11 +850,11 @@ pub fn call_toad_function(
                     Value::Float(v.1 as f64),
                 ]))
             };
-            out.insert("left".into(), p(ls));
-            out.insert("right".into(), p(rs));
-            out.insert("lt".into(), Value::Float(lt as f64));
-            out.insert("rt".into(), Value::Float(rt as f64));
-            out.insert("pads".into(), Value::Integer(pads as i64));
+            out.insert("left", p(ls));
+            out.insert("right", p(rs));
+            out.insert("lt", Value::Float(lt as f64));
+            out.insert("rt", Value::Float(rt as f64));
+            out.insert("pads", Value::Integer(pads as i64));
             Ok(Value::Map(Arc::new(out)))
         }
         #[cfg(feature = "gui")]
@@ -1151,8 +1151,8 @@ fn frame(layers: &Value, view: &Value) -> R {
         && !crate::stdlib::gui::live::wanted(n)
     {
         let mut out = ValueMap::default();
-        out.insert("ms".into(), Value::Float(0.0));
-        out.insert("skipped".into(), Value::Boolean(true));
+        out.insert("ms", Value::Float(0.0));
+        out.insert("skipped", Value::Boolean(true));
         return Ok(Value::Map(Arc::new(out)));
     }
     with(|st| -> R {
@@ -1337,7 +1337,7 @@ fn frame(layers: &Value, view: &Value) -> R {
         }
         let ms = t0.elapsed().as_secs_f64() * 1000.0;
         let mut out = ValueMap::default();
-        out.insert("ms".into(), Value::Float(ms));
+        out.insert("ms", Value::Float(ms));
         if let Some(px) = px.as_ref().filter(|_| !probes.is_empty()) {
             // the colours at the probed pixels, 0–255 (for tests)
             let (w, h) = view.size;
@@ -1348,7 +1348,7 @@ fn frame(layers: &Value, view: &Value) -> R {
                 ))
             };
             out.insert(
-                "probe".into(),
+                "probe",
                 Value::List(Arc::new(probes.iter().map(|&(x, y)| at(x, y)).collect())),
             );
         }
@@ -1360,7 +1360,7 @@ fn frame(layers: &Value, view: &Value) -> R {
             )
             .ok_or("toad.frame: the frame's pixels")?;
             let png = pm.encode_png().map_err(|e| format!("toad.frame: {}", e))?;
-            out.insert("png".into(), crate::stdlib::bytes::to_value(png));
+            out.insert("png", crate::stdlib::bytes::to_value(png));
         }
         Ok(Value::Map(Arc::new(out)))
     })

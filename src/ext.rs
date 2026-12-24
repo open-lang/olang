@@ -197,8 +197,10 @@ fn cap_use(c: Cap) -> CapUse {
 /// Names an extension cannot take: every stdlib module, native or
 /// embedded.
 fn reserved_names() -> std::collections::HashSet<String> {
-    let mut names: std::collections::HashSet<String> =
-        crate::stdlib::builtin_stdlib().keys().cloned().collect();
+    let mut names: std::collections::HashSet<String> = crate::stdlib::builtin_stdlib()
+        .keys()
+        .map(String::from)
+        .collect();
     for m in crate::native::compiled_modules() {
         for (n, _) in m.namespaces() {
             names.insert(n);
@@ -343,7 +345,9 @@ pub fn to_ext(v: &Value) -> Result<ExtValue, String> {
 }
 
 fn map_entries(m: &ValueMap) -> Result<Vec<(String, ExtValue)>, String> {
-    m.iter().map(|(k, v)| Ok((k.clone(), to_ext(v)?))).collect()
+    m.iter()
+        .map(|(k, v)| Ok((String::from(k), to_ext(v)?)))
+        .collect()
 }
 
 /// An extension's value as an olang value. `module` owns a type the

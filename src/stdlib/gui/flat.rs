@@ -289,7 +289,7 @@ fn vmap(m: crate::ast::ValueMap) -> Value {
 fn hm(fields: Vec<(&str, Value)>) -> crate::ast::ValueMap {
     let mut m = crate::ast::ValueMap::with_capacity_and_hasher(fields.len(), Default::default());
     for (k, v) in fields {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     m
 }
@@ -437,12 +437,12 @@ fn font_style(spec: &Spec, p: Option<&crate::ast::ValueMap>, role: &str) -> crat
         ])
     };
     if is_true(mget(p, "muted")) {
-        s.insert("color".into(), spec.tok_of("muted"));
+        s.insert("color", spec.tok_of("muted"));
     }
     for k in ["size", "weight", "font", "italic", "line_height"] {
         let v = mget(p, k);
         if *v != Value::Unit {
-            s.insert(k.into(), v.clone());
+            s.insert(k, v.clone());
         }
     }
     // a text's styled runs: their looks' tokens resolved
@@ -458,21 +458,21 @@ fn font_style(spec: &Spec, p: Option<&crate::ast::ValueMap>, role: &str) -> crat
                 other => other.clone(),
             })
             .collect();
-        s.insert("spans".into(), Value::List(Arc::new(resolved)));
+        s.insert("spans", Value::List(Arc::new(resolved)));
     }
     let c = mget(p, "color");
     if *c != Value::Unit {
-        s.insert("color".into(), tok(spec, c));
+        s.insert("color", tok(spec, c));
     }
     if is_true(mget(p, "wrap")) {
-        s.insert("wrap".into(), Value::Boolean(true));
+        s.insert("wrap", Value::Boolean(true));
     }
     if is_true(mget(p, "truncate")) {
-        s.insert("truncate".into(), Value::Boolean(true));
+        s.insert("truncate", Value::Boolean(true));
     }
     let a = mget(p, "align");
     if *a != Value::Unit && role != "group" {
-        s.insert("align".into(), a.clone());
+        s.insert("align", a.clone());
     }
     s
 }
@@ -1526,7 +1526,7 @@ fn with_own(op: &mut crate::ast::ValueMap, gkey: &str, node: &Value) {
     if let Value::String(d) = mget(p, "description")
         && !op.contains_key("description")
     {
-        op.insert("description".into(), Value::String(d.clone()));
+        op.insert("description", Value::String(d.clone()));
     }
     // its assistive actions: `actions`, or else a context menu given as a
     // list (its items with a label, outside submenus, enabled or not, in
@@ -1551,7 +1551,7 @@ fn with_own(op: &mut crate::ast::ValueMap, gkey: &str, node: &Value) {
                 _ => None,
             })
             .collect();
-        op.insert("actions".into(), list(labels));
+        op.insert("actions", list(labels));
     }
 }
 
@@ -1578,15 +1578,15 @@ fn rec(
         Value::Float(h),
     ]);
     let mut gop = crate::ast::ValueMap::with_capacity_and_hasher(op.len() + 4, Default::default());
-    gop.insert("key".to_string(), st(gkey));
-    gop.insert("box".to_string(), rel.clone());
+    gop.insert("key", st(gkey));
+    gop.insert("box", rel.clone());
     if *parent != Value::Unit {
-        gop.insert("parent".to_string(), parent.clone());
-        gop.insert("index".to_string(), Value::Integer(index));
+        gop.insert("parent", parent.clone());
+        gop.insert("index", Value::Integer(index));
     }
     for (k, v) in op.iter() {
         if *v != Value::Unit {
-            gop.insert(k.clone(), v.clone());
+            gop.insert(k, v.clone());
         }
     }
     vmap(hm(vec![
@@ -1660,13 +1660,13 @@ fn group_op(
     // `inert`: drawn and said, never under the pointer (a stand-in for a
     // shape on a canvas, placed over it)
     if is_true(mget(p, "inert")) {
-        op.insert("inert".into(), Value::Boolean(true));
+        op.insert("inert", Value::Boolean(true));
     }
     // `move_window`: a unified title bar's row moves the window (the
     // scene's `drag: "window"`)
     if is_true(mget(p, "move_window")) {
         op.insert(
-            "drag".into(),
+            "drag",
             Value::String(std::sync::Arc::new("window".to_string())),
         );
     }
@@ -1678,13 +1678,13 @@ fn group_op(
         match mget(p, k) {
             Value::Unit => {}
             Value::Boolean(b) => {
-                op.insert(k.into(), Value::Boolean(*b));
+                op.insert(k, Value::Boolean(*b));
             }
             v if k == "selected" || k == "disabled" || k == "expanded" => {
-                op.insert(k.into(), Value::Boolean(is_true(v)));
+                op.insert(k, Value::Boolean(is_true(v)));
             }
             v => {
-                op.insert(k.into(), v.clone());
+                op.insert(k, v.clone());
             }
         }
     }
@@ -1695,23 +1695,23 @@ fn group_op(
     // patch.
     if !matches!(mget(p, "a11y_role"), Value::Unit) {
         if let v @ Value::String(_) = mget(p, "value") {
-            op.insert("value".into(), v.clone());
+            op.insert("value", v.clone());
         }
         if let Some(r) = super::values::nums(mget(p, "range"))
             && r.len() == 3
         {
-            op.insert("range".into(), mget(p, "range").clone());
+            op.insert("range", mget(p, "range").clone());
         }
         if let v @ Value::String(_) = mget(p, "live") {
-            op.insert("live".into(), v.clone());
+            op.insert("live", v.clone());
         }
         if let v @ (Value::Integer(_) | Value::Float(_)) = mget(p, "level") {
-            op.insert("level".into(), v.clone());
+            op.insert("level", v.clone());
         }
         if let Some(r) = super::values::nums(mget(p, "pos"))
             && r.len() == 2
         {
-            op.insert("pos".into(), mget(p, "pos").clone());
+            op.insert("pos", mget(p, "pos").clone());
         }
     }
     op
@@ -2077,11 +2077,11 @@ fn emit<'a>(
                 let disabled = is_true(mget(p, "disabled"));
                 let default_role = if active { "button" } else { "group" };
                 let mut op = group_op(spec, p, default_role);
-                op.insert("role".into(), checked_role(p, default_role, &gk, &mut pr));
+                op.insert("role", checked_role(p, default_role, &gk, &mut pr));
                 if active {
-                    op.insert("disabled".into(), Value::Boolean(disabled));
+                    op.insert("disabled", Value::Boolean(disabled));
                     // the engine takes the focus to it whatever role it presents
-                    op.insert("focusable".into(), Value::Boolean(!disabled));
+                    op.insert("focusable", Value::Boolean(!disabled));
                 }
                 mine.push(rec(
                     &gk,
@@ -2097,12 +2097,12 @@ fn emit<'a>(
             }
             1 => {
                 let mut op = group_op(spec, p, "group");
-                op.insert("role".into(), checked_role(p, "region", &gk, &mut pr));
-                op.insert("scroll".into(), Value::Boolean(true));
+                op.insert("role", checked_role(p, "region", &gk, &mut pr));
+                op.insert("scroll", Value::Boolean(true));
                 // `focusable`: the keys scroll it (a picture at its own size)
                 let keys = is_true(mget(p, "focusable"));
                 if keys {
-                    op.insert("focusable".into(), Value::Boolean(true));
+                    op.insert("focusable", Value::Boolean(true));
                 }
                 mine.push(rec(&gk, &parent, index, b, origin, node, op, keys, path));
             }
@@ -2266,7 +2266,7 @@ fn with_first_path(rs: Value, path: &Value) -> Value {
             let mut items = l.as_ref().clone();
             if let Some(m) = fields(&items[0]) {
                 let mut m2 = m.clone();
-                m2.insert("path".to_string(), path.clone());
+                m2.insert("path", path.clone());
                 items[0] = Value::Map(Arc::new(m2));
             }
             Value::List(Arc::new(items))
@@ -2858,7 +2858,7 @@ fn vm_flat_answer(v: Value) -> OvmValue {
             }
             _ => OvmValue::from_ast(x.clone()),
         };
-        out.insert(k.clone(), vm);
+        out.insert(String::from(k), vm);
     }
     OvmValue::new_map(Arc::new(out))
 }
@@ -3125,7 +3125,7 @@ impl Out for Value {
         match fields(&mv) {
             Some(mm) => {
                 let mut m2 = mm.clone();
-                m2.insert("index".to_string(), v.ast());
+                m2.insert("index", v.ast());
                 Value::Map(Arc::new(m2))
             }
             None => mv,

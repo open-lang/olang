@@ -321,14 +321,14 @@ pub fn call(
         "linearize" => linearize_call(&args, interpreter),
         "register" => {
             let mut m = ValueMap::default();
-            m.insert("model".into(), s("register"));
-            m.insert("init".into(), args.first().cloned().unwrap_or(Value::Unit));
+            m.insert("model", s("register"));
+            m.insert("init", args.first().cloned().unwrap_or(Value::Unit));
             Ok(Value::Map(Arc::new(m)))
         }
         "kv" => {
             let mut m = ValueMap::default();
-            m.insert("model".into(), s("kv"));
-            m.insert("init".into(), Value::Map(Arc::new(ValueMap::default())));
+            m.insert("model", s("kv"));
+            m.insert("init", Value::Map(Arc::new(ValueMap::default())));
             Ok(Value::Map(Arc::new(m)))
         }
         "seed" => Ok(match (super::current(), collecting_seed()) {
@@ -833,7 +833,7 @@ fn node_options(info: &mut NodeInfo, opts: &Value, what: &str) -> Result<(), Int
                         Value::String(t) => t.to_string(),
                         other => other.to_string(),
                     };
-                    out.insert(k.clone(), v);
+                    out.insert(String::from(k), v);
                 }
                 info.env = out;
             }
@@ -867,7 +867,7 @@ fn node_options(info: &mut NodeInfo, opts: &Value, what: &str) -> Result<(), Int
                             })?
                             .to_vec(),
                     };
-                    out.push((path.clone(), bytes));
+                    out.push((String::from(path), bytes));
                 }
                 info.files = out;
             }
@@ -975,15 +975,15 @@ fn disk_value(args: &[Value]) -> Result<Value, InterpreterError> {
         }
     };
     let mut m = ValueMap::default();
-    m.insert("fsync_lies".into(), Value::Float(d.fsync_lies));
-    m.insert("torn_writes".into(), Value::Boolean(d.torn_writes));
+    m.insert("fsync_lies", Value::Float(d.fsync_lies));
+    m.insert("torn_writes", Value::Boolean(d.torn_writes));
     m.insert(
-        "full_at".into(),
+        "full_at",
         d.full_at
             .map(|n| Value::Integer(n as i64))
             .unwrap_or(Value::Unit),
     );
-    m.insert("slow".into(), Value::Float(d.slow));
+    m.insert("slow", Value::Float(d.slow));
     Ok(Value::Map(Arc::new(m)))
 }
 
@@ -1413,11 +1413,11 @@ fn report_value_with(r: &Report, rerun: Option<Rerun>) -> Value {
             None => Value::Unit,
             Some(v) => {
                 let mut e = ValueMap::default();
-                e.insert("property".into(), s(&v.property));
-                e.insert("kind".into(), s(v.kind));
-                e.insert("t".into(), Value::Integer(v.t as i64));
-                e.insert("step".into(), Value::Integer(v.step as i64));
-                e.insert("detail".into(), s(&v.detail));
+                e.insert("property", s(&v.property));
+                e.insert("kind", s(v.kind));
+                e.insert("t", Value::Integer(v.t as i64));
+                e.insert("step", Value::Integer(v.step as i64));
+                e.insert("detail", s(&v.detail));
                 Value::Map(Arc::new(e))
             }
         },

@@ -199,11 +199,12 @@ fn compile(args: &[Value]) -> Result<Value, InterpreterError> {
         Value::Map(m) => m
             .iter()
             .filter(|(_, v)| !matches!(v, Value::Unit))
-            .map(|(k, v)| (k.clone(), v.clone()))
+            .map(|(k, v)| (String::from(k), v.clone()))
             .collect(),
-        Value::Struct { fields, .. } => {
-            fields.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
-        }
+        Value::Struct { fields, .. } => fields
+            .iter()
+            .map(|(k, v)| (String::from(k), v.clone()))
+            .collect(),
         _ => Vec::new(),
     };
     let g = grammar::build(rules, &strings(&args[1]), &strings(&args[2]), &actions).map_err(err)?;

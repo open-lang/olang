@@ -87,6 +87,7 @@ pub mod tier_stats; // Where each function ran: `--ovm-stats=json`, pins
 pub mod timeline;
 pub mod tools;
 pub mod value_hash; // hash(v): a structural hash that agrees with ==
+pub mod value_map; // A map's fields and the key type that holds short names
 pub mod value_struct; // A struct's interned type name and its fields
 pub mod version;
 pub mod vfs;

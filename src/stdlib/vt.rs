@@ -48,7 +48,7 @@ fn fl(f: f32) -> Value {
 fn obj(type_name: &str, fields: Vec<(&str, Value)>) -> Value {
     let mut m = crate::ast::ValueMap::default();
     for (k, v) in fields {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     Value::Struct {
         type_name: type_name.to_string().into(),
@@ -58,7 +58,7 @@ fn obj(type_name: &str, fields: Vec<(&str, Value)>) -> Value {
 fn vmap(fields: Vec<(&str, Value)>) -> Value {
     let mut m = crate::ast::ValueMap::default();
     for (k, v) in fields {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     Value::Map(Arc::new(m))
 }

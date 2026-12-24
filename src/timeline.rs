@@ -626,7 +626,7 @@ fn revive(v: &Value) -> Value {
 fn canon(v: &Value, out: &mut String) {
     match v {
         Value::Map(m) => {
-            let mut keys: Vec<&String> = m.keys().collect();
+            let mut keys: Vec<&crate::ast::Key> = m.keys().collect();
             keys.sort();
             out.push('{');
             for k in keys {
@@ -639,7 +639,7 @@ fn canon(v: &Value, out: &mut String) {
         }
         Value::Struct { type_name, fields } => {
             out.push_str(type_name);
-            let mut keys: Vec<&String> = fields.keys().collect();
+            let mut keys: Vec<&crate::ast::Key> = fields.keys().collect();
             keys.sort();
             out.push('{');
             for k in keys {

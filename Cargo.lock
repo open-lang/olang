@@ -4309,6 +4309,7 @@ dependencies = [
  "sha2 0.10.9",
  "signal-hook 0.4.4",
  "skrifa",
+ "smol_str",
  "softbuffer",
  "stacker",
  "swash",

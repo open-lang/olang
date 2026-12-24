@@ -174,15 +174,15 @@ fn read(ctx: &Ctx, verb: &str, args: &[Value]) -> Result<Value, InterpreterError
                 Some(entry) => {
                     let mut info = ValueMap::default();
                     let size = d.read(&p).map(|b| b.len() as i64).unwrap_or(0);
-                    info.insert("size".into(), Value::Integer(size));
+                    info.insert("size", Value::Integer(size));
                     info.insert(
-                        "is_file".into(),
+                        "is_file",
                         Value::Boolean(matches!(entry, disk::Entry::File(_))),
                     );
-                    info.insert("is_dir".into(), Value::Boolean(entry == disk::Entry::Dir));
-                    info.insert("readonly".into(), Value::Boolean(false));
+                    info.insert("is_dir", Value::Boolean(entry == disk::Entry::Dir));
+                    info.insert("readonly", Value::Boolean(false));
                     info.insert(
-                        "modified_ms".into(),
+                        "modified_ms",
                         d.modified(&p).map(Value::Integer).unwrap_or(Value::Unit),
                     );
                     ok(Value::Struct {

@@ -70,7 +70,7 @@ fn s(v: &str) -> Value {
 fn map_of(entries: Vec<(&str, Value)>) -> Value {
     let mut m = ValueMap::with_capacity_and_hasher(entries.len(), Default::default());
     for (k, v) in entries {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     Value::Map(Arc::new(m))
 }

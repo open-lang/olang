@@ -641,13 +641,13 @@ main()
             Value::Map(std::sync::Arc::new({
                 let mut m = olang::ast::ValueMap::default();
                 let mut pp = olang::ast::ValueMap::default();
-                pp.insert("cur".into(), Value::Integer(1));
-                pp.insert("list".into(), list(vec![Value::Integer(1)]));
-                m.insert("pp".into(), Value::Map(std::sync::Arc::new(pp)));
+                pp.insert("cur", Value::Integer(1));
+                pp.insert("list", list(vec![Value::Integer(1)]));
+                m.insert("pp", Value::Map(std::sync::Arc::new(pp)));
                 let mut o = olang::ast::ValueMap::default();
-                o.insert("k".into(), Value::Integer(1));
+                o.insert("k", Value::Integer(1));
                 m.insert(
-                    "o".into(),
+                    "o",
                     Value::Struct {
                         type_name: "Object".into(),
                         fields: std::sync::Arc::new(o).into(),

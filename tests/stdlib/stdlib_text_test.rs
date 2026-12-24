@@ -399,9 +399,9 @@ main()
 "#;
     let run = |a: i64, b: i64, l: i64| {
         let mut m = olang::ast::ValueMap::default();
-        m.insert("start".into(), Value::Integer(a));
-        m.insert("end".into(), Value::Integer(b));
-        m.insert("level".into(), Value::Integer(l));
+        m.insert("start", Value::Integer(a));
+        m.insert("end", Value::Integer(b));
+        m.insert("level", Value::Integer(l));
         Value::Map(std::sync::Arc::new(m))
     };
     let logical = Value::List(std::sync::Arc::new(vec![

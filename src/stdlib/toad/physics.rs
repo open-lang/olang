@@ -62,7 +62,7 @@ fn tup(xs: &[f32]) -> Value {
 fn map(entries: Vec<(&str, Value)>) -> Value {
     let mut m = ValueMap::default();
     for (k, x) in entries {
-        m.insert(k.into(), x);
+        m.insert(k, x);
     }
     Value::Map(Arc::new(m))
 }
@@ -1135,12 +1135,12 @@ pub fn meet(
     let mut mb = ValueMap::default();
     for (src, dst) in [("radius_a", "radius"), ("mark_a", "mark")] {
         if let Some(x) = m.get(src) {
-            ma.insert(dst.into(), x.clone());
+            ma.insert(dst, x.clone());
         }
     }
     for (src, dst) in [("radius_b", "radius"), ("mark_b", "mark")] {
         if let Some(x) = m.get(src) {
-            mb.insert(dst.into(), x.clone());
+            mb.insert(dst, x.clone());
         }
     }
     let ca = Cols::of(pa, &ma, what, "mark")?;

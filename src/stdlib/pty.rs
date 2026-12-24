@@ -40,7 +40,7 @@ fn ok(v: Value) -> Value {
 fn obj(type_name: &str, fields: Vec<(&str, Value)>) -> Value {
     let mut m = crate::ast::ValueMap::default();
     for (k, v) in fields {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     Value::Struct {
         type_name: type_name.to_string().into(),

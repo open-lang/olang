@@ -577,14 +577,7 @@ pub enum EnumVariantData {
     Struct(ValueMap),  // Struct variant: Person { name, age }
 }
 
-/// A map's (and a struct's) fields: string keys under FxHash, as the
-/// VM's maps are (`ovm::value::OvmMap`), in the order each key was first
-/// set — iteration, `map_keys`, printing and JSON follow it (a Python
-/// dict's, a JavaScript object's order); equality ignores it. A
-/// program's maps are never an attacker's hash-flooding surface, and a
-/// lookup spent most of its time in SipHash; one hasher on both tiers
-/// also keeps a map crossing between them from changing its cost.
-pub type ValueMap = indexmap::IndexMap<String, Value, rustc_hash::FxBuildHasher>;
+pub use crate::value_map::{Key, ValueMap};
 
 /// Whether `.key` on this value reads `()` for an absent key: a map, an
 /// anonymous object and a parsed JSON object, for each of which `.key`
@@ -2463,7 +2456,7 @@ fn struct_order(type_name: &str, fields: &ValueMap) -> Vec<String> {
         {
             order
         }
-        _ => fields.keys().cloned().collect(),
+        _ => fields.keys().map(String::from).collect(),
     }
 }
 
@@ -2550,7 +2543,7 @@ impl Value {
             }
             Value::Builtin(builtin) => write!(f, "<builtin: {}>", builtin.name),
             Value::Struct { type_name, fields } if type_name == "Module" => {
-                let mut names: Vec<&String> = fields.keys().collect();
+                let mut names: Vec<&crate::ast::Key> = fields.keys().collect();
                 names.sort();
                 write!(f, "<module: {} members>", names.len())
             }
@@ -2560,7 +2553,7 @@ impl Value {
                 // An object (and a parsed JSON object) as its literal,
                 // fields in their order; one whose keys are not all names
                 // is written as the map it reads as.
-                let names: Vec<&String> = fields.keys().collect();
+                let names: Vec<&crate::ast::Key> = fields.keys().collect();
                 if !names.iter().all(|k| is_identifier(k)) {
                     write!(f, "#{{")?;
                     for (i, name) in names.into_iter().enumerate() {
@@ -2619,7 +2612,7 @@ impl Value {
                     write!(f, ")")
                 }
                 EnumVariantData::Struct(fields) => {
-                    let names: Vec<&String> = fields.keys().collect();
+                    let names: Vec<&crate::ast::Key> = fields.keys().collect();
                     write!(f, "{} {{ ", e.variant_name)?;
                     for (i, name) in names.into_iter().enumerate() {
                         if i > 0 {

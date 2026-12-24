@@ -181,7 +181,7 @@ fn param_of(v: &Value) -> Option<Param> {
             m.iter()
                 .map(|(k, v)| {
                     (
-                        k.clone(),
+                        String::from(k),
                         match v {
                             Value::String(s) => s.as_ref().clone(),
                             other => other.to_string(),
@@ -202,7 +202,7 @@ fn params_of(v: Option<&Value>) -> Result<Params, String> {
         Some(Value::Map(m)) => {
             for (k, v) in m.iter() {
                 if let Some(x) = param_of(v) {
-                    p.insert(k.clone(), x);
+                    p.insert(String::from(k), x);
                 }
             }
         }
@@ -261,20 +261,22 @@ fn mapping_of(v: Option<&Value>, n_hint: usize) -> Result<Vec<(Aes, Source)>, St
         let src = match v {
             Value::String(s) => match (stat_name(s), constant_text(s)) {
                 (Some(n), _) => Source::Stat(n),
-                (None, Some(c)) => Source::Const(k.clone(), Column::Str(vec![Some(c)])),
+                (None, Some(c)) => Source::Const(String::from(k), Column::Str(vec![Some(c)])),
                 (None, None) => Source::Col(s.as_ref().clone()),
             },
             // a number or a Bool: one value for every row (ggplot's aes(group = 1))
-            Value::Integer(i) => Source::Const(k.clone(), Column::Num(vec![*i as f64])),
-            Value::Float(f) => Source::Const(k.clone(), Column::Num(vec![*f])),
-            Value::Boolean(b) => Source::Const(k.clone(), Column::Str(vec![Some(b.to_string())])),
+            Value::Integer(i) => Source::Const(String::from(k), Column::Num(vec![*i as f64])),
+            Value::Float(f) => Source::Const(String::from(k), Column::Num(vec![*f])),
+            Value::Boolean(b) => {
+                Source::Const(String::from(k), Column::Str(vec![Some(b.to_string())]))
+            }
             other => match series_of(other) {
-                Some(series) => Source::Values(k.clone(), column_of(series)),
+                Some(series) => Source::Values(String::from(k), column_of(series)),
                 None => match other {
                     Value::List(items) => {
                         let series = super::series::series_from_list(items)
                             .map_err(|e| format!("gg: {} = a list: {}", k, e))?;
-                        Source::Values(k.clone(), column_of(&series))
+                        Source::Values(String::from(k), column_of(&series))
                     }
                     _ => {
                         return Err(format!(
@@ -445,7 +447,7 @@ pub fn spec_of(v: &Value) -> Result<Spec, String> {
                     if k == "colour" {
                         "color".into()
                     } else {
-                        k.clone()
+                        String::from(k)
                     },
                     t.as_ref().clone(),
                 );

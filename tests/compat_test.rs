@@ -364,7 +364,7 @@ fn surface_now() -> BTreeSet<String> {
     let mut modules: BTreeSet<String> = olang::stdlib::get_stdlib()
         .keys()
         .filter(|k| !k.starts_with("__"))
-        .cloned()
+        .map(String::from)
         .collect();
     for name in olang::stdlib::embedded::names() {
         if COLLECTIONS.contains(&name) {

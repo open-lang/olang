@@ -194,7 +194,7 @@ pub(crate) fn parse_opts(
                     for (name, val) in hs.iter() {
                         match val {
                             Value::String(sv) => {
-                                opts.headers.push((name.clone(), sv.as_ref().clone()))
+                                opts.headers.push((String::from(name), sv.as_ref().clone()))
                             }
                             other => {
                                 return Err(format!(
@@ -1660,12 +1660,12 @@ fn header_pairs(headers: Option<&Value>) -> Vec<(String, String)> {
     match headers {
         Some(Value::Struct { fields: hs, .. }) => {
             for (k, v) in hs.iter() {
-                out.push((k.clone(), header_value_text(v)));
+                out.push((String::from(k), header_value_text(v)));
             }
         }
         Some(Value::Map(m)) => {
             for (k, v) in m.iter() {
-                out.push((k.clone(), header_value_text(v)));
+                out.push((String::from(k), header_value_text(v)));
             }
         }
         _ => {}
@@ -1690,12 +1690,12 @@ fn render_handler_result(value: &Value, keep_alive: bool, fs: crate::caps::FsCap
             match fields.get("headers") {
                 Some(Value::Struct { fields: hs, .. }) => {
                     for (k, v) in hs.iter() {
-                        headers.push((k.clone(), header_value_text(v)));
+                        headers.push((String::from(k), header_value_text(v)));
                     }
                 }
                 Some(Value::Map(m)) => {
                     for (k, v) in m.iter() {
-                        headers.push((k.clone(), header_value_text(v)));
+                        headers.push((String::from(k), header_value_text(v)));
                     }
                 }
                 _ => {}
@@ -2809,7 +2809,7 @@ fn encode_query(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
 
     // A `#{}` map or a `{ }` record, alike: the keys in its order (as
     // written, or as first set).
-    let entries: Vec<(&String, &Value)> = match &args[0] {
+    let entries: Vec<(&crate::ast::Key, &Value)> = match &args[0] {
         Value::Struct { fields, .. } => fields.iter().collect(),
         Value::Map(map) => map.iter().collect(),
         other => {
@@ -2898,10 +2898,7 @@ mod tests {
         let out = render_handler_result(&r, false, crate::caps::FsCap::Full);
         assert!(out.ends_with(&[0, 255, 10]), "{out:?}");
         let mut h = crate::ast::ValueMap::default();
-        h.insert(
-            "Content-Type".into(),
-            Value::String(Arc::new("image/png".into())),
-        );
+        h.insert("Content-Type", Value::String(Arc::new("image/png".into())));
         let r =
             http_response_with_headers(vec![Value::Integer(200), body, Value::Map(Arc::new(h))])
                 .unwrap();

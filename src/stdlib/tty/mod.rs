@@ -375,7 +375,7 @@ fn event(kind: &str, fields: Vec<(&str, Value)>) -> Value {
     let mut m = crate::ast::ValueMap::default();
     m.insert("kind".to_string(), s(kind));
     for (k, v) in fields {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     Value::Map(Arc::new(m))
 }

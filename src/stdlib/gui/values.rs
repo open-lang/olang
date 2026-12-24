@@ -31,7 +31,7 @@ pub fn opt_float(f: Option<f32>) -> Value {
 pub fn map(fields: Vec<(&str, Value)>) -> Value {
     let mut m = crate::ast::ValueMap::default();
     for (k, v) in fields {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     Value::Map(Arc::new(m))
 }

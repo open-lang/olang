@@ -658,10 +658,17 @@ fn root_of(r: &mut Resolver<'_>, v: &Value, what: &str) -> Result<Arc<Expr>, Str
 /// The entries of an object or map literal, in order.
 pub(crate) fn entries(v: &Value) -> Option<Vec<(String, Value)>> {
     match v {
-        Value::Map(m) => Some(m.iter().map(|(k, v)| (k.clone(), v.clone())).collect()),
-        Value::Struct { fields, .. } => {
-            Some(fields.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
-        }
+        Value::Map(m) => Some(
+            m.iter()
+                .map(|(k, v)| (String::from(k), v.clone()))
+                .collect(),
+        ),
+        Value::Struct { fields, .. } => Some(
+            fields
+                .iter()
+                .map(|(k, v)| (String::from(k), v.clone()))
+                .collect(),
+        ),
         _ => None,
     }
 }

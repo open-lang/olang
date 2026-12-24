@@ -686,11 +686,11 @@ fn recode_map(s: &Series, m: &Value) -> Result<(Series, Series), String> {
     let pairs: Vec<(Value, Value)> = match m {
         Value::Map(map) => map
             .iter()
-            .map(|(k, v)| (Value::String(Arc::new(k.clone())), v.clone()))
+            .map(|(k, v)| (Value::String(Arc::new(String::from(k))), v.clone()))
             .collect(),
         Value::Struct { fields, .. } => fields
             .iter()
-            .map(|(k, v)| (Value::String(Arc::new(k.clone())), v.clone()))
+            .map(|(k, v)| (Value::String(Arc::new(String::from(k))), v.clone()))
             .collect(),
         Value::List(items) => items
             .iter()

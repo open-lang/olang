@@ -155,6 +155,9 @@ rustc-hash = "2"
 # A map keeps its keys in the order they were first set (iteration,
 # printing and JSON follow it), as a Python dict or a JavaScript object.
 indexmap = { version = "2.14", features = ["serde"] }
+# A map's keys: up to 23 bytes held in the key itself (src/value_map.rs).
+# The version winit already brings.
+smol_str = "0.2.2"
 # `chan`'s queue: multi-consumer, so every receiver waits on its own —
 # a timed recv is bounded by its own timeout, not by another waiter's.
 crossbeam-channel = "0.5"

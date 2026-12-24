@@ -949,12 +949,12 @@ fn dom_call_inner(name: &str, args: Vec<Value>) -> Result<Value, Box<dyn std::er
             match headers {
                 Value::Map(map) => {
                     for (k, v) in map.iter() {
-                        hmap.insert(k.clone(), serde_json::Value::String(text(v)?));
+                        hmap.insert(String::from(k), serde_json::Value::String(text(v)?));
                     }
                 }
                 Value::Struct { fields, .. } => {
                     for (k, v) in fields.iter() {
-                        hmap.insert(k.clone(), serde_json::Value::String(text(v)?));
+                        hmap.insert(String::from(k), serde_json::Value::String(text(v)?));
                     }
                 }
                 other => {

@@ -640,7 +640,7 @@ impl Interpreter {
                     map.insert(name.clone(), Value::Builtin(func.clone()));
                 }
                 for (name, module) in crate::stdlib::get_stdlib() {
-                    map.insert(name, module);
+                    map.insert(String::from(name), module);
                 }
                 Arc::new(map)
             })
@@ -1103,7 +1103,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                     crate::interpreter::errors::IntuitiveErrorFormatter::levenshtein_distance(
                         name, k,
                     ),
-                    k.clone(),
+                    String::from(k),
                 )
             })
             .filter(|(d, _)| *d <= max_distance)
@@ -1668,7 +1668,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
 
         // Bind all variables from the pattern
         for (var_name, var_value) in bindings {
-            self.environment.define(var_name, var_value);
+            self.environment.define(String::from(var_name), var_value);
         }
 
         Ok(value)
@@ -4514,7 +4514,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                 }
                 for (name, value) in self.environment.get_all_variables() {
                     if let Value::Function(ref func) = value {
-                        tier.note_function(name, func.clone());
+                        tier.note_function(String::from(name), func.clone());
                     }
                 }
                 // Every loaded module's table, and which file is the
@@ -4831,7 +4831,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                     let parent = self.environment.clone();
                     self.environment = Environment::with_parent(parent);
                     for (k, v) in &bindings {
-                        self.environment.define(k.clone(), v.clone());
+                        self.environment.define(String::from(k), v.clone());
                     }
                     let guard_result = self.eval_expr(guard_expr);
                     if let Some(parent) = self.environment.parent.take() {
@@ -4847,7 +4847,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                     let parent = self.environment.clone();
                     self.environment = Environment::with_parent(parent);
                     for (k, v) in bindings {
-                        self.environment.define(k, v);
+                        self.environment.define(String::from(k), v);
                     }
                     let result = self.eval_tail_expr(&arm.expression, me);
                     if let Some(parent) = self.environment.parent.take() {
@@ -4871,7 +4871,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                     let parent = self.environment.clone();
                     self.environment = Environment::with_parent(parent);
                     for (k, v) in &bindings {
-                        self.environment.define(k.clone(), v.clone());
+                        self.environment.define(String::from(k), v.clone());
                     }
 
                     let guard_result = self.eval_expr(guard_expr);
@@ -4894,7 +4894,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                     let parent = self.environment.clone();
                     self.environment = Environment::with_parent(parent);
                     for (k, v) in bindings {
-                        self.environment.define(k, v);
+                        self.environment.define(String::from(k), v);
                     }
                     let result = self.eval_expr(&arm.expression);
                     if let Some(parent) = self.environment.parent.take() {
@@ -5269,7 +5269,7 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                 ref type_name,
                 ref fields,
             } if type_name == "Module" => {
-                let mut names: Vec<String> = fields.keys().cloned().collect();
+                let mut names: Vec<String> = fields.keys().map(String::from).collect();
                 names.sort();
                 Some(names)
             }

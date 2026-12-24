@@ -1440,7 +1440,7 @@ pub unsafe extern "C" fn olr_struct(id: i64, site_id: i64, vals: *const Olv, n: 
     if fits {
         let mut fields = olang::ast::ValueMap::default();
         for (field, v) in literal.fields.iter().zip(vals) {
-            fields.insert(field.name.clone(), v);
+            fields.insert(&field.name, v);
         }
         return enc(Value::Struct {
             type_name: olang::ast::TypeName::new(&declaration.name),
@@ -2755,7 +2755,7 @@ fn set_key(mut target: Value, key: Olv, value: Olv) -> Result<Olv, Value> {
     match fields.get_mut(key.as_str()) {
         Some(slot) => *slot = dec(value),
         None => {
-            fields.insert(key.as_str().to_string(), dec(value));
+            fields.insert(key.as_str(), dec(value));
         }
     }
     if let Value::Struct { .. } = &target
@@ -3723,10 +3723,8 @@ pub unsafe extern "C" fn olr_check_ret(id: i64, r: Olv) -> i32 {
 fn keyed_values(keys: *const *const c_char, vals: *const Olv, n: usize) -> olang::ast::ValueMap {
     let mut fields = olang::ast::ValueMap::default();
     for i in 0..n {
-        let key = unsafe { CStr::from_ptr(*keys.add(i)) }
-            .to_string_lossy()
-            .into_owned();
-        fields.insert(key, dec(unsafe { *vals.add(i) }));
+        let key = unsafe { CStr::from_ptr(*keys.add(i)) }.to_string_lossy();
+        fields.insert(&*key, dec(unsafe { *vals.add(i) }));
     }
     fields
 }
@@ -3756,10 +3754,8 @@ fn shaped_values(
     if template.is_null() {
         let mut made = olang::ast::ValueMap::with_capacity_and_hasher(n, Default::default());
         for i in 0..n {
-            let key = unsafe { CStr::from_ptr(*keys.add(i)) }
-                .to_string_lossy()
-                .into_owned();
-            made.insert(key, Value::Unit);
+            let key = unsafe { CStr::from_ptr(*keys.add(i)) }.to_string_lossy();
+            made.insert(&*key, Value::Unit);
         }
         let fresh = Box::into_raw(Box::new(made));
         template = match slot.compare_exchange(
@@ -3914,7 +3910,7 @@ pub unsafe extern "C" fn olr_pat_variant(
                     if fields.len() != n {
                         return 0;
                     }
-                    let mut named: Vec<(&String, &Value)> = fields.iter().collect();
+                    let mut named: Vec<(&olang::ast::Key, &Value)> = fields.iter().collect();
                     named.sort_by_key(|(k, _)| k.as_str());
                     for (i, (_, x)) in named.iter().enumerate() {
                         unsafe { *out.add(i) = enc((*x).clone()) };

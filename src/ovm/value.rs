@@ -1601,7 +1601,7 @@ impl OvmValue {
                 // caller's struct may still be alive and shared.
                 let pairs: Vec<(String, OvmValue)> = fields
                     .iter()
-                    .map(|(k, v)| (k.clone(), Self::from_ast(v.clone())))
+                    .map(|(k, v)| (String::from(k), Self::from_ast(v.clone())))
                     .collect();
                 Self::new_struct(StructObject::from_pairs(type_name, pairs))
             }
@@ -1623,7 +1623,7 @@ impl OvmValue {
                     crate::ast::EnumVariantData::Struct(struct_fields) => EnumData::Struct(
                         struct_fields
                             .iter()
-                            .map(|(k, v)| (k.clone(), Self::from_ast(v.clone())))
+                            .map(|(k, v)| (String::from(k), Self::from_ast(v.clone())))
                             .collect(),
                     ),
                 };
@@ -1641,7 +1641,7 @@ impl OvmValue {
                 if small_and_flat(map) {
                     Self::new_map(Arc::new(
                         map.iter()
-                            .map(|(k, v)| (k.clone(), Self::from_ast(v.clone())))
+                            .map(|(k, v)| (String::from(k), Self::from_ast(v.clone())))
                             .collect(),
                     ))
                 } else {
@@ -1676,7 +1676,7 @@ impl OvmValue {
             kind.type_name(),
             fields
                 .iter()
-                .map(|(k, v)| (k.clone(), Self::from_ast(v.clone())))
+                .map(|(k, v)| (String::from(k), Self::from_ast(v.clone())))
                 .collect(),
         )
     }
@@ -1705,7 +1705,7 @@ impl OvmValue {
 
     pub fn force_ast_map(map: &crate::ast::ValueMap) -> OvmMap {
         map.iter()
-            .map(|(k, v)| (k.clone(), Self::from_ast(v.clone())))
+            .map(|(k, v)| (String::from(k), Self::from_ast(v.clone())))
             .collect()
     }
 
@@ -1929,7 +1929,7 @@ impl OvmValue {
                 TO_AST_WORK.set(TO_AST_WORK.get() + m.len());
                 let mut out = crate::ast::ValueMap::default();
                 for (k, v) in m.iter() {
-                    out.insert(k.clone(), v.to_ast_in(dying)?);
+                    out.insert(k, v.to_ast_in(dying)?);
                 }
                 Ok(Value::Map(Arc::new(out)))
             }
@@ -2032,7 +2032,7 @@ impl OvmValue {
                 let mut fields = crate::ast::ValueMap::default();
                 fields.reserve(obj.len());
                 for (name, v) in obj.iter() {
-                    fields.insert(name.clone(), v.to_ast()?);
+                    fields.insert(name, v.to_ast()?);
                 }
                 Ok(Value::Struct {
                     type_name: obj.shape.type_name.clone(),

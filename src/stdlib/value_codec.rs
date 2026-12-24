@@ -165,7 +165,7 @@ fn bytes(out: &mut Vec<u8>, b: &[u8]) {
 fn write_fields(out: &mut Vec<u8>, m: &ValueMap, canonical: bool) -> Result<(), String> {
     varint(out, m.len() as u64);
     if canonical {
-        let mut keys: Vec<&String> = m.keys().collect();
+        let mut keys: Vec<&crate::ast::Key> = m.keys().collect();
         keys.sort_unstable();
         for k in keys {
             bytes(out, k.as_bytes());

@@ -490,8 +490,8 @@ fn parse_opts(value: &Value, who: &str) -> Result<Opts, Value> {
                 let m = env.record_fields().expect("a map or a record");
                 for (k, v) in m.iter() {
                     match v {
-                        Value::String(s) => opts.env.push((k.clone(), s.as_ref().clone())),
-                        Value::Unit => opts.env_removed.push(k.clone()),
+                        Value::String(s) => opts.env.push((String::from(k), s.as_ref().clone())),
+                        Value::Unit => opts.env_removed.push(String::from(k)),
                         other => {
                             return Err(err(format!(
                                 "{}: env values must be strings (or () to remove one), got {}",

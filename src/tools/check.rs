@@ -797,7 +797,7 @@ fn unimported_names(
     let mut excused = std::collections::HashSet::new();
     declared_names(program, &mut excused);
     // Modules that load on first touch, without a `use`.
-    excused.extend(crate::stdlib::get_stdlib().into_keys());
+    excused.extend(crate::stdlib::get_stdlib().into_keys().map(String::from));
     excused.extend(
         crate::stdlib::embedded::names()
             .into_iter()
@@ -1331,7 +1331,10 @@ pub fn binding_shadow_warnings(program: &Program) -> Vec<CheckDiagnostic> {
     let mut modules: HashMap<String, std::collections::HashSet<String>> = HashMap::new();
     for (name, module) in crate::stdlib::get_stdlib().iter() {
         if let Value::Struct { fields, .. } = module {
-            modules.insert(name.clone(), fields.keys().cloned().collect());
+            modules.insert(
+                String::from(name),
+                fields.keys().map(String::from).collect(),
+            );
         }
     }
     let mut walker = BindingShadows {
@@ -1560,8 +1563,10 @@ fn shadow_warnings_of(
     callable: &std::collections::HashSet<String>,
 ) -> Vec<CheckDiagnostic> {
     use crate::ast::Value;
-    let stdlib: std::collections::HashSet<String> =
-        crate::stdlib::get_stdlib().keys().cloned().collect();
+    let stdlib: std::collections::HashSet<String> = crate::stdlib::get_stdlib()
+        .keys()
+        .map(String::from)
+        .collect();
     let str_of = |v: &Value| match v {
         Value::String(s) => Some(s.to_string()),
         _ => None,
@@ -3865,7 +3870,7 @@ fn global_name(name: &str) -> bool {
                     .keys()
                     .cloned()
                     .collect();
-            names.extend(crate::stdlib::get_stdlib().into_keys());
+            names.extend(crate::stdlib::get_stdlib().into_keys().map(String::from));
             names
         })
         .contains(name)

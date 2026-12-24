@@ -470,11 +470,11 @@ pub fn check(history: &[Value], model: &mut dyn Model, max_steps: u64) -> Result
 /// An op as an olang model's step function sees it.
 pub fn op_value(op: &Op) -> Value {
     let mut m = ValueMap::default();
-    m.insert("process".into(), s(&op.process));
-    m.insert("f".into(), s(&op.f));
-    m.insert("value".into(), op.value.clone());
-    m.insert("output".into(), op.output.clone().unwrap_or(Value::Unit));
-    m.insert("known".into(), Value::Boolean(op.output.is_some()));
+    m.insert("process", s(&op.process));
+    m.insert("f", s(&op.f));
+    m.insert("value", op.value.clone());
+    m.insert("output", op.output.clone().unwrap_or(Value::Unit));
+    m.insert("known", Value::Boolean(op.output.is_some()));
     Value::Map(Arc::new(m))
 }
 
@@ -484,13 +484,13 @@ mod tests {
 
     fn e(kind: &str, process: &str, f: &str, value: Value) -> Value {
         let mut m = ValueMap::default();
-        m.insert("type".into(), s(kind));
-        m.insert("process".into(), s(process));
+        m.insert("type", s(kind));
+        m.insert("process", s(process));
         if !f.is_empty() {
-            m.insert("f".into(), s(f));
+            m.insert("f", s(f));
         }
         if value != Value::Unit {
-            m.insert("value".into(), value);
+            m.insert("value", value);
         }
         Value::Map(Arc::new(m))
     }

@@ -612,8 +612,10 @@ fn os_exec(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
                     let m = env.record_fields().expect("a map or a record");
                     for (k, v) in m.iter() {
                         match v {
-                            Value::String(s) => env_vars.push((k.clone(), s.as_ref().clone())),
-                            Value::Unit => env_removed.push(k.clone()),
+                            Value::String(s) => {
+                                env_vars.push((String::from(k), s.as_ref().clone()))
+                            }
+                            Value::Unit => env_removed.push(String::from(k)),
                             other => {
                                 return Err(format!(
                                     "os.exec: env values must be strings (or () to remove one), got {}",

@@ -87,10 +87,12 @@ pub fn native_members() -> &'static std::collections::HashMap<String, Vec<String
             .iter()
             .map(|(name, module)| {
                 let members = match module {
-                    crate::ast::Value::Struct { fields, .. } => fields.keys().cloned().collect(),
+                    crate::ast::Value::Struct { fields, .. } => {
+                        fields.keys().map(String::from).collect()
+                    }
                     _ => Vec::new(),
                 };
-                (name.clone(), members)
+                (String::from(name), members)
             })
             .collect()
     })

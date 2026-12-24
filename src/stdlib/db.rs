@@ -1456,7 +1456,7 @@ fn db_query(args: Vec<Value>, one: bool) -> Result<Value, Box<dyn std::error::Er
             let mut map = crate::ast::ValueMap::default();
             for (i, name) in column_names.iter().enumerate() {
                 let cell = row.get_ref(i).map(sql_to_value).unwrap_or(Value::Unit);
-                map.insert(name.clone(), cell);
+                map.insert(name, cell);
             }
             out.push(Value::Map(std::sync::Arc::new(map)));
             if one {

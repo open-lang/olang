@@ -491,14 +491,11 @@ fn fit(data: Vec<f32>, channels: usize, rate: u32, path: &str) -> Result<Sound, 
 
 fn info(s: &Sound) -> Value {
     let mut m = ValueMap::default();
+    m.insert("seconds", Value::Float(s.frames() as f64 / s.rate as f64));
+    m.insert("channels", Value::Integer(s.channels as i64));
+    m.insert("rate", Value::Integer(s.rate as i64));
     m.insert(
-        "seconds".into(),
-        Value::Float(s.frames() as f64 / s.rate as f64),
-    );
-    m.insert("channels".into(), Value::Integer(s.channels as i64));
-    m.insert("rate".into(), Value::Integer(s.rate as i64));
-    m.insert(
-        "peak".into(),
+        "peak",
         Value::Float(s.data.iter().fold(0.0f32, |a, x| a.max(x.abs())) as f64),
     );
     Value::Map(Arc::new(m))
@@ -645,10 +642,10 @@ pub fn status() -> Value {
         match &a.device {
             Ok((name, rate, ch)) => {
                 let mut m = ValueMap::default();
-                m.insert("device".into(), Value::String(Arc::new(name.clone())));
-                m.insert("rate".into(), Value::Integer(*rate as i64));
-                m.insert("channels".into(), Value::Integer(*ch as i64));
-                m.insert("voices".into(), Value::Integer(voices as i64));
+                m.insert("device", Value::String(Arc::new(name.clone())));
+                m.insert("rate", Value::Integer(*rate as i64));
+                m.insert("channels", Value::Integer(*ch as i64));
+                m.insert("voices", Value::Integer(voices as i64));
                 super::ok(Value::Map(Arc::new(m)))
             }
             Err(e) => super::err(e.clone()),
@@ -688,9 +685,9 @@ pub fn listen(id: i64, seconds: f32) -> Result<Value, String> {
     let peak = out.iter().fold(0.0f32, |a, x| a.max(x.abs()));
     let rms = (out.iter().map(|x| x * x).sum::<f32>() / out.len().max(1) as f32).sqrt();
     let mut m = ValueMap::default();
-    m.insert("peak".into(), Value::Float(peak as f64));
-    m.insert("rms".into(), Value::Float(rms as f64));
-    m.insert("voices_left".into(), Value::Integer(mx.voices.len() as i64));
+    m.insert("peak", Value::Float(peak as f64));
+    m.insert("rms", Value::Float(rms as f64));
+    m.insert("voices_left", Value::Integer(mx.voices.len() as i64));
     Ok(Value::Map(Arc::new(m)))
 }
 
@@ -764,17 +761,17 @@ fn taped(t: Taping) -> Value {
         .recv_timeout(std::time::Duration::from_secs(5))
         .unwrap_or((0, 0, 0, 0.0));
     let mut m = ValueMap::default();
-    m.insert("path".into(), Value::String(t.path.into()));
+    m.insert("path", Value::String(t.path.into()));
     // the loudest sample (0…1): a voice that was never heard is near 0
-    m.insert("peak".into(), Value::Float(peak as f64));
+    m.insert("peak", Value::Float(peak as f64));
     if !t.device.is_empty() {
-        m.insert("device".into(), Value::String(t.device.into()));
+        m.insert("device", Value::String(t.device.into()));
     }
-    m.insert("frames".into(), Value::Integer(frames as i64));
-    m.insert("rate".into(), Value::Integer(rate as i64));
-    m.insert("channels".into(), Value::Integer(channels as i64));
+    m.insert("frames", Value::Integer(frames as i64));
+    m.insert("rate", Value::Integer(rate as i64));
+    m.insert("channels", Value::Integer(channels as i64));
     m.insert(
-        "ms".into(),
+        "ms",
         Value::Integer(if rate == 0 {
             0
         } else {
@@ -786,8 +783,8 @@ fn taped(t: Taping) -> Value {
 
 fn began(rate: u32, channels: u16) -> Value {
     let mut m = ValueMap::default();
-    m.insert("rate".into(), Value::Integer(rate as i64));
-    m.insert("channels".into(), Value::Integer(channels as i64));
+    m.insert("rate", Value::Integer(rate as i64));
+    m.insert("channels", Value::Integer(channels as i64));
     Value::Map(Arc::new(m))
 }
 
@@ -1060,13 +1057,13 @@ pub fn mics() -> Value {
             .into_iter()
             .map(|(_, kind, name, is_sys)| {
                 let mut m = ValueMap::default();
-                m.insert("kind".into(), Value::String(kind.to_string().into()));
-                m.insert("system".into(), Value::Boolean(is_sys));
+                m.insert("kind", Value::String(kind.to_string().into()));
+                m.insert("system", Value::Boolean(is_sys));
                 m.insert(
-                    "chosen".into(),
+                    "chosen",
                     Value::Boolean(chosen.as_deref() == Some(name.as_str())),
                 );
-                m.insert("name".into(), Value::String(name.into()));
+                m.insert("name", Value::String(name.into()));
                 Value::Map(Arc::new(m))
             })
             .collect(),
@@ -1188,10 +1185,10 @@ pub fn mic(what: &Value) -> Result<Value, String> {
                 })
             });
             let mut m = ValueMap::default();
-            m.insert("rate".into(), Value::Integer(rate as i64));
-            m.insert("channels".into(), Value::Integer(channels as i64));
-            m.insert("device".into(), Value::String(dname.into()));
-            m.insert("kind".into(), Value::String(kind.to_string().into()));
+            m.insert("rate", Value::Integer(rate as i64));
+            m.insert("channels", Value::Integer(channels as i64));
+            m.insert("device", Value::String(dname.into()));
+            m.insert("kind", Value::String(kind.to_string().into()));
             Ok(Value::Map(Arc::new(m)))
         }
     }

@@ -963,8 +963,8 @@ fn class_weight(o: &Opts) -> R<ClassWeight> {
                 .unwrap()
                 .iter()
                 .map(|(k, v)| match v {
-                    Value::Float(x) => Ok((k.clone(), *x)),
-                    Value::Integer(x) => Ok((k.clone(), *x as f64)),
+                    Value::Float(x) => Ok((String::from(k), *x)),
+                    Value::Integer(x) => Ok((String::from(k), *x as f64)),
                     other => Err(format!(
                         "learn.{}: class weights must be numbers, got {}",
                         o.func,
@@ -2014,7 +2014,7 @@ fn grid_search(args: &[Value]) -> R<Value> {
     };
     let higher = lm::greater_is_better(&metric).map_err(e)?;
     // The Cartesian product, first key varying slowest.
-    let keys: Vec<String> = grid.keys().cloned().collect();
+    let keys: Vec<String> = grid.keys().map(String::from).collect();
     let values: Vec<Vec<Value>> = grid
         .values()
         .map(|v| match v {

@@ -1281,21 +1281,21 @@ pub fn read_options(v: Option<&Value>) -> Result<(Options, crate::ast::ValueMap)
 
 fn heading_value(h: &Heading) -> Value {
     let mut m = crate::ast::ValueMap::default();
-    m.insert("level".into(), Value::Integer(h.level as i64));
-    m.insert("text".into(), str_value(&h.text));
-    m.insert("slug".into(), str_value(&h.slug));
-    m.insert("html".into(), str_value(&h.html));
+    m.insert("level", Value::Integer(h.level as i64));
+    m.insert("text", str_value(&h.text));
+    m.insert("slug", str_value(&h.slug));
+    m.insert("html", str_value(&h.html));
     Value::Map(Arc::new(m))
 }
 
 pub fn rendered_value(r: Rendered) -> Value {
     let mut m = crate::ast::ValueMap::default();
-    m.insert("html".into(), Value::String(Arc::new(r.html)));
+    m.insert("html", Value::String(Arc::new(r.html)));
     m.insert(
-        "headings".into(),
+        "headings",
         Value::List(Arc::new(r.headings.iter().map(heading_value).collect())),
     );
-    m.insert("title".into(), Value::String(Arc::new(r.title)));
+    m.insert("title", Value::String(Arc::new(r.title)));
     Value::Map(Arc::new(m))
 }
 
@@ -1353,9 +1353,9 @@ pub fn call_md_function(name: &str, args: Vec<Value>) -> Result<Value, String> {
         "front" => Ok(match front(src) {
             Ok((data, body, format)) => {
                 let mut m = crate::ast::ValueMap::default();
-                m.insert("data".into(), data);
-                m.insert("body".into(), Value::String(Arc::new(body)));
-                m.insert("format".into(), str_value(format));
+                m.insert("data", data);
+                m.insert("body", Value::String(Arc::new(body)));
+                m.insert("format", str_value(format));
                 Value::Ok(Box::new(Value::Map(Arc::new(m))))
             }
             Err(e) => Value::Err(Box::new(Value::String(Arc::new(e)))),
@@ -1405,7 +1405,7 @@ struct Open {
 fn md_node(fields: Vec<(&'static str, Value)>, children: Option<Vec<Value>>) -> Value {
     let mut m = crate::ast::ValueMap::default();
     for (k, v) in fields {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     if let Some(c) = children {
         m.insert("children".to_string(), Value::List(Arc::new(c)));
@@ -1608,7 +1608,7 @@ pub fn parse_tree(src: &str, gfm: bool, events: bool) -> Value {
             // a leaf: its node with `event: "leaf"`
             if let Value::Map(m) = &node {
                 let mut m = m.as_ref().clone();
-                m.shift_insert(0, "event".to_string(), str_value("leaf"));
+                m.shift_insert(0, "event".into(), str_value("leaf"));
                 flat.push(Value::Map(Arc::new(m)));
             }
             continue;

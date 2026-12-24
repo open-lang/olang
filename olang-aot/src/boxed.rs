@@ -652,7 +652,7 @@ impl Loader {
             let unlisted = capabilities::FEATURE_MODULES.iter().map(|m| m.to_string());
             known
                 .keys()
-                .cloned()
+                .map(String::from)
                 .chain(unlisted)
                 .chain(self.extension_modules.iter().cloned())
                 .collect()

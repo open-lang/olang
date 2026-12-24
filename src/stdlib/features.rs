@@ -118,12 +118,9 @@ pub fn features(profile: Option<&str>) -> Result<Value, String> {
     };
     let native = profile == "native";
     let mut m = crate::ast::ValueMap::default();
+    m.insert("profile", Value::String(Arc::new(profile.to_string())));
     m.insert(
-        "profile".into(),
-        Value::String(Arc::new(profile.to_string())),
-    );
-    m.insert(
-        "modules".into(),
+        "modules",
         Value::List(Arc::new(
             modules_of(profile)
                 .into_iter()
@@ -149,17 +146,17 @@ pub fn features(profile: Option<&str>) -> Result<Value, String> {
             native && (cfg!(feature = "jit") || own_profile() != "native"),
         ),
     ] {
-        m.insert(key.into(), Value::Boolean(on));
+        m.insert(key, Value::Boolean(on));
     }
     // what this profile's modules hold but cannot run: `#{ "ods.open_csv":
     // "fs", … }`, empty where every power is there
     let mut needs = crate::ast::ValueMap::default();
     if !native {
         for (f, power) in NEEDS {
-            needs.insert((*f).into(), Value::String(Arc::new((*power).to_string())));
+            needs.insert(*f, Value::String(Arc::new((*power).to_string())));
         }
     }
-    m.insert("needs".into(), Value::Map(Arc::new(needs)));
+    m.insert("needs", Value::Map(Arc::new(needs)));
     Ok(Value::Map(Arc::new(m)))
 }
 

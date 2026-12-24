@@ -128,7 +128,8 @@ impl Interpreter {
                         // Positional patterns carry no field names, so match in
                         // field-name order — HashMap iteration order would make
                         // multi-field matches succeed or fail nondeterministically
-                        let mut field_values: Vec<(&String, &Value)> = fields.iter().collect();
+                        let mut field_values: Vec<(&crate::ast::Key, &Value)> =
+                            fields.iter().collect();
                         field_values.sort_by_key(|(name, _)| name.as_str());
                         for (p, (_, v)) in patterns.iter().zip(field_values.iter()) {
                             if !self.pattern_matches_bind(p, v, bindings)? {

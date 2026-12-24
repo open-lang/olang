@@ -1077,8 +1077,8 @@ fn ovm_values_compare_collections_by_contents() {
     // a record (an anonymous object) and a parsed JSON object
     let obj = |t: &str| {
         let mut f = olang::ast::ValueMap::default();
-        f.insert("a".into(), Value::Integer(1));
-        f.insert("m".into(), small());
+        f.insert("a", Value::Integer(1));
+        f.insert("m", small());
         Value::Struct {
             type_name: t.into(),
             fields: f.into(),

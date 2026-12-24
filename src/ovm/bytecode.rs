@@ -9956,7 +9956,9 @@ impl BytecodeVm {
                     },
                     ValueData::AstMap(m) | ValueData::AstStruct(m, _) => match name {
                         "map_keys" => OvmValue::new_list(
-                            m.keys().map(|k| OvmValue::new_string(k.clone())).collect(),
+                            m.keys()
+                                .map(|k| OvmValue::new_string(String::from(k)))
+                                .collect(),
                         ),
                         "map_values" => OvmValue::new_list(
                             m.values().map(|v| OvmValue::from_ast(v.clone())).collect(),
@@ -10455,7 +10457,7 @@ impl BytecodeVm {
                     ValueData::Map(m) => m.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
                     ValueData::AstMap(m) | ValueData::AstStruct(m, _) => m
                         .iter()
-                        .map(|(k, v)| (k.clone(), OvmValue::from_ast(v.clone())))
+                        .map(|(k, v)| (String::from(k), OvmValue::from_ast(v.clone())))
                         .collect(),
                     ValueData::Struct(st) => {
                         st.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
@@ -11233,7 +11235,7 @@ impl BytecodeVm {
             ValueData::Map(m) => m.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
             ValueData::AstMap(m) | ValueData::AstStruct(m, _) => m
                 .iter()
-                .map(|(k, v)| (k.clone(), OvmValue::from_ast(v.clone())))
+                .map(|(k, v)| (String::from(k), OvmValue::from_ast(v.clone())))
                 .collect(),
             ValueData::Struct(st) => st.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
             _ => return None,
@@ -11310,7 +11312,7 @@ impl BytecodeVm {
                 }
                 ValueData::AstMap(m) | ValueData::AstStruct(m, _) => {
                     for (k, v) in m.iter() {
-                        out.insert(k.clone(), OvmValue::from_ast(v.clone()));
+                        out.insert(String::from(k), OvmValue::from_ast(v.clone()));
                     }
                 }
                 ValueData::Struct(st) => {
@@ -11337,7 +11339,7 @@ impl BytecodeVm {
                 ValueData::Map(m) => m.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
                 ValueData::AstMap(m) | ValueData::AstStruct(m, _) => m
                     .iter()
-                    .map(|(k, v)| (k.clone(), OvmValue::from_ast(v.clone())))
+                    .map(|(k, v)| (String::from(k), OvmValue::from_ast(v.clone())))
                     .collect(),
                 ValueData::Struct(st) => {
                     st.iter().map(|(k, v)| (k.clone(), (*v).clone())).collect()

@@ -149,7 +149,7 @@ pub fn parse_table(v: &Value, what: &str) -> Res<WideMap> {
         ));
     };
     for (k, c) in m.iter() {
-        let from = super::values::parse_color(&Value::String(Arc::new(k.clone())))
+        let from = super::values::parse_color(&Value::String(Arc::new(String::from(k))))
             .ok_or_else(|| format!("{what}: \"wide\": {k:?} is not a colour"))?;
         let to = match c {
             Value::String(t) => parse(t),

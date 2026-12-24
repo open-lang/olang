@@ -775,7 +775,7 @@ static MODULE_FUNCTIONS: LazyLock<HashMap<String, HashMap<String, &'static str>>
                 match v {
                     Value::Builtin(b) => {
                         let full: &'static str = Box::leak(b.name.clone().into_boxed_str());
-                        entry.insert(name.clone(), full);
+                        entry.insert(String::from(name), full);
                     }
                     Value::Struct { type_name, fields } if type_name == "Module" => {
                         add(out, format!("{}.{}", module, name), fields);
@@ -787,7 +787,7 @@ static MODULE_FUNCTIONS: LazyLock<HashMap<String, HashMap<String, &'static str>>
         }
         for (module, value) in crate::stdlib::get_stdlib().iter() {
             if let Value::Struct { fields, .. } = value {
-                add(&mut out, module.clone(), fields);
+                add(&mut out, String::from(module), fields);
             }
         }
         out

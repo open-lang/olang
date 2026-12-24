@@ -993,10 +993,10 @@ pub fn grant_value(g: &ModuleGrant) -> crate::ast::Value {
     use std::sync::Arc;
     let s = |t: &str| Value::String(Arc::new(t.to_string()));
     let mut m = crate::ast::ValueMap::default();
-    m.insert("name".into(), s(&g.name));
-    m.insert("dir".into(), s(&g.dir.to_string_lossy()));
+    m.insert("name", s(&g.name));
+    m.insert("dir", s(&g.dir.to_string_lossy()));
     m.insert(
-        "fs".into(),
+        "fs",
         match g.caps.fs {
             FsCap::None => Value::Boolean(false),
             FsCap::Read => s("read"),
@@ -1004,7 +1004,7 @@ pub fn grant_value(g: &ModuleGrant) -> crate::ast::Value {
         },
     );
     m.insert(
-        "fs_roots".into(),
+        "fs_roots",
         match &g.fs_roots {
             None => Value::Unit,
             Some(rs) => Value::List(Arc::from(
@@ -1015,7 +1015,7 @@ pub fn grant_value(g: &ModuleGrant) -> crate::ast::Value {
         },
     );
     m.insert(
-        "proc".into(),
+        "proc",
         match (&g.proc_allow, g.caps.proc) {
             (Some(list), true) => {
                 Value::List(Arc::from(list.iter().map(|p| s(p)).collect::<Vec<_>>()))
@@ -1023,9 +1023,9 @@ pub fn grant_value(g: &ModuleGrant) -> crate::ast::Value {
             (_, b) => Value::Boolean(b),
         },
     );
-    m.insert("net".into(), Value::Boolean(g.caps.net));
-    m.insert("db".into(), Value::Boolean(g.caps.db));
-    m.insert("env".into(), Value::Boolean(g.caps.env));
+    m.insert("net", Value::Boolean(g.caps.net));
+    m.insert("db", Value::Boolean(g.caps.db));
+    m.insert("env", Value::Boolean(g.caps.env));
     Value::Map(Arc::new(m))
 }
 

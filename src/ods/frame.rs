@@ -2282,10 +2282,14 @@ impl CsvOpts {
                 }
                 "dtypes" => {
                     let entries: Vec<(String, Value)> = match v {
-                        Value::Map(m) => m.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
-                        Value::Struct { fields, .. } => {
-                            fields.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
-                        }
+                        Value::Map(m) => m
+                            .iter()
+                            .map(|(k, v)| (String::from(k), v.clone()))
+                            .collect(),
+                        Value::Struct { fields, .. } => fields
+                            .iter()
+                            .map(|(k, v)| (String::from(k), v.clone()))
+                            .collect(),
                         Value::Unit => Vec::new(),
                         other => {
                             return Err(format!(
@@ -2989,7 +2993,7 @@ fn to_jsonl(frame: &Frame) -> String {
 fn records_to_frame(records: &[Value]) -> Result<Frame, String> {
     // json.parse yields objects as structs (type "JsonObject"); literal
     // maps arrive as maps. Accept both record shapes.
-    fn record_fields(rec: &Value) -> Result<Vec<(&String, &Value)>, String> {
+    fn record_fields(rec: &Value) -> Result<Vec<(&crate::ast::Key, &Value)>, String> {
         match rec {
             Value::Map(m) => Ok(m.iter().collect()),
             Value::Struct { fields, .. } => Ok(fields.iter().collect()),
@@ -3006,7 +3010,7 @@ fn records_to_frame(records: &[Value]) -> Result<Frame, String> {
     for rec in records {
         for (k, _) in record_fields(rec)? {
             if seen.insert(k.as_str()) {
-                names.push(k.clone());
+                names.push(String::from(k));
             }
         }
     }

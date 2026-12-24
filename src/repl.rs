@@ -541,7 +541,7 @@ impl Repl {
             if module_name.starts_with("__") {
                 continue;
             }
-            function_names.push(module_name.clone());
+            function_names.push(String::from(module_name));
             if let Value::Struct { fields, .. } = &module_value {
                 for field in fields.values() {
                     if let Value::Builtin(func) = field {
@@ -672,7 +672,7 @@ impl Repl {
             if module_name.starts_with("__") {
                 continue;
             }
-            names.push(module_name.clone());
+            names.push(String::from(module_name));
             if let Value::Struct { fields, .. } = &module_value {
                 for field in fields.values() {
                     if let Value::Builtin(func) = field {
@@ -2642,16 +2642,13 @@ impl Repl {
                 .map(|n| {
                     let v = user_vars[*n];
                     let mut m = crate::ast::ValueMap::default();
+                    m.insert("name", Value::String(std::sync::Arc::new((*n).clone())));
                     m.insert(
-                        "name".into(),
-                        Value::String(std::sync::Arc::new((*n).clone())),
-                    );
-                    m.insert(
-                        "type".into(),
+                        "type",
                         Value::String(std::sync::Arc::new(Self::get_type_name(v).to_string())),
                     );
                     m.insert(
-                        "value".into(),
+                        "value",
                         Value::String(std::sync::Arc::new(Self::format_value_preview(v))),
                     );
                     Value::Map(std::sync::Arc::new(m))
@@ -4614,7 +4611,7 @@ fn color_value(value: &Value) -> String {
         Value::Map(map) => {
             // In the map's order, matching Display — the same output
             // whether or not color is on.
-            let keys: Vec<&String> = map.keys().collect();
+            let keys: Vec<&crate::ast::Key> = map.keys().collect();
             let inner: Vec<String> = keys
                 .into_iter()
                 .map(|k| format!("{}: {}", format!("\"{}\"", k).cyan(), color_value(&map[k])))
@@ -4622,7 +4619,7 @@ fn color_value(value: &Value) -> String {
             format!("#{{{}}}", inner.join(", "))
         }
         Value::Struct { type_name, fields } => {
-            let names: Vec<&String> = fields.keys().collect();
+            let names: Vec<&crate::ast::Key> = fields.keys().collect();
             let inner: Vec<String> = names
                 .into_iter()
                 .map(|k| format!("{}: {}", k.cyan(), color_value(&fields[k])))

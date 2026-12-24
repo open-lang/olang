@@ -51,7 +51,7 @@ fn ok(v: Value) -> Value {
 fn vmap(fields: Vec<(&str, Value)>) -> Value {
     let mut m = ValueMap::default();
     for (k, v) in fields {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     Value::Map(Arc::new(m))
 }

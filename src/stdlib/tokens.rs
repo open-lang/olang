@@ -251,11 +251,11 @@ pub fn tokens_value_of(src: &str, toks: Vec<Tok>) -> Value {
         let text = &src[t.a..t.b];
         let n = text.chars().count();
         let mut m = crate::ast::ValueMap::default();
-        m.insert("kind".into(), Value::String(Arc::new(t.kind.to_string())));
-        m.insert("text".into(), Value::String(Arc::new(text.to_string())));
-        m.insert("start".into(), Value::Integer(chars as i64));
-        m.insert("end".into(), Value::Integer((chars + n) as i64));
-        m.insert("line".into(), Value::Integer(line as i64));
+        m.insert("kind", Value::String(Arc::new(t.kind.to_string())));
+        m.insert("text", Value::String(Arc::new(text.to_string())));
+        m.insert("start", Value::Integer(chars as i64));
+        m.insert("end", Value::Integer((chars + n) as i64));
+        m.insert("line", Value::Integer(line as i64));
         items.push(Value::Map(Arc::new(m)));
         chars += n;
         line += text.matches('\n').count();
@@ -432,11 +432,11 @@ pub fn packed_value(toks: &[Tok], state: LexState) -> Value {
         ))
     };
     let mut m = crate::ast::ValueMap::default();
-    m.insert("kind".into(), ints(&|t| kind_code(t.kind)));
-    m.insert("start".into(), ints(&|t| t.a as i64));
-    m.insert("end".into(), ints(&|t| t.b as i64));
+    m.insert("kind", ints(&|t| kind_code(t.kind)));
+    m.insert("start", ints(&|t| t.a as i64));
+    m.insert("end", ints(&|t| t.b as i64));
     m.insert(
-        "kinds".into(),
+        "kinds",
         Value::List(Arc::new(
             KINDS
                 .iter()
@@ -444,10 +444,7 @@ pub fn packed_value(toks: &[Tok], state: LexState) -> Value {
                 .collect(),
         )),
     );
-    m.insert(
-        "state".into(),
-        Value::String(Arc::new(state.name().to_string())),
-    );
+    m.insert("state", Value::String(Arc::new(state.name().to_string())));
     Value::Map(Arc::new(m))
 }
 

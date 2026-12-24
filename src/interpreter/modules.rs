@@ -310,7 +310,7 @@ impl Interpreter {
                             if self.bound_by_program(name) {
                                 continue;
                             }
-                            self.define_imported(name.clone(), value.clone());
+                            self.define_imported(String::from(name), value.clone());
                             crate::log::get_logger().debug(
                                 "interpreter",
                                 &format!("Wildcard imported {} from module", name),
@@ -390,7 +390,7 @@ already binds — an import never replaces a program's own name. Alias the impor
 
                                     // Collect available functions from the module
                                     if let Value::Struct { fields, .. } = module {
-                                        available_functions.extend(fields.keys().cloned());
+                                        available_functions.extend(fields.keys().map(String::from));
                                     }
 
                                     // Generate suggestions for the missing function
@@ -1050,7 +1050,7 @@ already binds — an import never replaces a program's own name. Alias the impor
                                             if let Value::Struct { fields, .. } = &module {
                                                 for (name, value) in fields.iter() {
                                                     exports.insert(name.clone(), value.clone());
-                                                    reexported.insert(name.clone());
+                                                    reexported.insert(String::from(name));
                                                 }
                                             }
                                         }
@@ -1093,7 +1093,7 @@ already binds — an import never replaces a program's own name. Alias the impor
             // One `Arc` for every export, not one per function.
             let shared_scope = Arc::new(module_scope.clone());
             for (name, value) in exports.iter_mut() {
-                if reexported.contains(name) {
+                if reexported.contains(name.as_str()) {
                     // A `share use` re-export keeps the closure its own
                     // module gave it — re-closing it here would strip
                     // access to that module's private helpers.
@@ -1119,7 +1119,7 @@ already binds — an import never replaces a program's own name. Alias the impor
             if let Some(tier) = self.bytecode_tier.as_mut() {
                 for (name, value) in exports.iter() {
                     if let Value::Function(func) = value {
-                        tier.note_function(name.clone(), func.clone());
+                        tier.note_function(String::from(name), func.clone());
                     }
                 }
             }

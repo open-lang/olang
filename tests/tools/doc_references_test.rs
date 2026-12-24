@@ -45,7 +45,7 @@ fn modules() -> Vec<String> {
     let mut names: BTreeSet<String> = olang::stdlib::get_stdlib()
         .keys()
         .filter(|k| !k.starts_with("__"))
-        .cloned()
+        .map(String::from)
         .collect();
     for name in olang::stdlib::embedded::names() {
         if COLLECTIONS.contains(&name) {

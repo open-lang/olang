@@ -592,7 +592,7 @@ impl StructObject {
         let mut map = ValueMap::default();
         map.reserve(self.len());
         for (name, v) in self.iter() {
-            map.insert(name.clone(), v.to_ast().unwrap_or(Value::Unit));
+            map.insert(name, v.to_ast().unwrap_or(Value::Unit));
         }
         let fresh = Arc::into_raw(Arc::new(map)) as *mut ValueMap;
         match slot.compare_exchange(

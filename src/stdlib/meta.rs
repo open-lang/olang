@@ -516,10 +516,14 @@ fn meta_rename(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
         }
     };
     let entries: Vec<(String, Value)> = match &args[1] {
-        Value::Map(m) => m.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
-        Value::Struct { type_name, fields } if type_name != "Module" => {
-            fields.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
-        }
+        Value::Map(m) => m
+            .iter()
+            .map(|(k, v)| (String::from(k), v.clone()))
+            .collect(),
+        Value::Struct { type_name, fields } if type_name != "Module" => fields
+            .iter()
+            .map(|(k, v)| (String::from(k), v.clone()))
+            .collect(),
         other => {
             return Err(super::misuse::arg_type(
                 "meta.rename",
@@ -1043,7 +1047,7 @@ fn list(items: Vec<Value>) -> Value {
 fn map(pairs: Vec<(&str, Value)>) -> Value {
     let mut m = crate::ast::ValueMap::default();
     for (k, v) in pairs {
-        m.insert(k.to_string(), v);
+        m.insert(k, v);
     }
     Value::Map(std::sync::Arc::new(m))
 }

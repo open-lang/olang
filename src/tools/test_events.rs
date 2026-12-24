@@ -335,9 +335,9 @@ pub fn note_snapshot(info: &Value, beside: Option<&std::path::Path>) {
     let j = match info.record_fields() {
         Some(m) => {
             let mut o = serde_json::Map::new();
-            let keys: Vec<&String> = m.keys().collect();
+            let keys: Vec<&crate::ast::Key> = m.keys().collect();
             for k in keys {
-                o.insert(k.clone(), plain_json(&m[k], 0));
+                o.insert(String::from(k), plain_json(&m[k], 0));
             }
             // the paths as a reader can open them: a library's relative
             // path is the test file's directory's
@@ -508,14 +508,14 @@ fn write_literal(v: &Value, out: &mut String, depth: usize) -> bool {
                 out.push_str("#{}");
                 return true;
             }
-            let keys: Vec<&String> = m.keys().collect();
+            let keys: Vec<&crate::ast::Key> = m.keys().collect();
             out.push_str("#{ ");
             for (i, k) in keys.into_iter().enumerate() {
                 if i > 0 {
                     out.push_str(", ");
                 }
                 if !write_literal(
-                    &Value::String(std::sync::Arc::new(k.clone())),
+                    &Value::String(std::sync::Arc::new(String::from(k))),
                     out,
                     depth + 1,
                 ) {
@@ -571,17 +571,17 @@ fn plain_json(v: &Value, depth: usize) -> J {
         ),
         Value::Map(m) => {
             let mut o = serde_json::Map::new();
-            let keys: Vec<&String> = m.keys().collect();
+            let keys: Vec<&crate::ast::Key> = m.keys().collect();
             for k in keys.into_iter().take(2000) {
-                o.insert(k.clone(), plain_json(&m[k], depth + 1));
+                o.insert(String::from(k), plain_json(&m[k], depth + 1));
             }
             J::Object(o)
         }
         Value::Struct { fields, .. } => {
             let mut o = serde_json::Map::new();
-            let keys: Vec<&String> = fields.keys().collect();
+            let keys: Vec<&crate::ast::Key> = fields.keys().collect();
             for k in keys.into_iter().take(2000) {
-                o.insert(k.clone(), plain_json(&fields[k], depth + 1));
+                o.insert(String::from(k), plain_json(&fields[k], depth + 1));
             }
             J::Object(o)
         }
@@ -623,7 +623,7 @@ pub fn pretty(v: &Value, indent: usize) -> String {
             ")",
         ),
         Value::Map(m) => {
-            let keys: Vec<&String> = m.keys().collect();
+            let keys: Vec<&crate::ast::Key> = m.keys().collect();
             join(
                 "#{",
                 keys.iter()
@@ -637,7 +637,7 @@ pub fn pretty(v: &Value, indent: usize) -> String {
             if (type_name == "Object" || type_name == "JsonObject")
                 && fields.keys().all(|k| crate::ast::is_identifier(k)) =>
         {
-            let keys: Vec<&String> = fields.keys().collect();
+            let keys: Vec<&crate::ast::Key> = fields.keys().collect();
             join(
                 "{",
                 keys.iter()
@@ -649,7 +649,7 @@ pub fn pretty(v: &Value, indent: usize) -> String {
         Value::Struct { type_name, fields }
             if type_name == "Object" || type_name == "JsonObject" =>
         {
-            let keys: Vec<&String> = fields.keys().collect();
+            let keys: Vec<&crate::ast::Key> = fields.keys().collect();
             join(
                 "#{",
                 keys.iter()
@@ -659,7 +659,7 @@ pub fn pretty(v: &Value, indent: usize) -> String {
             )
         }
         Value::Struct { type_name, fields } => {
-            let keys: Vec<&String> = fields.keys().collect();
+            let keys: Vec<&crate::ast::Key> = fields.keys().collect();
             join(
                 &format!("{} {{", type_name),
                 keys.iter()
