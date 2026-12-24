@@ -303,7 +303,7 @@ pub fn project_files(exts: &[Extension], source: &Source, opts: &BuildOptions) -
     let mut cargo = String::from(
         "# Written by `olang ext build` from olang.toml's [extensions]. Edits are\n\
          # lost at the next build.\n\
-         [package]\nname = \"olang-project\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n\
+         [package]\nname = \"olang-project\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\nbuild = \"build.rs\"\n\n\
          [[bin]]\nname = \"olang\"\npath = \"main.rs\"\n\n\
          [dependencies]\n",
     );
@@ -348,6 +348,21 @@ pub fn project_files(exts: &[Extension], source: &Source, opts: &BuildOptions) -
     (cargo, main)
 }
 
+/// The generated project's build.rs. What olang's own build.rs asks of the
+/// linker does not reach a program that depends on it, so CoreAudio is
+/// linked weakly here too: olang's library names two functions of macOS
+/// 14.2 that it never calls, and olang starts on macOS 11.
+const BUILD_SCRIPT: &str = r#"// Written by `olang ext build`: olang's library names two CoreAudio functions
+// that only macOS 14.2 and later have, and never calls them. Linked weakly,
+// they do not stop this olang from starting on an older one.
+fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rustc-link-arg-bins=-Wl,-weak_framework,CoreAudio");
+    }
+}
+"#;
+
 /// Build the project's olang. Returns where it is.
 pub fn build(root: &Path, opts: &BuildOptions) -> Result<PathBuf, String> {
     let exts = extensions(root)?;
@@ -375,6 +390,7 @@ pub fn build(root: &Path, opts: &BuildOptions) -> Result<PathBuf, String> {
     }
     let (cargo, main) = project_files(&exts, &source, opts);
     write_if_changed(&dir.join("Cargo.toml"), &cargo)?;
+    write_if_changed(&dir.join("build.rs"), BUILD_SCRIPT)?;
     write_if_changed(&dir.join("main.rs"), &main)?;
     let ignore = root.join(DIR).join(".gitignore");
     if !ignore.exists() {
@@ -700,6 +716,7 @@ mod tests {
         assert!(cargo.contains("olang = { package = \"olangc\", version = \"=1.2.0\", default-features = false, features = [\"native\"] }"), "{cargo}");
         assert!(cargo.contains("image = { version = \"1.2\" }\nmy-ext = { path = \"/x\" }\n"));
         assert!(!cargo.contains("[patch.crates-io]"));
+        assert!(cargo.contains("\nbuild = \"build.rs\"\n"), "{cargo}");
         assert!(main.contains("image::module(),") && main.contains("my_ext::module(),"));
         assert!(
             main.contains("olang::ext::install(modules)") && main.contains("olang::cli::main();")

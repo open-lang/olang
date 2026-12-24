@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   - a misspelt type name in an annotation (`x: Strng`), with the name it
     resembles
 
+  Code that passed can have new problems. Most often a key missing from a
+  shape is now seen inside a record literal: a warning, or an error where
+  olang.toml's `[check] promote` names `shape`. Add the key to the type.
+
 ### Changed
 
 - A program built with `--native` compares two strings with `<`, `<=`, `>`
@@ -50,7 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `olang`, `otc` and programs built with `--native` start on Apple silicon
   Macs older than macOS 14.2. They need macOS 11. They named two audio
   functions that macOS 14.2 added, and stopped as they started without
-  them.
+  them. A project's own olang does too once `olang ext build` has made it
+  again.
 - The installation guide and the installer gave too old a macOS for Intel
   Macs: `olang` needs macOS 11 there, and they said 10.12.
 
