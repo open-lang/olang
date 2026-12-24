@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The installation guide and the installer gave too old a macOS. `olang`
+  needs macOS 14.2 or later on Apple silicon and macOS 11 or later on Intel.
+  They said 11 and 10.12.
+
 ## [1.2.0] - 2026-12-23
 
 ### Added
