@@ -1,0 +1,30 @@
+[true, true, false, false]
+[false, false, true, true]
+[false, true, false, true]
+[false, true, false, true]
+[true, true, false, false]
+[false, false, true, true]
+[true, true, false, false]
+[false, false, true, true]
+[true, true, false, false]
+[true, true, false, false]
+[false, false, true, true]
+[false, false, true, true]
+[true, true, false, false]
+[false, false, true, true]
+[true, true, false, false]
+lll.lld...dd...l.......
+apple
+["", "B", "a", "ab", "b"]
+Err("Invalid binary operation: cannot apply '<' to String and Int")
+Err("Invalid binary operation: cannot apply '<' to Int and String")
+Err("Invalid binary operation: cannot apply '<' to String and Float")
+Err("Invalid binary operation: cannot apply '<' to Float and String")
+Err("Invalid binary operation: cannot apply '<' to String and Bool")
+Err("Invalid binary operation: cannot apply '<' to Bool and String")
+Err("Invalid binary operation: cannot apply '<' to String and Unit")
+Err("Invalid binary operation: cannot apply '<' to Unit and String")
+Err("Invalid binary operation: cannot apply '<' to String and List")
+Err("Invalid binary operation: cannot apply '<' to List and String")
+Err("Invalid binary operation: cannot apply '<' to String and Map")
+Err("Invalid binary operation: cannot apply '<' to Map and String")

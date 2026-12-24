@@ -1895,6 +1895,10 @@ pub extern "C" fn olr_binop(site_id: i64, op: i32, a: Olv, b: Olv) -> Olv {
         match op {
             OP_EQ => return bool_olv(s == t),
             OP_NE => return bool_olv(s != t),
+            OP_LT => return bool_olv(s < t),
+            OP_LE => return bool_olv(s <= t),
+            OP_GT => return bool_olv(s > t),
+            OP_GE => return bool_olv(s >= t),
             OP_ADD => {
                 let mut out = String::with_capacity(s.len() + t.len());
                 out.push_str(s);
