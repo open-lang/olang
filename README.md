@@ -128,7 +128,7 @@ an example.
 
 ## Installation
 
-The current release is olang 1.2.1. It is built, tested and supported
+The current release is olang 1.2.2. It is built, tested and supported
 on macOS. The installer also runs on Linux and Windows, where olang is
 an unsupported preview.
 

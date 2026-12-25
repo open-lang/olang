@@ -106,10 +106,6 @@ release:
 | `olang-native-VERSION-PLATFORM.tar.gz` | the native compiler and its runtimes, for `macos-arm64` and `linux-x64` |
 | `olang-playground-VERSION.wasm` | the browser runtime |
 
-`publish` has not been used for a release yet: 1.2.0's macOS packages were
-uploaded and `publish.yml` was started by hand. Watch it closely the first
-time.
-
 The files built on GitHub also get a build attestation. If a GitHub build
 fails for a passing reason, such as a download that timed out, rerun it and
 run `publish` again.
