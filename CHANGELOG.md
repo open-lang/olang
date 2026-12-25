@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `olang build --native` works again for a project with Rust `[extensions]`.
+  In 1.2.1 it stopped with "couldn't read `build.rs`".
+
 ## [1.2.1] - 2026-12-24
 
 ### Added

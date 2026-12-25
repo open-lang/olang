@@ -303,7 +303,7 @@ pub fn project_files(exts: &[Extension], source: &Source, opts: &BuildOptions) -
     let mut cargo = String::from(
         "# Written by `olang ext build` from olang.toml's [extensions]. Edits are\n\
          # lost at the next build.\n\
-         [package]\nname = \"olang-project\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\nbuild = \"build.rs\"\n\n\
+         [package]\nname = \"olang-project\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n\
          [[bin]]\nname = \"olang\"\npath = \"main.rs\"\n\n\
          [dependencies]\n",
     );
@@ -716,7 +716,9 @@ mod tests {
         assert!(cargo.contains("olang = { package = \"olangc\", version = \"=1.2.0\", default-features = false, features = [\"native\"] }"), "{cargo}");
         assert!(cargo.contains("image = { version = \"1.2\" }\nmy-ext = { path = \"/x\" }\n"));
         assert!(!cargo.contains("[patch.crates-io]"));
-        assert!(cargo.contains("\nbuild = \"build.rs\"\n"), "{cargo}");
+        // cargo finds build.rs by its name. The native compiler starts from
+        // this manifest too, in a folder without one.
+        assert!(!cargo.contains("build.rs"), "{cargo}");
         assert!(main.contains("image::module(),") && main.contains("my_ext::module(),"));
         assert!(
             main.contains("olang::ext::install(modules)") && main.contains("olang::cli::main();")
