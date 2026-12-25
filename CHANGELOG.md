@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-24
+
 ### Added
 
 - `use lib.geometry as geo` binds a module's namespace under another name,
@@ -12061,7 +12063,8 @@ opt-in bytecode tier (`--ovm-tier`) is now honest, tested, and fast.
 - `crypto.decrypt_aes` accepts the output of `crypto.encrypt_aes` directly
   (the embedded nonce is parsed rather than requiring manual hex slicing).
 
-[Unreleased]: https://github.com/open-lang/olang/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/open-lang/olang/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/open-lang/olang/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/open-lang/olang/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/open-lang/olang/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/open-lang/olang/compare/v1.1.1...v1.1.2

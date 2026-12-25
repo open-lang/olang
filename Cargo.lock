@@ -4209,7 +4209,7 @@ dependencies = [
 
 [[package]]
 name = "olang"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "accesskit",
  "accesskit_winit",
@@ -4355,14 +4355,14 @@ dependencies = [
 
 [[package]]
 name = "olang-ext"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "olang-ext-macros",
 ]
 
 [[package]]
 name = "olang-ext-demo"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "olang",
  "olang-ext",
@@ -4373,7 +4373,7 @@ dependencies = [
 
 [[package]]
 name = "olang-ext-macros"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4382,7 +4382,7 @@ dependencies = [
 
 [[package]]
 name = "olang-image"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "image",
  "olang-ext",
@@ -4400,14 +4400,14 @@ dependencies = [
 
 [[package]]
 name = "olang-playground"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "olang",
 ]
 
 [[package]]
 name = "olang-strdist"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "olang-ext",
 ]

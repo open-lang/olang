@@ -1,6 +1,6 @@
 [package]
 name = "olang"
-version = "1.2.0"
+version = "1.2.1"
 edition = "2024"
 authors = ["Ola Yeku <ooyeku@gmail.com>"]
 description = "olang is a general-purpose programming language with a large standard library."
@@ -131,7 +131,7 @@ jit = [
 olang-ods = { path = "olang-ods", default-features = false, features = ["stats"] }
 # Rust extensions (src/ext.rs): the API extension crates build against.
 # No olang dependency, versioned in lockstep with olang.
-olang-ext = { path = "olang-ext", version = "1.2.0" }
+olang-ext = { path = "olang-ext", version = "1.2.1" }
 
 # Core parsing and AST
 pest = "2.8"
