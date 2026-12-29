@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- A notebook's `capabilities` hold when the file starts with a UTF-8 byte
+  order mark. The mark hid the front matter, so a notebook with
+  `fs: false` or `proc: false` ran with no limits and no warning in
+  `olang run`, `olang repl --serve --notebook` and
+  `olang notebook export`.
+- A notebook whose `capabilities` block does not start on line one (after
+  a blank line, a space, a comment or other text) is refused, and
+  `olang check` reports it. It ran with no limits. A blank line and an
+  ordinary `---` rule still run.
+
 ## [1.2.2] - 2026-12-24
 
 ### Fixed

@@ -405,6 +405,133 @@ fn the_capabilities_grant_is_enforced_and_fail_closed() {
     let _ = std::fs::remove_dir_all(&ws);
 }
 
+/// A UTF-8 byte order mark, invisible in an editor, before the first `---`
+/// hid the front matter: the notebook ran with no limits and no warning.
+#[test]
+fn a_byte_order_mark_leaves_the_front_matter_and_its_grant_in_force() {
+    let ws = workspace("bom");
+    let head = "\u{feff}---\nparams:\n  n: 2\ncapabilities:\n  fs: false\n  net: false\n  proc: false\n---\n\n";
+    for (eol, crlf) in [("lf", false), ("crlf", true)] {
+        let text = |code: &str| {
+            let t = format!("{head}```olang\n{code}\n```\n");
+            if crlf { t.replace('\n', "\r\n") } else { t }
+        };
+        for (cap, code) in [
+            ("proc", "println(show(os.exec([\"echo\", \"this ran\"])))"),
+            ("fs", "println(show(fs.read_file(\"bom.olmd\")))"),
+            ("net", "println(show(http.get(\"http://127.0.0.1:9/\")))"),
+        ] {
+            write(&ws.join("bom.olmd"), &text(code));
+            for tier in TIERS {
+                let mut args = tier.to_vec();
+                args.push("bom.olmd");
+                let out = run_in(&ws, &args);
+                let said = stderr(&out);
+                assert_eq!(out.status.code(), Some(1), "{eol} {cap} {tier:?}: {said}");
+                assert_eq!(stdout(&out), "", "{eol} {cap} {tier:?}");
+                assert!(
+                    said.contains(&format!("capability '{cap}' denied")),
+                    "{eol} {cap} {tier:?}: {said}"
+                );
+                // the call's own line, the mark and the front matter counted
+                assert!(said.contains("bom.olmd:11"), "{eol} {cap} {tier:?}: {said}");
+            }
+        }
+        // the params are read too, and `olang test` holds the same grant
+        write(
+            &ws.join("t.olmd"),
+            &text(
+                "test \"the grant\" {\n    assert_eq(n, 2)\n    println(show(caps.granted()))\n}",
+            ),
+        );
+        let out = run_in(&ws, &["test", "t.olmd", "--verbose"]);
+        assert!(
+            out.status.success(),
+            "{eol}: {}{}",
+            stdout(&out),
+            stderr(&out)
+        );
+        assert!(
+            stdout(&out).contains("\"fs\": false, \"net\": false, \"proc\": false"),
+            "{eol}: {}",
+            stdout(&out)
+        );
+        // a problem in the front matter is at its own line and column
+        write(
+            &ws.join("bad.olmd"),
+            &text("println(1)").replace("  fs: false", "  gpu: true"),
+        );
+        let out = run_in(&ws, &["bad.olmd"]);
+        assert_eq!(out.status.code(), Some(1), "{eol}");
+        assert!(
+            stderr(&out).contains("bad.olmd:5:3: error: capabilities has no capability `gpu`"),
+            "{eol}: {}",
+            stderr(&out)
+        );
+        let out = run_in(&ws, &["check", "bad.olmd"]);
+        assert_eq!(out.status.code(), Some(1), "{eol}: {}", stdout(&out));
+    }
+    // fmt keeps the mark, and every byte outside the cells
+    let messy = "\u{feff}---\ntitle:   x  \n---\nprose  \r\n```olang\nlet x =   1\n```\n";
+    write(&ws.join("m.olmd"), messy);
+    let out = run_in(&ws, &["fmt", "m.olmd"]);
+    assert!(out.status.success(), "{}", stderr(&out));
+    assert_eq!(
+        std::fs::read_to_string(ws.join("m.olmd")).unwrap(),
+        messy.replace("let x =   1", "let x = 1")
+    );
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+/// Front matter that starts anywhere but line one is prose: one that sets
+/// `capabilities` refuses the notebook, never runs it without its limits.
+#[test]
+fn capabilities_that_do_not_start_on_line_one_refuse_the_notebook() {
+    let ws = workspace("late");
+    let plain = "---\ncapabilities:\n  fs: false\n  proc: false\n---\n\n```olang\nprintln(\"this ran\")\n```\n";
+    for (name, before, at) in [
+        ("blank", "\n", "2:1"),
+        ("space", " ", "1:2"),
+        ("comment", "<!-- mine -->\n", "2:1"),
+        ("prose", "# Mine\n\n", "3:1"),
+    ] {
+        for eol in ["\n", "\r\n"] {
+            let file = format!("{name}.olmd");
+            write(
+                &ws.join(&file),
+                &format!("{before}{plain}").replace('\n', eol),
+            );
+            let want = format!("{file}:{at}: error: this block sets `capabilities`");
+            for args in [
+                &["--no-ovm", &file][..],
+                &["--ovm-tier=1", &file],
+                &["run", &file],
+                &["test", &file],
+            ] {
+                let out = run_in(&ws, args);
+                assert_eq!(out.status.code(), Some(1), "{args:?}: {}", stdout(&out));
+                assert!(!stdout(&out).contains("this ran"), "{args:?}");
+                let said = stdout(&out) + &stderr(&out);
+                assert!(said.contains(&want), "{args:?}: {said}");
+            }
+            let out = run_in(&ws, &["check", &file]);
+            assert_eq!(out.status.code(), Some(1), "{name}: {}", stdout(&out));
+            let said = stdout(&out) + &stderr(&out);
+            assert!(said.contains("this block sets `capabilities`"), "{said}");
+        }
+    }
+    // a blank line and an ordinary rule: a notebook like any other
+    write(
+        &ws.join("rule.olmd"),
+        "\n---\n\nprose\n\n---\n\n```olang\nprintln(\"this ran\")\n```\n",
+    );
+    let out = run_in(&ws, &["run", "rule.olmd"]);
+    assert_eq!(stdout(&out), "this ran\n", "{}", stderr(&out));
+    let out = run_in(&ws, &["check", "rule.olmd"]);
+    assert!(out.status.success(), "{}{}", stdout(&out), stderr(&out));
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
 #[test]
 fn fmt_formats_cells_and_leaves_prose_byte_for_byte() {
     let ws = workspace("fmt");

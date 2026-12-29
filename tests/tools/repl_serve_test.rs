@@ -690,6 +690,56 @@ fn a_notebooks_kernel_refuses_what_is_no_notebook_and_a_grant_it_cannot_read() {
 }
 
 #[test]
+fn a_notebooks_kernel_holds_the_grant_after_a_byte_order_mark() {
+    let dir = tempfile::tempdir().unwrap();
+    let text = "\u{feff}---\nparams:\n  n: 2\ncapabilities:\n  fs: false\n  proc: false\n---\n\n```olang\nn\n```\n";
+    for text in [text.to_string(), text.replace('\n', "\r\n")] {
+        std::fs::write(dir.path().join("bom.olmd"), &text).unwrap();
+        let (mut r, hello) = Repl::start_with(dir.path(), &["--notebook", "bom.olmd"]);
+        assert_eq!(hello["notebook"]["params"], json!(["n"]), "{hello}");
+        for again in [false, true] {
+            if again {
+                // the front matter read again from the editor's text
+                let re = r.ask(json!({ "op": "reread", "text": text }));
+                assert_eq!(re["grant"], json!(false), "{re}");
+            }
+            for (cap, code) in [
+                ("proc", "os.exec([\"echo\", \"this ran\"])"),
+                ("fs", "fs.read_file(\"bom.olmd\")"),
+            ] {
+                let e = r.ask(json!({ "op": "eval", "cell": "c1", "code": code, "line": 10 }));
+                assert_eq!(e["ok"], json!(false), "{e}");
+                assert!(
+                    e["error"]["message"]
+                        .as_str()
+                        .unwrap()
+                        .contains(&format!("capability '{cap}' denied")),
+                    "{e}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_notebooks_kernel_refuses_a_grant_that_does_not_start_on_line_one() {
+    let dir = tempfile::tempdir().unwrap();
+    for before in ["\n", " ", "<!-- mine -->\n"] {
+        std::fs::write(
+            dir.path().join("late.olmd"),
+            format!("{before}---\ncapabilities:\n  fs: false\n---\n\n```olang\n1\n```\n"),
+        )
+        .unwrap();
+        // served, under no capability at all
+        let (mut r, hello) = Repl::start_with(dir.path(), &["--notebook", "late.olmd"]);
+        assert_eq!(hello["notebook"]["refused"], json!(true), "{hello}");
+        let read =
+            r.ask(json!({ "op": "eval", "cell": "a", "code": "fs.read_file(\"late.olmd\")" }));
+        assert_eq!(read["ok"], json!(false), "{read}");
+    }
+}
+
+#[test]
 fn a_cells_value_is_its_last_expression_and_it_says_what_it_defines() {
     let dir = tempfile::tempdir().unwrap();
     notebook(dir.path());

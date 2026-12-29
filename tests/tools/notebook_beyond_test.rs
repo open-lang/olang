@@ -134,6 +134,52 @@ fn export_writes_a_page_and_the_outputs() {
 }
 
 #[test]
+fn export_holds_the_grant_after_a_byte_order_mark() {
+    let dir = tempfile::tempdir().unwrap();
+    let text = "\u{feff}---\ntitle: Marked\ncapabilities:\n  proc: false\n---\n\n# Heading\n\n```olang\nos.exec([\"echo\", \"this ran\"])\n```\n";
+    for text in [text.to_string(), text.replace('\n', "\r\n")] {
+        std::fs::write(dir.path().join("bom.olmd"), &text).unwrap();
+        olang(
+            dir.path(),
+            &["notebook", "export", "bom.olmd", "--json", "run.json"],
+        );
+        let run = std::fs::read_to_string(dir.path().join("run.json")).unwrap();
+        let doc: serde_json::Value = serde_json::from_str(&run).unwrap();
+        let reply = &doc["cells"][0]["reply"];
+        assert_eq!(reply["ok"], false, "{run}");
+        assert!(run.contains("capability 'proc' denied"), "{run}");
+        olang(dir.path(), &["notebook", "export", "bom.olmd"]);
+        let html = std::fs::read_to_string(dir.path().join("bom.html")).unwrap();
+        assert!(html.contains("<h1>Marked</h1>"), "{html}");
+        // the front matter is read, never drawn as prose
+        assert!(!html.contains("proc: false"), "{html}");
+    }
+}
+
+#[test]
+fn export_refuses_a_grant_that_does_not_start_on_line_one() {
+    let dir = tempfile::tempdir().unwrap();
+    for before in ["\n", " ", "<!-- mine -->\n"] {
+        std::fs::write(
+            dir.path().join("late.olmd"),
+            format!("{before}---\ncapabilities:\n  proc: false\n---\n\n```olang\n1\n```\n"),
+        )
+        .unwrap();
+        let o = olang(
+            dir.path(),
+            &["notebook", "export", "late.olmd", "--json", "run.json"],
+        );
+        assert!(!o.status.success(), "{before:?}");
+        assert!(
+            err(&o).contains("this block sets `capabilities`"),
+            "{}",
+            err(&o)
+        );
+        assert!(!dir.path().join("run.json").exists());
+    }
+}
+
+#[test]
 fn pin_writes_pinned_outputs_and_checks_them() {
     let dir = tempfile::tempdir().unwrap();
     let nb = sales(dir.path());

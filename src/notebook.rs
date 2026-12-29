@@ -271,7 +271,8 @@ pub struct Notebook {
     /// `olang fmt` leaves the file alone.
     pub unclosed: bool,
     /// The front matter's grant could not be read (a bad `capabilities`,
-    /// or front matter that is no YAML of the subset): whatever runs the
+    /// front matter that is no YAML of the subset, or a `capabilities`
+    /// block that does not start on line one): whatever runs the
     /// notebook anyway (the REPL's kernel) runs it under no capability.
     pub capabilities_refused: bool,
 }
@@ -556,9 +557,13 @@ fn olang_string(s: &str) -> String {
 // ── the file ────────────────────────────────────────────────────────
 /// The file's lines, a trailing `\r` taken off each. `split('\n')`, so a
 /// file ending in a newline has an empty last line and the program keeps
-/// the file's line count exactly.
+/// the file's line count exactly. A UTF-8 byte order mark is no part of
+/// the first line, as it is none of a `.ol` file's (`Parser::parse_raw`):
+/// kept, it hid the front matter, and the grant in it.
 fn lines_of(text: &str) -> Vec<&str> {
-    text.split('\n')
+    text.strip_prefix('\u{feff}')
+        .unwrap_or(text)
+        .split('\n')
         .map(|l| l.strip_suffix('\r').unwrap_or(l))
         .collect()
 }
@@ -955,6 +960,7 @@ pub fn parse(text: &str) -> Notebook {
             }
         }
     }
+    let body = i;
     let mut names: Vec<(String, u32)> = Vec::new();
     while i < lines.len() {
         let line = lines[i];
@@ -1013,8 +1019,92 @@ pub fn parse(text: &str) -> Notebook {
         }
         i = close.map(|k| k + 1).unwrap_or(lines.len());
     }
+    if !nb.capabilities_refused {
+        misplaced_capabilities(&lines, body, &mut nb);
+    }
     pinned_rules(&lines, &mut nb);
     nb
+}
+
+/// Front matter counts only from line one. A `---` block above the first
+/// cell that sets `capabilities` anywhere else is prose, whose limits hold
+/// nothing: the notebook is refused, never run without them. Any other
+/// `---` is a Markdown rule, and what a code fence shows is an example.
+/// `from` is the 0-based line after the front matter.
+fn misplaced_capabilities(lines: &[&str], from: usize, nb: &mut Notebook) {
+    let end = nb
+        .cells
+        .first()
+        .map(|c| c.fence_line as usize - 1)
+        .unwrap_or(lines.len());
+    // the block being read: its `---` line (0-based) and its lines
+    let mut block: Option<(usize, Vec<String>)> = None;
+    let mut found: Option<usize> = None;
+    let mut i = from;
+    while i < end && found.is_none() {
+        if let Some((ch, count, _)) = fence_open(lines[i]) {
+            i = (i + 1..end)
+                .find(|&k| fence_close(lines[k], ch, count))
+                .map_or(end, |k| k + 1);
+            continue;
+        }
+        let shown = visible(lines[i]);
+        match shown.trim() {
+            // a block's end may be the next one's start
+            mark @ ("---" | "...") => {
+                found = block
+                    .take()
+                    .filter(|b| sets_capabilities(&b.1))
+                    .map(|b| b.0);
+                if mark == "---" {
+                    block = Some((i, Vec::new()));
+                }
+            }
+            _ => {
+                if let Some((_, inside)) = &mut block {
+                    inside.push(shown);
+                }
+            }
+        }
+        i += 1;
+    }
+    // one that is never closed is refused on line one, and here
+    let found = found.or_else(|| block.filter(|b| sets_capabilities(&b.1)).map(|b| b.0));
+    if let Some(at) = found {
+        let line = lines[at];
+        nb.diagnostics.push(Diagnostic::at(
+            at as u32 + 1,
+            col(line, line.find('-').unwrap_or(0)),
+            "this block sets `capabilities`, but it is not the front matter, so its limits would not hold: front matter starts on line one, with `---` and nothing before it",
+        ));
+        nb.capabilities_refused = true;
+    }
+}
+
+/// `line` as a reader sees it: without the characters that draw nothing
+/// (zero-width and direction marks, soft hyphens, control characters).
+fn visible(line: &str) -> String {
+    line.chars()
+        .filter(|c| {
+            let hidden = c.is_control() && *c != '\t'
+                || matches!(*c, '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}'
+                    | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}');
+            !hidden
+        })
+        .collect()
+}
+
+/// Whether a block's lines set `capabilities`: a line for the key, however
+/// indented or quoted, or a flow map that names it.
+fn sets_capabilities(lines: &[String]) -> bool {
+    let quotes = ['"', '\''];
+    lines.iter().any(|l| {
+        let l = l.trim_start();
+        l.starts_with('{') && l.contains("capabilities")
+            || l.trim_start_matches(quotes)
+                .strip_prefix("capabilities")
+                .is_some_and(|r| r.trim_start_matches(quotes).trim_start().starts_with(':'))
+    })
 }
 
 /// A pinned output's place: directly under its cell (blank lines
@@ -2678,6 +2768,79 @@ mod tests {
             let nb = parse(bad);
             assert_eq!(nb.diagnostics.len(), 1, "{}", bad);
             assert!(nb.capabilities.is_none());
+        }
+    }
+
+    #[test]
+    fn a_byte_order_mark_is_no_part_of_the_first_line() {
+        for eol in ["\n", "\r\n"] {
+            let marked = format!("\u{feff}{}", EXAMPLE.replace('\n', eol));
+            let (nb, plain) = (parse(&marked), parse(EXAMPLE));
+            assert_eq!(nb.front_matter, Some((1, 9)));
+            assert_eq!(nb.capabilities, plain.capabilities);
+            assert_eq!(nb.params.len(), 2);
+            assert_eq!(
+                program_with(&marked, Mode::Run, &[]).source,
+                program_with(EXAMPLE, Mode::Run, &[]).source
+            );
+        }
+        // a cell may open on line one, too, and fmt keeps the mark
+        let cell = "\u{feff}```olang\nlet x =   1\n```\n";
+        assert_eq!(parse(cell).cells.len(), 1);
+        assert_eq!(format(cell).unwrap(), "\u{feff}```olang\nlet x = 1\n```\n");
+    }
+
+    #[test]
+    fn capabilities_not_on_line_one_are_refused() {
+        let block = "---\ncapabilities:\n  proc: false\n---\n\n```olang\n1\n```\n";
+        for (before, line, column) in [
+            ("\n", 2, 1),
+            (" ", 1, 2),
+            ("\t", 1, 2),
+            ("\u{feff}\n", 2, 1),
+            ("\u{feff}\u{feff}", 1, 2),
+            ("\u{200b}", 1, 2),
+            ("<!-- a comment -->\n", 2, 1),
+            ("# A title\n\nSome prose.\n\n", 5, 1),
+            ("prose\n\n---\n\nmore\n\n", 7, 1),
+            ("---\ntitle: x\n---\n", 4, 1),
+            ("```yaml\na: 1\n```\n", 4, 1),
+        ] {
+            for eol in ["\n", "\r\n"] {
+                let nb = parse(&format!("{before}{block}").replace('\n', eol));
+                assert!(nb.capabilities_refused, "{before:?}");
+                assert_eq!(nb.diagnostics.len(), 1, "{before:?}");
+                let d = &nb.diagnostics[0];
+                assert_eq!((d.line, d.column), (line, column), "{before:?}");
+                assert!(d.message.contains("starts on line one"), "{}", d.message);
+            }
+        }
+        for text in [
+            // every line indented, a quoted key, a flow map, `...`, no end
+            " ---\n capabilities:\n   fs: false\n ---\n",
+            "\n---\n\"capabilities\": {fs: false}\n---\n",
+            "\n---\n{title: x, capabilities: {fs: false}}\n---\n",
+            "\n---\ncapabilities:\n  fs: false\n...\n",
+            "\n---\ncapabilities:\n  fs: false\n\n```olang\n1\n```\n",
+            "--\u{200b}-\ncapabilities:\n  fs: false\n---\n",
+        ] {
+            assert!(parse(text).capabilities_refused, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_rule_is_no_front_matter() {
+        for text in [
+            "\n---\n\nprose\n\n---\n\n```olang\n1\n```\n",
+            "\n---\ntitle: x\n---\n",
+            "\n---\n\nThe `capabilities` of a notebook: its grant.\n\n---\n",
+            // an example in a fence, and one under the first cell
+            "\n````markdown\n---\ncapabilities:\n  fs: false\n---\n````\n",
+            "```olang\n1\n```\n\n---\ncapabilities:\n  fs: false\n---\n",
+        ] {
+            let nb = parse(text);
+            assert!(nb.diagnostics.is_empty(), "{text:?}: {:?}", nb.diagnostics);
+            assert!(!nb.capabilities_refused, "{text:?}");
         }
     }
 
