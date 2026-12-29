@@ -722,12 +722,19 @@ fn a_notebooks_kernel_holds_the_grant_after_a_byte_order_mark() {
 }
 
 #[test]
-fn a_notebooks_kernel_refuses_a_grant_that_does_not_start_on_line_one() {
+fn a_notebooks_kernel_refuses_a_grant_that_is_not_read_as_front_matter() {
     let dir = tempfile::tempdir().unwrap();
-    for before in ["\n", " ", "<!-- mine -->\n"] {
+    for head in [
+        "\n---\ncapabilities",
+        " ---\ncapabilities",
+        "<!-- mine -->\n---\ncapabilities",
+        "---\nCapabilities",
+        "--- # settings\ncapabilities",
+        "----\ncapabilities",
+    ] {
         std::fs::write(
             dir.path().join("late.olmd"),
-            format!("{before}---\ncapabilities:\n  fs: false\n---\n\n```olang\n1\n```\n"),
+            format!("{head}:\n  fs: false\n---\n\n```olang\n1\n```\n"),
         )
         .unwrap();
         // served, under no capability at all

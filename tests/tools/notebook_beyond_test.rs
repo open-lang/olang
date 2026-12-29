@@ -157,24 +157,27 @@ fn export_holds_the_grant_after_a_byte_order_mark() {
 }
 
 #[test]
-fn export_refuses_a_grant_that_does_not_start_on_line_one() {
+fn export_refuses_a_grant_that_is_not_read_as_front_matter() {
     let dir = tempfile::tempdir().unwrap();
-    for before in ["\n", " ", "<!-- mine -->\n"] {
+    for head in [
+        "\n---\ncapabilities",
+        " ---\ncapabilities",
+        "<!-- mine -->\n---\ncapabilities",
+        "---\nCapabilities",
+        "--- # settings\ncapabilities",
+        "----\ncapabilities",
+    ] {
         std::fs::write(
             dir.path().join("late.olmd"),
-            format!("{before}---\ncapabilities:\n  proc: false\n---\n\n```olang\n1\n```\n"),
+            format!("{head}:\n  proc: false\n---\n\n```olang\n1\n```\n"),
         )
         .unwrap();
         let o = olang(
             dir.path(),
             &["notebook", "export", "late.olmd", "--json", "run.json"],
         );
-        assert!(!o.status.success(), "{before:?}");
-        assert!(
-            err(&o).contains("this block sets `capabilities`"),
-            "{}",
-            err(&o)
-        );
+        assert!(!o.status.success(), "{head:?}");
+        assert!(err(&o).contains("its limits would not hold"), "{}", err(&o));
         assert!(!dir.path().join("run.json").exists());
     }
 }

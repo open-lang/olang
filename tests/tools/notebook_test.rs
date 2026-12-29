@@ -520,16 +520,66 @@ fn capabilities_that_do_not_start_on_line_one_refuse_the_notebook() {
             assert!(said.contains("this block sets `capabilities`"), "{said}");
         }
     }
-    // a blank line and an ordinary rule: a notebook like any other
-    write(
-        &ws.join("rule.olmd"),
-        "\n---\n\nprose\n\n---\n\n```olang\nprintln(\"this ran\")\n```\n",
-    );
-    let out = run_in(&ws, &["run", "rule.olmd"]);
-    assert_eq!(stdout(&out), "this ran\n", "{}", stderr(&out));
-    let out = run_in(&ws, &["check", "rule.olmd"]);
-    assert!(out.status.success(), "{}{}", stdout(&out), stderr(&out));
+    // an ordinary rule, after a blank line or longer: a notebook like any other
+    for open in ["\n---", "----"] {
+        write(
+            &ws.join("rule.olmd"),
+            &format!("{open}\n\nprose\n\n---\n\n```olang\nprintln(\"this ran\")\n```\n"),
+        );
+        let out = run_in(&ws, &["run", "rule.olmd"]);
+        assert_eq!(stdout(&out), "this ran\n", "{open:?}: {}", stderr(&out));
+        let out = run_in(&ws, &["check", "rule.olmd"]);
+        assert!(out.status.success(), "{}{}", stdout(&out), stderr(&out));
+    }
     let _ = std::fs::remove_dir_all(&ws);
+}
+
+/// One notebook, its settings written with a slip that olang would not
+/// read: refused by a run, a test run and the check, never run without them.
+fn refuses_a_slip(tag: &str, open: &str, key: &str, at: &str, message: &str) {
+    let ws = workspace(tag);
+    let text = format!(
+        "{open}\n{key}:\n  fs: false\n  proc: false\n---\n\n```olang\nprintln(show(os.exec([\"echo\", \"this ran\"])))\n```\n"
+    );
+    for eol in ["\n", "\r\n"] {
+        write(&ws.join("slip.olmd"), &text.replace('\n', eol));
+        for args in [
+            &["--no-ovm", "slip.olmd"][..],
+            &["--ovm-tier=1", "slip.olmd"],
+            &["run", "slip.olmd"],
+            &["test", "slip.olmd"],
+        ] {
+            let out = run_in(&ws, args);
+            assert_eq!(out.status.code(), Some(1), "{args:?}: {}", stdout(&out));
+            assert!(!stdout(&out).contains("this ran"), "{args:?}");
+            let said = stdout(&out) + &stderr(&out);
+            let want = format!("slip.olmd:{at}: error: {message}");
+            assert!(said.contains(&want), "{args:?}: {said}");
+        }
+        let out = run_in(&ws, &["check", "slip.olmd"]);
+        assert_eq!(out.status.code(), Some(1), "{}", stdout(&out));
+        let said = stdout(&out) + &stderr(&out);
+        assert!(said.contains(message), "{said}");
+    }
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+#[test]
+fn capabilities_with_a_capital_letter_refuse_the_notebook() {
+    let message = "this key is not read as `capabilities`";
+    refuses_a_slip("capital", "---", "Capabilities", "2:1", message);
+}
+
+#[test]
+fn capabilities_under_an_opening_line_with_a_comment_refuse_the_notebook() {
+    let message = "this block sets `capabilities`";
+    refuses_a_slip("settings", "--- # settings", "capabilities", "1:1", message);
+}
+
+#[test]
+fn capabilities_under_four_dashes_refuse_the_notebook() {
+    let message = "this block sets `capabilities`";
+    refuses_a_slip("four", "----", "capabilities", "1:1", message);
 }
 
 #[test]

@@ -157,15 +157,20 @@ Front matter is optional: YAML between a line `---` at the very top of
 the file and the next line `---` (or `...`). olang reads three keys and
 leaves every other alone.
 
-Front matter starts on line one, with `---` and nothing before it. A
-UTF-8 byte order mark, which some Windows editors write, is skipped.
-After anything else (a blank line, a space, an HTML comment, prose) a
-`---` is a Markdown rule and the lines under it are prose. If such a
-block sets `capabilities`, its limits would not hold, so the notebook is
-refused with a diagnostic at that `---`. This covers every `---` block
-above the first `olang` cell, up to the next `---` or `...`, or up to
-that cell when nothing closes it. An example inside a code fence is left
-alone.
+Front matter starts on line one, with `---` alone on the line (spaces
+after it are fine) and nothing before it. A UTF-8 byte order mark, which
+some Windows editors write, is skipped. After anything else (a blank
+line, a space, an HTML comment, prose), or written another way (`----`,
+`--- # settings`), that line is a Markdown rule and the lines under it
+are prose. If such a block sets `capabilities`, its limits would not
+hold, so the notebook is refused with a diagnostic at its first line.
+This covers every such block above the first `olang` cell, up to the next
+line of dashes or `...`, or up to that cell when nothing closes it. An
+example inside a code fence is left alone.
+
+Keys are lower case. `Capabilities:` is refused too, with a diagnostic at
+the key, and so is an empty `capabilities:` with `fs` or another of its
+keys beside it, not indented under it.
 
 | Key | Value |
 |---|---|
@@ -406,8 +411,8 @@ in the form `file:line:column: error: message` by a run and `olang test`,
 and with the file's text around them by `olang check`:
 
 - a fence or front matter that is never closed;
-- a `---` block that sets `capabilities` and does not start on line one
-  ([front matter](#front-matter));
+- a block that sets `capabilities` but is not read as front matter, or a
+  `Capabilities` key ([front matter](#front-matter));
 - a cell's info string with something after `olang` other than `no-run`
   and an options record;
 - an option olang does not know, a bad value, a key given twice, a

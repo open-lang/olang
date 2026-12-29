@@ -272,7 +272,7 @@ pub struct Notebook {
     pub unclosed: bool,
     /// The front matter's grant could not be read (a bad `capabilities`,
     /// front matter that is no YAML of the subset, or a `capabilities`
-    /// block that does not start on line one): whatever runs the
+    /// block that is not read as front matter): whatever runs the
     /// notebook anyway (the REPL's kernel) runs it under no capability.
     pub capabilities_refused: bool,
 }
@@ -1026,10 +1026,12 @@ pub fn parse(text: &str) -> Notebook {
     nb
 }
 
-/// Front matter counts only from line one. A `---` block above the first
-/// cell that sets `capabilities` anywhere else is prose, whose limits hold
-/// nothing: the notebook is refused, never run without them. Any other
-/// `---` is a Markdown rule, and what a code fence shows is an example.
+/// Front matter counts only from line one, opened by `---` alone. A block
+/// above the first cell that sets `capabilities` and starts anywhere else,
+/// or with a line that only looks like `---` (`----`, `--- # settings`), is
+/// prose, whose limits hold nothing: the notebook is refused, never run
+/// without them. Any other such line is a Markdown rule, and what a code
+/// fence shows is an example.
 /// `from` is the 0-based line after the front matter.
 fn misplaced_capabilities(lines: &[&str], from: usize, nb: &mut Notebook) {
     let end = nb
@@ -1049,22 +1051,18 @@ fn misplaced_capabilities(lines: &[&str], from: usize, nb: &mut Notebook) {
             continue;
         }
         let shown = visible(lines[i]);
-        match shown.trim() {
+        let rule = looks_like_a_marker(&shown);
+        if rule || shown.trim() == "..." {
             // a block's end may be the next one's start
-            mark @ ("---" | "...") => {
-                found = block
-                    .take()
-                    .filter(|b| sets_capabilities(&b.1))
-                    .map(|b| b.0);
-                if mark == "---" {
-                    block = Some((i, Vec::new()));
-                }
+            found = block
+                .take()
+                .filter(|b| sets_capabilities(&b.1))
+                .map(|b| b.0);
+            if rule {
+                block = Some((i, Vec::new()));
             }
-            _ => {
-                if let Some((_, inside)) = &mut block {
-                    inside.push(shown);
-                }
-            }
+        } else if let Some((_, inside)) = &mut block {
+            inside.push(shown);
         }
         i += 1;
     }
@@ -1074,8 +1072,8 @@ fn misplaced_capabilities(lines: &[&str], from: usize, nb: &mut Notebook) {
         let line = lines[at];
         nb.diagnostics.push(Diagnostic::at(
             at as u32 + 1,
-            col(line, line.find('-').unwrap_or(0)),
-            "this block sets `capabilities`, but it is not the front matter, so its limits would not hold: front matter starts on line one, with `---` and nothing before it",
+            col(line, line.find(DASHES).unwrap_or(0)),
+            "this block sets `capabilities`, but it is not the front matter, so its limits would not hold: front matter starts on line one, with `---` alone on the line and nothing before it",
         ));
         nb.capabilities_refused = true;
     }
@@ -1094,17 +1092,60 @@ fn visible(line: &str) -> String {
         .collect()
 }
 
+/// A hyphen, and the dashes an editor makes of two or three.
+const DASHES: [char; 3] = ['-', '\u{2013}', '\u{2014}'];
+
+/// Whether a reader could take `line` for front matter's `---`: that with
+/// anything after it, or a line of dashes, more or fewer.
+fn looks_like_a_marker(line: &str) -> bool {
+    let mut dashes = line.chars().filter(|c| !c.is_whitespace()).peekable();
+    line.trim_start().starts_with("---")
+        || (dashes.peek().is_some() && line.trim() != "-" && dashes.all(|c| DASHES.contains(&c)))
+}
+
 /// Whether a block's lines set `capabilities`: a line for the key, however
-/// indented or quoted, or a flow map that names it.
+/// indented or quoted, or a flow map that names it. In other letters
+/// (`Capabilities:`) it may be a sentence's start, so there it must have a
+/// map under it or after it.
 fn sets_capabilities(lines: &[String]) -> bool {
     let quotes = ['"', '\''];
-    lines.iter().any(|l| {
-        let l = l.trim_start();
-        l.starts_with('{') && l.contains("capabilities")
-            || l.trim_start_matches(quotes)
-                .strip_prefix("capabilities")
-                .is_some_and(|r| r.trim_start_matches(quotes).trim_start().starts_with(':'))
+    let is_key = |l: &String| {
+        l.split_once(':').is_some_and(|(k, _)| {
+            let k = k.trim().trim_matches(quotes);
+            !k.is_empty() && k.chars().all(|c| c.is_alphanumeric() || c == '_')
+        })
+    };
+    lines.iter().enumerate().any(|(n, line)| {
+        let line = line.trim_start().trim_start_matches(quotes);
+        let lower = line.to_lowercase();
+        if lower.starts_with('{') {
+            return lower.contains("capabilities");
+        }
+        let Some(value) = lower
+            .strip_prefix("capabilities")
+            .and_then(|r| r.trim_start_matches(quotes).trim_start().strip_prefix(':'))
+        else {
+            return false;
+        };
+        let value = value.trim();
+        line.starts_with("capabilities")
+            || value.starts_with('{')
+            || (value.is_empty() || value.starts_with('#'))
+                && lines[n + 1..]
+                    .iter()
+                    .find(|l| !l.trim().is_empty())
+                    .is_some_and(is_key)
     })
+}
+
+/// Whether a front matter key is `capabilities` written another way
+/// (`Capabilities`, or `capabilities:{fs` where a space is missing).
+fn miswritten_capabilities(key: &str) -> bool {
+    visible(key)
+        .trim()
+        .to_lowercase()
+        .strip_prefix("capabilities")
+        .is_some_and(|r| !r.starts_with(|c: char| c.is_alphanumeric() || matches!(c, '_' | '-')))
 }
 
 /// A pinned output's place: directly under its cell (blank lines
@@ -1183,6 +1224,24 @@ fn read_front_matter(lines: &[&str], first_line: u32, nb: &mut Notebook) {
             return;
         }
     };
+    // `capabilities:` with nothing under it, its keys beside it: a grant
+    // that lost its indentation, never one that allows everything
+    let empty = |e: &yaml::Entry| e.key == "capabilities" && e.value.value == yaml::Value::Null;
+    if entries.iter().any(empty)
+        && let Some(e) = entries
+            .iter()
+            .find(|e| matches!(e.key.as_str(), "fs" | "net" | "proc" | "db" | "env"))
+    {
+        nb.diagnostics.push(Diagnostic::at(
+            e.line,
+            e.column,
+            format!(
+                "`{}` is not under `capabilities`, so its limit would not hold: indent it",
+                e.key
+            ),
+        ));
+        nb.capabilities_refused = true;
+    }
     for entry in entries {
         match entry.key.as_str() {
             "title" => {
@@ -1201,6 +1260,15 @@ fn read_front_matter(lines: &[&str], first_line: u32, nb: &mut Notebook) {
                     nb.capabilities_refused = true;
                 }
             },
+            // other keys are left alone, but never one meant as the grant
+            key if miswritten_capabilities(key) => {
+                nb.diagnostics.push(Diagnostic::at(
+                    entry.line,
+                    entry.column,
+                    "this key is not read as `capabilities`, so its limits would not hold: write it `capabilities:`, in lower case, with a space or a new line after the colon",
+                ));
+                nb.capabilities_refused = true;
+            }
             _ => {}
         }
     }
@@ -2829,8 +2897,69 @@ mod tests {
     }
 
     #[test]
+    fn capabilities_under_a_line_that_only_looks_like_the_marker_are_refused() {
+        for open in [
+            "----",
+            "-----",
+            "--",
+            "--- # settings",
+            "---\t# settings",
+            "--- yaml",
+            "- - -",
+            "\u{2014}",
+            "\u{2014}-",
+            "\u{2013}\u{2013}\u{2013}",
+        ] {
+            for key in ["capabilities", "Capabilities"] {
+                for close in ["---\n", "----\n", ""] {
+                    let text = format!("{open}\n{key}:\n  fs: false\n{close}\n```olang\n1\n```\n");
+                    let nb = parse(&text);
+                    assert!(nb.capabilities_refused, "{text:?}");
+                    assert_eq!(nb.diagnostics.len(), 1, "{text:?}");
+                    let d = &nb.diagnostics[0];
+                    assert_eq!((d.line, d.column), (1, 1), "{text:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn capabilities_written_another_way_are_refused() {
+        for key in [
+            "Capabilities:\n  fs: false",
+            "CAPABILITIES:\n  fs: false",
+            "\"Capabilities\":\n  fs: false",
+            "Capabilities: none",
+            "capa\u{200b}bilities:\n  fs: false",
+            "capabilities:{fs: false}",
+        ] {
+            let nb = parse(&format!("---\ntitle: x\n{key}\n---\n"));
+            assert!(nb.capabilities_refused, "{key:?}");
+            assert_eq!(nb.diagnostics.len(), 1, "{key:?}");
+            assert_eq!(nb.diagnostics[0].line, 3, "{key:?}");
+            assert!(nb.diagnostics[0].message.contains("in lower case"));
+        }
+        // its keys not indented under it
+        let nb = parse("---\ncapabilities:\nfs: false\nproc: false\n---\n");
+        assert!(nb.capabilities_refused);
+        assert_eq!(nb.diagnostics.len(), 1);
+        assert_eq!(nb.diagnostics[0].line, 3);
+        assert!(!parse("---\ncapabilities:\n---\n").capabilities_refused);
+        assert!(!parse("---\nenv: prod\n---\n").capabilities_refused);
+        // a key of its own is left alone, as every other
+        let nb = parse("---\ncapabilities_note: x\ncapabilities:\n  fs: false\n---\n");
+        assert!(nb.diagnostics.is_empty(), "{:?}", nb.diagnostics);
+        assert!(nb.capabilities.is_some());
+    }
+
+    #[test]
     fn a_rule_is_no_front_matter() {
         for text in [
+            "----\n\nprose\n\n----\n\n```olang\n1\n```\n",
+            "--- # a rule\ntitle: x\n---\n",
+            "A title\n-------\n\n- one\n- two\n",
+            "----\n\nCapabilities: it reads files.\n\n----\n",
+            "----\n\nCapabilities:\n\n- it reads files\n\n----\n",
             "\n---\n\nprose\n\n---\n\n```olang\n1\n```\n",
             "\n---\ntitle: x\n---\n",
             "\n---\n\nThe `capabilities` of a notebook: its grant.\n\n---\n",

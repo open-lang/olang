@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   a blank line, a space, a comment or other text) is refused, and
   `olang check` reports it. It ran with no limits. A blank line and an
   ordinary `---` rule still run.
+- So is one that sets `capabilities` in a way that is not read: under an
+  opening line such as `----` or `--- # settings`, with a capital letter
+  (`Capabilities:`), or with its keys not indented under it. Each ran
+  with no limits too.
 
 ## [1.2.2] - 2026-12-24
 
