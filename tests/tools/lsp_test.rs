@@ -1246,7 +1246,7 @@ fn a_notebook_is_one_document_across_its_cells() {
         "let mine = [3, 4, 5]",                         // 12
         "let total = mine |> fold(0, (a, b) => a + b)", // 13
         "```",                                          // 14
-        "",                                             // 15
+        "`${top_n}` and \\${top_n} are no values.",     // 15
         "```olang",                                     // 16
         "let top = take(mine, top_n)",                  // 17
         "missing_name + 1",                             // 18

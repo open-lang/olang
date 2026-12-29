@@ -2328,6 +2328,7 @@ fn notebook_command(action: NotebookAction) -> i32 {
                     return 1;
                 }
             };
+            crate::notebook::say_warnings(&file, &crate::notebook::parse(&text).warnings);
             let doc = match &outputs {
                 Some(o) => match std::fs::read_to_string(abs(o))
                     .map_err(|e| e.to_string())
@@ -2433,6 +2434,7 @@ fn notebook_command(action: NotebookAction) -> i32 {
                 }
             };
             let nb = crate::notebook::parse(&text);
+            crate::notebook::say_warnings(&file, &nb.warnings);
             let entries = crate::notebook_export::cell_entries(&nb, &doc);
             let mut pins = Vec::new();
             for (c, e) in nb.cells.iter().zip(entries) {
@@ -2526,6 +2528,10 @@ fn notebook_command(action: NotebookAction) -> i32 {
                 .unwrap_or_else(|| file.with_file_name(format!("{}-app", stem)));
             match crate::notebook_export::write_app(&file, &out, &web, port) {
                 Ok(files) => {
+                    if let Ok(text) = std::fs::read_to_string(&file) {
+                        let nb = crate::notebook::parse(&text);
+                        crate::notebook::say_warnings(&file, &nb.warnings);
+                    }
                     for f in files {
                         println!("wrote {}", f.display());
                     }
@@ -4863,6 +4869,7 @@ fn execute_file(
             "the notebook has problems; refusing to run it"
         ));
     }
+    crate::notebook::say_warnings(file_path, &program.warnings);
     let deny = match (deny, program.capabilities) {
         (Some(d), Some(c)) => Some(d.intersect(c)),
         (d, c) => d.or(c),

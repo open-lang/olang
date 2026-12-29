@@ -687,6 +687,42 @@ fn a_notebooks_kernel_refuses_what_is_no_notebook_and_a_grant_it_cannot_read() {
     let env = r.ask(json!({ "op": "eval", "cell": "a", "code": "os.get_env(\"HOME\")" }));
     assert_eq!(env["ok"], json!(false), "{env}");
     assert_eq!(r.eval("1 + 1")["value"]["s"], json!("2"));
+    // a version of the format it does not know: the same
+    std::fs::write(
+        dir.path().join("newer.olmd"),
+        "---\nolmd: 2\n---\n\n```olang\n1\n```\n",
+    )
+    .unwrap();
+    let (mut r, hello) = Repl::start_with(dir.path(), &["--notebook", "newer.olmd"]);
+    assert_eq!(hello["notebook"]["refused"], json!(true), "{hello}");
+    let env = r.ask(json!({ "op": "eval", "cell": "a", "code": "os.get_env(\"HOME\")" }));
+    assert_eq!(env["ok"], json!(false), "{env}");
+}
+
+#[test]
+fn a_notebooks_kernel_says_its_warnings_apart_from_its_problems() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("w.olmd"),
+        "---\ncapability:\n  net: false\n---\n\n# From `the` heading\n\n```olang {colour: red}\n1\n```\n",
+    )
+    .unwrap();
+    let (mut r, hello) = Repl::start_with(dir.path(), &["--notebook", "w.olmd"]);
+    let nb = &hello["notebook"];
+    assert_eq!(nb["title"], json!("From the heading"), "{hello}");
+    assert_eq!(nb["problems"], json!([]), "{hello}");
+    assert_eq!(nb["refused"], json!(false), "{hello}");
+    let lines = |v: &J| -> Vec<u64> {
+        v.as_array()
+            .unwrap()
+            .iter()
+            .map(|w| w["line"].as_u64().unwrap())
+            .collect()
+    };
+    assert_eq!(lines(&nb["warnings"]), vec![3, 8], "{hello}");
+    let again = r.ask(json!({ "op": "reread", "text": "```olang {hide: x}\n1\n```\n" }));
+    assert_eq!(again["problems"], json!([]), "{again}");
+    assert_eq!(lines(&again["warnings"]), vec![1], "{again}");
 }
 
 #[test]

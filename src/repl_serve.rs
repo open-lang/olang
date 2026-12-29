@@ -494,6 +494,8 @@ struct NotebookInfo {
     /// The notebook's own problems as olang reads it (a bad option, front
     /// matter outside the subset): said in `hello`, the session served.
     problems: Vec<crate::notebook::Diagnostic>,
+    /// What it is read past (an option olang does not know).
+    warnings: Vec<crate::notebook::Diagnostic>,
     /// Its grant could not be read: the session runs under none.
     refused: bool,
     /// The front matter's grant as read (to tell when it changed).
@@ -674,6 +676,7 @@ impl Session {
                 .map(|p| (p.name.clone(), p.value.clone(), p.line))
                 .collect(),
             problems: nb.diagnostics.clone(),
+            warnings: nb.warnings.clone(),
             refused: nb.capabilities_refused,
             grant: nb.capabilities,
         });
@@ -834,6 +837,7 @@ impl Session {
         info.title = nb.title.clone();
         info.params = now;
         info.problems = nb.diagnostics.clone();
+        info.warnings = nb.warnings.clone();
         info.refused = nb.capabilities_refused;
         self.unbound_params
             .retain(|n, _| nb.params.iter().all(|p| p.name != *n));
@@ -846,6 +850,7 @@ impl Session {
             "removed": removed,
             "grant": grant_changed,
             "problems": nb.diagnostics.iter().map(|d| json!({ "line": d.line, "column": d.column, "message": d.message })).collect::<Vec<_>>(),
+            "warnings": nb.warnings.iter().map(|d| json!({ "line": d.line, "column": d.column, "message": d.message })).collect::<Vec<_>>(),
         });
         if !notes.is_empty() {
             r["notes"] = json!(notes);
@@ -1561,6 +1566,7 @@ impl Session {
                 "title": nb.title,
                 "params": nb.params.iter().map(|p| p.0.clone()).collect::<Vec<_>>(),
                 "problems": nb.problems.iter().map(|d| json!({ "line": d.line, "column": d.column, "message": d.message })).collect::<Vec<_>>(),
+                "warnings": nb.warnings.iter().map(|d| json!({ "line": d.line, "column": d.column, "message": d.message })).collect::<Vec<_>>(),
                 "refused": nb.refused,
             });
         }

@@ -1203,7 +1203,7 @@ asked while another profile samples the process (`olang profile`'s,
 | `{"op":"drop","id":15,"cell":"c3"}` | `{"ok":true,"dropped":["t"]}`: what the cell defined, forgotten (a cell deleted) |
 | `{"op":"fields","id":22,"name":"sales","path":[…]?}` | `{"ok":true,"name":"sales","kind":"frame","t":"Frame","fields":[{"name":"region","type":"String"}…]}`: what a value held by name is made of (below); with `code` in place of `name`, what completes at its end |
 | `{"op":"vars","id":16}` | `{"ok":true,"eval":9,"vars":[{"name":"sales","cell":"c3","v":V,"bytes":27411},{"name":"region","param":true,…}…]}`: a kernel's names (below) |
-| `{"op":"reread","id":17,"text":"…"?}` | `{"ok":true,"params":["region"],"removed":[],"grant":false,"problems":[…]}`: a kernel's front matter read again (below) |
+| `{"op":"reread","id":17,"text":"…"?}` | `{"ok":true,"params":["region"],"removed":[],"grant":false,"problems":[…],"warnings":[…]}`: a kernel's front matter read again (below) |
 | `{"op":"set","id":18,"cell":"c5","value":"0.12"}` | `{"ok":true,"eval":10,"name":"lift","value":V}`: the value an editor chose for a cell's control (below) |
 | `{"op":"record","id":19}` | `{"ok":true,"recording":true}`: from now each cell's evaluation records its inputs (below); `{"op":"record","path":"run.olt"}` writes the trace and stops (`{"ok":true,"path","cells","events","bytes"}`), `"stop": true` stops without writing |
 | `{"op":"replay","id":20,"path":"run.olt"}` | `{"ok":true,"replaying":true,"cells":[{"cell","line","events"}…],"notebook":{"params","controls"}}`: from now each cell's evaluation is served its recorded inputs; `"stop": true` ends it |
@@ -1249,9 +1249,11 @@ notebook is read with olang's notebook reader ([Notebooks](notebooks.md)):
   every line an error or a frame names is the file's.
 
 The handshake says the notebook:
-`"notebook":{"path":…,"title":"Sales","params":["region"],"problems":[{"line","column","message"}…],"refused":false}`;
-`problems` are the notebook's own as olang reads it (a bad option, an
-unclosed fence), `refused` that its grant could not be read. The
+`"notebook":{"path":…,"title":"Sales","params":["region"],"problems":[{"line","column","message"}…],"warnings":[…],"refused":false}`;
+`problems` are the notebook's own errors as olang reads it (a name given
+to two cells, an unclosed fence), `warnings` what it reads past (an
+option it does not know) in the same form, `refused` that its grant could
+not be read. The
 notebook is read as the server starts; `reread` reads its front matter
 again (below).
 

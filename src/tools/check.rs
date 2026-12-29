@@ -176,11 +176,11 @@ pub fn run_json(paths: &[PathBuf]) -> i32 {
         // A notebook is checked as its program (`notebook::Mode::Check`:
         // its cells, `no-run` ones too, on the file's own lines), its own
         // problems first.
-        let (text, notebook, front) = match crate::notebook::read(
+        let (text, notebook, notebook_warnings, front) = match crate::notebook::read(
             file,
             crate::notebook::Mode::Check,
         ) {
-            Ok(p) => (p.source, p.diagnostics, p.front_matter),
+            Ok(p) => (p.source, p.diagnostics, p.warnings, p.front_matter),
             Err(e) => {
                 errors += 1;
                 rows.push(serde_json::json!({
@@ -208,11 +208,13 @@ pub fn run_json(paths: &[PathBuf]) -> i32 {
             });
         }
         let mut out = Vec::with_capacity(found.len() + notebook.len());
-        for d in notebook {
-            errors += 1;
+        errors += notebook.len();
+        warnings += notebook_warnings.len();
+        let own = notebook.iter().map(|d| (d, "error"));
+        for (d, severity) in own.chain(notebook_warnings.iter().map(|d| (d, "warning"))) {
             let (l, c) = (d.line, d.column);
             out.push(serde_json::json!({
-                "severity": "error", "code": "notebook", "message": d.message, "tags": [],
+                "severity": severity, "code": "notebook", "message": d.message, "tags": [],
                 "line": l, "column": c, "end_line": l, "end_column": c,
                 "range": { "start": { "line": l - 1, "character": c - 1 }, "end": { "line": l - 1, "character": c - 1 } },
             }));
@@ -324,21 +326,30 @@ pub fn run(paths: &[PathBuf], rules: Option<&Path>) -> i32 {
             // own problems said first, every line the file's.
             Ok(text) if crate::notebook::is_notebook(file) => {
                 let program = crate::notebook::program(&text, crate::notebook::Mode::Check);
-                for d in &program.diagnostics {
-                    problems += 1;
+                let own = program.diagnostics.iter().map(|d| (d, false));
+                for (d, warning) in own.chain(program.warnings.iter().map(|d| (d, true))) {
+                    if warning {
+                        warnings += 1;
+                    } else {
+                        problems += 1;
+                    }
                     let offset = byte_offset_of(&text, d.line as usize, d.column as usize);
-                    let report = miette::Report::new(
-                        miette::MietteDiagnostic::new(d.message.clone()).with_label(
-                            miette::LabeledSpan::at_offset(
-                                offset,
-                                "the notebook is refused before it runs",
-                            ),
+                    let label = if warning {
+                        "advisory — the notebook still runs"
+                    } else {
+                        "the notebook is refused before it runs"
+                    };
+                    let mut diagnostic = miette::MietteDiagnostic::new(d.message.clone())
+                        .with_label(miette::LabeledSpan::at_offset(offset, label));
+                    if warning {
+                        diagnostic = diagnostic.with_severity(miette::Severity::Warning);
+                    }
+                    let report = miette::Report::new(diagnostic).with_source_code(
+                        crate::diag_source::CharSource::new(
+                            file.display().to_string(),
+                            text.clone(),
                         ),
-                    )
-                    .with_source_code(crate::diag_source::CharSource::new(
-                        file.display().to_string(),
-                        text.clone(),
-                    ));
+                    );
                     eprintln!("{:?}", report);
                 }
                 (program.source, Some(text))

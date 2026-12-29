@@ -19,6 +19,7 @@
 //! its place among the cells with neither. `olang notebook export --json`
 //! writes the document from a run; an editor writes it from what it drew.
 
+use crate::notebook::{prose_runs, take_exprs};
 use serde_json::{Value as J, json};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -1058,10 +1059,7 @@ fn brush_range(val: &str) -> Option<(f64, f64)> {
 /// is dropped, its text kept. A picture is never fetched when the page
 /// opens: one from the web, `data:` or any other scheme is its alt text.
 pub fn markdown_html(text: &str) -> String {
-    use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd, html};
-    let mut opts = Options::empty();
-    opts.insert(Options::ENABLE_TABLES);
-    opts.insert(Options::ENABLE_STRIKETHROUGH);
+    use pulldown_cmark::{Event, Parser, Tag, TagEnd, html};
     // the scheme a url names, lower case, if it names one
     fn scheme(url: &str) -> Option<String> {
         let t: String = url
@@ -1086,7 +1084,7 @@ pub fn markdown_html(text: &str) -> String {
     let mut in_dropped_image = 0usize;
     // links dropped, their ends to drop too
     let mut dropped_links: Vec<bool> = Vec::new();
-    for e in Parser::new_ext(text, opts) {
+    for e in Parser::new_ext(text, crate::notebook::markdown_options()) {
         match e {
             Event::Html(h) | Event::InlineHtml(h) => events.push(Event::Text(h)),
             Event::Start(Tag::Link {
@@ -1140,47 +1138,6 @@ pub fn markdown_html(text: &str) -> String {
     out
 }
 
-/// Prose with each `${expr}` made a placeholder (a private-use character
-/// and its index), the expressions in order.
-fn take_exprs(text: &str) -> (String, Vec<String>) {
-    let chars: Vec<char> = text.chars().collect();
-    let mut out = String::new();
-    let mut exprs = Vec::new();
-    let mut i = 0;
-    while i < chars.len() {
-        if chars[i] == '$' && chars.get(i + 1) == Some(&'{') {
-            let mut depth = 0;
-            let mut j = i + 1;
-            let mut end = None;
-            while j < chars.len() {
-                match chars[j] {
-                    '{' => depth += 1,
-                    '}' => {
-                        depth -= 1;
-                        if depth == 0 {
-                            end = Some(j);
-                            break;
-                        }
-                    }
-                    '\n' => break,
-                    _ => {}
-                }
-                j += 1;
-            }
-            if let Some(end) = end {
-                let e: String = chars[i + 2..end].iter().collect();
-                let _ = write!(out, "\u{E000}{}\u{E001}", exprs.len());
-                exprs.push(e.trim().to_string());
-                i = end + 1;
-                continue;
-            }
-        }
-        out.push(chars[i]);
-        i += 1;
-    }
-    (out, exprs)
-}
-
 /// Prose as HTML, each `${expr}` its value (on a quiet well), or the
 /// expression itself where no value is known.
 fn prose_html(text: &str, values: &[(String, J)], mode: Mode, base: usize) -> String {
@@ -1222,34 +1179,6 @@ pub fn prose_exprs(text: &str) -> Vec<String> {
     for (from, to) in prose_runs(&nb, lines.len()) {
         let chunk = lines[from..to].join("\n");
         out.extend(take_exprs(&chunk).1);
-    }
-    out
-}
-
-/// The 0-based line ranges of the prose between cells, outputs and the
-/// front matter.
-fn prose_runs(nb: &crate::notebook::Notebook, n: usize) -> Vec<(usize, usize)> {
-    let mut taken: Vec<(usize, usize)> = Vec::new();
-    if let Some((o, c)) = nb.front_matter {
-        taken.push((o as usize - 1, c as usize));
-    }
-    for c in &nb.cells {
-        taken.push((c.fence_line as usize - 1, (c.close_line as usize).min(n)));
-    }
-    for o in &nb.outputs {
-        taken.push((o.fence_line as usize - 1, (o.close_line as usize).min(n)));
-    }
-    taken.sort();
-    let mut out = Vec::new();
-    let mut at = 0;
-    for (a, b) in taken {
-        if a > at {
-            out.push((at, a));
-        }
-        at = at.max(b);
-    }
-    if at < n {
-        out.push((at, n));
     }
     out
 }
@@ -1413,8 +1342,26 @@ fn page_html_in(text: &str, path: &Path, doc: &J, mode: Mode) -> String {
         .unwrap_or("notebook");
     let title = nb.title.clone().unwrap_or_else(|| stem.to_string());
     let mut body = String::new();
+    // a title that is the heading the prose opens with is said once, at the
+    // head, with the values it holds
+    let runs = prose_runs(&nb, lines.len());
+    let opening = runs
+        .iter()
+        .flat_map(|(a, b)| *a..*b)
+        .find(|&l| !lines[l].trim().is_empty());
+    let led = nb
+        .title_line
+        .map(|l| l as usize - 1)
+        .filter(|l| Some(*l) == opening && lines[*l].trim_start().starts_with('#'));
+    let head = led
+        .map(|l| prose_html(lines[l].trim(), &values, mode, 0))
+        .and_then(|h| {
+            let h = h.trim().strip_prefix("<h1>")?.strip_suffix("</h1>")?;
+            Some(h.to_string())
+        })
+        .unwrap_or_else(|| esc(&title));
     // the head: the title, the params, the grant
-    let _ = write!(body, "<header class=\"head\"><h1>{}</h1>", esc(&title));
+    let _ = write!(body, "<header class=\"head\"><h1>{}</h1>", head);
     let params: Vec<(String, String)> = match doc.get("params").and_then(|p| p.as_array()) {
         Some(ps) => ps
             .iter()
@@ -1460,7 +1407,6 @@ fn page_html_in(text: &str, path: &Path, doc: &J, mode: Mode) -> String {
     }
     body.push_str("</header>");
     // prose and cells in the file's order
-    let runs = prose_runs(&nb, lines.len());
     let mut items: Vec<(usize, Option<usize>)> = runs.iter().map(|(a, _)| (*a, None)).collect();
     for (ci, c) in nb.cells.iter().enumerate() {
         items.push((c.fence_line as usize - 1, Some(ci)));
@@ -1484,7 +1430,11 @@ fn page_html_in(text: &str, path: &Path, doc: &J, mode: Mode) -> String {
                 if !first_heading_done {
                     first_heading_done = true;
                     let t = chunk.trim_start();
-                    if let Some(rest) = t.strip_prefix("# ")
+                    if led.is_some() {
+                        let (heading, rest) = t.split_once('\n').unwrap_or((t, ""));
+                        expr_base += take_exprs(heading).1.len();
+                        chunk = rest.to_string();
+                    } else if let Some(rest) = t.strip_prefix("# ")
                         && rest.lines().next().map(str::trim) == Some(title.trim())
                     {
                         chunk = rest.split_once('\n').map(|x| x.1).unwrap_or("").to_string();
@@ -2356,6 +2306,80 @@ mod tests {
         assert_eq!(pin_of(&unit, None), None);
         let err = json!({ "ok": false, "error": { "message": "boom" } });
         assert_eq!(pin_of(&err, None).unwrap().1, "error: boom");
+    }
+
+    #[test]
+    fn values_are_not_read_in_code_or_after_a_backslash() {
+        let exprs = |t: &str| prose_exprs(t);
+        assert_eq!(
+            exprs("${a} and ${ #{ \"k\": 1 }.k }."),
+            ["a", "#{ \"k\": 1 }.k"]
+        );
+        assert_eq!(exprs("`${x}` ``a ` ${y}`` ${z}"), ["z"]);
+        assert_eq!(exprs("a `${x}\n${y}` ${z}"), ["z"], "a span over two lines");
+        assert_eq!(
+            exprs("```sh\necho ${HOME}\n```\n\n    ${tab}\n\n${z}"),
+            ["z"]
+        );
+        assert_eq!(exprs("\\${no} \\\\${yes}"), ["yes"]);
+        assert_eq!(exprs("${a +\nb} ${c}"), ["c"]);
+        assert_eq!(exprs("${join(xs, `, `)} é${b}"), ["join(xs, `, `)", "b"]);
+        assert_eq!(exprs("a lone ` and ${x}"), ["x"]);
+        // the page: the escaped one plain, the one in code as written
+        let doc = json!({ "cells": [], "interp": [
+            { "expr": "x", "reply": { "ok": true, "value": { "k": "int", "s": "7" } } } ] });
+        let html = page_html(
+            "Costs \\${x}, `${x}`, ${x}.\n",
+            Path::new("/x/n.olmd"),
+            &doc,
+            Mode::Export,
+        );
+        assert!(
+            html.contains(
+                "Costs ${x}, <code>${x}</code>, <span class=\"val\" data-expr=\"0\">7</span>."
+            ),
+            "{}",
+            html
+        );
+    }
+
+    #[test]
+    fn a_heading_is_the_title_when_none_is_set() {
+        let title = |t: &str| crate::notebook::parse(t).title;
+        assert_eq!(title("# One\n\n# Two\n").as_deref(), Some("One"));
+        assert_eq!(
+            title("---\ntitle: Set\n---\n\n# One\n").as_deref(),
+            Some("Set")
+        );
+        assert_eq!(
+            title("## Two\n\n#\n\n# *My* `code` #\n").as_deref(),
+            Some("My code")
+        );
+        assert_eq!(title("```sh\n# a comment\n```\n"), None);
+        assert_eq!(title("    # indented\n\nSetext\n===\n\n#tag\n"), None);
+        assert_eq!(
+            title("```olang\n1\n```\n\r\n# After\r\n").as_deref(),
+            Some("After")
+        );
+        let nb = crate::notebook::parse("Words.\n\n# For ${region}\n");
+        assert_eq!(
+            (nb.title.as_deref(), nb.title_line),
+            (Some("For ${region}"), Some(3))
+        );
+        // said once at the page's head, its value shown, and the values
+        // after it numbered on
+        let doc = json!({ "cells": [], "interp": [
+            { "expr": "region", "reply": { "ok": true, "value": { "k": "str", "s": "east" } } } ] });
+        let page = |t: &str| page_html(t, Path::new("/x/n.olmd"), &doc, Mode::Export);
+        let html = page("# For ${region}\n\nIn ${region}.\n");
+        assert!(
+            html.contains("<h1>For <span class=\"val\" data-expr=\"0\">east</span></h1>"),
+            "{}",
+            html
+        );
+        assert_eq!(html.matches("<h1>").count(), 1);
+        assert!(html.contains("In <span class=\"val\" data-expr=\"1\">east</span>."));
+        assert!(page("No heading.\n").contains("<h1>n</h1>"));
     }
 
     #[test]

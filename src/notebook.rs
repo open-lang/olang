@@ -112,8 +112,11 @@ pub const OUTPUT_KINDS: &[&str] = &["text", "table", "chart"];
 pub struct OutputBlock {
     /// The name of the cell it is the output of.
     pub cell: String,
-    /// One of `OUTPUT_KINDS`.
+    /// One of `OUTPUT_KINDS`; one olang does not know is read as `text`.
     pub kind: String,
+    /// The options olang does not know, as written (`key: value`): kept
+    /// when the block is written again.
+    pub unknown: Vec<String>,
     /// The 1-based lines of its opening and closing fences.
     pub fence_line: u32,
     pub close_line: u32,
@@ -260,13 +263,21 @@ pub struct Notebook {
     pub outputs: Vec<OutputBlock>,
     /// The lines of the front matter's opening and closing `---`.
     pub front_matter: Option<(u32, u32)>,
+    /// The front matter's `title`, or without one the first level-1
+    /// heading written with `#` (its `${expr}`s as written).
     pub title: Option<String>,
+    /// The line of the heading `title` is, when it is one.
+    pub title_line: Option<u32>,
     /// The line of `params:`, when there is one.
     pub params_line: Option<u32>,
     pub params: Vec<Param>,
     /// The front matter's grant; None when it has no `capabilities`.
     pub capabilities: Option<Caps>,
     pub diagnostics: Vec<Diagnostic>,
+    /// What a run says and carries on past: an option, a value or a kind
+    /// of output olang does not know (left out), and what looks like a
+    /// limit but is not read as one.
+    pub warnings: Vec<Diagnostic>,
     /// A fence that is never closed: the structure past it is unknown, so
     /// `olang fmt` leaves the file alone.
     pub unclosed: bool,
@@ -287,6 +298,8 @@ pub struct Program {
     pub capabilities: Option<Caps>,
     /// Problems with the notebook as written; a run refuses on any.
     pub diagnostics: Vec<Diagnostic>,
+    /// What a run says and carries on past (`Notebook`'s).
+    pub warnings: Vec<Diagnostic>,
     /// The lines of the front matter's `---`s, where the params' `let`s
     /// are: a param no cell reads is no unused name.
     pub front_matter: Option<(u32, u32)>,
@@ -610,13 +623,27 @@ fn fence_close(line: &str, ch: char, count: usize) -> bool {
 enum Kind {
     Cell(bool, CellOptions),
     /// ```` ```output {cell: name, kind: …} ````: a pinned output (its
-    /// cell and kind), or None when its options are wrong (a diagnostic).
-    Output(Option<(String, String)>),
+    /// options), or None when they are wrong (a diagnostic).
+    Output(Option<OutputOptions>),
     Other,
 }
 
+/// A pinned output's options: its cell, its kind, and the ones olang does
+/// not know, as written.
+struct OutputOptions {
+    cell: String,
+    kind: String,
+    unknown: Vec<String>,
+}
+
 /// Read an info string; `at` is its byte offset in `line` (for columns).
-fn classify(line: &str, at: usize, line_no: u32, diags: &mut Vec<Diagnostic>) -> Kind {
+fn classify(
+    line: &str,
+    at: usize,
+    line_no: u32,
+    diags: &mut Vec<Diagnostic>,
+    warnings: &mut Vec<Diagnostic>,
+) -> Kind {
     let raw = &line[at..];
     let lead = raw.len() - raw.trim_start().len();
     let info = raw.trim();
@@ -626,7 +653,7 @@ fn classify(line: &str, at: usize, line_no: u32, diags: &mut Vec<Diagnostic>) ->
         && rest.trim_start().starts_with('{')
     {
         let at_rec = at + lead + 6 + (rest.len() - rest.trim_start().len());
-        return match parse_output_options(line, at_rec, line_no) {
+        return match parse_output_options(line, at_rec, line_no, warnings) {
             Ok(o) => Kind::Output(Some(o)),
             Err(d) => {
                 diags.push(d);
@@ -667,7 +694,7 @@ fn classify(line: &str, at: usize, line_no: u32, diags: &mut Vec<Diagnostic>) ->
         ));
         return Kind::Cell(no_run, CellOptions::default());
     }
-    match parse_options(line, pos, line_no) {
+    match parse_options(line, pos, line_no, warnings) {
         Ok(options) => Kind::Cell(no_run, options),
         Err(d) => {
             diags.push(d);
@@ -690,6 +717,8 @@ struct RecordEntry {
     key_at: usize,
     value: OptValue,
     value_at: usize,
+    /// Just past the value.
+    end: usize,
 }
 
 /// The record at byte `at` of `line`: `{key: value, …}`, a value a bare
@@ -810,6 +839,7 @@ fn read_record(
             key_at,
             value,
             value_at,
+            end: p,
         });
         p = skip_ws(p);
         if p < bytes.len() && bytes[p] == b',' {
@@ -834,71 +864,94 @@ impl RecordEntry {
         }
     }
 
-    /// The value, held to one of `allowed`.
-    fn one_of(&self, line: &str, line_no: u32, allowed: &[&str]) -> Result<String, Diagnostic> {
+    /// The value when it is one of `allowed`; None, with a warning, when
+    /// olang does not know it (the option is then left out).
+    fn one_of(
+        &self,
+        line: &str,
+        line_no: u32,
+        allowed: &[&str],
+        warnings: &mut Vec<Diagnostic>,
+    ) -> Option<String> {
         match self.text() {
-            Some(t) if allowed.contains(&t.as_str()) => Ok(t),
-            _ => Err(Diagnostic::at(
-                line_no,
-                col(line, self.value_at),
-                format!(
-                    "`{}` is one of {}",
-                    self.key,
-                    allowed
-                        .iter()
-                        .map(|a| format!("`{}`", a))
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                ),
-            )),
+            Some(t) if allowed.contains(&t.as_str()) => Some(t),
+            _ => {
+                warnings.push(Diagnostic::at(
+                    line_no,
+                    col(line, self.value_at),
+                    format!(
+                        "`{}` is one of {}: this value is ignored",
+                        self.key,
+                        allowed
+                            .iter()
+                            .map(|a| format!("`{}`", a))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ),
+                ));
+                None
+            }
         }
     }
 }
 
-/// The options record at byte `at` of `line`: every key validated; the
-/// first problem is the answer.
-fn parse_options(line: &str, at: usize, line_no: u32) -> Result<CellOptions, Diagnostic> {
-    let err = |p: usize, m: String| Diagnostic::at(line_no, col(line, p), m);
+/// The options record at byte `at` of `line`. A record that cannot be read
+/// is an error; an option or a value olang does not know is a warning, and
+/// the others hold.
+fn parse_options(
+    line: &str,
+    at: usize,
+    line_no: u32,
+    warnings: &mut Vec<Diagnostic>,
+) -> Result<CellOptions, Diagnostic> {
+    let at_byte = |p: usize, m: String| Diagnostic::at(line_no, col(line, p), m);
     let mut options = CellOptions::default();
     for e in read_record(line, at, line_no, "the cell's options")? {
         match e.key.as_str() {
             "name" => match e.text() {
                 Some(t) if !t.is_empty() => options.name = Some(t),
-                _ => {
-                    return Err(err(e.value_at, "`name` is a word or a string".into()));
-                }
+                _ => warnings.push(at_byte(
+                    e.value_at,
+                    "`name` is a word or a string: this value is ignored".into(),
+                )),
             },
-            "hide" => options.hide = Some(e.one_of(line, line_no, &["code", "output", "all"])?),
-            "run" => options.run = Some(e.one_of(line, line_no, &["auto", "manual"])?),
-            "as" => options.as_ = Some(e.one_of(line, line_no, &["markdown"])?),
+            "hide" => {
+                options.hide = e.one_of(line, line_no, &["code", "output", "all"], warnings)
+            }
+            "run" => options.run = e.one_of(line, line_no, &["auto", "manual"], warnings),
+            "as" => options.as_ = e.one_of(line, line_no, &["markdown"], warnings),
             "pin" => match e.value {
                 OptValue::Bool(b) => options.pin = b,
-                _ => return Err(err(e.value_at, "`pin` is `true` or `false`".into())),
+                _ => warnings.push(at_byte(
+                    e.value_at,
+                    "`pin` is `true` or `false`: this value is ignored".into(),
+                )),
             },
-            other => {
-                return Err(err(
-                    e.key_at,
-                    format!(
-                        "a cell has no option `{}` (its options: name, hide, run, pin, as)",
-                        other
-                    ),
-                ));
-            }
+            other => warnings.push(at_byte(
+                e.key_at,
+                format!(
+                    "a cell has no option `{}`, so it is ignored (its options: name, hide, run, pin, as)",
+                    other
+                ),
+            )),
         }
     }
     Ok(options)
 }
 
 /// A pinned output's options (```` ```output {cell: total, kind: table} ````):
-/// the cell it is the output of, and its kind.
+/// the cell it is the output of, and its kind. A kind olang does not know
+/// is `text`, with a warning.
 fn parse_output_options(
     line: &str,
     at: usize,
     line_no: u32,
-) -> Result<(String, String), Diagnostic> {
+    warnings: &mut Vec<Diagnostic>,
+) -> Result<OutputOptions, Diagnostic> {
     let err = |p: usize, m: String| Diagnostic::at(line_no, col(line, p), m);
     let mut cell = None;
     let mut kind = "text".to_string();
+    let mut unknown = Vec::new();
     for e in read_record(line, at, line_no, "the output block's options")? {
         match e.key.as_str() {
             "cell" => match e.text() {
@@ -910,20 +963,34 @@ fn parse_output_options(
                     ));
                 }
             },
-            "kind" => kind = e.one_of(line, line_no, OUTPUT_KINDS)?,
+            "kind" => match e.one_of(line, line_no, OUTPUT_KINDS, warnings) {
+                Some(k) => kind = k,
+                None => {
+                    if let Some(w) = warnings.last_mut() {
+                        w.message = w
+                            .message
+                            .replace("this value is ignored", "this block is shown as text");
+                    }
+                }
+            },
             other => {
-                return Err(err(
+                warnings.push(err(
                     e.key_at,
                     format!(
-                        "an output block has no option `{}` (its options: cell, kind)",
+                        "an output block has no option `{}`, so it is ignored (its options: cell, kind)",
                         other
                     ),
                 ));
+                unknown.push(line[e.key_at..e.end].to_string());
             }
         }
     }
     match cell {
-        Some(c) => Ok((c, kind)),
+        Some(cell) => Ok(OutputOptions {
+            cell,
+            kind,
+            unknown,
+        }),
         None => Err(err(
             at,
             "an output block names its cell: ```output {cell: <the cell's name>}".into(),
@@ -986,11 +1053,18 @@ pub fn parse(text: &str) -> Notebook {
                 lines.len() as u32 + 1
             }
         };
-        let kind = classify(line, info_at, line_no, &mut nb.diagnostics);
-        if let Kind::Output(Some((cell, okind))) = &kind {
+        let kind = classify(
+            line,
+            info_at,
+            line_no,
+            &mut nb.diagnostics,
+            &mut nb.warnings,
+        );
+        if let Kind::Output(Some(o)) = &kind {
             nb.outputs.push(OutputBlock {
-                cell: cell.clone(),
-                kind: okind.clone(),
+                cell: o.cell.clone(),
+                kind: o.kind.clone(),
+                unknown: o.unknown.clone(),
                 fence_line: line_no,
                 close_line,
             });
@@ -1022,8 +1096,236 @@ pub fn parse(text: &str) -> Notebook {
     if !nb.capabilities_refused {
         misplaced_capabilities(&lines, body, &mut nb);
     }
+    unread_limits(&lines, body, &mut nb);
+    nb.warnings.sort_by_key(|d| (d.line, d.column));
     pinned_rules(&lines, &mut nb);
+    if nb.title.is_none()
+        && let Some((line, title)) = first_heading(&lines, &nb)
+    {
+        nb.title = Some(title);
+        nb.title_line = Some(line);
+    }
     nb
+}
+
+/// A notebook that seems to set limits, but whose limits were not read (a
+/// key spelt `capability`, the block under another key or between `+++`
+/// lines, no opening `---`): a warning at the first line that gives a
+/// capability one of its values (`net: false`), above the first cell and
+/// outside a code block. Such a line may be innocent and unknown keys are
+/// allowed, so it is never refused.
+fn unread_limits(lines: &[&str], body: usize, nb: &mut Notebook) {
+    if nb.capabilities_refused || nb.capabilities.is_some_and(|c| c != Caps::default()) {
+        return;
+    }
+    let front = match nb.front_matter {
+        Some((open, close)) => open as usize..close as usize - 1,
+        None => 0..0,
+    };
+    let end = nb
+        .cells
+        .first()
+        .map_or(lines.len(), |c| c.fence_line as usize - 1);
+    let mut found = front.clone().find(|&i| gives_a_capability(lines[i]));
+    if found.is_none() && (body..end).any(|i| gives_a_capability(lines[i])) {
+        let prose = lines[body..end].join("\n");
+        let blocks = code_ranges(&prose, false);
+        let mut at = 0usize; // the line's byte offset in `prose`
+        for (i, line) in lines.iter().enumerate().take(end).skip(body) {
+            let text_at = at + line.len() - line.trim_start().len();
+            if gives_a_capability(line) && !blocks.iter().any(|b| b.contains(&text_at)) {
+                found = Some(i);
+                break;
+            }
+            at += line.len() + 1;
+        }
+    }
+    if let Some(i) = found {
+        let line = lines[i];
+        nb.warnings.push(Diagnostic::at(
+            i as u32 + 1,
+            col(line, line.len() - line.trim_start().len()),
+            "this notebook seems to set limits, but none were read: they go under `capabilities:` in the front matter, which starts on line one with `---`",
+        ));
+    }
+}
+
+/// Whether a line gives a capability one of its values: `net: false`,
+/// indented, quoted, a list's item or commented, or in a flow map that is
+/// the whole line or a key's whole value (`limits: {net: false}`).
+fn gives_a_capability(line: &str) -> bool {
+    let quotes = ['"', '\''];
+    let shown = visible(line);
+    let text = shown.split(" #").next().unwrap_or("").trim();
+    let text = text.strip_prefix("- ").unwrap_or(text).trim();
+    let entry = |part: &str| {
+        part.split_once(':').is_some_and(|(k, v)| {
+            let v = v.trim().trim_matches(quotes);
+            match k.trim().trim_matches(quotes) {
+                "fs" => matches!(v, "true" | "false" | "read"),
+                "net" | "proc" | "db" | "env" => matches!(v, "true" | "false"),
+                _ => false,
+            }
+        })
+    };
+    if entry(text) {
+        return true;
+    }
+    let Some((before, map)) = text.split_once('{') else {
+        return false;
+    };
+    let before = before.trim();
+    let is_a_value = before.is_empty()
+        || before
+            .strip_suffix(':')
+            .is_some_and(|k| !k.contains(char::is_whitespace));
+    is_a_value
+        && map
+            .strip_suffix('}')
+            .is_some_and(|m| m.split([',', '{', '}']).any(entry))
+}
+
+// ── the prose ───────────────────────────────────────────────────────
+/// The Markdown a notebook's prose is read as: CommonMark, with tables and
+/// struck-out text.
+pub fn markdown_options() -> pulldown_cmark::Options {
+    pulldown_cmark::Options::ENABLE_TABLES | pulldown_cmark::Options::ENABLE_STRIKETHROUGH
+}
+
+/// The byte ranges of `md`'s code blocks, and of its code spans with
+/// `spans`, in order.
+fn code_ranges(md: &str, spans: bool) -> Vec<std::ops::Range<usize>> {
+    use pulldown_cmark::{Event, Parser, Tag};
+    Parser::new_ext(md, markdown_options())
+        .into_offset_iter()
+        .filter(|(e, _)| match e {
+            Event::Start(Tag::CodeBlock(_)) => true,
+            Event::Code(_) => spans,
+            _ => false,
+        })
+        .map(|(_, r)| r)
+        .collect()
+}
+
+/// The byte range of each `${expr}` in a run of prose, its `${` and `}`
+/// with it. It opens and closes on one line, the braces inside it counted.
+/// One in a code span or a code block is none, and neither is `\${`, a
+/// plain `${`.
+pub fn prose_values(md: &str) -> Vec<std::ops::Range<usize>> {
+    let mut out: Vec<std::ops::Range<usize>> = Vec::new();
+    if !md.contains("${") {
+        return out;
+    }
+    let code = code_ranges(md, true);
+    for (at, _) in md.match_indices("${") {
+        let escaped = md[..at].bytes().rev().take_while(|b| *b == b'\\').count() % 2 == 1;
+        if escaped || out.last().is_some_and(|r| at < r.end) || code.iter().any(|r| r.contains(&at))
+        {
+            continue;
+        }
+        let mut depth = 0usize;
+        for (k, c) in md[at + 1..].char_indices() {
+            match c {
+                '{' => depth += 1,
+                '}' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        out.push(at..at + 1 + k + 1);
+                        break;
+                    }
+                }
+                '\n' => break,
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
+/// Prose with each `${expr}` made a placeholder (a private-use character
+/// and its index), the expressions in order.
+pub fn take_exprs(md: &str) -> (String, Vec<String>) {
+    let mut out = String::with_capacity(md.len());
+    let mut exprs = Vec::new();
+    let mut at = 0;
+    for r in prose_values(md) {
+        out.push_str(&md[at..r.start]);
+        out.push_str(&format!("\u{E000}{}\u{E001}", exprs.len()));
+        exprs.push(md[r.start + 2..r.end - 1].trim().to_string());
+        at = r.end;
+    }
+    out.push_str(&md[at..]);
+    (out, exprs)
+}
+
+/// The 0-based line ranges of the prose between cells, outputs and the
+/// front matter, in a file of `n` lines.
+pub fn prose_runs(nb: &Notebook, n: usize) -> Vec<(usize, usize)> {
+    let mut taken: Vec<(usize, usize)> = Vec::new();
+    if let Some((o, c)) = nb.front_matter {
+        taken.push((o as usize - 1, c as usize));
+    }
+    for c in &nb.cells {
+        taken.push((c.fence_line as usize - 1, (c.close_line as usize).min(n)));
+    }
+    for o in &nb.outputs {
+        taken.push((o.fence_line as usize - 1, (o.close_line as usize).min(n)));
+    }
+    taken.sort();
+    let mut out = Vec::new();
+    let mut at = 0;
+    for (a, b) in taken {
+        if a > at {
+            out.push((at, a));
+        }
+        at = at.max(b);
+    }
+    if at < n {
+        out.push((at, n));
+    }
+    out
+}
+
+/// The first level-1 heading written with `#` (none in a code block, where
+/// it is a comment): its line and its words, each `${expr}` as written.
+fn first_heading(lines: &[&str], nb: &Notebook) -> Option<(u32, String)> {
+    use pulldown_cmark::{Event, HeadingLevel, Parser, Tag, TagEnd};
+    for (from, to) in prose_runs(nb, lines.len()) {
+        if !lines[from..to].iter().any(|l| l.contains('#')) {
+            continue;
+        }
+        let (md, exprs) = take_exprs(&lines[from..to].join("\n"));
+        let mut open: Option<(u32, String)> = None;
+        for (event, range) in Parser::new_ext(&md, markdown_options()).into_offset_iter() {
+            match event {
+                Event::Start(Tag::Heading {
+                    level: HeadingLevel::H1,
+                    ..
+                }) if md[range.start..].starts_with('#') => {
+                    let line = from + md[..range.start].matches('\n').count();
+                    open = Some((line as u32 + 1, String::new()));
+                }
+                Event::End(TagEnd::Heading(HeadingLevel::H1)) => {
+                    if let Some((line, mut words)) = open.take() {
+                        for (k, e) in exprs.iter().enumerate() {
+                            words = words
+                                .replace(&format!("\u{E000}{}\u{E001}", k), &format!("${{{}}}", e));
+                        }
+                        if !words.trim().is_empty() {
+                            return Some((line, words.trim().to_string()));
+                        }
+                    }
+                }
+                Event::Text(t) | Event::Code(t) | Event::InlineHtml(t) => {
+                    if let Some((_, words)) = &mut open {
+                        words.push_str(&t);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    None
 }
 
 /// Front matter counts only from line one, opened by `---` alone. A block
@@ -1197,8 +1499,12 @@ fn pinned_rules(lines: &[&str], nb: &mut Notebook) {
     }
 }
 
-/// The front matter's keys: `title`, `params`, `capabilities`; others
-/// are allowed and ignored.
+/// The version of the format olang reads (docs/notebooks.md): what a file
+/// that states none is.
+pub const FORMAT_VERSION: i64 = 1;
+
+/// The front matter's keys: `title`, `params`, `capabilities` and `olmd`,
+/// the format's version; others are allowed and ignored.
 fn read_front_matter(lines: &[&str], first_line: u32, nb: &mut Notebook) {
     let doc = match yaml::parse(lines, first_line) {
         Ok(doc) => doc,
@@ -1260,6 +1566,18 @@ fn read_front_matter(lines: &[&str], first_line: u32, nb: &mut Notebook) {
                     nb.capabilities_refused = true;
                 }
             },
+            // a version olang does not know may mean anything by the rest
+            "olmd" if entry.value.value != yaml::Value::Int(FORMAT_VERSION) => {
+                nb.diagnostics.push(Diagnostic::at(
+                    entry.line,
+                    entry.column,
+                    format!(
+                        "`olmd` is the version of the notebook format, and this olang reads version {}: a newer olang may read this notebook",
+                        FORMAT_VERSION
+                    ),
+                ));
+                nb.capabilities_refused = true;
+            }
             // other keys are left alone, but never one meant as the grant
             key if miswritten_capabilities(key) => {
                 nb.diagnostics.push(Diagnostic::at(
@@ -1505,6 +1823,7 @@ pub fn program_with(text: &str, mode: Mode, overrides: &[(String, String)]) -> P
         source,
         capabilities: nb.capabilities,
         diagnostics,
+        warnings: nb.warnings,
         front_matter: nb.front_matter,
         capabilities_refused: nb.capabilities_refused,
     }
@@ -1883,14 +2202,27 @@ pub fn read(path: &Path, mode: Mode) -> std::io::Result<Program> {
 /// A notebook's problems as `file:line:column: error: message` lines, the
 /// form a run and `olang test` print them in.
 pub fn report(path: &Path, diagnostics: &[Diagnostic]) -> String {
+    report_as("error", path, diagnostics)
+}
+
+/// Say a notebook's warnings on stderr, `file:line:column: warning:
+/// message` a line; nothing when it has none.
+pub fn say_warnings(path: &Path, warnings: &[Diagnostic]) {
+    if !warnings.is_empty() {
+        eprintln!("{}", report_as("warning", path, warnings));
+    }
+}
+
+fn report_as(severity: &str, path: &Path, diagnostics: &[Diagnostic]) -> String {
     diagnostics
         .iter()
         .map(|d| {
             format!(
-                "{}:{}:{}: error: {}",
+                "{}:{}:{}: {}: {}",
                 path.display(),
                 d.line,
                 d.column,
+                severity,
                 d.message
             )
         })
@@ -1977,13 +2309,19 @@ pub fn with_pins(text: &str, pins: &[(String, Option<(String, String)>)]) -> Str
             }
             k == close
         });
+        let unknown: String = block
+            .iter()
+            .flat_map(|b| &b.unknown)
+            .map(|o| format!(", {}", o))
+            .collect();
         let lines_of_block = |kind: &str, body: &str| -> Vec<String> {
             let fence = fence_for(body);
             let mut v = vec![format!(
-                "{}output {{cell: {}, kind: {}}}",
+                "{}output {{cell: {}, kind: {}{}}}",
                 fence,
                 cell_name_text(name),
-                kind
+                kind,
+                unknown
             )];
             v.extend(body.trim_end_matches('\n').split('\n').map(str::to_string));
             v.push(fence);
@@ -2749,13 +3087,25 @@ mod tests {
         assert_eq!(o.name.as_deref(), Some("a"));
         assert!(o.pin);
         let bad = parse("x\n```olang {nme: a}\n```\n");
-        assert_eq!(bad.diagnostics[0].line, 2);
-        assert_eq!(bad.diagnostics[0].column, 11);
-        assert!(bad.diagnostics[0].message.contains("no option `nme`"));
+        assert!(bad.diagnostics.is_empty(), "{:?}", bad.diagnostics);
+        assert_eq!((bad.warnings[0].line, bad.warnings[0].column), (2, 11));
+        assert!(bad.warnings[0].message.contains("no option `nme`"));
+        // what olang does not know is left out, and the rest hold
+        for src in [
+            "```olang {hide: everything, name: a}\n```\n",
+            "```olang {pin: yes, name: a}\n```\n",
+            "```olang {colour: \"a, b\", name: a}\n```\n",
+        ] {
+            let nb = parse(src);
+            assert_eq!((nb.diagnostics.len(), nb.warnings.len()), (0, 1), "{}", src);
+            let o = CellOptions {
+                name: Some("a".into()),
+                ..CellOptions::default()
+            };
+            assert_eq!(nb.cells[0].options, o, "{}", src);
+        }
         for src in [
             "```olang {name: a\n```\n",
-            "```olang {hide: everything}\n```\n",
-            "```olang {pin: yes}\n```\n",
             "```olang {name: a, name: b}\n```\n",
             "```olang {name: a} extra\n```\n",
             "```olang fast\n```\n",
@@ -3117,10 +3467,13 @@ mod tests {
         let nocell =
             msgs("```olang {name: x, pin: true}\n1\n```\n```output {kind: text}\n1\n```\n");
         assert!(nocell[0].1.contains("names its cell"), "{:?}", nocell);
-        let kind = msgs(
+        // a kind olang does not know: text, with a warning
+        let kind = parse(
             "```olang {name: x, pin: true}\n1\n```\n```output {cell: x, kind: movie}\n1\n```\n",
         );
-        assert!(kind[0].1.contains("`kind` is one of"), "{:?}", kind);
+        assert!(kind.diagnostics.is_empty(), "{:?}", kind.diagnostics);
+        assert!(kind.warnings[0].message.contains("`kind` is one of"));
+        assert_eq!(kind.outputs[0].kind, "text");
     }
 
     #[test]

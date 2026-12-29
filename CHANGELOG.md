@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A notebook that seems to set limits, when none were read, says so: a
+  warning at a line such as `net: false` above the first cell and outside
+  a code block, for a misspelt `capability:`, a block under another key or
+  between `+++` lines, or a missing `---`. The notebook still runs.
+- `olmd` in a notebook's front matter is the version of the format. olang
+  reads version 1 and refuses any other.
+- A notebook with no `title` takes its first `#` heading as the title,
+  in an exported page, the outputs document and the notebook kernel.
+
+### Changed
+
+- A cell option olang does not know, a value it does not know (`hide:
+  chart`) and an unknown kind of pinned output are warnings. Each refused
+  the whole notebook. The kernel lists them in `warnings`, beside
+  `problems`.
+
+### Fixed
+
+- `${...}` in a notebook's code spans and code blocks is left as written,
+  and `\${` is a plain `${`. Both were read as values, so a shell example
+  with `${HOME}` showed an error or a wrong value.
+
 ## [1.2.3] - 2026-12-29
 
 ### Security

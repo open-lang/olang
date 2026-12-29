@@ -138,6 +138,19 @@ fn read_program(parser: &Parser, file: &Path) -> Option<Result<crate::ast::Progr
     Some(parse_program(parser, file, source))
 }
 
+/// `read_program`, a notebook's warnings said when it has tests to run:
+/// for the run's own read of a file, made once (a file's own process
+/// reads it again and says nothing).
+fn read_and_warn(parser: &Parser, file: &Path) -> Option<Result<crate::ast::Program, String>> {
+    let source = crate::notebook::read(file, crate::notebook::Mode::Run).ok()?;
+    let warnings = source.warnings.clone();
+    let program = parse_program(parser, file, source);
+    if program.as_ref().is_ok_and(has_tests) {
+        crate::notebook::say_warnings(file, &warnings);
+    }
+    Some(program)
+}
+
 fn has_tests(program: &crate::ast::Program) -> bool {
     program
         .statements
@@ -775,7 +788,7 @@ pub fn run_paths(paths: &[PathBuf], coverage: bool, show_missing: bool, options:
         let mut with_tests = Vec::new();
         let mut count = 0usize;
         for file in &files {
-            let Some(program) = read_program(&parser, file) else {
+            let Some(program) = read_and_warn(&parser, file) else {
                 continue;
             };
             if let Ok(p) = &program {
@@ -810,7 +823,7 @@ pub fn run_paths(paths: &[PathBuf], coverage: bool, show_missing: bool, options:
         let jobs = options.jobs.unwrap_or_else(processes::default_jobs).max(1);
         if !json && !coverage && jobs > 1 && files.len() > 1 {
             for file in &files {
-                if let Some(program) = read_program(&parser, file) {
+                if let Some(program) = read_and_warn(&parser, file) {
                     parsed.insert(file.clone(), program);
                 }
             }
@@ -862,7 +875,7 @@ pub fn run_paths(paths: &[PathBuf], coverage: bool, show_missing: bool, options:
         let mut expected = Some(0.0f64);
         for file in &files {
             if !parsed.contains_key(file)
-                && let Some(program) = read_program(&parser, file)
+                && let Some(program) = read_and_warn(&parser, file)
             {
                 parsed.insert(file.clone(), program);
             }
@@ -901,7 +914,7 @@ pub fn run_paths(paths: &[PathBuf], coverage: bool, show_missing: bool, options:
     }
 
     for file in &files {
-        let program = match parsed.remove(file).or_else(|| read_program(&parser, file)) {
+        let program = match parsed.remove(file).or_else(|| read_and_warn(&parser, file)) {
             Some(p) => p,
             None => continue,
         };

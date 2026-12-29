@@ -31,6 +31,7 @@ pub(super) struct Notebook {
     /// in, no `--param` given).
     pub program: String,
     problems: Vec<crate::notebook::Diagnostic>,
+    warnings: Vec<crate::notebook::Diagnostic>,
     /// 1-based lines of the front matter's `---`s.
     front: Option<(u32, u32)>,
     /// Per 0-based line: whether it is a cell's code.
@@ -38,9 +39,9 @@ pub(super) struct Notebook {
     params: Vec<Param>,
     /// The file's lines.
     lines: Vec<String>,
-    /// Per 0-based line: whether it is in a pinned output block (its
-    /// fences too): a cell's output, never prose a name is read in.
-    pinned: Vec<bool>,
+    /// Each `${expr}` of the prose: its 0-based line, and the characters
+    /// its expression runs from and to.
+    values: Vec<(u32, usize, usize)>,
 }
 
 /// Whether a document is a notebook (its name ends `.olmd`).
@@ -64,12 +65,15 @@ pub(super) fn read(text: &str) -> Notebook {
             }
         }
     }
-    let mut pinned = vec![false; lines.len()];
-    for o in &nb.outputs {
-        for l in o.fence_line..=o.close_line {
-            if let Some(slot) = pinned.get_mut(l as usize - 1) {
-                *slot = true;
-            }
+    let mut values = Vec::new();
+    for (from, to) in crate::notebook::prose_runs(&nb, lines.len()) {
+        let run = lines[from..to].join("\n");
+        for r in crate::notebook::prose_values(&run) {
+            let start = run[..r.start].rfind('\n').map_or(0, |n| n + 1);
+            let line = from + run[..r.start].matches('\n').count();
+            let first = run[start..r.start].chars().count() + 2; // past `${`
+            let last = run[start..r.end - 1].chars().count(); // before `}`
+            values.push((line as u32, first, last));
         }
     }
     let plines: Vec<&str> = program.source.split('\n').collect();
@@ -93,11 +97,12 @@ pub(super) fn read(text: &str) -> Notebook {
     Notebook {
         program: program.source,
         problems: program.diagnostics,
+        warnings: program.warnings,
         front: program.front_matter,
         code,
         params,
         lines,
-        pinned,
+        values,
     }
 }
 
@@ -165,58 +170,24 @@ impl Notebook {
         if target.is_empty() {
             return out;
         }
-        for (ln, line) in self.lines.iter().enumerate() {
-            let l = ln as u32;
-            if self.is_code(l)
-                || self.pinned.get(l as usize).copied().unwrap_or(false)
-                || self.in_front(l)
-                || self.front.is_some_and(|(o, c)| l + 1 == o || l + 1 == c)
-            {
-                continue;
-            }
+        let word = |c: char| c.is_alphanumeric() || c == '_';
+        for &(l, first, last) in &self.values {
+            let line = &self.lines[l as usize];
             let chars: Vec<char> = line.chars().collect();
-            let mut i = 0;
-            while i + 1 < chars.len() {
-                if chars[i] != '$' || chars[i + 1] != '{' {
-                    i += 1;
+            let mut k = first;
+            while k + target.len() <= last {
+                if chars[k..k + target.len()] == target[..]
+                    && !(word(chars[k - 1]) || chars[k - 1] == '.')
+                    && !chars.get(k + target.len()).is_some_and(|c| word(*c))
+                {
+                    out.push(Range::new(
+                        Position::new(l, char_to_utf16_col(line, k)),
+                        Position::new(l, char_to_utf16_col(line, k + target.len())),
+                    ));
+                    k += target.len();
                     continue;
                 }
-                // the expression's end: its braces balanced
-                let mut depth = 0;
-                let mut j = i + 1;
-                let mut end = None;
-                while j < chars.len() {
-                    match chars[j] {
-                        '{' => depth += 1,
-                        '}' => {
-                            depth -= 1;
-                            if depth == 0 {
-                                end = Some(j);
-                                break;
-                            }
-                        }
-                        _ => {}
-                    }
-                    j += 1;
-                }
-                let Some(end) = end else { break };
-                let mut k = i + 2;
-                while k + target.len() <= end {
-                    let word = |c: char| c.is_alphanumeric() || c == '_';
-                    if chars[k..k + target.len()] == target[..]
-                        && !(k > 0 && (word(chars[k - 1]) || chars[k - 1] == '.'))
-                        && !chars.get(k + target.len()).is_some_and(|c| word(*c))
-                    {
-                        out.push(Range::new(
-                            Position::new(l, char_to_utf16_col(line, k)),
-                            Position::new(l, char_to_utf16_col(line, k + target.len())),
-                        ));
-                        k += target.len();
-                        continue;
-                    }
-                    k += 1;
-                }
-                i = end + 1;
+                k += 1;
             }
         }
         out
@@ -225,30 +196,17 @@ impl Notebook {
     /// The word a `${expr}` in prose has at `pos`, when it is one: what
     /// references and a rename asked there are about.
     pub fn prose_word(&self, pos: Position) -> Option<String> {
-        if self.is_code(pos.line) || self.in_front(pos.line) {
-            return None;
-        }
         let line = self.lines.get(pos.line as usize)?;
         let chars: Vec<char> = line.chars().collect();
         let at = utf16_to_char_col(line, pos.character).min(chars.len());
         // inside a `${ … }` on its line
-        let open = line[..line
-            .char_indices()
-            .nth(at)
-            .map(|(b, _)| b)
-            .unwrap_or(line.len())]
-            .rfind("${")?;
-        let open_c = line[..open].chars().count();
-        if line[open..]
-            .find('}')
-            .map(|e| line[..open + e].chars().count())
-            .is_some_and(|e| e < at)
-        {
-            return None;
-        }
+        let &(_, first, _) = self
+            .values
+            .iter()
+            .find(|(l, first, last)| *l == pos.line && (*first..=*last).contains(&at))?;
         let word = |c: char| c.is_alphanumeric() || c == '_';
         let mut s = at;
-        while s > open_c + 2 && word(chars[s - 1]) {
+        while s > first && word(chars[s - 1]) {
             s -= 1;
         }
         let mut e = at;
@@ -262,15 +220,19 @@ impl Notebook {
     /// as a `.ol` file's (`olang check`'s), a param no cell reads no
     /// unused name.
     pub fn diagnostics(&self, text: &str, dir: Option<&std::path::Path>) -> Vec<Diagnostic> {
-        let mut out: Vec<Diagnostic> = self
-            .problems
+        let errors = self.problems.iter().map(|d| (d, DiagnosticSeverity::ERROR));
+        let warnings = self
+            .warnings
             .iter()
-            .map(|d| {
+            .map(|d| (d, DiagnosticSeverity::WARNING));
+        let mut out: Vec<Diagnostic> = errors
+            .chain(warnings)
+            .map(|(d, severity)| {
                 let line = d.line.saturating_sub(1);
                 let col = d.column.saturating_sub(1) as usize;
                 Diagnostic {
                     range: utf16_range(text, line, col, col + 1),
-                    severity: Some(DiagnosticSeverity::ERROR),
+                    severity: Some(severity),
                     code: Some(NumberOrString::String("notebook".to_string())),
                     source: Some("olang".to_string()),
                     message: d.message.clone(),

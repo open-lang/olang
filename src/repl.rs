@@ -1893,6 +1893,10 @@ impl Repl {
                     )
                     .and_then(|p| {
                         if p.diagnostics.is_empty() {
+                            crate::notebook::say_warnings(
+                                std::path::Path::new(filename),
+                                &p.warnings,
+                            );
                             Ok((p.source, p.capabilities))
                         } else {
                             Err(std::io::Error::other(crate::notebook::report(

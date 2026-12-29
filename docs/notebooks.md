@@ -20,6 +20,7 @@ reference for the file format and for how olang reads it.
 - [An example](#an-example)
 - [Cells](#cells)
 - [Cell options](#cell-options)
+- [Values in prose](#values-in-prose)
 - [The program](#the-program)
 - [Front matter](#front-matter)
 - [Params](#params)
@@ -88,8 +89,9 @@ CommonMark:
 | `output {cell: name, kind: …}` | a cell's [pinned output](#pinned-output); the program never sees it (a bare `output` block is prose) |
 | anything else (`sql`, `json`, `olangx`, none) | prose |
 
-A fence inside a list item or a block quote is not read as a cell. A
-fence that is never closed is a [diagnostic](#diagnostics), not a block
+The line alone decides: a fence in a list or an HTML comment is a cell
+when it is indented by three spaces or fewer, and one after `>` is prose.
+A fence that is never closed is a [diagnostic](#diagnostics), not a block
 that runs to the end of the file as CommonMark would have it.
 
 ## Cell options
@@ -108,8 +110,18 @@ and `\\` escape), `true` or `false`.
 
 olang reads and validates the options and keeps them for the tools that
 draw a notebook; a run does not depend on them. An option olang does not
-know, a value outside its list, a key given twice and a malformed record
-are each a diagnostic at the cell's line and the option's column.
+know and a value outside its list are each a [warning](#diagnostics) at
+the option: olang leaves that option out and follows the others, so a
+notebook written for a newer olang still runs. A key given twice and a
+malformed record are errors.
+
+## Values in prose
+
+`${total}` in prose stands for the value of `total`, or of any other
+expression: `olang notebook export` and an editor draw the value there.
+It opens and closes on one line, and the braces inside it are counted.
+Inside a code span or a code block it is code, so `echo ${HOME}` in a
+shell example stays as written, and `\${` is a plain `${`.
 
 ## The program
 
@@ -154,7 +166,7 @@ project's own modules, and the dependencies of the project whose
 ## Front matter
 
 Front matter is optional: YAML between a line `---` at the very top of
-the file and the next line `---` (or `...`). olang reads three keys and
+the file and the next line `---` (or `...`). olang reads four keys and
 leaves every other alone.
 
 Front matter starts on line one, with `---` alone on the line (spaces
@@ -174,9 +186,10 @@ keys beside it, not indented under it.
 
 | Key | Value |
 |---|---|
-| `title` | a string |
+| `title` | a string; without one, the title is the first level-1 heading written with `#` outside a code block, then the file's name |
 | `params` | a map of each param's name to its default ([Params](#params)) |
 | `capabilities` | the run's grant ([Capabilities](#capabilities)) |
+| `olmd` | the version of the format, `1`; a file without it is version 1, and any other value is refused |
 
 Front matter that is opened and never closed is a diagnostic.
 
@@ -269,6 +282,13 @@ list (`fs: write`, `net: "no"`), and a `capabilities` that is not a map
 are each a diagnostic at their line, and the notebook refuses to run
 rather than run with a grant it cannot honour.
 
+Limits that olang does not read hold nothing: a key spelt `capability`,
+the block under another key or between `+++` lines, an opening `---` left
+out. Those keys and lines are allowed, so the notebook runs, with a
+warning. olang gives it when no limits were read and a line above the
+first cell, outside a code block, gives a capability one of its values,
+such as `net: false`.
+
 ## Controls
 
 A cell that binds a control makes the notebook a small app. `ui`'s
@@ -324,7 +344,8 @@ south   11191.9  99
 | `table` | a Frame's, a Series' or a list of records' columns aligned: names, types, a rule of `─` under each column (every column starts where its rule does), its first twenty rows (`null` for a null), its size |
 | `chart` | the chart's SVG, its description inside (`plot.describe` reads it) |
 
-The block's fence is three backticks, or one more than the longest run
+A `kind` olang does not know is a warning, and its block is read as
+`text`. The block's fence is three backticks, or one more than the longest run
 opening a line of its body. A cell whose output is nothing (it only
 defines) keeps no block. The rules, each a diagnostic: a pinned cell has
 a `name` (its block names it); an output block stands directly under the
@@ -358,7 +379,7 @@ document, and tabs as indentation. A key given twice is an error.
 
 | Command | On a notebook |
 |---|---|
-| `olang x.olmd`, `olang run x.olmd` | runs the program; refuses on any diagnostic |
+| `olang x.olmd`, `olang run x.olmd` | runs the program; refuses on any error, and says the warnings on stderr |
 | `olang test x.olmd` | runs its `test` blocks; `olang test DIR` finds `.olmd` files beside `.ol` files |
 | `olang check x.olmd` | checks its cells as one module, with the checker's advisories; `--format json` gives the file's lines, the notebook's own problems with the code `notebook` |
 | `olang fmt x.olmd` | formats each cell's code, `no-run` cells too, and leaves prose, fences, front matter and `output` blocks byte for byte; `--check` reports instead |
@@ -415,8 +436,8 @@ and with the file's text around them by `olang check`:
   `Capabilities` key ([front matter](#front-matter));
 - a cell's info string with something after `olang` other than `no-run`
   and an options record;
-- an option olang does not know, a bad value, a key given twice, a
-  malformed record, two cells with one name;
+- an option given twice, a malformed record, two cells with one name;
+- an `olmd` version other than `1`;
 - front matter outside the [YAML subset](#the-yaml-subset), a `params`
   or `capabilities` that is not a map, a param that is no name, an
   unknown capability or value;
@@ -426,3 +447,11 @@ and with the file's text around them by `olang check`:
 
 Each is an error: `olang run` and `olang test` refuse the notebook, and
 `olang check` counts it as a problem (exit 1).
+
+These are warnings, reported the same way with `warning:` in place of
+`error:`. The notebook runs, and `olang check` still exits 0:
+
+- a cell option, an `output` option, or a value of one, that olang does
+  not know;
+- a line that seems to set limits when none were read
+  ([capabilities](#capabilities)).

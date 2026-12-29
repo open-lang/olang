@@ -254,23 +254,31 @@ fn test_blocks_run_and_fail_on_their_line() {
 }
 
 #[test]
-fn options_are_parsed_and_validated() {
+fn options_are_parsed_and_unknown_ones_are_warnings() {
     let out = run_in(&fixtures(), &["bad_option.olmd"]);
-    assert_eq!(out.status.code(), Some(1));
+    assert!(out.status.success(), "{}", stderr(&out));
     assert!(
-        stderr(&out).contains("bad_option.olmd:3:30: error: `hide` is one of"),
+        stderr(&out).contains("bad_option.olmd:3:30: warning: `hide` is one of"),
         "{}",
         stderr(&out)
     );
-    assert!(stdout(&out).is_empty(), "nothing runs: {}", stdout(&out));
     let out = run_in(
         &fixtures(),
         &["check", "bad_option.olmd", "--format", "json"],
     );
+    assert!(out.status.success(), "a warning is no problem");
     let doc: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
     assert_eq!(doc["files"][0]["diagnostics"][0]["line"], 3);
     assert_eq!(doc["files"][0]["diagnostics"][0]["code"], "notebook");
-    // every option a cell takes, and the ones it does not
+    assert_eq!(doc["files"][0]["diagnostics"][0]["severity"], "warning");
+    let out = run_in(&fixtures(), &["check", "bad_option.olmd"]);
+    assert!(out.status.success(), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("`hide` is one of") && stderr(&out).contains("still runs"),
+        "{}",
+        stderr(&out)
+    );
+    // every option a cell takes
     let ws = workspace("options");
     write(
         &ws.join("ok.olmd"),
@@ -278,22 +286,161 @@ fn options_are_parsed_and_validated() {
     );
     let out = run_in(&ws, &["ok.olmd"]);
     assert_eq!(stdout(&out), "1\n", "{}", stderr(&out));
+    assert_eq!(stderr(&out), "");
+    // an option, a value and a kind of output olang does not know: each a
+    // warning, the cell's other options held, in a run and in `olang test`
+    write(
+        &ws.join("newer.olmd"),
+        "```olang {colour: red, name: a, run: later, pin: true}\nprintln(1)\ntest \"t\" { assert(true) }\n```\n\n```output {cell: a, kind: map, zoom: 3}\n1\n```\n",
+    );
+    for args in [&["newer.olmd"][..], &["test", "newer.olmd"][..]] {
+        let out = run_in(&ws, args);
+        assert!(out.status.success(), "{:?}: {}", args, stderr(&out));
+        let err = stderr(&out);
+        for line in [
+            "newer.olmd:1:11: warning: a cell has no option `colour`",
+            "newer.olmd:1:38: warning: `run` is one of `auto`, `manual`",
+            "newer.olmd:6:27: warning: `kind` is one of",
+            "newer.olmd:6:32: warning: an output block has no option `zoom`",
+        ] {
+            assert_eq!(
+                err.matches(line).count(),
+                1,
+                "{:?}: {}: {}",
+                args,
+                line,
+                err
+            );
+        }
+    }
+    // the block written again keeps the option olang does not know
+    let out = run_in(&ws, &["notebook", "pin", "newer.olmd"]);
+    assert!(out.status.success(), "{}", stderr(&out));
+    let text = std::fs::read_to_string(ws.join("newer.olmd")).unwrap();
+    assert!(
+        text.contains("```output {cell: a, kind: text, zoom: 3}"),
+        "{}",
+        text
+    );
+    assert!(text.contains("```olang {colour: red, name: a, run: later, pin: true}"));
+    // what still stops it: a word after `olang`, a name twice, a record
+    // that cannot be read, an option given twice
     write(
         &ws.join("bad.olmd"),
-        "```olang {name: a}\n```\n\n```olang {name: a, colour: red}\n```\n\n```olang fast\n```\n",
+        "```olang {name: a}\n```\n\n```olang {name: a, colour: red}\n```\n\n```olang fast\n```\n\n```olang {name: b\n```\n\n```olang {x: 1, x: 2}\n```\n",
     );
     let out = run_in(&ws, &["bad.olmd"]);
+    assert_eq!(out.status.code(), Some(1));
     let err = stderr(&out);
-    assert!(
-        err.contains("bad.olmd:4:20: error: a cell has no option `colour`"),
-        "{}",
-        err
+    for line in [
+        "bad.olmd:4:1: error: two cells are named `a`",
+        "bad.olmd:7:10: error: `fast` after `olang`",
+        "bad.olmd:10:10: error: the cell's options record is not closed",
+        "bad.olmd:13:17: error: the option `x` is given twice",
+    ] {
+        assert!(err.contains(line), "{}: {}", line, err);
+    }
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+#[test]
+fn a_version_olang_does_not_know_is_refused() {
+    let ws = workspace("version");
+    for (n, value) in ["2", "\"1\"", "1.0", "next", ""].iter().enumerate() {
+        let name = format!("v{}.olmd", n);
+        write(
+            &ws.join(&name),
+            &format!(
+                "---\ntitle: x\nolmd: {}\n---\n\n```olang\nprintln(1)\n```\n",
+                value
+            ),
+        );
+        for command in ["run", "test", "check"] {
+            let out = run_in(&ws, &[command, &name]);
+            assert_eq!(out.status.code(), Some(1), "{} {}", command, value);
+        }
+        let out = run_in(&ws, &["run", &name]);
+        assert_eq!(stdout(&out), "", "{}", value);
+        assert!(
+            stderr(&out).contains(&format!("{}:3:1: error: `olmd` is the version", name)),
+            "{}",
+            stderr(&out)
+        );
+    }
+    write(
+        &ws.join("one.olmd"),
+        "---\nolmd: 1\n---\n\n```olang\nprintln(1)\n```\n",
     );
-    assert!(
-        err.contains("bad.olmd:7:10: error: `fast` after `olang`"),
-        "{}",
-        err
+    let out = run_in(&ws, &["run", "one.olmd"]);
+    assert_eq!((stdout(&out), stderr(&out)), ("1\n".into(), "".into()));
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+#[test]
+fn limits_that_are_not_read_are_a_warning() {
+    let ws = workspace("unread");
+    let cell = "\n```olang\nprintln(1)\n```\n";
+    // (the text above the cell, the warning's line and column)
+    let warned: &[(&str, &str)] = &[
+        ("---\ncapability:\n  net: false\n---\n", "3:3"),
+        ("---\ncapability: {fs: \"read\", net: false}\n---\n", "2:1"),
+        (
+            "---\nsettings:\n  capabilities:\n    net: false\n---\n",
+            "4:5",
+        ),
+        ("---\nnet: false # offline\n---\n", "2:1"),
+        ("***\ncapabilities:\n  net: false\n***\n", "3:3"),
+        ("+++\ncapabilities:\n  - fs: read\n+++\n", "3:3"),
+        ("capabilities:\n  net: false\n---\n", "2:3"),
+        ("---\ncapabilities:\n---\n\n  \"proc\": false\n", "5:3"),
+        ("```yaml\nnet: false\n```\n\ndb: false\n", "5:1"),
+    ];
+    for (head, at) in warned {
+        write(&ws.join("n.olmd"), &format!("{}{}", head, cell));
+        let out = run_in(&ws, &["run", "n.olmd"]);
+        assert_eq!(stdout(&out), "1\n", "{}: {}", head, stderr(&out));
+        let line = format!("n.olmd:{}: warning: this notebook seems to set limits", at);
+        assert_eq!(
+            stderr(&out).matches(&line).count(),
+            1,
+            "{}: {}",
+            head,
+            stderr(&out)
+        );
+        let out = run_in(&ws, &["check", "n.olmd"]);
+        assert!(out.status.success(), "{}: {}", head, stderr(&out));
+        assert!(stderr(&out).contains("seems to set limits"), "{}", head);
+    }
+    let quiet = [
+        // limits that are read
+        "---\ncapabilities:\n  net: false\n---\n\nnet: false\n",
+        // none listed, and nothing that looks like one
+        "---\ncapabilities:\n---\n",
+        "---\nnet: wide\nfs: write\nnetwork: false\n---\n",
+        // examples in code blocks, fenced and indented, and in a sentence
+        "```yaml\ncapability:\n  net: false\n```\n",
+        "An example:\n\n    net: false\n",
+        "Write `capabilities: {net: false}` to turn it off.\n",
+        "net: false turns the network off.\n",
+        "In a sentence, net: false\n",
+    ];
+    for head in quiet {
+        write(&ws.join("n.olmd"), &format!("{}{}", head, cell));
+        let out = run_in(&ws, &["run", "n.olmd"]);
+        assert_eq!(stdout(&out), "1\n", "{}", head);
+        assert_eq!(stderr(&out), "", "{}", head);
+    }
+    // below the first cell it is prose
+    write(&ws.join("n.olmd"), &format!("{}\nnet: false\n", cell));
+    assert_eq!(stderr(&run_in(&ws, &["run", "n.olmd"])), "");
+    // limits written wrong are refused as before, with no warning beside
+    write(
+        &ws.join("n.olmd"),
+        &format!("\n---\ncapabilities:\n  net: false\n---\n{}", cell),
     );
+    let out = run_in(&ws, &["run", "n.olmd"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(!stderr(&out).contains("warning"), "{}", stderr(&out));
     let _ = std::fs::remove_dir_all(&ws);
 }
 
