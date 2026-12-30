@@ -191,3 +191,22 @@ fn a_spawn_costs_about_the_same_in_a_large_program() {
         "a task's start: {large_wait} ms with 4,000 functions, {small_wait} ms without"
     );
 }
+
+#[test]
+fn a_task_that_ends_at_once_is_not_missed() {
+    // The task may be over before `spawn` returns: a watcher must still
+    // hear of its end, and a join must still collect it.
+    let src = r#"
+let mut heard = 0
+let mut failed = 0
+for i in range(2000) {
+    let t = spawn { if i % 2 == 0 => i else => unwrap(Err("no")) }
+    let w = chan.new()
+    task.watch(t, w)
+    match chan.recv(w) { Ok(_) => {}, Err(_) => { heard = heard + 1 } }
+    match task.join(t) { Err(_) => { failed = failed + 1 }, Ok(_) => {} }
+}
+(heard, failed)
+"#;
+    assert_eq!(eval(src).unwrap().to_string(), "(2000, 1000)");
+}

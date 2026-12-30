@@ -2503,55 +2503,58 @@ the function it shadows is the usual cause; `olang check` names the parameter",
                 // A task starts with its spawner's QoS class (a thread
                 // made with attributes does not inherit it on its own).
                 let qos = crate::stdlib::task::spawner_qos();
-                let handle = std::thread::Builder::new()
-                    .name(format!("olang-spawn-{}", task_id))
-                    .stack_size(64 * 1024 * 1024)
-                    .spawn(move || {
-                        let _done = done_tx;
-                        crate::stdlib::task::inherit_qos(qos);
-                        crate::interrupt::adopt(&thread_stop);
-                        // In the stall detector's census for its whole
-                        // life: this thread runs olang code.
-                        let _live = crate::stdlib::chan::live_guard();
-                        let _counted =
-                            crate::memory::enter_task(&format!("olang-spawn-{}", task_id));
-                        // A Rust panic in the task is its Err ("internal
-                        // error: …"), never the end of the process.
-                        let outcome = crate::contain::catch_named(
-                            || format!("task olang-spawn-{task_id}"),
-                            || worker.eval_expr(&expr).map_err(|e| e.to_string()),
-                        )
-                        .unwrap_or_else(|panic| Err(format!("internal error: {panic}")));
-                        // Interrupted inside a call that could not be woken
-                        // (a system call), and nothing polled after it: the
-                        // task still ends with the interrupt, once it returns.
-                        let outcome = match outcome {
-                            Ok(_) if thread_stop.interrupt_pending() => {
-                                Err(crate::interrupt::interpreter_error().to_string())
+                let start = || {
+                    std::thread::Builder::new()
+                        .name(format!("olang-spawn-{}", task_id))
+                        .stack_size(64 * 1024 * 1024)
+                        .spawn(move || {
+                            let _done = done_tx;
+                            crate::stdlib::task::inherit_qos(qos);
+                            crate::interrupt::adopt(&thread_stop);
+                            // In the stall detector's census for its whole
+                            // life: this thread runs olang code.
+                            let _live = crate::stdlib::chan::live_guard();
+                            let _counted =
+                                crate::memory::enter_task(&format!("olang-spawn-{}", task_id));
+                            // A Rust panic in the task is its Err ("internal
+                            // error: …"), never the end of the process.
+                            let outcome = crate::contain::catch_named(
+                                || format!("task olang-spawn-{task_id}"),
+                                || worker.eval_expr(&expr).map_err(|e| e.to_string()),
+                            )
+                            .unwrap_or_else(|panic| Err(format!("internal error: {panic}")));
+                            // Interrupted inside a call that could not be woken
+                            // (a system call), and nothing polled after it: the
+                            // task still ends with the interrupt, once it returns.
+                            let outcome = match outcome {
+                                Ok(_) if thread_stop.interrupt_pending() => {
+                                    Err(crate::interrupt::interpreter_error().to_string())
+                                }
+                                other => other,
+                            };
+                            // A task that ends by raising is said once on
+                            // stderr when nobody handles it — as an uncaught
+                            // error in main would — so a channel service's
+                            // death is never silent. A `task.join` that
+                            // collects the Err handles it, and then nothing
+                            // is printed: the registry keeps the
+                            // failure until a join takes it or no join can
+                            // come (the last handle dropped, a deadlock, the
+                            // program's end).
+                            let failure = outcome.as_ref().err().map(String::as_str);
+                            // The channels declared to die with this task
+                            // (`task.watch`) close now, whichever way it ended.
+                            for channel in spawn_registry::finish(task_id, failure) {
+                                crate::stdlib::chan::close_value(&channel);
                             }
-                            other => other,
-                        };
-                        // A task that ends by raising is said once on
-                        // stderr when nobody handles it — as an uncaught
-                        // error in main would — so a channel service's
-                        // death is never silent. A `task.join` that
-                        // collects the Err handles it, and then nothing
-                        // is printed: the registry keeps the
-                        // failure until a join takes it or no join can
-                        // come (the last handle dropped, a deadlock, the
-                        // program's end).
-                        let failure = outcome.as_ref().err().map(String::as_str);
-                        // The channels declared to die with this task
-                        // (`task.watch`) close now, whichever way it ended.
-                        for channel in spawn_registry::finish(task_id, failure) {
-                            crate::stdlib::chan::close_value(&channel);
-                        }
-                        outcome
-                    })
-                    .map_err(|e| InterpreterError::RuntimeError {
+                            outcome
+                        })
+                };
+                spawn_registry::register(task_id, stop, done, start).map_err(|e| {
+                    InterpreterError::RuntimeError {
                         message: format!("spawn: could not start thread: {}", e),
-                    })?;
-                spawn_registry::register(task_id, handle, stop, done);
+                    }
+                })?;
                 Ok(crate::stdlib::task::handle(task_id))
             }
 

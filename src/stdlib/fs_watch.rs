@@ -177,6 +177,12 @@ fn watches() -> &'static Mutex<HashMap<i64, Arc<Watch>>> {
     W.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
+/// The watches not closed, each by its id and its folder.
+pub(crate) fn open() -> Vec<(i64, String)> {
+    let table = watches().lock().unwrap_or_else(|e| e.into_inner());
+    table.iter().map(|(id, w)| (*id, w.root.clone())).collect()
+}
+
 fn handle(id: i64) -> Value {
     let mut fields = ValueMap::default();
     fields.insert("id".to_string(), Value::Integer(id));

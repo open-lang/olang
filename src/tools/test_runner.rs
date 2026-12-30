@@ -84,6 +84,8 @@ const CHILD_EVENTS: &str = "OLANG_TEST_CHILD_EVENTS";
 /// ends.
 const MEMORY_FLOOR: u64 = 1 << 30;
 const DEFAULT_FILE_TIMEOUT_SECONDS: u64 = 900;
+/// How many of the things a file left open are named under it.
+const LEFT_OPEN_SHOWN: usize = 10;
 
 /// The project a file belongs to — its package root, canonical; None
 /// outside any package, where every file on disk is the project's — and
@@ -216,6 +218,8 @@ struct Executed {
     location: Option<crate::ast::ErrorLocation>,
     calls: Vec<crate::interpreter::TestCallArgs>,
     coverage: Option<HashMap<String, BTreeSet<u32>>>,
+    /// What the file started and did not end (`stdlib::left_open`).
+    left_open: Vec<String>,
 }
 
 /// Run one parsed test file in a fresh interpreter, as `olang <file>`
@@ -339,7 +343,19 @@ fn execute_file(
     if let Some(dir) = run_dir {
         let _ = std::env::set_current_dir(dir);
     }
+    #[cfg(feature = "native")]
+    let open_before = crate::stdlib::left_open::list();
     let run_error = interpreter.eval_program(program).err();
+    #[cfg(feature = "native")]
+    let left_open = {
+        use crate::stdlib::left_open::{GRACE, since};
+        since(&open_before, GRACE)
+            .iter()
+            .map(|o| o.to_string())
+            .collect()
+    };
+    #[cfg(not(feature = "native"))]
+    let left_open = Vec::new();
     if let Some(cwd) = saved_cwd {
         let _ = std::env::set_current_dir(cwd);
     }
@@ -361,6 +377,7 @@ fn execute_file(
         location,
         calls,
         coverage,
+        left_open,
     }
 }
 
@@ -369,6 +386,8 @@ fn execute_file(
 struct FileRun {
     outcomes: Vec<TestOutcome>,
     error: Option<FileError>,
+    /// What the file left open: said under it, and no failure.
+    left_open: Vec<String>,
 }
 
 /// An error outside any test block: the message, and where the statement
@@ -389,6 +408,7 @@ impl FileRun {
                     None => format!("{}:{}:{}", file.display(), loc.line, loc.column),
                 }),
             }),
+            left_open: executed.left_open.clone(),
         }
     }
 
@@ -398,6 +418,7 @@ impl FileRun {
         FileRun {
             outcomes: Vec::new(),
             error: Some(FileError { message, at: None }),
+            left_open: Vec::new(),
         }
     }
 
@@ -413,6 +434,7 @@ impl FileRun {
             "error": self.error.as_ref().map(|e| serde_json::json!({
                 "message": e.message, "at": e.at,
             })),
+            "left_open": self.left_open,
         })
     }
 
@@ -438,7 +460,16 @@ impl FileRun {
             }),
             _ => None,
         };
-        Some(FileRun { outcomes, error })
+        let left_open = value
+            .get("left_open")
+            .and_then(|v| v.as_array())
+            .map(|rows| rows.iter().filter_map(text).collect())
+            .unwrap_or_default();
+        Some(FileRun {
+            outcomes,
+            error,
+            left_open,
+        })
     }
 }
 
@@ -577,6 +608,7 @@ impl<'a> Human<'a> {
                 // the error is this file's: its heading comes first
                 if !named {
                     self.heading(file);
+                    named = true;
                 }
                 println!("  {} {}", "✗".red().bold(), "file error".bold());
             } else {
@@ -626,6 +658,33 @@ impl<'a> Human<'a> {
             }
             self.said_any = true;
         }
+        self.left_open(file, &run.left_open, named);
+    }
+
+    /// What a file left open, under its results. A note: the run's outcome
+    /// is the same with it.
+    fn left_open(&mut self, file: &Path, open: &[String], named: bool) {
+        if open.is_empty() {
+            return;
+        }
+        if self.verbose {
+            if !named {
+                self.heading(file);
+            }
+            println!("  {}", "left open:".dimmed());
+        } else {
+            println!("  {}", format!("{} left open:", file.display()).dimmed());
+        }
+        for what in open.iter().take(LEFT_OPEN_SHOWN) {
+            println!("    {}", what.dimmed());
+        }
+        if open.len() > LEFT_OPEN_SHOWN {
+            println!(
+                "    {}",
+                format!("and {} more", open.len() - LEFT_OPEN_SHOWN).dimmed()
+            );
+        }
+        self.said_any = true;
     }
 
     /// The end of the report: the failures again, one line of totals, the
@@ -1054,7 +1113,13 @@ pub fn run_paths(paths: &[PathBuf], coverage: bool, show_missing: bool, options:
                 }
             });
             file_errors += usize::from(fail.is_some());
-            super::test_events::file_done(&abs_name(file), file_passed, file_failed, fail, "error");
+            super::test_events::file_done_open(
+                &abs_name(file),
+                file_passed,
+                file_failed,
+                fail,
+                &executed.left_open,
+            );
         } else {
             line.above(|| {
                 human.file(

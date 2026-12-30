@@ -550,3 +550,42 @@ test "records" {
     assert!(pretty.starts_with("{\n  name: "), "{pretty}");
     assert_eq!(records["actual"]["value"]["items"], json!([1, 2, 3]));
 }
+
+const LEAVES_OPEN: &str = r#"
+let w = unwrap(fs.watch("."))
+let kept = unwrap(proc.spawn(["sleep", "30"]))
+let brief = unwrap(proc.spawn(["true"]))
+let t = spawn time.sleep(30000)
+test "passes" { assert(true) }
+"#;
+
+#[cfg(unix)]
+#[test]
+fn what_a_file_leaves_open_is_named_and_fails_nothing() {
+    let dir = project(
+        "left-open",
+        &[
+            ("tests/open_test.ol", LEAVES_OPEN),
+            ("tests/clean_test.ol", "test \"clean\" { assert(true) }\n"),
+        ],
+    );
+    for jobs in ["1", "2"] {
+        let (code, out, err) = olang(&dir, &["test", "--jobs", jobs], &[]);
+        assert_eq!(code, 0, "{out}\n{err}");
+        assert!(out.contains("open_test.ol left open:"), "{out}");
+        assert!(out.contains("process sleep (pid "), "{out}");
+        assert!(out.contains("watch on "), "{out}");
+        assert!(out.contains("task olang-spawn-"), "{out}");
+        assert!(!out.contains("process true"), "{out}");
+        assert!(!out.contains("clean_test.ol left open"), "{out}");
+        assert!(out.contains("2 passed, 0 failed"), "{out}");
+    }
+    let (code, out, _) = olang(&dir, &["test", "--format", "json"], &[]);
+    assert_eq!(code, 0);
+    let (all, _) = events(&out);
+    let files: Vec<&J> = all.iter().filter(|e| e["event"] == "file").collect();
+    for f in files {
+        let open = f["file"].as_str().unwrap().ends_with("open_test.ol");
+        assert_eq!(f.get("left_open").is_some(), open, "{f}");
+    }
+}

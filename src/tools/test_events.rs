@@ -264,14 +264,39 @@ pub fn test_skipped(file: &str, name: &str, line: u32) {
 /// A file is done: its counts, and the error outside any block (or the
 /// parse error) that stopped it.
 pub fn file_done(file: &str, passed: usize, failed: usize, error: Option<Failure>, kind: &str) {
+    file_event(file, passed, failed, error, kind, &[]);
+}
+
+/// A file that ran is done: with what it left open, when it left anything.
+pub fn file_done_open(
+    file: &str,
+    passed: usize,
+    failed: usize,
+    error: Option<Failure>,
+    left_open: &[String],
+) {
+    file_event(file, passed, failed, error, "error", left_open);
+}
+
+fn file_event(
+    file: &str,
+    passed: usize,
+    failed: usize,
+    error: Option<Failure>,
+    kind: &str,
+    left_open: &[String],
+) {
     with_state(|s| s.files += 1);
     let err = error.map(|f| {
         json!({ "kind": kind, "message": f.message, "line": f.line, "col": f.col,
                 "file": f.file.unwrap_or_else(|| file.to_string()), "frames": frames_json(&f.frames, file) })
     });
-    emit(
-        json!({ "event": "file", "file": file, "passed": passed, "failed": failed, "error": err }),
-    );
+    let mut event =
+        json!({ "event": "file", "file": file, "passed": passed, "failed": failed, "error": err });
+    if !left_open.is_empty() {
+        event["left_open"] = json!(left_open);
+    }
+    emit(event);
 }
 
 /// The run is over.

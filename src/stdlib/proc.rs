@@ -28,6 +28,7 @@ use crate::ast::Value;
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -46,12 +47,76 @@ struct Proc {
     /// `bytes: true`: stdout and stderr answer Bytes, not text.
     bytes: bool,
     pid: u32,
+    /// The program, as it was named: what a report of what is open says.
+    program: String,
+    /// When it was seen to have ended, or last waited for after that: a
+    /// place in [`next_end`]'s order. 0 while it runs.
+    ended: AtomicU64,
+    /// `proc.wait` has answered for it.
+    waited: AtomicBool,
     /// Spawned with `#{ group: true }`: its group is killed if a signal
-    /// ends olang.
-    _live_group: Option<LiveGroup>,
+    /// ends olang. `None` once nothing of the group is left.
+    live_group: Mutex<Option<LiveGroup>>,
     /// Spawned as the leader of its own process group (`#{ group: true }`),
     /// so `kill(p, #{ tree: true })` can end everything it started.
     group: bool,
+}
+
+impl Proc {
+    /// How it ended, if it has: asked of the system without waiting.
+    fn try_ended(&self) -> bool {
+        if self.ended.load(Ordering::Relaxed) != 0 {
+            return true;
+        }
+        // busy: another thread is looking, or killing it
+        let Ok(mut child) = self.child.try_lock() else {
+            return false;
+        };
+        let ended = matches!(child.try_wait(), Ok(Some(_)));
+        if ended {
+            self.note_end();
+        }
+        ended
+    }
+
+    fn note_end(&self) {
+        self.ended.store(next_end(), Ordering::Relaxed);
+    }
+
+    /// Give back the group's place among those a signal kills, once no
+    /// process of the group is left. What the child started may outlive
+    /// it, and is still killed then.
+    fn release_group(&self) {
+        if !self.group || !group_gone(self.pid) {
+            return;
+        }
+        let mut group = self.live_group.lock().unwrap_or_else(|e| e.into_inner());
+        *group = None;
+    }
+}
+
+/// The order children are seen to end in, from 1.
+fn next_end() -> u64 {
+    static ENDS: AtomicU64 = AtomicU64::new(1);
+    ENDS.fetch_add(1, Ordering::Relaxed)
+}
+
+/// Whether no process is left in the group `pid` led.
+fn group_gone(pid: u32) -> bool {
+    #[cfg(unix)]
+    {
+        let Ok(pgid) = i32::try_from(pid) else {
+            return true;
+        };
+        // SAFETY: signal 0 only asks whether the group exists.
+        let asked = unsafe { libc::kill(-pgid, 0) };
+        asked < 0 && std::io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = pid;
+        true
+    }
 }
 
 /// Start `command` as the leader of a new process group (a new process
@@ -298,6 +363,66 @@ static PROCS: OnceLock<Mutex<HashMap<i64, Arc<Proc>>>> = OnceLock::new();
 
 fn procs() -> &'static Mutex<HashMap<i64, Arc<Proc>>> {
     PROCS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// How many ended children keep their record: those `proc.wait` has
+/// answered for, and those nobody has waited for. The newest are kept.
+const WAITED_KEEP: usize = 1024;
+const UNWAITED_KEEP: usize = 4096;
+/// What the standard error of the waited-for ones may add up to.
+const WAITED_STDERR_KEEP: usize = 64 << 20;
+
+/// Let go of children that ended long ago. An ended child's handle still
+/// answers (its exit, its standard error, output not read yet), so a
+/// record cannot go as the child ends; but a program that starts one every
+/// few seconds for a week kept every one of them. Run at each spawn, which
+/// costs far more. It also reaps a child nobody waits for.
+fn sweep() {
+    let mut table = procs().lock().unwrap_or_else(|e| e.into_inner());
+    let mut waited = Vec::new();
+    let mut unwaited = Vec::new();
+    for (id, p) in table.iter() {
+        if !p.try_ended() {
+            continue;
+        }
+        p.release_group();
+        let row = (p.ended.load(Ordering::Relaxed), *id);
+        if p.waited.load(Ordering::Relaxed) {
+            waited.push(row);
+        } else {
+            unwaited.push(row);
+        }
+    }
+    let mut gone = Vec::new();
+    let mut held = 0;
+    waited.sort_unstable_by(|a, b| b.cmp(a));
+    for (kept, (_, id)) in waited.iter().enumerate() {
+        held += table[id]
+            .stderr
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .len();
+        // the newest is kept whatever it holds
+        if kept >= WAITED_KEEP || (kept > 0 && held > WAITED_STDERR_KEEP) {
+            gone.push(*id);
+        }
+    }
+    unwaited.sort_unstable_by(|a, b| b.cmp(a));
+    gone.extend(unwaited.iter().skip(UNWAITED_KEEP).map(|(_, id)| *id));
+    let gone: Vec<Arc<Proc>> = gone.iter().filter_map(|id| table.remove(id)).collect();
+    drop(table);
+    // their output is freed outside the lock
+    drop(gone);
+}
+
+/// The children still running, each by its id, its program and its pid.
+pub(crate) fn running() -> Vec<(i64, String)> {
+    let table = procs().lock().unwrap_or_else(|e| e.into_inner());
+    table
+        .iter()
+        .filter(|(_, p)| !p.try_ended())
+        .map(|(id, p)| (*id, format!("{} (pid {})", p.program, p.pid)))
+        .collect()
 }
 
 pub fn create_proc_module() -> Value {
@@ -582,6 +707,7 @@ fn proc_spawn(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
         set_own_group(&mut command);
     }
 
+    sweep();
     let mut child = match command.spawn() {
         Ok(c) => c,
         Err(e) => return Ok(err(format!("spawn: failed to start '{}': {}", program, e))),
@@ -631,7 +757,10 @@ fn proc_spawn(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
         stderr: stderr_buf,
         bytes,
         pid,
-        _live_group: group.then(|| LiveGroup::new(pid)),
+        program,
+        ended: AtomicU64::new(0),
+        waited: AtomicBool::new(false),
+        live_group: Mutex::new(group.then(|| LiveGroup::new(pid))),
         group,
     });
     let mut table = procs().lock().unwrap_or_else(|e| e.into_inner());
@@ -892,6 +1021,9 @@ fn proc_wait(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     *p.stdin.lock().unwrap_or_else(|e| e.into_inner()) = None;
     match wait_or_stop(&p.child)? {
         Ok(status) => {
+            p.note_end();
+            p.waited.store(true, Ordering::Relaxed);
+            p.release_group();
             let (code, signal) = exit_parts(&status);
             let mut fields = crate::ast::ValueMap::default();
             fields.insert("code".to_string(), code);
@@ -1081,8 +1213,15 @@ fn proc_kill(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
         if tree && !p.group {
             return Ok(err(NO_GROUP));
         }
+        // An ended child's pid may be another process's by now. Its group
+        // keeps the number while anything is left in it.
+        let ended = if tree {
+            p.try_ended() && group_gone(p.pid)
+        } else {
+            p.try_ended()
+        };
         let pid = p.pid as i32;
-        if pid > 0 {
+        if pid > 0 && !ended {
             // SAFETY: kill(2) touches no memory of ours; a negative pid
             // signals the process group.
             unsafe {
@@ -1095,6 +1234,9 @@ fn proc_kill(args: Vec<Value>) -> Result<Value, Box<dyn std::error::Error>> {
     let _ = signal;
     if tree && !p.group {
         return Ok(err(NO_GROUP));
+    }
+    if tree && p.try_ended() && group_gone(p.pid) {
+        return Ok(unit_ok());
     }
     let mut child = p.child.lock().unwrap_or_else(|e| e.into_inner());
     if tree {

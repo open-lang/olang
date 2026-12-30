@@ -608,6 +608,10 @@ pub struct Snapshot {
     pub sites: Vec<Site>,
     #[serde(default)]
     pub tasks: Vec<TaskRow>,
+    /// What the program had started and not ended when `olang memory run`
+    /// saw it end (`stdlib::left_open`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub open: Vec<String>,
 }
 
 const SCOPES: [&str; 3] = ["values", "program", "code"];
@@ -737,6 +741,7 @@ fn snapshot_inner() -> Snapshot {
         dropped: DROPPED.load(Ordering::Relaxed),
         sites: rows,
         tasks,
+        open: Vec::new(),
     }
 }
 
@@ -967,6 +972,12 @@ pub fn show_text(s: &Snapshot, top: usize) -> String {
                 t.held.map(|h| mb(h as f64)).unwrap_or_else(|| "-".into()),
                 mb(t.net as f64)
             ));
+        }
+    }
+    if !s.open.is_empty() {
+        out.push_str("\nstill open at the end:\n");
+        for what in &s.open {
+            out.push_str(&format!("  {what}\n"));
         }
     }
     out

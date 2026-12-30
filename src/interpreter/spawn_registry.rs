@@ -8,6 +8,9 @@ use std::sync::{Mutex, OnceLock};
 use std::thread::JoinHandle;
 
 enum TaskSlot {
+    /// Registered, and its thread is being started: only the spawner
+    /// knows of the task, so nothing joins it yet.
+    Starting,
     Running(JoinHandle<Result<Value, String>>),
     /// Another thread is currently joining this task.
     Joining,
@@ -65,7 +68,7 @@ pub(crate) fn list() -> Vec<(u64, &'static str, u64)> {
                 // asked to stop, and not there yet: in a system call,
                 // say, it raises once the call returns
                 TaskSlot::Running(_) if e.stop.interrupt_pending() => "interrupting",
-                TaskSlot::Running(_) => "running",
+                TaskSlot::Starting | TaskSlot::Running(_) => "running",
                 TaskSlot::Joining => "joining",
                 TaskSlot::Done(_) => "done",
             };
@@ -161,16 +164,21 @@ pub(crate) fn next_id() -> u64 {
     NEXT_ID.fetch_add(1, Ordering::Relaxed)
 }
 
-pub(crate) fn register(
+/// Start task `id`'s thread with `start`, the task already registered:
+/// one that ends at once finds its entry, so its failure waits for a
+/// join, and a `watch` that comes later sees that it has ended. The
+/// registry is not locked while `start` runs. When no thread could be
+/// started the entry goes.
+pub(crate) fn register<E>(
     id: u64,
-    handle: JoinHandle<Result<Value, String>>,
     stop: crate::interrupt::Handle,
     done: crossbeam_channel::Receiver<()>,
-) {
-    tasks().lock().unwrap_or_else(|e| e.into_inner()).insert(
+    start: impl FnOnce() -> Result<JoinHandle<Result<Value, String>>, E>,
+) -> Result<(), E> {
+    lock_tasks().insert(
         id,
         Entry {
-            slot: TaskSlot::Running(handle),
+            slot: TaskSlot::Starting,
             started: crate::clock::Instant::now(),
             watched: Vec::new(),
             finished: false,
@@ -179,6 +187,20 @@ pub(crate) fn register(
             unreported: None,
         },
     );
+    let started = start();
+    let mut map = lock_tasks();
+    match started {
+        Ok(handle) => {
+            if let Some(entry) = map.get_mut(&id) {
+                entry.slot = TaskSlot::Running(handle);
+            }
+            Ok(())
+        }
+        Err(e) => {
+            map.remove(&id);
+            Err(e)
+        }
+    }
 }
 
 /// Held by a `Task` handle (behind an `Arc`, so all clones of the handle
@@ -250,7 +272,7 @@ fn look(id: u64) -> Look {
     };
     match &entry.slot {
         TaskSlot::Done(r) => Look::Done(r.clone()),
-        TaskSlot::Joining => Look::Wait(None),
+        TaskSlot::Starting | TaskSlot::Joining => Look::Wait(None),
         TaskSlot::Running(h) => {
             let ended = h.is_finished()
                 || matches!(

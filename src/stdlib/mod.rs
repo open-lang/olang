@@ -38,6 +38,8 @@ pub mod gui;
 #[cfg(feature = "native")]
 pub mod http;
 pub mod json;
+#[cfg(feature = "native")]
+pub mod left_open;
 pub mod lexers;
 pub mod math;
 pub mod md;

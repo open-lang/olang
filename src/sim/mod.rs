@@ -1978,19 +1978,22 @@ pub fn spawn(interpreter: &Interpreter, expr: &Expr) -> Result<Value, Interprete
     let stop = crate::interrupt::Handle::fresh();
     let thread_stop = stop.clone();
     let (done_tx, done) = crossbeam_channel::bounded::<()>(0);
-    let (_, handle) = spawn_task(
-        &ctx.world,
-        ctx.task,
-        ctx.node,
-        Some(global),
-        "",
-        move || {
-            let _done = done_tx;
-            crate::interrupt::adopt(&thread_stop);
-            worker.eval_expr(&expr).map_err(|e| e.to_string())
-        },
-    )?;
-    crate::interpreter::spawn_registry::register(global, handle, stop, done);
+    let start = || {
+        spawn_task(
+            &ctx.world,
+            ctx.task,
+            ctx.node,
+            Some(global),
+            "",
+            move || {
+                let _done = done_tx;
+                crate::interrupt::adopt(&thread_stop);
+                worker.eval_expr(&expr).map_err(|e| e.to_string())
+            },
+        )
+        .map(|(_, handle)| handle)
+    };
+    crate::interpreter::spawn_registry::register(global, stop, done, start)?;
     let value = crate::stdlib::task::handle(global);
     ctx.world.yield_point(ctx.task)?;
     Ok(value)

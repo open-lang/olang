@@ -424,3 +424,23 @@ fn what_loading_a_module_holds_names_the_module() {
     // the module is most of what the program holds
     assert!(field(&out, "big") > field(&out, "program") / 3, "{out}");
 }
+
+#[test]
+fn olang_memory_run_lists_what_is_still_open() {
+    let d = dir();
+    let src = d.join("open.ol");
+    std::fs::write(
+        &src,
+        "let s = vt.new(3, 9)\nlet freed = vt.new(4, 4)\nvt.free(freed)\n",
+    )
+    .unwrap();
+    let path = src.to_str().unwrap();
+    let (out, err, ok) = olang(&["memory", "run", path], &[]);
+    assert!(ok, "{out}\n{err}");
+    let open = out.split("still open at the end:").nth(1).unwrap_or("");
+    assert!(open.contains("screen 3x9, not freed with vt.free"), "{out}");
+    assert!(!open.contains("4x4"), "{out}");
+    let (out, _, _) = olang(&["memory", "run", "--format", "json", path], &[]);
+    let snap: serde_json::Value = serde_json::from_str(out.lines().last().unwrap()).unwrap();
+    assert_eq!(snap["open"].as_array().map(Vec::len), Some(1), "{out}");
+}

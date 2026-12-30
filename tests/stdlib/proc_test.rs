@@ -290,3 +290,39 @@ fn os_exec_feeds_a_large_stdin_to_a_child_that_writes_as_it_reads() {
         "1000000\nyyyyyyyyyy\n"
     );
 }
+
+#[test]
+fn an_ended_child_still_answers_after_wait() {
+    assert_all_true(
+        r#"
+let p = unwrap(proc.spawn(["sh", "-c", "echo out; echo problem >&2; exit 3"], #{ "group": true }))
+let first = unwrap(proc.wait(p))
+let again = unwrap(proc.wait(p))
+[ first.code == 3,
+  again.code == 3,
+  unwrap(proc.read_line(p)) == "out",
+  str.contains(unwrap(proc.stderr(p)), "problem"),
+  is_ok(proc.kill(p)) ]
+"#,
+        5,
+    );
+}
+
+#[test]
+fn children_that_ended_long_ago_are_let_go() {
+    // one more than the waited-for records kept, and one for the spawn
+    // that sweeps: the first is gone, the last still answers
+    assert_all_true(
+        r#"
+fn run_one(i) = {
+    let p = unwrap(proc.spawn(["true"], #{ "group": true }))
+    unwrap(proc.wait(p))
+    p
+}
+let ps = map(range(1200), run_one)
+let gone = match attempt(() => proc.wait(first(ps))) { Ok(Ok(_)) => false, _ => true }
+[ gone, is_ok(proc.wait(last(ps))) ]
+"#,
+        2,
+    );
+}

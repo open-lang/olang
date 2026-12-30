@@ -116,6 +116,18 @@ pub fn call_pty_function(name: &str, args: Vec<Value>) -> Res {
     }
 }
 
+/// The terminals not closed, each by its id, its program and its pid.
+pub(crate) fn open() -> Vec<(i64, String)> {
+    #[cfg(unix)]
+    {
+        imp::open()
+    }
+    #[cfg(not(unix))]
+    {
+        Vec::new()
+    }
+}
+
 fn handle(id: i64) -> Value {
     let mut fields = crate::ast::ValueMap::default();
     fields.insert("id".to_string(), Value::Integer(id));
@@ -178,6 +190,8 @@ mod imp {
         master: OwnedFd,
         child: Mutex<Child>,
         pid: i32,
+        /// The program, as it was named.
+        program: String,
         /// The writer thread's queue; `None` once closed.
         tx: Mutex<Option<mpsc::Sender<Vec<u8>>>>,
         /// What the child ended with, once seen.
@@ -189,6 +203,14 @@ mod imp {
     fn ptys() -> &'static Mutex<HashMap<i64, Arc<Pty>>> {
         static PTYS: OnceLock<Mutex<HashMap<i64, Arc<Pty>>>> = OnceLock::new();
         PTYS.get_or_init(|| Mutex::new(HashMap::new()))
+    }
+
+    pub fn open() -> Vec<(i64, String)> {
+        let table = ptys().lock().unwrap_or_else(|e| e.into_inner());
+        table
+            .iter()
+            .map(|(id, p)| (*id, format!("{} (pid {})", p.program, p.pid)))
+            .collect()
     }
 
     fn pty_of(v: &Value) -> Result<Arc<Pty>, String> {
@@ -484,6 +506,7 @@ mod imp {
             master,
             child: Mutex::new(child),
             pid,
+            program: argv[0].clone(),
             tx: Mutex::new(Some(tx)),
             exit: Mutex::new(None),
             eof: std::sync::atomic::AtomicBool::new(false),

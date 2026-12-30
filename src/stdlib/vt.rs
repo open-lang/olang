@@ -1840,6 +1840,18 @@ fn screens() -> &'static Mutex<HashMap<i64, Arc<Mutex<Term>>>> {
     SCREENS.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
+/// The screens not freed, each by its id and its size.
+pub(crate) fn open() -> Vec<(i64, String)> {
+    let table = screens().lock().unwrap_or_else(|e| e.into_inner());
+    table
+        .iter()
+        .map(|(id, t)| {
+            let t = t.lock().unwrap_or_else(|e| e.into_inner());
+            (*id, format!("{}x{}", t.rows, t.cols))
+        })
+        .collect()
+}
+
 fn handle(id: i64) -> Value {
     let mut fields = crate::ast::ValueMap::default();
     fields.insert("id".to_string(), Value::Integer(id));

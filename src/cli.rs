@@ -1310,7 +1310,11 @@ fn run() -> i32 {
                 let json = format == "json";
                 crate::heap_profile::at_program_end(Box::new(move || {
                     use std::io::Write as _;
-                    let snap = crate::heap_profile::snapshot();
+                    // before the snapshot: a task that is ending is let end
+                    let open =
+                        crate::stdlib::left_open::since(&[], crate::stdlib::left_open::GRACE);
+                    let mut snap = crate::heap_profile::snapshot();
+                    snap.open = open.iter().map(|o| o.to_string()).collect();
                     let mut so = std::io::stdout().lock();
                     if json {
                         let _ =
