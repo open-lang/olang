@@ -244,7 +244,7 @@ pub fn add(spec: &str, path_flag: Option<&str>, force: bool) -> anyhow::Result<(
             changes.finish(serde_json::json!({}));
             return Ok(());
         }
-        let mut shelf = super::shelf::load()?;
+        let (turn, mut shelf) = super::shelf::load_to_change()?;
         let f = github::fetch(&mut shelf, &repo, &ask, None, false).map_err(|e| {
             let t = e.to_string();
             let next = if t.contains("--accept-moved") {
@@ -260,6 +260,8 @@ pub fn add(spec: &str, path_flag: Option<&str>, force: bool) -> anyhow::Result<(
         shelf
             .save()
             .map_err(|e| fail(e.to_string(), "otc doctor"))?;
+        // the install below takes its own turn
+        drop(turn);
         if f.held {
             say!("{} {} is already on the shelf", f.name, f.copy.version);
         } else {
@@ -780,8 +782,10 @@ impl Outdated {
 }
 
 /// A dependency that follows a branch: the commit the lock has and the one
-/// the branch is at on GitHub. Its version says nothing of either.
+/// the branch is at in its repository. Its version says nothing of either.
 struct Followed {
+    /// The repository, as git is given it.
+    url: String,
     branch: String,
     has: Option<String>,
     head: Option<String>,
@@ -820,6 +824,7 @@ fn outdated_rows(root: &Path, offline: bool) -> anyhow::Result<Vec<Outdated>> {
     let mut rows = Vec::new();
     for (name, dep) in &manifest.dependencies {
         let Some((sname, github, ask)) = shelf_ask(name, dep, &opts) else {
+            rows.extend(followed_git(name, dep, lock.package.get(name), offline));
             continue;
         };
         let req = ask
@@ -847,9 +852,10 @@ fn outdated_rows(root: &Path, offline: bool) -> anyhow::Result<Vec<Outdated>> {
         let mut note = None;
         let mut follows = ask
             .as_deref()
-            .filter(|_| github.is_some())
             .and_then(|a| a.strip_prefix("branch "))
-            .map(|branch| Followed {
+            .zip(github.as_deref())
+            .map(|(branch, g)| Followed {
+                url: github::repo_url(g),
                 branch: branch.to_string(),
                 has: match locked.map(|p| &p.source) {
                     Some(LockedSource::Shelf { rev, .. }) => rev.clone(),
@@ -927,6 +933,59 @@ fn outdated_rows(root: &Path, offline: bool) -> anyhow::Result<Vec<Outdated>> {
     Ok(rows)
 }
 
+/// The row of a dependency on a branch of a git repository other than
+/// GitHub's: only its commits say whether it is behind.
+fn followed_git(
+    name: &str,
+    dep: &Dependency,
+    locked: Option<&LockedPackage>,
+    offline: bool,
+) -> Option<Outdated> {
+    let Dependency::Git {
+        git,
+        tag: None,
+        rev: None,
+        branch: Some(branch),
+    } = dep
+    else {
+        return None;
+    };
+    let mut head = None;
+    let mut note = None;
+    if !offline {
+        match olang::pkg::cache::remote_refs(git) {
+            Ok(refs) => {
+                let wanted = format!("refs/heads/{branch}");
+                head = refs.into_iter().find(|(r, _)| *r == wanted).map(|(_, c)| c);
+                if head.is_none() {
+                    note = Some(format!("{git} has no branch '{branch}'"));
+                }
+            }
+            Err(e) => note = Some(e.to_string()),
+        }
+    }
+    Some(Outdated {
+        name: name.to_string(),
+        has: None,
+        allowed: None,
+        newest: None,
+        allowed_tag: None,
+        newest_tag: None,
+        commits_since: None,
+        github: None,
+        note,
+        follows: Some(Followed {
+            url: git.clone(),
+            branch: branch.clone(),
+            has: match locked.map(|p| &p.source) {
+                Some(LockedSource::Git { rev, .. }) => Some(rev.clone()),
+                _ => None,
+            },
+            head,
+        }),
+    })
+}
+
 fn behind(has: &Option<String>, other: &Option<String>) -> bool {
     matches!((has, other), (Some(h), Some(o)) if olang::pkg::shelf::version_order(o, h) == std::cmp::Ordering::Greater)
 }
@@ -951,7 +1010,9 @@ pub fn outdated(offline: bool) -> anyhow::Result<()> {
         return Ok(());
     }
     if rows.is_empty() {
-        println!("no dependency here comes from the shelf or GitHub, so none can be behind");
+        println!(
+            "no dependency here comes from the shelf, GitHub or a git branch, so none can be behind"
+        );
         return Ok(());
     }
     println!(
@@ -1077,22 +1138,22 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
         changes.finish(deps_json(&root));
         return Ok(());
     }
-    let mut shelf = super::shelf::load()?;
+    let (turn, mut shelf) = super::shelf::load_to_change()?;
     let mut new_caps = Vec::new();
     let mut planned: Vec<(String, String)> = Vec::new();
     let branches = following.iter().map(|(r, f)| {
         (
             &r.name,
             format!("branch {}", f.words()),
-            r.github.as_deref().expect("a branch is a repository's"),
+            f.url.as_str(),
             f.head.as_deref().expect("behind"),
         )
     });
     let mut news: Vec<(&String, String, String, Option<PathBuf>)> = Vec::new();
-    for (name, detail, repo, head) in branches {
+    for (name, detail, url, head) in branches {
         // to the git cache only: the install below puts it on the shelf
         let fetched = olang::pkg::cache::fetch_git(
-            &github::repo_url(repo),
+            url,
             &olang::pkg::cache::GitRef::Rev(head.to_string()),
             false,
         )
@@ -1177,6 +1238,8 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
     shelf
         .save()
         .map_err(|e| fail(e.to_string(), "otc doctor"))?;
+    // the install below takes its own turn
+    drop(turn);
     let moved: Vec<String> = plan
         .iter()
         .map(|p| p.0.clone())

@@ -683,10 +683,12 @@ impl Loader {
                         out.extend(variants.iter().map(|v| v.name.clone()));
                     }
                 }
-                // a module's `share use` binds nothing in the module
-                Statement::ShareDecl(ShareDecl::Use(_)) if m != 0 => {}
                 Statement::UseDecl(u) | Statement::ShareDecl(ShareDecl::Use(u)) => {
-                    out.extend(u.namespace().cloned());
+                    // a module's `share use` binds what it lists, not the
+                    // other module
+                    if m == 0 || matches!(st, Statement::UseDecl(_)) {
+                        out.extend(u.namespace().cloned());
+                    }
                     let target = self
                         .uses
                         .get(&(m, u.path.clone()))
@@ -923,11 +925,16 @@ impl Loader {
                             .insert(import.name.clone(), import.value.clone());
                     }
                 }
-                // a module's `share use` binds nothing in the module
-                if m != 0 {
-                    continue;
-                }
             }
+            // a module's `share use` binds what it lists where the name
+            // means nothing yet (the run's `bind_reexports`)
+            let names = if shared && m != 0 {
+                let new =
+                    |i: &Import| i.asked != Asked::Module && !self.prelude().contains(&i.name);
+                names.into_iter().filter(new).collect()
+            } else {
+                names
+            };
             // what the files loaded next, in a ring with this one, see
             for import in &names {
                 self.mods[m]
@@ -1031,10 +1038,12 @@ impl Loader {
                         }
                     }
                 }
-                Statement::UseDecl(u) | Statement::ShareDecl(ShareDecl::Use(u)) => {
+                st @ (Statement::UseDecl(u) | Statement::ShareDecl(ShareDecl::Use(u))) => {
+                    let reexports = matches!(st, Statement::ShareDecl(_));
                     for import in imports.get(&index).into_iter().flatten() {
                         let bound = last(&binders, &import.name);
                         let binds = match import.asked {
+                            _ if m != 0 && reexports => bound.is_none(),
                             Asked::Variant => true,
                             Asked::Everything => !matches!(bound, Some(Binder::Own(_))),
                             Asked::Module => {

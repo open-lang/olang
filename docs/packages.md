@@ -455,7 +455,8 @@ otc shelf add ooyeku/geometry@v1.2.0 --accept-moved
 
 ### Outdated and upgrade
 
-`otc outdated` lists each shelf or GitHub dependency: what it has, the
+`otc outdated` lists each shelf or GitHub dependency, and each that
+follows a branch of another git repository: what it has, the
 newest its requirement allows, and the newest there is (it reads GitHub
 for GitHub libraries; `--offline` uses only what the shelf holds). A
 dependency pinned to a folder at a commit shows the commits since. One
@@ -757,9 +758,9 @@ shelf resolved and a checksum of its contents. From there:
   any drift.
 - **A version asked for keeps its copy.** A dependency that asks for a
   version, tag, branch or commit keeps the copy its lock pins, whatever
-  the shelf gains, until `otc upgrade` moves it or the manifest asks for
+  the shelf or the repository gains, until `otc upgrade` moves it or the manifest asks for
   something else. An install that has no lock to keep, and `otc install
-  --update`, ask GitHub for a branch's newest commit; when GitHub cannot
+  --update`, ask the repository for a branch's newest commit; when GitHub cannot
   be reached, the lock's commit stays. A bare name follows the shelf: the next `otc install`
   re-pins it to what the name gives now, and says so.
 - **A library shelved at a commit** does not follow its checkout. `otc

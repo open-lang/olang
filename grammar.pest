@@ -394,7 +394,7 @@ type_annotation = { union_type | intersection_type | literal_type | anonymous_st
 // ambiguous with `|` precedence) and nested unions. Parameterized forms
 // must come before custom_type, or a bare identifier match would strand
 // their `<...>`.
-base_type_annotation = { result_type | map_type | generic_type | list_type | tuple_type | unit_type | literal_type | basic_type | custom_type }
+base_type_annotation = { anonymous_struct_type | result_type | map_type | generic_type | list_type | tuple_type | unit_type | literal_type | basic_type | custom_type }
 anonymous_struct_type = { "{" ~ struct_field_list? ~ "}" }
 // A built-in name ends at a word boundary: `Integer` and `Mapping` are
 // names of their own (custom types), not `Int` and `Map` with a tail.

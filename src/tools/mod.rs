@@ -14,6 +14,7 @@ pub mod fix; // `olang fix maps` — the migration to `.` and `??`
 pub mod fix_idioms; // `olang fix guards / defaults / first-last / units` — the 1.0 idioms
 pub mod fmt;
 pub mod keys; // the checker's key analysis: a `.key` read no construction has
+pub mod load_order; // a module's value that reads a function declared below it
 #[cfg(feature = "native")]
 pub mod lsp; // `olang lsp` — the language server over stdio
 #[cfg(feature = "native")]
@@ -27,8 +28,8 @@ pub mod test_progress; // `olang test`'s live line
 // the browser build runs one file's tests in place, with no child processes
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 pub mod test_runner;
-pub mod unclosed;
-pub mod untyped; // the class `untyped`: a function without a full signature // the class `unclosed`: a handle a function opens and nothing can close
+pub mod unclosed; // the class `unclosed`: a handle a function opens and nothing can close
+pub mod untyped; // the class `untyped`: a function without a full signature
 
 use std::path::{Path, PathBuf};
 

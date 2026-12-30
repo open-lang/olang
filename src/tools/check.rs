@@ -47,7 +47,11 @@ pub fn file_diagnostics(
         None => Vec::new(),
     };
     let context: Vec<&Program> = modules.iter().map(|(_, _, p)| p).collect();
-    let mut diagnostics = check_program_with_context(&context, program);
+    let mut diagnostics = match dir {
+        Some(d) => check_program_knowing(&context, program, &|| types_in_reach(program, d)),
+        None => check_program_with_context(&context, program),
+    };
+    diagnostics.extend(super::load_order::load_order_errors(program));
     diagnostics.extend(use_shadow_warnings(program, dir));
     if let Some(d) = dir {
         diagnostics.extend(unresolvable_uses(program, d));
@@ -2684,6 +2688,23 @@ enum SType {
 }
 
 impl SType {
+    /// The keys a value of this type is declared to carry: a shape's, and
+    /// those of a shape that may be `()` instead (the one branch a union
+    /// has that is `Unknown`).
+    fn shape(&self) -> Option<&[(std::string::String, SType)]> {
+        match self {
+            SType::Record(fields) => Some(fields),
+            SType::Union(branches) => {
+                let mut shapes = branches.iter().filter(|b| **b != SType::Unknown);
+                match (shapes.next(), shapes.next()) {
+                    (Some(SType::Record(fields)), None) => Some(fields),
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
     /// Deep reduction of a source annotation. Mirrors the runtime's
     /// `FieldTypeCheck::from_annotation` at the base level — wherever the
     /// runtime has no check, this is Unknown — and additionally keeps
@@ -2735,10 +2756,12 @@ impl SType {
             TypeAnnotation::Union { types } => {
                 // Mirror the runtime: a union with an unenforceable branch
                 // is entirely unchecked there, so it must be silent here.
-                if types
-                    .iter()
-                    .any(|t| crate::ast::FieldTypeCheck::from_annotation(t, type_params).is_none())
-                {
+                // A shape is checked nowhere at run time, and no value is
+                // proved against one here either: it stays for its keys.
+                if types.iter().any(|t| {
+                    !matches!(t, TypeAnnotation::Record { .. })
+                        && crate::ast::FieldTypeCheck::from_annotation(t, type_params).is_none()
+                }) {
                     SType::Unknown
                 } else {
                     SType::Union(
@@ -2959,7 +2982,7 @@ fn literal_type(e: &Expr) -> SType {
 fn annotation_names<'a>(ann: &'a TypeAnnotation, out: &mut Vec<&'a str>) {
     use TypeAnnotation as T;
     match ann {
-        T::Custom(name) | T::TypeVariable(name) => out.push(name),
+        T::Custom(name) => out.push(name),
         T::Generic {
             base_type,
             type_args,
@@ -3580,16 +3603,44 @@ fn imported_names(program: &Program) -> Option<std::collections::HashSet<String>
 /// Only `program`'s statements are walked; context contributes function
 /// signatures and struct shapes.
 pub fn check_program_with_context(context: &[&Program], program: &Program) -> Vec<CheckDiagnostic> {
+    check_program_knowing(context, program, &|| None)
+}
+
+/// Every type a run of a program could have declared by the time one of
+/// its annotations is checked, or `None` when that is not known.
+type TypesInReach<'a> = &'a dyn Fn() -> Option<std::collections::HashSet<String>>;
+
+/// `check_program_with_context`, which also reports a type name nothing
+/// declares, where `reach` can say what is declared. `reach` is asked once,
+/// and only when the file and its imports leave a name unexplained.
+fn check_program_knowing(
+    context: &[&Program],
+    program: &Program,
+    reach: TypesInReach,
+) -> Vec<CheckDiagnostic> {
     let mut checker = Checker::default();
     // Aliases first, so a signature collected below reduces through them
     // whatever the declaration order.
     let mut aliases: HashMap<String, crate::ast::TypeAnnotation> = HashMap::new();
+    // What a context module's own annotations mean by a name: its own alias
+    // of that name, else the one alias every module that has it agrees on.
+    // Two modules may each have a `Row`, and neither's is the other's.
+    let mut agreed: HashMap<String, crate::ast::TypeAnnotation> = HashMap::new();
     for p in context.iter().copied().chain(std::iter::once(program)) {
         for (name, target) in crate::ast::alias_declarations(&p.statements) {
+            let same = agreed.get(&name).is_none_or(|t| *t == target);
+            let meant = if same {
+                target.clone()
+            } else {
+                TypeAnnotation::Custom("Any".to_string())
+            };
+            agreed.insert(name.clone(), meant);
             aliases.insert(name, target);
         }
     }
-    CHECK_ALIASES.with(|a| *a.borrow_mut() = Some(aliases));
+    let read_through = |table: HashMap<String, crate::ast::TypeAnnotation>| {
+        CHECK_ALIASES.with(|a| *a.borrow_mut() = Some(table));
+    };
     // Two context modules may each declare a function of one name — the
     // SDK's `watch(keys)` and an application package's `watch(conn, cfg,
     // id, who)` — and the file means whichever it imported, which a flat
@@ -3600,6 +3651,9 @@ pub fn check_program_with_context(context: &[&Program], program: &Program) -> Ve
     let mut returns: HashMap<String, SType> = HashMap::new();
     let mut unsure: std::collections::HashSet<String> = std::collections::HashSet::new();
     for p in context {
+        let mut table = agreed.clone();
+        table.extend(crate::ast::alias_declarations(&p.statements));
+        read_through(table);
         let mut one = Checker::default();
         one.collect(p);
         for (name, sig) in &one.sigs {
@@ -3635,6 +3689,7 @@ pub fn check_program_with_context(context: &[&Program], program: &Program) -> Ve
         }
         checker.collect(p);
     }
+    read_through(aliases);
     checker.sigs.retain(|name, _| !ambiguous.contains(name));
     checker.needs.retain(|name, _| !ambiguous.contains(name));
     for name in &unsure {
@@ -3662,6 +3717,22 @@ pub fn check_program_with_context(context: &[&Program], program: &Program) -> Ve
         checker.check_statement(stmt, (0, 0));
     }
     checker.top_level_tail = false;
+    if !checker.unexplained.is_empty()
+        && let Some(declared) = reach()
+    {
+        for (name, span, site) in std::mem::take(&mut checker.unexplained) {
+            if !declared.contains(&name) {
+                checker.diag(
+                    span,
+                    false,
+                    format!(
+                        "{site} names unknown type '{name}' — declare it with \
+                         `type {name} = struct {{ ... }}` (or `enum`), or import it"
+                    ),
+                );
+            }
+        }
+    }
 
     // Scope and mutability come from the same validator the interpreter
     // runs before execution, so `olang check` and `olang run` report the
@@ -3692,33 +3763,6 @@ pub fn check_program_with_context(context: &[&Program], program: &Program) -> Ve
 /// name counts whatever it is, for the module it comes from may be one
 /// this pass was not given.
 fn known_types(context: &[&Program], program: &Program) -> std::collections::HashSet<String> {
-    fn add(statements: &[Statement], out: &mut std::collections::HashSet<String>) {
-        for stmt in statements {
-            match stmt.unwrapped() {
-                Statement::TypeDecl(t) | Statement::ShareDecl(crate::ast::ShareDecl::Type(t)) => {
-                    out.insert(t.name.clone());
-                    out.extend(t.type_params.iter().cloned());
-                }
-                Statement::ErrorTypeDecl(t) => {
-                    out.insert(t.name.clone());
-                }
-                Statement::TraitDecl(t) | Statement::ShareDecl(crate::ast::ShareDecl::Trait(t)) => {
-                    out.insert(t.name.clone());
-                }
-                Statement::ImplDecl(i) | Statement::ShareDecl(crate::ast::ShareDecl::Impl(i)) => {
-                    out.insert(i.type_name.clone());
-                }
-                Statement::UseDecl(u) | Statement::ShareDecl(crate::ast::ShareDecl::Use(u)) => {
-                    out.extend(
-                        u.items
-                            .iter()
-                            .filter_map(|i| i.bound_name().map(str::to_string)),
-                    );
-                }
-                _ => {}
-            }
-        }
-    }
     let mut out: std::collections::HashSet<String> =
         ["Int", "Float", "String", "Bool", "List", "Map", "Any"]
             .iter()
@@ -3726,9 +3770,76 @@ fn known_types(context: &[&Program], program: &Program) -> std::collections::Has
             .chain(crate::ast::BUILT_IN_TYPES.iter().map(|n| n.to_string()))
             .collect();
     for p in context.iter().copied().chain(std::iter::once(program)) {
-        add(&p.statements, &mut out);
+        declared_types(&p.statements, &mut out);
     }
     out
+}
+
+/// The types `program` and every module it loads, at any depth, declare or
+/// import: a run knows a type by its name once any module has declared it.
+/// `None` when a module cannot be read, or is one whose types olang does
+/// not list (a Rust extension's).
+fn types_in_reach(program: &Program, dir: &Path) -> Option<std::collections::HashSet<String>> {
+    let mut types = std::collections::HashSet::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut queue = vec![(program.clone(), dir.to_path_buf())];
+    while let Some((program, dir)) = queue.pop() {
+        declared_types(&program.statements, &mut types);
+        for u in crate::scoping::all_uses(&program) {
+            let name = u.path.first()?;
+            if u.path.len() == 1 && crate::stdlib::embedded::is_embedded(name) {
+                if seen.insert(PathBuf::from(name)) {
+                    let parsed = crate::stdlib::embedded::parsed(name).ok()??;
+                    queue.push(((*parsed).clone(), PathBuf::from(name)));
+                }
+                continue;
+            }
+            let file = use_candidates(&u.path, &dir)
+                .into_iter()
+                .find(|c| crate::vfs::is_file(c));
+            let Some(file) = file else {
+                if crate::stdlib::is_module_name(name) {
+                    continue;
+                }
+                return None;
+            };
+            if seen.insert(file.clone()) {
+                let src = crate::tools::read_source(&file).ok()?;
+                let folder = file.parent()?.to_path_buf();
+                queue.push((parsed_module(&file, &src)?, folder));
+            }
+        }
+    }
+    Some(types)
+}
+
+/// The type names `statements` declare or import.
+fn declared_types(statements: &[Statement], out: &mut std::collections::HashSet<String>) {
+    for stmt in statements {
+        match stmt.unwrapped() {
+            Statement::TypeDecl(t) | Statement::ShareDecl(crate::ast::ShareDecl::Type(t)) => {
+                out.insert(t.name.clone());
+                out.extend(t.type_params.iter().cloned());
+            }
+            Statement::ErrorTypeDecl(t) => {
+                out.insert(t.name.clone());
+            }
+            Statement::TraitDecl(t) | Statement::ShareDecl(crate::ast::ShareDecl::Trait(t)) => {
+                out.insert(t.name.clone());
+            }
+            Statement::ImplDecl(i) | Statement::ShareDecl(crate::ast::ShareDecl::Impl(i)) => {
+                out.insert(i.type_name.clone());
+            }
+            Statement::UseDecl(u) | Statement::ShareDecl(crate::ast::ShareDecl::Use(u)) => {
+                out.extend(
+                    u.items
+                        .iter()
+                        .filter_map(|i| i.bound_name().map(str::to_string)),
+                );
+            }
+            _ => {}
+        }
+    }
 }
 
 /// Top-level binding types as display text, for editor hover: function
@@ -3829,6 +3940,9 @@ struct Checker {
     /// Every type name an annotation here may write (`known_types`), and
     /// the type parameters of the declarations the walk is inside.
     known_types: std::collections::HashSet<String>,
+    /// Type names in annotations that nothing known explains or
+    /// resembles, each with where it is and what it annotates.
+    unexplained: Vec<(String, (u32, u32), String)>,
     type_params: Vec<String>,
     out: Vec<CheckDiagnostic>,
 }
@@ -4645,13 +4759,14 @@ type's name (until 2.0.0) — test the type with a guard, \
     /// parameter, a `let`, or a function's return — whichever file or
     /// macro output wrote it.
     fn check_shape_key(&mut self, object: &Expr, key: &str, via: &str, span: (u32, u32)) {
-        let SType::Record(fields) = self.infer(object) else {
+        let found = self.infer(object);
+        let Some(fields) = found.shape() else {
             return;
         };
         if fields.iter().any(|(n, _)| n == key) {
             return;
         }
-        let shape = SType::Record(fields.clone()).display();
+        let shape = SType::Record(fields.to_vec()).display();
         let nearest = fields
             .iter()
             .map(|(n, _)| n.as_str())
@@ -5528,6 +5643,11 @@ with the function as its result — write `spawn { … }`"
                 let message =
                     format!("{site} names unknown type '{name}' — did you mean `{meant}`?");
                 self.diag(span, false, message);
+            } else if !self.known_types.contains(name)
+                && !self.type_params.iter().any(|p| p == name)
+            {
+                self.unexplained
+                    .push((name.to_string(), span, site.to_string()));
             }
         }
     }
@@ -6719,6 +6839,90 @@ mod tests {
 
     fn check(src: &str) -> Vec<CheckDiagnostic> {
         check_program(&Parser::new().parse(src).expect("parses"))
+    }
+
+    /// The messages of every finding on `main` in a folder of `files`.
+    fn messages_in(tag: &str, files: &[(&str, &str)], main: &str) -> Vec<String> {
+        let dir = std::env::temp_dir().join(format!("olang_check_{tag}_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        for (name, text) in files {
+            std::fs::write(dir.join(name), text).unwrap();
+        }
+        let program = Parser::new().parse(main).expect("parses");
+        let found = file_diagnostics(&program, main, Some(&dir), Vec::new());
+        let _ = std::fs::remove_dir_all(&dir);
+        found.into_iter().map(|d| d.message).collect()
+    }
+
+    #[test]
+    fn a_type_name_nothing_declares_is_said() {
+        let d = messages_in(
+            "unknown_type",
+            &[],
+            "type P = struct { a: Int }\nfn f(p: Pp) = p\n",
+        );
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert!(
+            d[0].starts_with("parameter 'p' of f names unknown type 'Pp'"),
+            "{d:?}"
+        );
+        for known in [
+            "fn f(c: Channel, m: Module, q: HttpRequest, x: Any, xs: List<Frame>) = c\n",
+            "fn f<T>(x: T) -> T = { let y: T = x\n let g = (z: T) -> T => z\n g(y) }\n",
+            "type Box<T> = struct { v: T }\nfn f<T>(b: Box<T>) -> T = b.v\n",
+        ] {
+            let d = messages_in("known_type", &[], known);
+            assert!(d.is_empty(), "{known}: {d:?}");
+        }
+    }
+
+    #[test]
+    fn a_type_some_loaded_module_declares_is_not_said() {
+        let files = [
+            ("near.ol", "use far { two }\nshare fn one() = two()\n"),
+            (
+                "far.ol",
+                "type Kept = struct { a: Int }\nshare fn two() = Kept { a: 1 }\n",
+            ),
+        ];
+        let main = "use near { one }\nfn f(k: Kept) = k.a\nprintln(f(one()))\n";
+        assert!(messages_in("far_type", &files, main).is_empty());
+        // a module that is not there may be what declares it
+        let d = messages_in("no_module", &[], "use gone { one }\nfn f(k: Kept) = k\n");
+        assert!(d.iter().all(|m| !m.contains("Kept")), "{d:?}");
+    }
+
+    #[test]
+    fn each_module_means_its_own_type_of_a_name() {
+        let files = [(
+            "store.ol",
+            "share type Kept = { value: Any, at: Int }\n\
+             share fn load(id: Int) -> Kept | () = if id == 0 => () else => { value: id, at: 1 }\n",
+        )];
+        let main = "use store { load }\ntype Kept = { id: Int }\n\
+                    fn own(k: Kept) = k.id\nlet k = load(1)\nprintln(k.value, k.at, own({ id: 1 }))\n";
+        let d = messages_in("own_types", &files, main);
+        assert!(d.is_empty(), "{d:?}");
+        let d = messages_in("own_types_2", &files, &main.replace("k.at", "k.id"));
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert!(d[0].contains("`id` is not a key"), "{d:?}");
+    }
+
+    #[test]
+    fn a_union_with_a_record_shape_has_the_shapes_keys() {
+        for ty in ["{ b: Int } | ()", "() | { b: Int }"] {
+            let d = check(&format!("fn f(x: {ty}) = map_get(x, \"c\")\n"));
+            assert_eq!(d.len(), 1, "{ty}: {d:?}");
+            assert!(d[0].message.contains("`c`"), "{d:?}");
+            assert!(d[0].warning);
+            assert!(check(&format!("fn f(x: {ty}) = map_get(x, \"b\")\n")).is_empty());
+            let calls = format!("fn f(x: {ty}) -> {ty} = x\nf(())\nf({{ b: 1 }})\n");
+            assert!(check(&calls).is_empty(), "{ty}: {:?}", check(&calls));
+        }
+        // another branch may have the key
+        let d = check("fn f(x: { b: Int } | Map) = map_get(x, \"c\")\n");
+        assert!(d.is_empty(), "{d:?}");
     }
 
     #[test]

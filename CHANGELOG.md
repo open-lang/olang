@@ -32,11 +32,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   report each function with a parameter or a return value that has no
   type (the new class `untyped`). `promote = ["untyped"]` makes them
   errors. Programs run as before.
+- `olang check` reports a type name that nothing declares, such as `p:
+  Pp`, when it can read every module the file loads. Such a function
+  failed at its first call.
+- `olang check` reports a module whose top-level value or statement reads
+  a function declared further down. A `use` of the module stopped with
+  "Undefined variable"; the same file run as a program works.
+- `{ b: Int } | ()` is a type: a record shape can be a branch of a union.
+  The program doesn't check the shape as it runs, and `olang check` reads
+  its keys, as it now does for a named shape in a union.
 
 ### Changed
 
 - `otc outdated`, `otc upgrade` and `otc shelf upgrade` compare a
   dependency that asks for a branch by its commit, and say both commits.
+  `otc outdated` and `otc upgrade` do so for any git repository's branch.
+- A dependency on a branch of a git repository keeps the commit in
+  `olang.lock` when another dependency is added or upgraded. It moved to
+  the branch's newest.
 - A child process that ended long ago is let go: the 1,024 waited for
   last still answer, and 4,096 that nobody waited for. Every one was kept
   until the program ended, with up to 4 MB of its standard error.
@@ -58,6 +71,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   branch's newest commit.
 - Programs started together before their packages are downloaded wait for
   the first to fetch them. All but one failed.
+- `otc` commands that change the shelf take turns. Two `otc shelf add`
+  started together could lose one of the libraries.
+- `olang.lock` is written in one step, so an install cut short leaves the
+  old one whole.
+- A module can use a name it re-exports with `share use`. It was
+  undefined there.
+- A `let`, a lambda and a function inside a generic function can use its
+  type parameter `T`. The run said `T` was an unknown type.
 - A task that ends as soon as it starts always closes the channel
   `task.watch` ties to it, and its failure is not printed when a join
   collects it.

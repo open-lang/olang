@@ -2719,7 +2719,9 @@ and `use face.search as face_search` keeps both.
 
 `share use other { name }` re-exports an import (transitive
 sharing); `share use other { name as alias }` re-exports it under the
-alias.
+alias. The file itself can use the name too, unless the name already
+means something there: its own binding, an import or a builtin stays
+what it was.
 
 ### How `use` resolves
 

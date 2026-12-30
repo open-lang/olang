@@ -290,3 +290,89 @@ fn a_branch_dependency_moves_to_the_branchs_newest_commit_and_never_back() {
     offline.cleanup();
     let _ = make_writable_and_remove(&scratch);
 }
+
+#[test]
+fn a_branch_of_any_git_repository_is_followed_by_its_commit() {
+    let scratch = std::env::temp_dir().join(format!("otc_git_branch_repos_{}", std::process::id()));
+    let _ = make_writable_and_remove(&scratch);
+    let gh = FakeGitHub::start(&scratch);
+    let start = |name: &str| {
+        let work = publish_repo(&gh, name, &[("start", "0.1.0", "one", "")], true);
+        let first = git(&work, &["rev-parse", "HEAD"]);
+        (work, first)
+    };
+    let (shapes, shapes_first) = start("me/shapes");
+    let (colors, colors_first) = start("me/colors");
+    let m = Machine::new("git_branch", None);
+    m.ok(&m.dir, &["new", "app"]);
+    let app = m.dir.join("app");
+    let toml = std::fs::read_to_string(app.join("olang.toml")).unwrap();
+    let dep = |name: &str| {
+        let repo = gh.root.join(format!("me/{name}.git"));
+        format!(
+            "{name} = {{ git = '{}', branch = \"main\" }}\n",
+            repo.display()
+        )
+    };
+    let deps = format!("[dependencies]\n{}{}", dep("shapes"), dep("colors"));
+    let toml = if toml.contains("[dependencies]") {
+        toml.replace("[dependencies]", &deps)
+    } else {
+        format!("{toml}\n{deps}")
+    };
+    std::fs::write(app.join("olang.toml"), &toml).unwrap();
+    let lock = || std::fs::read_to_string(app.join("olang.lock")).unwrap();
+    m.ok(&app, &["install"]);
+    assert!(lock().contains(&shapes_first) && lock().contains(&colors_first));
+    let out = m.ok(&app, &["upgrade"]);
+    assert!(out.contains("every dependency is at the newest"), "{out}");
+
+    // both branches move: a run and an install keep the lock's commits,
+    // and an upgrade moves the dependency it names alone
+    let shapes_second = commit_to_main(&gh, &shapes, "two");
+    write_library(&colors, "colors", "0.1.0", "two", "");
+    git(&colors, &["commit", "-q", "-am", "two"]);
+    republish(&gh, "me/colors");
+    let colors_second = git(&colors, &["rev-parse", "HEAD"]);
+    m.ok(&app, &["install"]);
+    assert!(lock().contains(&shapes_first), "{}", lock());
+    let j = m.otc(&app, &["outdated", "--format", "json"]).json();
+    let row = |name: &str| {
+        let rows = j["dependencies"].as_array().unwrap();
+        rows.iter().find(|r| r["name"] == name).unwrap().clone()
+    };
+    assert_eq!(row("shapes")["behind"], true, "{j}");
+    assert_eq!(row("shapes")["branch_commit"], shapes_second, "{j}");
+    let out = m.ok(&app, &["upgrade", "shapes", "--dry-run"]);
+    assert!(out.contains(&shapes_second[..12]), "{out}");
+    assert!(lock().contains(&shapes_first), "a dry run writes nothing");
+    m.ok(&app, &["upgrade", "shapes"]);
+    assert!(lock().contains(&shapes_second), "{}", lock());
+    assert!(lock().contains(&colors_first), "{}", lock());
+    m.ok(&app, &["upgrade"]);
+    assert!(lock().contains(&colors_second), "{}", lock());
+    m.cleanup();
+    let _ = make_writable_and_remove(&scratch);
+}
+
+#[test]
+fn shelf_changes_started_together_all_land() {
+    let m = Machine::new("shelf_together", None);
+    let names: Vec<String> = (0..8).map(|i| format!("lib{i}")).collect();
+    for n in &names {
+        std::fs::create_dir_all(m.dir.join(n)).unwrap();
+        write_library(&m.dir.join(n), n, "0.1.0", "one", "");
+    }
+    m.ok(&m.dir, &["shelf", "list"]);
+    std::thread::scope(|s| {
+        for n in &names {
+            let m = &m;
+            s.spawn(move || m.ok(&m.dir, &["shelf", "add", &format!("./{n}")]));
+        }
+    });
+    let shelf = std::fs::read_to_string(m.home.join("shelf.toml")).unwrap();
+    for n in &names {
+        assert!(shelf.contains(n.as_str()), "{n} is missing:\n{shelf}");
+    }
+    m.cleanup();
+}

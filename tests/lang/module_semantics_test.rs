@@ -153,3 +153,70 @@ fn a_function_below_the_test_blocks_is_seen_by_each() {
     }
     let _ = std::fs::remove_dir_all(&base);
 }
+
+/// A folder of `files`, for one test.
+fn folder(tag: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
+    let base = std::env::temp_dir().join(format!("olang_{tag}_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(&base).unwrap();
+    for (name, text) in files {
+        std::fs::write(base.join(name), text).unwrap();
+    }
+    base
+}
+
+#[test]
+fn a_module_can_use_what_it_reexports() {
+    let base = folder(
+        "reexport_used",
+        &[
+            (
+                "inner.ol",
+                "share fn one() = 1\nshare fn two() = 2\nshare type Color = enum { Red, Blue(Int) }\n",
+            ),
+            ("wild.ol", "share fn five() = 5\n"),
+            (
+                "front.ol",
+                "share use inner { one, two as deux, Color }\nshare use wild { * }\n\
+                 share let four = one() + 3\n\
+                 share fn all() = [one(), deux(), five(), Blue(2)]\n",
+            ),
+            (
+                "main.ol",
+                "use front { four, all, one }\nprintln(four, all(), one())\n",
+            ),
+        ],
+    );
+    let (ok, out) = run_in(&base, "main.ol");
+    assert!(ok, "{out}");
+    assert_eq!(out.trim(), "4 [1, 2, 5, Blue(2)] 1");
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn a_reexport_leaves_the_names_its_module_already_has() {
+    let base = folder(
+        "reexport_kept",
+        &[
+            ("other.ol", "share fn pick() = \"other\"\n"),
+            (
+                "inner.ol",
+                "share fn pick() = \"inner\"\nshare fn size(x) = 0\nshare fn own() = \"inner\"\n",
+            ),
+            (
+                "front.ol",
+                "use other { pick }\nfn own() = \"front\"\n\
+                 share use inner { pick, size as len, own, gone }\n\
+                 share fn seen() = [pick(), len(\"abc\"), own()]\n",
+            ),
+            (
+                "main.ol",
+                "use front { seen, pick }\nprintln(seen(), pick())\n",
+            ),
+        ],
+    );
+    let (ok, out) = run_in(&base, "main.ol");
+    assert!(ok, "{out}");
+    assert_eq!(out.trim(), "[\"other\", 3, \"front\"] inner");
+    let _ = std::fs::remove_dir_all(&base);
+}

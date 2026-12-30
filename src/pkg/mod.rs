@@ -749,7 +749,22 @@ fn resolve_dependency_with(
             } else {
                 cache::GitRef::Default
             };
-            let fetched = cache::fetch_git(git, &git_ref, options.offline)
+            // the lock's commit stays while the manifest asks for the same
+            // ref, unless this dependency is one being moved
+            let reference = requested_git_ref(rev, tag, branch);
+            let pinned = previous.and_then(|p| match &p.source {
+                LockedSource::Git {
+                    git: g,
+                    rev,
+                    reference: r,
+                } if g == git && *r == reference => Some(cache::GitRef::Rev(rev.clone())),
+                _ => None,
+            });
+            let moves = options.refresh || options.upgrade.iter().any(|n| n == name);
+            let fetched = pinned
+                .filter(|_| !moves)
+                .and_then(|pin| cache::fetch_git(git, &pin, options.offline).ok())
+                .map_or_else(|| cache::fetch_git(git, &git_ref, options.offline), Ok)
                 .map_err(|e| PkgError::Fetch(e.to_string()))?;
             let checksum = cache::checksum_dir(&fetched.dir).ok();
             let deps = sub_dependency_names(&fetched.dir);
@@ -760,7 +775,7 @@ fn resolve_dependency_with(
                     source: LockedSource::Git {
                         git: git.clone(),
                         rev: fetched.rev.unwrap_or_default(),
-                        reference: requested_git_ref(rev, tag, branch),
+                        reference,
                     },
                     checksum,
                     dependencies: deps,
@@ -873,7 +888,11 @@ fn replay_lock(
                     reference,
                     ..
                 },
-            ) => git == locked_git && *reference == requested_git_ref(rev, tag, branch),
+            ) => {
+                git == locked_git
+                    && *reference == requested_git_ref(rev, tag, branch)
+                    && !options.upgrade.iter().any(|n| n == name)
+            }
             (dep, LockedSource::Registry { .. }) if dep.is_registry() => {
                 match (&locked.version, dep.version_req()) {
                     (Some(v), Some(req)) => {

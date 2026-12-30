@@ -553,7 +553,7 @@ impl Shelf {
     /// Hold the shelf while it is read, changed and saved, so that programs
     /// started together do not write over each other's copies. Load it
     /// after this answers.
-    pub(crate) fn lock() -> Result<std::fs::File, ShelfError> {
+    pub fn lock() -> Result<std::fs::File, ShelfError> {
         crate::pkg::cache::lock_file(&Self::file().with_extension("toml.lock"))
             .map_err(|e| ShelfError::Io(format!("cannot lock the shelf: {e}")))
     }

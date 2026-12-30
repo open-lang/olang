@@ -898,6 +898,12 @@ pub struct Parser {
     meta_fn_count: std::cell::Cell<usize>,
     /// How deep inside other expressions the one being built is.
     expr_depth: std::cell::Cell<usize>,
+    /// The type parameters of the functions around what is being built,
+    /// innermost last, each with whether the build has reached that
+    /// function's body. There its `T` is a type variable, which nothing
+    /// checks; in the signature it stays a name, which the declaration's
+    /// own `type_params` erase and its bounds read.
+    type_scope: std::cell::RefCell<Vec<(String, bool)>>,
     /// A spans parse (`parse_with_spans`): each expression is wrapped in
     /// `Expr::At` with its byte range, and each statement's range goes in
     /// `stmt_spans`, keyed by the line and column its `Located` carries.
@@ -963,6 +969,7 @@ impl Parser {
             saw_decorated: std::cell::Cell::new(false),
             meta_fn_count: std::cell::Cell::new(0),
             expr_depth: std::cell::Cell::new(0),
+            type_scope: std::cell::RefCell::new(Vec::new()),
             spans: std::cell::Cell::new(false),
             stmt_spans: std::cell::RefCell::new(Default::default()),
             span_base: std::cell::Cell::new(0),
@@ -1217,6 +1224,7 @@ impl Parser {
         self.saw_meta_fn.set(false);
         self.saw_decorated.set(false);
         self.meta_fn_count.set(0);
+        self.type_scope.borrow_mut().clear();
         // A UTF-8 BOM (files from Windows editors) is invisible in every
         // editor but fails the grammar at 1:1 with a baffling caret at
         // nothing. Strip it before parsing.
@@ -2937,7 +2945,14 @@ impl Parser {
                 })
             }
             Rule::unit_type => Ok(TypeAnnotation::Unit),
-            Rule::custom_type => Ok(TypeAnnotation::Custom(pair.as_str().to_string())),
+            Rule::custom_type => {
+                let name = pair.as_str().to_string();
+                Ok(if self.is_type_variable(&name) {
+                    TypeAnnotation::TypeVariable(name)
+                } else {
+                    TypeAnnotation::Custom(name)
+                })
+            }
             Rule::generic_type => {
                 let mut inner_pairs = pair.into_inner();
 
@@ -4208,7 +4223,31 @@ impl Parser {
         (names, bounds)
     }
 
+    /// Whether `name` is a type parameter of a function whose body is being
+    /// built.
+    fn is_type_variable(&self, name: &str) -> bool {
+        self.type_scope
+            .borrow()
+            .iter()
+            .rev()
+            .find(|(n, _)| n == name)
+            .is_some_and(|(_, in_body)| *in_body)
+    }
+
     fn build_function_decl(&self, pairs: Pairs<Rule>) -> Result<FunctionDecl, ParseError> {
+        let outer = self.type_scope.borrow().len();
+        let decl = self.build_function_parts(pairs, outer);
+        self.type_scope.borrow_mut().truncate(outer);
+        decl
+    }
+
+    /// `build_function_decl`, whose type parameters go in `type_scope` from
+    /// `outer` on.
+    fn build_function_parts(
+        &self,
+        pairs: Pairs<Rule>,
+        outer: usize,
+    ) -> Result<FunctionDecl, ParseError> {
         let mut pairs = pairs.filter(|p| !Self::is_kw_pair(p.as_rule())).peekable();
 
         let name_pair = pairs.next().ok_or_else(|| ParseError::InvalidSyntax {
@@ -4229,6 +4268,9 @@ impl Parser {
             match pair.as_rule() {
                 Rule::type_params => {
                     let (names, bounds) = self.parse_type_params(pair);
+                    self.type_scope
+                        .borrow_mut()
+                        .extend(names.iter().map(|n| (n.clone(), false)));
                     type_params = names;
                     type_param_bounds = bounds;
                 }
@@ -4239,6 +4281,9 @@ impl Parser {
                     return_type = Some(self.build_type_annotation(pair.into_inner())?);
                 }
                 Rule::expr => {
+                    for (_, in_body) in &mut self.type_scope.borrow_mut()[outer..] {
+                        *in_body = true;
+                    }
                     // `fn f() = {}` is an empty body, as `if c => {}` is an
                     // empty branch: a block whose value is `()`, not an
                     // empty object (write `#{}` or `({})` for one).

@@ -272,6 +272,44 @@ impl Interpreter {
         self.environment.define(name, value);
     }
 
+    /// Bind in a module what its own `share use` lists, so its functions can
+    /// call what it re-exports. A name that already means something there
+    /// (its own, an import, a builtin) keeps that meaning, and one the
+    /// other module lacks is passed over, as the re-export passes it over.
+    fn bind_reexports(&mut self, module: &Value, items: &[crate::ast::UseItem]) {
+        let Value::Struct { fields, .. } = module else {
+            return;
+        };
+        let mut names: Vec<(String, String)> = Vec::new();
+        for item in items {
+            match (item.source_name(), item.bound_name()) {
+                (Some(source), Some(bound)) => {
+                    names.push((source.to_string(), bound.to_string()));
+                    // an enum brings its constructors, as a `use` of it does
+                    if let Some(Value::TypeInfo(info)) = fields.get(source)
+                        && let crate::ast::TypeDefinition::Enum { variants } = &info.definition
+                    {
+                        names.extend(variants.iter().map(|v| (v.name.clone(), v.name.clone())));
+                    }
+                }
+                _ => names.extend(
+                    fields
+                        .keys()
+                        .map(String::from)
+                        .filter(|n| !n.starts_with("__"))
+                        .map(|n| (n.clone(), n)),
+                ),
+            }
+        }
+        for (source, bound) in names {
+            if self.environment.get(&bound).is_none()
+                && let Some(value) = self.get_module_export(module, &source)
+            {
+                self.define_imported(bound, value);
+            }
+        }
+    }
+
     /// Bind what a `use` lists. Two rules keep an import from replacing
     /// a name it was not asked for:
     ///
@@ -1020,6 +1058,8 @@ already binds — an import never replaces a program's own name. Alias the impor
                                 // Handle transitive sharing: re-export items from another module
                                 let dep_module_path = use_decl.path.join(".");
                                 let module = self.load_module_from_file(&dep_module_path)?;
+
+                                self.bind_reexports(&module, &use_decl.items);
 
                                 // Re-export the specified items
                                 for item in &use_decl.items {

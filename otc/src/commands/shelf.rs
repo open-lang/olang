@@ -128,6 +128,18 @@ pub(crate) fn load() -> Result<Shelf> {
     })
 }
 
+/// The shelf, for a command that changes it and saves it: commands started
+/// together take turns, for as long as the first answer is held. A dry run
+/// changes nothing and waits for nobody.
+pub(crate) fn load_to_change() -> Result<(Option<std::fs::File>, Shelf)> {
+    let turn = if ctx().dry_run {
+        None
+    } else {
+        Some(Shelf::lock().map_err(|e| fail(e.to_string(), "otc doctor"))?)
+    };
+    Ok((turn, load()?))
+}
+
 fn save(shelf: &Shelf) -> Result<()> {
     shelf.save().map_err(|e| fail(e.to_string(), "otc doctor"))
 }
@@ -490,7 +502,7 @@ pub(crate) fn add(
     rev: Option<&str>,
     accept_moved: bool,
 ) -> Result<(String, Option<ShelfCopy>)> {
-    let mut shelf = load()?;
+    let (_turn, mut shelf) = load_to_change()?;
     let mut changes = Changes::new("shelf add");
     let result = match read_spec(spec, rev)? {
         Spec::Folder(dir) => {
@@ -594,7 +606,7 @@ pub(crate) fn add(
 }
 
 fn use_default(spec: &str) -> Result<()> {
-    let mut shelf = load()?;
+    let (_turn, mut shelf) = load_to_change()?;
     let (name, label) = match spec.split_once('@') {
         Some((n, l)) => (n.to_string(), Some(l.to_string())),
         None => (spec.to_string(), None),
@@ -865,7 +877,7 @@ fn outdated(names: &[String]) -> Result<()> {
 }
 
 fn upgrade(names: &[String], accept_moved: bool) -> Result<()> {
-    let mut shelf = load()?;
+    let (_turn, mut shelf) = load_to_change()?;
     for n in names {
         if shelf.library(n).is_none() {
             return Err(fail(
@@ -968,7 +980,7 @@ fn upgrade(names: &[String], accept_moved: bool) -> Result<()> {
 }
 
 fn remove(spec: &str, yes: bool) -> Result<()> {
-    let mut shelf = load()?;
+    let (_turn, mut shelf) = load_to_change()?;
     let (name, label) = match spec.split_once('@') {
         Some((n, l)) => (n, Some(l)),
         None => (spec, None),
@@ -1075,7 +1087,7 @@ fn remove(spec: &str, yes: bool) -> Result<()> {
 /// `otc shelf prune [--yes]`: the copies nothing uses and that are not
 /// what their name gives. Returns the bytes freed (or that would be).
 pub(crate) fn prune(yes: bool, report: bool) -> Result<u64> {
-    let mut shelf = load()?;
+    let (_turn, mut shelf) = load_to_change()?;
     let users = usage(&shelf);
     let dry = ctx().dry_run || !yes;
     let mut doomed: Vec<(String, ShelfCopy)> = Vec::new();
@@ -1131,7 +1143,7 @@ pub(crate) fn prune(yes: bool, report: bool) -> Result<u64> {
 }
 
 fn restore(name: Option<&str>) -> Result<()> {
-    let mut shelf = load()?;
+    let (_turn, mut shelf) = load_to_change()?;
     let mut changes = Changes::new("shelf restore");
     let names: Vec<&str> = match name {
         Some(n) => vec![n],

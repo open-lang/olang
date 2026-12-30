@@ -139,8 +139,16 @@ impl Lockfile {
         Self::from_toml(&text)
     }
 
+    /// Written beside its place and then renamed into it, so a reader, or
+    /// an install cut short, never finds half a lock.
     pub fn save(&self, dir: &Path) -> Result<(), String> {
-        std::fs::write(dir.join("olang.lock"), self.to_toml()).map_err(|e| e.to_string())
+        let staged = dir.join(format!(".olang.lock.{}", std::process::id()));
+        std::fs::write(&staged, self.to_toml())
+            .and_then(|_| std::fs::rename(&staged, dir.join("olang.lock")))
+            .map_err(|e| {
+                let _ = std::fs::remove_file(&staged);
+                e.to_string()
+            })
     }
 }
 
@@ -174,6 +182,32 @@ mod tests {
         let text = lock.to_toml();
         let reparsed = Lockfile::from_toml(&text).unwrap();
         assert_eq!(lock, reparsed);
+    }
+
+    #[test]
+    fn a_save_replaces_the_file_whole_and_a_failed_one_leaves_nothing() {
+        let dir = std::env::temp_dir().join(format!("olang_lock_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let names = |dir: &Path| -> Vec<String> {
+            let entries = std::fs::read_dir(dir).unwrap();
+            entries
+                .map(|e| e.unwrap().file_name().into_string().unwrap())
+                .collect()
+        };
+        std::fs::write(dir.join("olang.lock"), "x".repeat(4096)).unwrap();
+        Lockfile::new().save(&dir).unwrap();
+        let text = std::fs::read_to_string(dir.join("olang.lock")).unwrap();
+        assert_eq!(text, Lockfile::new().to_toml());
+        assert_eq!(names(&dir), ["olang.lock"]);
+
+        // a folder in the lock's place: the rename fails, and the staged
+        // file goes with it
+        std::fs::remove_file(dir.join("olang.lock")).unwrap();
+        std::fs::create_dir(dir.join("olang.lock")).unwrap();
+        assert!(Lockfile::new().save(&dir).is_err());
+        assert_eq!(names(&dir), ["olang.lock"]);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

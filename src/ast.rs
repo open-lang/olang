@@ -1905,6 +1905,7 @@ pub const BUILT_IN_TYPES: &[&str] = &[
     "HttpRequest",
     "HttpResponse",
     "KeyPair",
+    "Module",
     "Process",
     "Pty",
     "PublicKey",

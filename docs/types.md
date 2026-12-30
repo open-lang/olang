@@ -227,8 +227,10 @@ Details worth knowing:
   String and rejects everything else, at the same O(1) cost (branch
   count is annotation-sized). Branches keep their own rules: a
   `Result<Int, String> | Int` union applies the payload check when the
-  value is a Result. A union containing an unenforceable branch (e.g. a
-  generic parameter) is entirely unchecked rather than wrongly strict.
+  value is a Result. A union containing an unenforceable branch (a
+  generic parameter, a record shape) is unchecked as the program runs.
+  `olang check` still reads the keys of a shape that may be missing:
+  `x: { b: Int } | ()` with `map_get(x, "c")` is reported.
 
   ```olang no-run
   fn tag(x: Int | String) -> String = show(x)
@@ -245,8 +247,8 @@ Details worth knowing:
 - **Generic type parameters are erased.** In `fn first<T>(xs: List<T>)
   -> T`, the `T` has no runtime identity and is never checked, but the
   `List` base still is, and trait *bounds* on generics are enforced.
-  A function declared inside another cannot use the outer function's
-  `T`; give it a type parameter of its own.
+  Inside the function, a `let`, a lambda and a function declared there
+  can use its `T` too.
 - **Checks are precomputed.** The work happens once, at declaration, and
   a call pays one tag comparison per annotated site.
 
@@ -284,9 +286,15 @@ What it proves:
 - **Record literals against a shape**: with `type P = { a: Int }`,
   `let p: P = { a: "x" }` reports `field 'a' of let binding 'p' expects
   Int, got String`. A field the literal leaves out is not reported.
-- **Misspelt type names**: `x: Strng` is reported where it is written,
-  with the name it resembles. A name nothing known resembles is left
-  alone, for it may be a type the checker cannot see.
+- **Unknown type names**: `x: Strng` is reported where it is written,
+  with the name it resembles. A name nothing known resembles is reported
+  when olang can read every module the file loads, at any depth, and none
+  declares it. With a module it cannot read (a Rust extension's), it says
+  nothing.
+- **A module's value that reads a later function**: a file that `share`s
+  something runs its statements in order when it is imported, so `share
+  let table = [area]` above `fn area` is reported. A program's own
+  functions are all declared before it starts.
 - **Arity of calls to known functions**: too many arguments always, too
   few when the missing parameters have no defaults.
 - **Struct literals against their declarations**: mirroring the
