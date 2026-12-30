@@ -621,7 +621,7 @@ message, tags, line, column, end_line, end_column, range }`:
 - `code` is the rule: `syntax`, `macro`, `scope`, `runtime`, `type`,
   `advisory`, or an advisory's class (`shadow`, `exhaustiveness`,
   `shape`, `keys`, `result`, `copy`, `no_effect`, `pattern`,
-  `unclosed`). `unused` is
+  `unclosed`, `untyped`). `unused` is
   a name nothing reads, and `allow` is an
   [allow comment](#allowing-one-line) that names no class. `manifest` is
   a problem in `olang.toml`, such as an `olang` version that does not
@@ -805,6 +805,8 @@ judgement about intent rather than a provable contradiction.
   or `vt.free` for it leaves it open until the program ends. One that is
   returned, stored or passed on is not reported, nor is one in `main` or
   in a function that loops for good.
+- **A function without its types**, when the project asks for it: see
+  [Strict typing](#strict-typing).
 - **An `==` between values of provably different types**: `"yes" ==
   true`; is always false (values of different types never compare
   equal), so the comparison is almost certainly not the one intended.
@@ -843,7 +845,7 @@ let cell = 2
 
 The names are the classes `[check] promote` takes (`exhaustiveness`,
 `shape`, `keys`, `result`, `shadow`, `copy`, `no_effect`, `tier`, `pattern`,
-`unclosed`), plus
+`unclosed`, `untyped`), plus
 `unused` for the hint of a name nothing reads and `all` for every one of
 them; a list is separated by commas, and the text after its last name is
 free. An allow applies to its one line, the line a finding is reported
@@ -1068,7 +1070,8 @@ prepend; see [the rebind forms](performance.md#the-rebind-forms)),
 `no_effect` (an expression statement whose value is dropped and whose
 evaluation does nothing else, and `spawn f` where `f` is not called),
 `unclosed` (a terminal, folder watch or screen a function opens and
-nothing closes), `tier` (a function `olang check --tier`
+nothing closes), `untyped` (a function without its types, in a project
+that asks for [strict typing](#strict-typing)), `tier` (a function `olang check --tier`
 finds the bytecode tier refuses), `pattern` (a struct pattern that takes
 a struct of another declared type, which it does since a struct pattern
 compares fields and not the type's name: a `Circle { r }` arm before a
@@ -1092,6 +1095,41 @@ comment](#allowing-one-line), which wins over `promote`. A name
 olang.toml that olang does not read (a near miss such as
 `[dependancies]` or `autors`; other tools' sections, such as `[bundle]`
 or `[plugin]`, pass).
+
+### Strict typing
+
+A project asks `olang check` to report every function whose types are
+not all written:
+
+```toml
+[check]
+strict = true
+```
+
+Each named function with a parameter or a return value that has no type
+is then a warning at its name, of the class `untyped`:
+
+```text
+  ⚠ `area` has no type for `w`, `h`, and no return type (`-> ()` when it
+  │ returns nothing)
+```
+
+Functions inside functions, in `test` blocks and in `impl` blocks count.
+`self` needs no type, and lambdas, the methods a `trait` declares and
+functions a macro wrote or rewrote (one under an `@name`) are left out. The project's own files are
+checked, never its dependencies', and the program runs as before.
+
+To fail the check instead, promote the class, which turns the setting on
+by itself:
+
+```toml
+[check]
+promote = ["untyped"]
+```
+
+`// allow: untyped` at the end of a function's `fn` line, or on the line
+above it, leaves that one out. [Typing an existing
+program](types.md#typing-an-existing-program) has an order to work in.
 
 ### Stable items across versions
 

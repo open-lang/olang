@@ -995,7 +995,8 @@ These are real boundaries, stated so you can predict them:
 - **Tracing garbage collection.** Memory is reference-counted; `gc.rs` holds
   only the safepoint flags the interpreter polls. olang values are
   immutable, and only a cell or a shared reference can be made to hold
-  itself; such a cycle leaks rather than being collected.
+  itself; the cycle collector (`src/cycles.rs`) looks for those loops
+  alone and frees them.
 - **Automatic SIMD vectorization.** Bulk numeric work belongs in
   vectorized column operations, which
   [the ods data stack](stdlib.md#ods-series-and-frames) provides.

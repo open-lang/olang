@@ -48,10 +48,10 @@ println(warm_days([21.5, 19.0, 23.5, 24.0, 18.5], 20.0))   // 3
 olang holds you to those types. Pass `warm_days` a string and `olang
 check` tells you before the program runs; if the mistake is one it can't
 prove, the call itself stops with an error that names the parameter. In
-1.2 the annotations are optional, and a function without them accepts
+1.3 the annotations are optional, and a function without them accepts
 anything. This book writes them on every function all the same, because
 they document the code, catch mistakes early and let the compiler produce
-faster code. A later release is planned to require them. [Types](types.md)
+faster code. olang 2.0 is planned to require them. [Types](types.md)
 has the details.
 
 A lot comes in the box. Besides text, lists and files, the standard

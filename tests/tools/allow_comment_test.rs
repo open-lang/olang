@@ -149,6 +149,71 @@ fn an_error_is_never_silenced() {
 }
 
 #[test]
+fn a_strict_project_hears_of_functions_without_types() {
+    let source = "fn area(w, h) = w * h\n// allow: untyped\nfn b(x) = x\n\
+        let c = (x) => x\nprintln(area(2, 3) + b(1) + c(1))\n";
+    let dir = project("strict", &[("olang.toml", &toml("")), ("main.ol", source)]);
+    let (code, ds, doc) = json(&dir, "main.ol");
+    assert_eq!((code, ds.len()), (0, 0), "{doc}");
+
+    std::fs::write(dir.join("olang.toml"), toml("[check]\nstrict = true\n")).unwrap();
+    let (code, ds, doc) = json(&dir, "main.ol");
+    assert_eq!(code, 0, "{doc}");
+    assert_eq!(
+        ds,
+        vec![(1, "untyped".to_string(), "warning".to_string())],
+        "{doc}"
+    );
+    let (code, text) = olang(&dir, &["check", "main.ol"]);
+    assert_eq!(code, 0, "{text}");
+    assert!(text.contains("`area` has no type for `w`, `h`"), "{text}");
+
+    // naming the class turns it on, as an error
+    std::fs::write(
+        dir.join("olang.toml"),
+        toml("[check]\npromote = [\"untyped\"]\n"),
+    )
+    .unwrap();
+    let (code, text) = olang(&dir, &["check", "main.ol"]);
+    assert_eq!(code, 1, "{text}");
+    assert!(text.contains("1 problem found"), "{text}");
+    // `all` alone does not
+    std::fs::write(
+        dir.join("olang.toml"),
+        toml("[check]\npromote = [\"all\"]\n"),
+    )
+    .unwrap();
+    let (code, text) = olang(&dir, &["check", "main.ol"]);
+    assert_eq!(code, 0, "{text}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_function_a_macro_wrote_needs_no_types() {
+    let source = "meta fn twin(decl: String) -> String = decl + \"\\nfn made(a) = a\"\n\
+        @twin\nfn own(a: Int) -> Int = a\nfn bare(a) = a\nprintln(own(1) + made(2) + bare(3))\n";
+    let dir = project(
+        "strict-macro",
+        &[
+            ("olang.toml", &toml("[check]\nstrict = true\n")),
+            ("main.ol", source),
+        ],
+    );
+    let (_, ds, doc) = json(&dir, "main.ol");
+    assert_eq!(
+        ds,
+        vec![(4, "untyped".to_string(), "warning".to_string())],
+        "{doc}"
+    );
+    let (_, text) = olang(&dir, &["check", "main.ol"]);
+    assert!(
+        text.contains("`bare` has") && !text.contains("`made` has"),
+        "{text}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn an_allow_wins_over_promote() {
     let dir = project(
         "promote",

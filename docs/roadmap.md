@@ -35,8 +35,8 @@ polished on); those rows are kept together under
 ## Releases
 
 There is one list of work and no schedule. Everything in this file, and
-the native compiler's remaining work, is backlog. Minor releases (1.3,
-1.4 and on) take items from it as they are ready, up to
+the native compiler's remaining work, is backlog. Minor releases (1.4,
+1.5 and on) take items from it as they are ready, up to
 2.0.0. A fix ships in the next release, minor or patch.
 
 Work lands on `main`, and every release is cut from it.
@@ -74,7 +74,7 @@ migrator ships in the last minor before 2.0.0 and rewrites what it can.
 
 | Item | Evidence | Done when |
 |---|---|---|
-| `[olang]` The friction additions | `is_map`/`is_number` (9 and 4 definitions, 58 inline `typeof` tests); `stats.median` (copied 12 times); a checker warning for a parameter named like a stdlib module, and for `spawn f` with an uncalled function | each added |
+| `[olang]` The friction additions | `is_map`/`is_number` (9 and 4 definitions, 58 inline `typeof` tests); `stats.median` (copied 12 times) | each added |
 | `[olang]` `first` and `last` cost twice a guarded index | compiled tiers: 2M calls ~420 ms against ~210 ms for `len(xs) > 0 => xs[0]`; they compile as a generic builtin call | compiled as an index with an empty check |
 | `[olang]` A list held in a map is copied on every append on the compiled tiers | `map_set(m, "log", map_get(m, "log") + [line])` copies the list: 10,000 appends 110 ms, 40,000 1,993 ms, which is quadratic (a terminal UI's log keeps its lines in 256-line chunks to avoid it). `m = map_update(m, "log", (xs) => xs + [line])` (0.88) moves the list out and is linear on the interpreter (`--no-ovm`: 20,000 27 ms, 160,000 202 ms) but not tiered (37 ms, 5,127 ms, re-measured 2026-10-11): the VM hands the lambda its argument by reference (`execute` takes a slice), so `xs + [line]` copies, and the JIT's list concatenation allocates anew | appending to a list held in a map is amortised O(1) on every tier (an owned-argument call for `map_update`'s function, or a `map_take`), pinned by a scaling test |
 | `[olang]` A closure over a large local pays per call on the bytecode tier | a capture benchmark: `map` over 20,000 indices with `(i) => xs[i]`, `xs` a local 100k list, costs 23,550 ns an element against 50 for a parameter or global capture; 2,000 calls take 47 ms compiled, 0 ms under `--no-ovm`. Closure *creation* was fixed in W22; this is the call | a captured local is shared, not copied per call; 04's local-capture rows within 2× of the parameter rows |

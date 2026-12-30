@@ -8,7 +8,7 @@ are the exception: each carries a class name, listed
 [at the end](#olang-check-classes).
 
 The wording of a message may be improved in any release, so a program
-shouldn't match on it. The messages below are those of olang 1.2.0.
+shouldn't match on it. The messages below are those of olang 1.3.0.
 
 Part of [the olang book](README.md) · [Common pitfalls](pitfalls.md) ·
 [olang for LLMs](llms.md).
@@ -173,7 +173,7 @@ which stays the same when a message is reworded. The errors are `syntax`, `macro
 `scope`, `runtime`, `type` and `manifest` (an `olang.toml` problem).
 The advisory classes, which warn but let the program run, are
 `exhaustiveness`, `shape`, `keys`, `result`, `shadow`, `copy`,
-`no_effect`, `pattern`, `unclosed` and `tier`; `unused` marks a name nothing reads, and
+`no_effect`, `pattern`, `unclosed`, `untyped` and `tier`; `unused` marks a name nothing reads, and
 `allow` an allow comment that names no class. [Promoting
 advisories](tooling.md#promoting-advisories) says what each advisory
 class finds and how a project turns one into an error, and [Allowing

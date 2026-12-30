@@ -1090,6 +1090,13 @@ fn diagnostics(text: &str, doc_dir: Option<&std::path::Path>) -> Vec<Diagnostic>
                     }],
                     Ok(expanded_program) => {
                         let mut out = program_diagnostics(&expanded_program, &exp.text, doc_dir);
+                        // a function a macro wrote is not the author's to annotate
+                        out.retain(|d| {
+                            let untyped = matches!(&d.code, Some(lsp_types::NumberOrString::String(c)) if c == "untyped");
+                            let origin = exp.line_origins.get(d.range.start.line as usize);
+                            !(untyped
+                                && matches!(origin, Some(crate::expand::LineOrigin::Generated { .. })))
+                        });
                         for d in &mut out {
                             map_diagnostic(d, &exp.line_origins);
                         }

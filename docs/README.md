@@ -4,7 +4,7 @@ This book is the guide to olang, a general-purpose programming language
 with a large standard library. It starts with what olang is and why it
 exists, teaches the language through one worked example, and then covers
 the full language, the standard library, the tools, olang in the browser,
-and how the engines underneath work. It describes olang 1.2.0.
+and how the engines underneath work. It describes olang 1.3.0.
 
 You don't have to read it in order. If you are new, the first three
 chapters are the place to start. The rest is easier to dip into when you
@@ -106,7 +106,7 @@ not run, usually because it needs files, a network, a browser or several
 modules at once.
 
 Every function in the examples has types on its parameters and its
-result. olang 1.2 runs code without them too, but we write them
+result. olang 1.3 runs code without them too, but we write them
 everywhere and suggest you do ([Types](types.md#what-to-annotate)).
 
 Operations that can fail return a `Result`, which holds either a value

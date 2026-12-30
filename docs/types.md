@@ -7,8 +7,10 @@ your editor) reports every violation it can prove.
 
 Write the types of every function you name: each parameter and what it
 returns. All the code in this book does. olang 1.x still runs a function
-that leaves them out, without checking it. Strict typing is planned for
-2.0, and code that is typed today will be ready for it.
+that leaves them out, without checking it. A project can ask `olang
+check` to report each one ([strict typing](tooling.md#strict-typing)).
+Types are planned to be required in 2.0, and code that is typed today
+will be ready for it.
 
 This chapter explains what to annotate, where annotations are checked,
 what the checker can prove, and how to type a program that was written
@@ -390,6 +392,9 @@ soonest:
 3. Annotate the private functions, then the empty lists and maps.
 4. Run `olang check` after each file, and in CI. It is a parse and one
    pass per file.
+5. Put `strict = true` under `[check]` in `olang.toml` to have `olang
+   check` list the functions still without types. When none are left,
+   `promote = ["untyped"]` keeps it that way.
 
 Expect the first run after each step to stop on something. A parameter
 you were sure was a `Float` turns out to get an `Int` from one caller,

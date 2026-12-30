@@ -58,6 +58,11 @@ pub fn file_diagnostics(
     diagnostics.extend(binding_shadow_warnings(program));
     diagnostics.extend(super::unclosed::unclosed_warnings(program));
     diagnostics.extend(key_warnings(program, source));
+    let config = check_config_for(dir);
+    // naming the class to promote asks for it too
+    if config.strict || config.promote.iter().any(|p| p == "untyped") {
+        diagnostics.extend(super::untyped::untyped_warnings(program));
+    }
     // A line's `// allow: <class>` silences its advisories of the class
     // (never an error), before `[check] promote` makes any an error: an
     // allow is explicit and local, so it wins.
@@ -68,9 +73,8 @@ pub fn file_diagnostics(
     // The project's `[check] promote`: the advisory classes it names
     // are errors here, so an exhaustiveness or shape finding gates
     // without a rules file.
-    let promoted = promotions_for(dir);
     for d in diagnostics.iter_mut() {
-        promote(d, &promoted);
+        promote(d, &config.promote);
     }
     // an allow naming no class: said, never silenced or promoted
     diagnostics.extend(allows.problems());
@@ -367,9 +371,14 @@ pub fn run(paths: &[PathBuf], rules: Option<&Path>) -> i32 {
         // when the program runs from its own directory. (Bare
         // `parser.parse` would expand against the checker's cwd.)
         let expanded;
+        // the expanded program's lines a macro wrote
+        let mut generated = std::collections::HashSet::new();
         let source = if source.contains('@') || crate::expand::has_meta_fn_token(&source) {
             match crate::expand::expand_source_mapped_with_dir(&source, file.parent()) {
                 Ok(e) => {
+                    generated.extend((1u32..).zip(&e.line_origins).filter_map(|(n, o)| {
+                        matches!(o, crate::expand::LineOrigin::Generated { .. }).then_some(n)
+                    }));
                     expanded = e.text;
                     expanded.clone()
                 }
@@ -398,6 +407,8 @@ pub fn run(paths: &[PathBuf], rules: Option<&Path>) -> i32 {
         if let Some(d) = cycles.of(file, &program) {
             diagnostics.push(d);
         }
+        // a function a macro wrote is not the author's to annotate
+        diagnostics.retain(|d| !(d.class == Some("untyped") && generated.contains(&d.line)));
         // a notebook cell's last statement is the cell's value
         if let Some(text) = &shown
             && diagnostics.iter().any(|d| d.class == Some("no_effect"))
@@ -3020,11 +3031,17 @@ fn edit_distance(a: &str, b: &str) -> usize {
 /// The warning classes the nearest `olang.toml` above `dir` promotes to
 /// errors (`[check] promote = [...]`); empty without a manifest.
 pub fn promotions_for(dir: Option<&Path>) -> Vec<String> {
+    check_config_for(dir).promote
+}
+
+/// The `[check]` block of the nearest `olang.toml` above `dir`; the
+/// default without one.
+fn check_config_for(dir: Option<&Path>) -> crate::pkg::manifest::CheckConfig {
     let start = dir
         .map(|d| d.to_path_buf())
         .or_else(|| std::env::current_dir().ok());
     let Some(start) = start else {
-        return Vec::new();
+        return Default::default();
     };
     let start = std::path::absolute(if start.as_os_str().is_empty() {
         Path::new(".")
@@ -3033,12 +3050,11 @@ pub fn promotions_for(dir: Option<&Path>) -> Vec<String> {
     })
     .unwrap_or(start);
     let Some(root) = crate::pkg::manifest::Manifest::find_root(&start) else {
-        return Vec::new();
+        return Default::default();
     };
     crate::pkg::manifest::Manifest::load(&root)
         .ok()
         .and_then(|m| m.check)
-        .map(|c| c.promote)
         .unwrap_or_default()
 }
 
@@ -3173,6 +3189,7 @@ pub fn promoted_label(d: &CheckDiagnostic) -> Option<&'static str> {
         "result" => "the Result is dropped here",
         "copy" => "the collection is copied here on every pass",
         "no_effect" => "this value is computed and dropped",
+        "untyped" => "this function is not fully typed",
         "unclosed" => "this stays open until the program ends",
         "pattern" => "this pattern does not compare its type's name",
         _ => return None,

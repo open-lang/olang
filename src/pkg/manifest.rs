@@ -36,6 +36,10 @@ pub struct CheckConfig {
     /// discarded `Result`), `all`.
     #[serde(default)]
     pub promote: Vec<String>,
+    /// Report each named function with a parameter or a return value that
+    /// has no type (the class `untyped`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub strict: bool,
     /// Functions pinned to native code: a name, a `*` pattern, or
     /// `path:pattern` (the path relative to the project's root). `olang
     /// check --tier` fails when the tier refuses one, and a run keeping
@@ -113,7 +117,7 @@ pub const PACKAGE_KEYS: &[&str] = &[
 ];
 
 /// The keys `[check]` takes.
-pub const CHECK_KEYS: &[&str] = &["promote", "native", "rules"];
+pub const CHECK_KEYS: &[&str] = &["promote", "strict", "native", "rules"];
 
 /// The advisory classes `[check] promote` names, each a stable name for
 /// one kind of finding. `all` is every one of these: the classes the
@@ -131,6 +135,7 @@ pub const PROMOTE_CLASSES: &[&str] = &[
     "tier",
     "pattern",
     "unclosed",
+    "untyped",
 ];
 
 /// The known name `word` is a likely misspelling of: case aside, at most

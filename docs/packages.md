@@ -292,6 +292,7 @@ println(area(5, 5))
 | `[capabilities]` | what the package's code may touch, and each dependency's attenuation | [Capabilities](#capabilities) |
 | `[check] rules` | rules files (`rules = ["tools/rules.ol"]`, relative to the project root) that `olang check` runs with no `--rules` | [Project rules](tooling.md#project-rules) |
 | `[check] promote` | advisory classes `olang check` treats as errors | [Promoting advisories](tooling.md#promoting-advisories) |
+| `[check] strict` | `true`: `olang check` reports each function whose types are not all written | [Strict typing](tooling.md#strict-typing) |
 | `[native]` | how `olang build --native` builds it | [Settings for native builds](#settings-for-native-builds) |
 | `[check] native` | functions pinned to native code | [What the tier refuses](tooling.md#what-the-tier-refuses) |
 

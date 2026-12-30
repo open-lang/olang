@@ -248,9 +248,11 @@ Conventions the code relies on:
   intercept. They are errors only if they escape to top level.
 
 Memory management is **reference counting, with no tracing collector**.
-A value is reclaimed when its last reference drops, with no pauses.
-Only a cell or a shared reference can be made to hold itself, and such
-a cycle is never freed, so do not store one inside its own contents.
+A value is reclaimed when its last reference drops.
+Only a cell or a shared reference can be made to hold itself. The cycle
+collector (`src/cycles.rs`) searches from the live cells and shared
+references for such loops, after enough new ones are made or when the
+heap has doubled, and frees them; `runtime.collect()` searches at once.
 
 Freeing is iterative, so a deeply nested value (a list of a million
 links built from an enum) frees without overflowing the stack, an http

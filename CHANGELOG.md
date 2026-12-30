@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   or screen a function opens and nothing closes (the new class
   `unclosed`). A project with `[check] promote = ["all"]` gets these as
   errors.
+- `strict = true` under `[check]` in `olang.toml` has `olang check`
+  report each function with a parameter or a return value that has no
+  type (the new class `untyped`). `promote = ["untyped"]` makes them
+  errors. Programs run as before.
 
 ### Changed
 
