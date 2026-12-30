@@ -202,6 +202,7 @@ impl Link<'_> {
             // the same binary.
             cmd.env("ZERO_AR_DATE", "1");
         }
+        cmd.args(crate::macos_minimum_flag());
         cmd.args(flags).arg("-o").arg(out).args(&self.args);
         cmd
     }

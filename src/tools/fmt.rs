@@ -283,26 +283,14 @@ fn tokenize_line(line: &str, mut mode: Mode) -> (Vec<Tok>, Mode, Option<String>)
             i = j;
             continue;
         }
-        // Word: identifier or number (numbers absorb alnum and `_`;
-        // a `.` joins only when a digit follows and it is not `..`).
+        // Word: identifier or number.
         if c.is_alphanumeric() || c == '_' {
             let start = i;
-            let numeric = c.is_ascii_digit();
-            while i < chars.len() && (chars[i].is_alphanumeric() || chars[i] == '_') {
-                i += 1;
-            }
-            if numeric
-                && chars.get(i) == Some(&'.')
-                && chars
-                    .get(i + 1)
-                    .map(|d| d.is_ascii_digit())
-                    .unwrap_or(false)
-            {
-                i += 1;
-                while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '_') {
-                    i += 1;
-                }
-            }
+            i = if c.is_ascii_digit() {
+                number_end(&chars, i)
+            } else {
+                word_end(&chars, i)
+            };
             toks.push(Tok {
                 gap,
                 text: chars[start..i].iter().collect(),
@@ -327,6 +315,44 @@ fn tokenize_line(line: &str, mut mode: Mode) -> (Vec<Tok>, Mode, Option<String>)
         gap = 0;
     }
     (toks, mode, None)
+}
+
+/// Where the letters, digits and `_` from `i` on end.
+fn word_end(chars: &[char], mut i: usize) -> usize {
+    while chars
+        .get(i)
+        .is_some_and(|c| c.is_alphanumeric() || *c == '_')
+    {
+        i += 1;
+    }
+    i
+}
+
+/// Where the number that starts at `i` ends, as the grammar reads one:
+/// `0xff`, `1_000`, `1.5`, `1e-8`, `2.5E+3`. A `.` joins only before a
+/// digit (`1..5` is a range), a sign only inside an exponent (`1-8` is a
+/// subtraction, and so is `0x1e-8`).
+fn number_end(chars: &[char], start: usize) -> usize {
+    let digit = |i: usize| chars.get(i).is_some_and(|c| c.is_ascii_digit());
+    let digits_end = |mut i: usize| {
+        while digit(i) || chars.get(i) == Some(&'_') {
+            i += 1;
+        }
+        i
+    };
+    let mut i = digits_end(start);
+    if chars.get(i) == Some(&'.') && digit(i + 1) {
+        i = digits_end(i + 1);
+    }
+    if matches!(chars.get(i), Some('e' | 'E')) {
+        let signed = matches!(chars.get(i + 1), Some('+' | '-'));
+        let exponent = i + 1 + usize::from(signed);
+        if digit(exponent) {
+            i = digits_end(exponent);
+        }
+    }
+    // what is left of a prefixed number (`0xff`), or of a word no number is
+    word_end(chars, i)
 }
 
 /// The token respacer: emit one code line with canonical spacing.
@@ -794,6 +820,16 @@ mod tests {
     fn the_default_operator_breathes_and_try_glues() {
         let src = "let a = m.x??0\nlet b = r?  ??  m.y\n";
         assert_eq!(format_source(src), "let a = m.x ?? 0\nlet b = r? ?? m.y\n");
+    }
+
+    #[test]
+    fn a_number_is_one_word_with_its_exponent() {
+        let src = "let a = [1e-8, 2.5e3, 2.5E+3, 1_0e-1_0, -1e-8]\n";
+        assert_eq!(format_source(src), src);
+        assert_eq!(
+            format_source("let a = 1e-8-x\nlet b = 0x1e-8\nlet c = 1..5\nlet d = 7-2\n"),
+            "let a = 1e-8 - x\nlet b = 0x1e - 8\nlet c = 1..5\nlet d = 7 - 2\n"
+        );
     }
 
     #[test]

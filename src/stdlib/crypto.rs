@@ -117,7 +117,7 @@ pub fn create_crypto_module() -> Value {
     );
     module.insert(
         "decrypt_aes".to_string(),
-        create_builtin_function("decrypt_aes", 3),
+        create_builtin_function("decrypt_aes", 2),
     );
     module.insert(
         "encrypt_rsa".to_string(),

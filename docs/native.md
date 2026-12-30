@@ -95,6 +95,11 @@ reach](#what-a-program-can-reach).
 | `-j N` | How many C compilers to run at once |
 | `--profile` | The program samples itself as it runs, and writes where its time went to `OUT.profile.json` when it ends, as `olang profile --format json` does |
 
+A program built on a Mac runs on macOS 11 and newer. Set
+`MACOSX_DEPLOYMENT_TARGET` to ask for a later one. A C library the
+program links, such as one from Homebrew, may need a newer macOS than
+that.
+
 The first build of a large program takes longest. Later builds compile
 only what changed.
 

@@ -510,6 +510,9 @@ fn project_runtime(file: &Path) -> ProjectRuntime {
         .arg("--message-format=json-render-diagnostics")
         .stderr(std::process::Stdio::inherit())
         .env("CARGO_TARGET_DIR", &target);
+    if cfg!(target_os = "macos") {
+        cmd.env("MACOSX_DEPLOYMENT_TARGET", macos_minimum());
+    }
     // olang's build script embeds the browser runtimes from the source
     // tree's target folder. When they are not there it watches files that
     // do not exist, and cargo then rebuilds olang on every build (15 to
@@ -878,6 +881,26 @@ fn c_compiler(opts: &BuildOptions) -> Result<CCompiler, String> {
     Ok(cc)
 }
 
+/// The oldest macOS a program built here starts on: olang's own, and that
+/// of the runtime it is linked with. The C compiler's default is the macOS
+/// of the Mac it runs on, so a program did not start on an older one.
+const OLDEST_MACOS: &str = "11.0";
+
+/// `$MACOSX_DEPLOYMENT_TARGET`, which Apple's tools and cargo read, else
+/// [`OLDEST_MACOS`].
+fn macos_minimum() -> String {
+    std::env::var("MACOSX_DEPLOYMENT_TARGET")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| OLDEST_MACOS.into())
+}
+
+/// [`macos_minimum`] as the C compiler's flag, for compiling and linking;
+/// nothing elsewhere.
+fn macos_minimum_flag() -> Option<String> {
+    cfg!(target_os = "macos").then(|| format!("-mmacosx-version-min={}", macos_minimum()))
+}
+
 /// The flags every C file is compiled with.
 fn c_flags(opts: &BuildOptions, extensions: bool) -> Vec<String> {
     // olang never fuses a multiply and an add; neither may the C compiler,
@@ -894,6 +917,7 @@ fn c_flags(opts: &BuildOptions, extensions: bool) -> Vec<String> {
     .map(|s| s.to_string())
     .chain(NO_FOLD_LIBM.iter().map(|s| s.to_string()))
     .collect();
+    flags.extend(macos_minimum_flag());
     if opts.debug_info {
         flags.extend(debug::C_FLAGS.iter().map(|s| s.to_string()));
     }

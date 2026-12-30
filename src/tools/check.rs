@@ -908,9 +908,11 @@ fn first_use_of(source: &str, name: &str) -> (u32, u32) {
         while let Some(at) = code[from..].find(name) {
             let start = from + at;
             let end = start + name.len();
-            let before = code[..start].chars().next_back();
+            let before = &code[..start];
             let after = code[end..].chars().next();
-            if !before.is_some_and(|c| word(c) || c == '.') && !after.is_some_and(word) {
+            // `x.name` reads a field; `...name` and `0..name` use the name
+            let field = before.ends_with('.') && !before.ends_with("..");
+            if !field && !before.ends_with(word) && !after.is_some_and(word) {
                 return (index as u32 + 1, code[..start].chars().count() as u32 + 1);
             }
             from = end;
@@ -6887,6 +6889,30 @@ mod tests {
             "type Point = struct { x: Int }\ntrait Norm { fn norm(self) }\nimpl Norm for Point { fn norm(self) = self.x }\nfn a(p: Point) = p.norm()\nfn b(p: Point) = p.norm\n",
         );
         assert!(d.is_empty(), "{d:?}");
+    }
+
+    #[test]
+    fn a_name_is_found_in_a_spread_and_a_range_but_not_as_a_field() {
+        let at = |source| first_use_of(source, "base");
+        assert_eq!(at("let a = 1\nlet m = #{ ...base, \"z\": a }\n"), (2, 15));
+        assert_eq!(at("for i in 0..base { i }\n"), (1, 13));
+        assert_eq!(at("x.base\nx.baseline + base\n"), (2, 14));
+    }
+
+    #[test]
+    fn decrypt_aes_takes_two_arguments_or_three() {
+        let d = check(
+            "crypto.decrypt_aes(\"ab\", \"cd\")\ncrypto.decrypt_aes(\"ab\", \"cd\", \"ef\")\n",
+        );
+        assert!(
+            d.iter().all(|d| !d.message.contains("missing argument")),
+            "{d:?}"
+        );
+        let d = check("crypto.decrypt_aes(\"ab\")\n");
+        assert!(
+            d.iter().any(|d| d.message.contains("missing argument 2")),
+            "{d:?}"
+        );
     }
 
     #[test]

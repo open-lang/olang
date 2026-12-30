@@ -53,3 +53,40 @@ fn a_build_without_a_c_compiler_says_what_to_install() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The macOS `built` says it needs (`LC_BUILD_VERSION`'s `minos`).
+#[cfg(target_os = "macos")]
+fn macos_needed(built: &Path) -> String {
+    let shown = Command::new("otool").arg("-l").arg(built).output().unwrap();
+    let text = String::from_utf8(shown.stdout).unwrap();
+    text.lines()
+        .find_map(|l| l.trim().strip_prefix("minos "))
+        .unwrap_or_default()
+        .to_string()
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn a_program_starts_on_a_macos_older_than_the_one_it_was_built_on() {
+    let dir = std::env::temp_dir().join(format!("olang-aot-minos-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("program.ol"), "println(1)\n").unwrap();
+    for (asked, needed) in [(None, "11.0"), (Some("13.0"), "13.0")] {
+        let mut build = Command::new(env!("CARGO_BIN_EXE_olang-aot"));
+        build
+            .args(["build", "program.ol", "-o", "program"])
+            .current_dir(&dir)
+            .env("OLANG_AOT_CACHE_DIR", dir.join("cache"))
+            .env_remove("MACOSX_DEPLOYMENT_TARGET");
+        if let Some(v) = asked {
+            build.env("MACOSX_DEPLOYMENT_TARGET", v);
+        }
+        let done = build.output().unwrap();
+        let said = String::from_utf8_lossy(&done.stderr);
+        assert!(done.status.success(), "{said}");
+        // a runtime built for a newer macOS makes the linker warn
+        assert!(!said.contains("built for newer"), "{said}");
+        assert_eq!(macos_needed(&dir.join("program")), needed);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
