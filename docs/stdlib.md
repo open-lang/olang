@@ -2933,6 +2933,11 @@ values into a process-wide registry (the same pattern as `chan`); stdout
 and stderr are drained on background threads, so a chatty child never
 deadlocks against a caller reading only one stream. Native-only.
 
+A child that has ended still answers `wait`, `stderr` and what is left of
+its output. The 1,024 children waited for last are kept, up to 64 MB of
+standard error between them, and the last 4,096 that ended and were not
+waited for; an older handle is no longer valid.
+
 | Group | Functions |
 |---|---|
 | <a id="proc-spawn"></a><a id="proc-read_line"></a><a id="proc-read_all"></a><a id="proc-stderr"></a>Spawn | `spawn(argv)` / `spawn(argv, #{ cwd, env, clear_env, group, framing, bytes })` → `Ok(Process)` (`argv` the program and its arguments as one list, as `pty.spawn` and a pipeline stage take them; an `env` name given `()` is removed); a `cwd` that names no directory is an `Err` saying so. Output is text, bytes that are not UTF-8 read as U+FFFD; `bytes: true` makes `read_all` and `stderr` answer `Bytes` as written (and `read_line`, which reads text, raise) |

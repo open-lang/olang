@@ -130,6 +130,7 @@ pub const PROMOTE_CLASSES: &[&str] = &[
     "no_effect",
     "tier",
     "pattern",
+    "unclosed",
 ];
 
 /// The known name `word` is a likely misspelling of: case aside, at most

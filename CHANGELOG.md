@@ -17,9 +17,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   reads version 1 and refuses any other.
 - A notebook with no `title` takes its first `#` heading as the title,
   in an exported page, the outputs document and the notebook kernel.
+- `olang memory run` lists what the program had started and not ended:
+  child processes and tasks still running, and terminals, folder watches
+  and screens that were not closed. `olang test` lists the same under
+  each file that left any, and fails nothing for it.
+- `olang check` warns at `spawn f` where `f` is not called, at a name
+  imported over a stdlib module that the file then uses as the module
+  (`use ods { col }` and `col.map(...)`), at a project file named like a
+  stdlib module, which `use` never reads, and at a terminal, folder watch
+  or screen a function opens and nothing closes (the new class
+  `unclosed`). A project with `[check] promote = ["all"]` gets these as
+  errors.
 
 ### Changed
 
+- `otc outdated`, `otc upgrade` and `otc shelf upgrade` compare a
+  dependency that asks for a branch by its commit, and say both commits.
+- A child process that ended long ago is let go: the 1,024 waited for
+  last still answer, and 4,096 that nobody waited for. Every one was kept
+  until the program ended, with up to 4 MB of its standard error.
+- A native program built on a Mac runs on macOS 11 and newer, or on the
+  version `MACOSX_DEPLOYMENT_TARGET` names. It ran on the builder's
+  version and newer.
 - A cell option olang does not know, a value it does not know (`hide:
   chart`) and an unknown kind of pinned output are warnings. Each refused
   the whole notebook. The kernel lists them in `warnings`, beside
@@ -30,6 +49,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `${...}` in a notebook's code spans and code blocks is left as written,
   and `\${` is a plain `${`. Both were read as values, so a shell example
   with `${HOME}` showed an error or a wrong value.
+- `otc install --update` no longer moves a branch dependency back to an
+  older commit the shelf holds, and an install with no lock takes the
+  branch's newest commit.
+- Programs started together before their packages are downloaded wait for
+  the first to fetch them. All but one failed.
+- A task that ends as soon as it starts always closes the channel
+  `task.watch` ties to it, and its failure is not printed when a join
+  collects it.
+- After 256 children started with `group: true`, Ctrl-C ended none of the
+  later ones, though the first had long ended.
+- `proc.kill` on a child that has ended does nothing. It signalled the
+  child's old process id.
+- `olang fmt` reads a number with an exponent (`1e-8`), which it refused.
+- `olang check` finds the line of an undefined name in a spread
+  (`#{ ...name }`), and takes `crypto.decrypt_aes` with two arguments.
 
 ## [1.2.3] - 2026-12-29
 

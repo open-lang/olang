@@ -227,6 +227,11 @@ branches on arguments takes its no-argument path, and `OLANG_TEST` is
 set in the environment, so a library can choose test-time behavior
 (the web SDK's `dispatch` runs handlers on a task thread under it).
 
+A file that leaves a child process or a task running, or a terminal, a
+folder watch or a screen open, has them listed under its name as `left
+open`. It is a note: nothing fails for it, and what ends within a fifth
+of a second of the file is not listed.
+
 In a directory run, a module that is itself one of the files under the
 path runs its blocks as that file and not again when another file
 imports it; a module outside the path, a package, still runs its blocks once, at
@@ -353,7 +358,7 @@ are absolute paths.
 | `snapshot` | A pixel snapshot differs, said by the library that compares it (`testing.snapshot_failed`, which a UI library's `snapshot` calls): `snapshot` holds `name`, `baseline`, `actual`, `diff` (paths, a relative one said beside the test file), `differing`, `total`, `worst`, `sizes`. |
 | `skipped` | A block of a named file that `--only` left out. |
 | `divergence` | `--verify-tiers` found native code and the VM disagreeing: `function` (`fn name (native call)`, or an on-stack-replacement region), `native`, `vm` (the two results, rendered), and the block under way (`file`, `name`, `line`). A `finished` event with `aborted: "divergence"` and `code` 102 follows, and the process ends. |
-| `file` | A file is done: its `passed` and `failed`, and `error`, the file's parse error (`kind` `parse`) or an error outside any block (`kind` `error`, with its `line`, `col` and `frames`). |
+| `file` | A file is done: its `passed` and `failed`, and `error`, the file's parse error (`kind` `parse`) or an error outside any block (`kind` `error`, with its `line`, `col` and `frames`). `left_open` lists what the file left open, when it left anything. |
 | `finished` | Last: the totals, `ms`, and the exit status `code`. |
 | `args` | With `--record-args` only, after a file's blocks ran (before its `file` event): the last call its test blocks made to each of the project's top-level functions: `file` (where the function is declared), `fn`, `params`, `test` (the block that made the call), and `args`, each argument as olang source that makes it again (`"200"`, `"\"text\""`, `"[1, 2]"`, `"#{ \"k\": 1 }"`) or `null` for one with no literal (a function, a handle, a record, a Result, a value past 4,000 characters). A dependency's functions and the runtime's are left out. |
 
@@ -615,7 +620,8 @@ message, tags, line, column, end_line, end_column, range }`:
 - `severity` is `error`, `warning`, `information` or `hint`.
 - `code` is the rule: `syntax`, `macro`, `scope`, `runtime`, `type`,
   `advisory`, or an advisory's class (`shadow`, `exhaustiveness`,
-  `shape`, `keys`, `result`, `copy`, `no_effect`, `pattern`). `unused` is
+  `shape`, `keys`, `result`, `copy`, `no_effect`, `pattern`,
+  `unclosed`). `unused` is
   a name nothing reads, and `allow` is an
   [allow comment](#allowing-one-line) that names no class. `manifest` is
   a problem in `olang.toml`, such as an `olang` version that does not
@@ -776,7 +782,12 @@ judgement about intent rather than a provable contradiction.
   value. The same is reported for a parameter, a lambda parameter, a
   loop variable, and a pattern binding whose name is then read as the
   module (`fn h(fs) = fs.exists(p)`); `use lib.csv` binds `csv` over the
-  stdlib module (the path import wins, on purpose) and says so.
+  stdlib module (the path import wins, on purpose) and says so. A name
+  a `use` lists is reported too: after `use ods { col }`, `col.map(…)` is
+  a call on the ods function (`use ods { col as column }` keeps both).
+- **A project file named like a stdlib module.** With a `json.ol` beside
+  it, `use json` still gives the stdlib's `json`, and the file is not
+  read.
 - **A value computed and dropped.** An expression statement that is a
   literal, a name, or arithmetic, a comparison or a negation over them
   does nothing but produce a value, so outside a block's last line
@@ -786,6 +797,14 @@ judgement about intent rather than a provable contradiction.
   structure](language.md#source-structure)); `x == 3` alone on
   a line was meant as an assertion. `()` is exempt, and so is a
   notebook cell's last statement, the cell's output.
+- **`spawn f` without a call.** The task ends at once with the function
+  `f` as its result. Write `spawn f()`.
+- **A terminal, a folder watch or a screen that is never closed.** A
+  function that opens one with `pty.spawn`, `fs.watch` or `vt.new`, uses
+  it only through that module, and has no `pty.close`, `fs.watch_close`
+  or `vt.free` for it leaves it open until the program ends. One that is
+  returned, stored or passed on is not reported, nor is one in `main` or
+  in a function that loops for good.
 - **An `==` between values of provably different types**: `"yes" ==
   true`; is always false (values of different types never compare
   equal), so the comparison is almost certainly not the one intended.
@@ -823,7 +842,8 @@ let cell = 2
 ```
 
 The names are the classes `[check] promote` takes (`exhaustiveness`,
-`shape`, `keys`, `result`, `shadow`, `copy`, `no_effect`, `tier`, `pattern`), plus
+`shape`, `keys`, `result`, `shadow`, `copy`, `no_effect`, `tier`, `pattern`,
+`unclosed`), plus
 `unused` for the hint of a name nothing reads and `all` for every one of
 them; a list is separated by commas, and the text after its last name is
 free. An allow applies to its one line, the line a finding is reported
@@ -1040,12 +1060,15 @@ object built in the module has), `result` (a discarded `Result`),
 `shadow` (a `let` that takes a stdlib module's name, `let cell = …`
 turns every later `cell.get` in its scope into a run-time failure far
 from the `let`, and a parameter, lambda parameter, loop variable or
-pattern binding of a module's name that its scope then reads as the
-module: `fn table_sort(rows, col) = col.sort_by(…)`), `copy` (a loop that copies the collection it is
+pattern binding of a module's name, or one a `use` lists, that its
+scope then reads as the module: `fn table_sort(rows, col) =
+col.sort_by(…)`), `copy` (a loop that copies the collection it is
 building on every pass: a temporary read again after the rebind, or a
 prepend; see [the rebind forms](performance.md#the-rebind-forms)),
 `no_effect` (an expression statement whose value is dropped and whose
-evaluation does nothing else), `tier` (a function `olang check --tier`
+evaluation does nothing else, and `spawn f` where `f` is not called),
+`unclosed` (a terminal, folder watch or screen a function opens and
+nothing closes), `tier` (a function `olang check --tier`
 finds the bytecode tier refuses), `pattern` (a struct pattern that takes
 a struct of another declared type, which it does since a struct pattern
 compares fields and not the type's name: a `Circle { r }` arm before a
@@ -1764,7 +1787,10 @@ olang memory show 1700.json             # what one holds
 `run` runs the program as `olang run` would, with the heap profile on
 from its start (`--rate 64k` for more samples), and when its body is
 over, before its values go, prints the heap's split and the sites by
-live bytes. A diff reads the same way. This is a worker-pool service (a
+live bytes. After them it lists what the program had started and not
+ended: child processes still running, terminals, folder watches and
+terminal screens that were not closed, and tasks still running (`open`
+in `--format json`). A diff reads the same way. This is a worker-pool service (a
 pool of tasks renders jobs, the main loop keeps a ring of recent
 results, a per-user tally and an audit trail nobody trims) after 19
 minutes, snapshots taken every minute with `OLANG_HEAP=1

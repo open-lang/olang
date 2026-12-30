@@ -56,6 +56,7 @@ pub fn file_diagnostics(
     diagnostics.extend(template_escape_warnings(source));
     diagnostics.extend(shadow_warnings_in(program, source));
     diagnostics.extend(binding_shadow_warnings(program));
+    diagnostics.extend(super::unclosed::unclosed_warnings(program));
     diagnostics.extend(key_warnings(program, source));
     // A line's `// allow: <class>` silences its advisories of the class
     // (never an error), before `[check] promote` makes any an error: an
@@ -921,6 +922,29 @@ fn first_use_of(source: &str, name: &str) -> (u32, u32) {
     (0, 0)
 }
 
+/// What to say of `use json` in a project with a `json.ol` beside the
+/// file: the stdlib's module wins, and the project's is never read.
+fn hidden_by_stdlib(statement: &Statement, dir: Option<&Path>) -> Option<String> {
+    let (Statement::UseDecl(u) | Statement::ShareDecl(crate::ast::ShareDecl::Use(u))) = statement
+    else {
+        return None;
+    };
+    let ([name], Some(dir)) = (u.path.as_slice(), dir) else {
+        return None;
+    };
+    if !crate::stdlib::is_module_name(name) {
+        return None;
+    }
+    let file = ["{}.ol", "{}/index.ol", "{}/mod.ol"]
+        .iter()
+        .map(|f| f.replace("{}", name))
+        .find(|f| crate::vfs::is_file(&dir.join(f)))?;
+    Some(format!(
+        "`use {name}` is the stdlib module `{name}`: this project's {file} has the same name \
+and is not read — give the file another name"
+    ))
+}
+
 /// Warnings for the import-shadowing trap: a bare `use module` (a
 /// wildcard import) that also exports a name an *earlier* explicit
 /// import bound. The runtime silently rebinds — the failure then
@@ -1035,6 +1059,17 @@ the later binding wins silently for every importer; alias one of them \
             Statement::Located { line, column, .. } => (*line, *column),
             _ => (0, 0),
         };
+        if let Some(message) = hidden_by_stdlib(stmt.unwrapped(), doc_dir) {
+            out.push(CheckDiagnostic {
+                line,
+                column,
+                message,
+                runtime: false,
+                warning: true,
+                scope: false,
+                class: Some("shadow"),
+            });
+        }
         let mut warn = |message: String, warning: bool| {
             out.push(CheckDiagnostic {
                 line,
@@ -1408,26 +1443,16 @@ impl BindingShadows {
                 Statement::ShareDecl(crate::ast::ShareDecl::Let(l)) => Some(l),
                 _ => None,
             };
+            if let Statement::UseDecl(u) | Statement::ShareDecl(crate::ast::ShareDecl::Use(u)) =
+                s.unwrapped()
+                && top
+            {
+                self.imported(u, s, &statements[i + 1..]);
+            }
             if let Some(l) = decl {
                 let mut names = std::collections::HashSet::new();
                 crate::resolve::pattern_names_of(&l.pattern, &mut names);
-                let mut rest: Vec<&Expr> = Vec::new();
-                for r in &statements[i + 1..] {
-                    match r.unwrapped() {
-                        Statement::Expression(x) => rest.push(x),
-                        Statement::LetDecl(l) => rest.extend(l.value.as_ref()),
-                        Statement::ShareDecl(crate::ast::ShareDecl::Let(l)) => {
-                            rest.extend(l.value.as_ref())
-                        }
-                        Statement::FunctionDecl(f)
-                        | Statement::ShareDecl(crate::ast::ShareDecl::Function(f))
-                            if top =>
-                        {
-                            rest.push(&f.body)
-                        }
-                        _ => {}
-                    }
-                }
+                let rest = Self::rest_of(&statements[i + 1..], top);
                 let mut names: Vec<String> = names.into_iter().collect();
                 names.sort();
                 let saved = self.at;
@@ -1446,6 +1471,44 @@ impl BindingShadows {
             }
             self.statement(s);
         }
+    }
+
+    /// The expressions of the statements after a binding, function bodies
+    /// among them at the top level.
+    fn rest_of(statements: &[Statement], top: bool) -> Vec<&Expr> {
+        let mut rest: Vec<&Expr> = Vec::new();
+        for r in statements {
+            match r.unwrapped() {
+                Statement::Expression(x) => rest.push(x),
+                Statement::LetDecl(l) => rest.extend(l.value.as_ref()),
+                Statement::ShareDecl(crate::ast::ShareDecl::Let(l)) => {
+                    rest.extend(l.value.as_ref())
+                }
+                Statement::FunctionDecl(f)
+                | Statement::ShareDecl(crate::ast::ShareDecl::Function(f))
+                    if top =>
+                {
+                    rest.push(&f.body)
+                }
+                _ => {}
+            }
+        }
+        rest
+    }
+
+    /// The names a `use` lists (`use ods { col }`), each checked as a
+    /// `let` is.
+    fn imported(&mut self, u: &crate::ast::UseDecl, s: &Statement, after: &[Statement]) {
+        let rest = Self::rest_of(after, true);
+        let saved = self.at;
+        if let Statement::Located { line, column, .. } = s {
+            self.at = (*line, *column);
+        }
+        let module = u.path.join(".");
+        for name in u.items.iter().filter_map(|i| i.bound_name()) {
+            self.binder(name, &rest, &format!("`{name}`, imported from `{module}`,"));
+        }
+        self.at = saved;
     }
 
     fn function(&mut self, f: &crate::ast::FunctionDecl) {
@@ -3110,6 +3173,7 @@ pub fn promoted_label(d: &CheckDiagnostic) -> Option<&'static str> {
         "result" => "the Result is dropped here",
         "copy" => "the collection is copied here on every pass",
         "no_effect" => "this value is computed and dropped",
+        "unclosed" => "this stays open until the program ends",
         "pattern" => "this pattern does not compare its type's name",
         _ => return None,
     })
@@ -4871,6 +4935,26 @@ type's name (until 2.0.0) — test the type with a guard, \
         );
     }
 
+    /// `spawn f`, where `f` is a function that is not called.
+    fn warn_spawn_uncalled(&mut self, e: &Expr, span: (u32, u32)) {
+        let message = match e {
+            Expr::Identifier(name) | Expr::LocalRef { name, .. }
+                if self.sigs.contains_key(name.as_str())
+                    && !self.scopes.iter().any(|s| s.contains_key(name.as_str())) =>
+            {
+                format!(
+                    "`spawn {name}` does not call `{name}`: the task ends at once with the function \
+as its result — write `spawn {name}(…)`"
+                )
+            }
+            Expr::Lambda { .. } => "`spawn` of a function does not call it: the task ends at once \
+with the function as its result — write `spawn { … }`"
+                .to_string(),
+            _ => return,
+        };
+        self.advise("no_effect", span, message);
+    }
+
     /// An expression statement that computes a value and does nothing
     /// else — a literal, a name, arithmetic or a comparison over them —
     /// outside a block's last slot, where its value is discarded. It
@@ -6224,7 +6308,11 @@ type's name (until 2.0.0) — test the type with a guard, \
                     self.check_expr(e, span);
                 }
             }
-            Expr::Spawn(e) | Expr::Spread(e) | Expr::Rest(e) => self.check_expr(e, span),
+            Expr::Spawn(e) => {
+                self.warn_spawn_uncalled(e, span);
+                self.check_expr(e, span)
+            }
+            Expr::Spread(e) | Expr::Rest(e) => self.check_expr(e, span),
             Expr::At { expr, .. } => self.check_expr(expr, span),
             Expr::BitwiseOp { left, right, .. } => {
                 self.check_expr(left, span);
@@ -6897,6 +6985,55 @@ mod tests {
         assert_eq!(at("let a = 1\nlet m = #{ ...base, \"z\": a }\n"), (2, 15));
         assert_eq!(at("for i in 0..base { i }\n"), (1, 13));
         assert_eq!(at("x.base\nx.baseline + base\n"), (2, 14));
+    }
+
+    #[test]
+    fn spawn_of_a_function_that_is_not_called_is_said() {
+        let said = |src: &str| {
+            check(src)
+                .iter()
+                .filter(|d| d.message.contains("does not call"))
+                .count()
+        };
+        assert_eq!(said("fn f() = 1\nlet t = spawn f\n"), 1);
+        assert_eq!(said("let t = spawn (() => 1)\n"), 1);
+        assert_eq!(said("fn f() = 1\nlet t = spawn f()\n"), 0);
+        assert_eq!(said("fn f() = 1\nlet t = spawn { f() }\n"), 0);
+        assert_eq!(said("fn f() = 1\nfn g(f) = spawn f\n"), 0);
+    }
+
+    #[test]
+    fn an_import_read_as_the_stdlib_module_it_hides_is_said() {
+        let said = |src: &str| {
+            let program = Parser::new().parse(src).expect("parses");
+            binding_shadow_warnings(&program).len()
+        };
+        assert_eq!(
+            said("use ods { col }\nfn f(xs) = col.sort_by(xs, (x) => x)\n"),
+            1
+        );
+        assert_eq!(said("use ods { col }\nlet c = col(\"price\")\n"), 0);
+        assert_eq!(
+            said("use ods { col as column }\nfn f(xs) = col.sort_by(xs, (x) => x)\n"),
+            0
+        );
+    }
+
+    #[test]
+    fn a_project_file_named_like_a_stdlib_module_is_said() {
+        let dir = std::env::temp_dir().join(format!("olang_check_hidden_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("json.ol"), "share fn parse(s) = 1\n").unwrap();
+        let said = |src: &str| {
+            let program = Parser::new().parse(src).expect("parses");
+            use_shadow_warnings(&program, Some(&dir))
+                .iter()
+                .filter(|d| d.message.contains("json.ol"))
+                .count()
+        };
+        assert_eq!(said("use json\n"), 1);
+        assert_eq!(said("use math\n"), 0);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

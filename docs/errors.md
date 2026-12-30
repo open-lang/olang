@@ -173,7 +173,7 @@ which stays the same when a message is reworded. The errors are `syntax`, `macro
 `scope`, `runtime`, `type` and `manifest` (an `olang.toml` problem).
 The advisory classes, which warn but let the program run, are
 `exhaustiveness`, `shape`, `keys`, `result`, `shadow`, `copy`,
-`no_effect`, `pattern` and `tier`; `unused` marks a name nothing reads, and
+`no_effect`, `pattern`, `unclosed` and `tier`; `unused` marks a name nothing reads, and
 `allow` an allow comment that names no class. [Promoting
 advisories](tooling.md#promoting-advisories) says what each advisory
 class finds and how a project turns one into an error, and [Allowing

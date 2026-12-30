@@ -27,6 +27,7 @@ pub mod test_progress; // `olang test`'s live line
 // the browser build runs one file's tests in place, with no child processes
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 pub mod test_runner;
+pub mod unclosed; // the class `unclosed`: a handle a function opens and nothing can close
 
 use std::path::{Path, PathBuf};
 
