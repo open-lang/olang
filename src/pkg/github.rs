@@ -239,16 +239,33 @@ pub fn fetch(
         _ => remote(owner_repo)?.resolve(owner_repo, ask)?,
     };
     // held already: by commit, among this repository's copies
-    for (lib_name, lib) in &shelf.libraries {
+    let of_branch = !is_tag && !matches!(ask, Ask::Rev(_));
+    for (lib_name, lib) in &mut shelf.libraries {
         if name.is_some_and(|n| n != lib_name) {
             continue;
         }
-        if let Some(c) = lib.copies.iter().find(|c| {
+        if let Some(i) = lib.copies.iter().position(|c| {
             super::shelf::same_origin(c.from.as_deref(), owner_repo)
                 && c.commit
                     .as_deref()
                     .is_some_and(|h| h.starts_with(&commit) || commit.starts_with(h))
         }) {
+            if of_branch {
+                // The branch's newest commit, held already: fetched by its
+                // commit for a lock, or before the branch moved away and
+                // back. The branch means it from now on, and among copies
+                // of one version the one made last is the newest.
+                let mut c = lib.copies.remove(i);
+                if c.reference == c.commit {
+                    c.reference = Some(reference);
+                }
+                lib.copies.push(c);
+            }
+            let c = if of_branch {
+                lib.copies.last().expect("just pushed")
+            } else {
+                &lib.copies[i]
+            };
             return Ok(Fetched {
                 name: lib_name.clone(),
                 copy: c.clone(),
@@ -339,6 +356,9 @@ pub fn copy_at(
     if !may_fetch {
         return Ok(None);
     }
+    // another process may have fetched it while this one waited
+    let _turn = Shelf::lock()?;
+    *shelf = Shelf::load()?;
     let f = fetch(
         shelf,
         owner_repo,

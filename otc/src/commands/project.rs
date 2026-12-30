@@ -765,6 +765,47 @@ struct Outdated {
     newest_tag: Option<String>,
     github: Option<String>,
     note: Option<String>,
+    /// Set for a dependency asked for by branch.
+    follows: Option<Followed>,
+}
+
+impl Outdated {
+    /// Whether the newest its requirement allows is not what it has.
+    fn behind(&self) -> bool {
+        match &self.follows {
+            Some(f) => f.behind(),
+            None => behind(&self.has, &self.allowed),
+        }
+    }
+}
+
+/// A dependency that follows a branch: the commit the lock has and the one
+/// the branch is at on GitHub. Its version says nothing of either.
+struct Followed {
+    branch: String,
+    has: Option<String>,
+    head: Option<String>,
+}
+
+impl Followed {
+    fn behind(&self) -> bool {
+        self.head.is_some() && self.head != self.has
+    }
+
+    /// `main at 0123456789ab → ba9876543210`.
+    fn words(&self) -> String {
+        let short = |c: &Option<String>| {
+            c.as_deref()
+                .map_or("-", |c| &c[..c.len().min(12)])
+                .to_string()
+        };
+        format!(
+            "{} at {} → {}",
+            self.branch,
+            short(&self.has),
+            short(&self.head)
+        )
+    }
 }
 
 fn max_version(vs: impl Iterator<Item = String>) -> Option<String> {
@@ -804,6 +845,18 @@ fn outdated_rows(root: &Path, offline: bool) -> anyhow::Result<Vec<Outdated>> {
             .unwrap_or_default();
         let mut tags: Vec<(String, String)> = Vec::new();
         let mut note = None;
+        let mut follows = ask
+            .as_deref()
+            .filter(|_| github.is_some())
+            .and_then(|a| a.strip_prefix("branch "))
+            .map(|branch| Followed {
+                branch: branch.to_string(),
+                has: match locked.map(|p| &p.source) {
+                    Some(LockedSource::Shelf { rev, .. }) => rev.clone(),
+                    _ => None,
+                },
+                head: None,
+            });
         if let Some(g) = &github
             && !offline
         {
@@ -811,6 +864,16 @@ fn outdated_rows(root: &Path, offline: bool) -> anyhow::Result<Vec<Outdated>> {
                 Ok(r) => {
                     for (t, v, _) in r.releases() {
                         tags.push((t, v.to_string()));
+                    }
+                    if let Some(f) = &mut follows {
+                        f.head = r
+                            .branches
+                            .iter()
+                            .find(|(b, _)| b == &f.branch)
+                            .map(|(_, c)| c.clone());
+                        if f.head.is_none() {
+                            note = Some(format!("{g} has no branch '{}'", f.branch));
+                        }
                     }
                 }
                 Err(e) => note = Some(format!("{e}")),
@@ -856,6 +919,7 @@ fn outdated_rows(root: &Path, offline: bool) -> anyhow::Result<Vec<Outdated>> {
             allowed,
             newest,
             commits_since,
+            follows,
             github,
             note,
         });
@@ -878,7 +942,9 @@ pub fn outdated(offline: bool) -> anyhow::Result<()> {
             "dependencies": rows.iter().map(|r| serde_json::json!({
                 "name": r.name, "has": r.has, "allowed": r.allowed, "newest": r.newest,
                 "commits_since": r.commits_since, "github": r.github,
-                "behind": behind(&r.has, &r.allowed), "major_behind": behind(&r.allowed, &r.newest),
+                "behind": r.behind(), "branch": r.follows.as_ref().map(|f| &f.branch),
+                "commit": r.follows.as_ref().and_then(|f| f.has.as_ref()),
+                "branch_commit": r.follows.as_ref().and_then(|f| f.head.as_ref()), "major_behind": behind(&r.allowed, &r.newest),
                 "note": r.note,
             })).collect::<Vec<_>>(),
         }));
@@ -897,7 +963,12 @@ pub fn outdated(offline: bool) -> anyhow::Result<()> {
     for r in &rows {
         let d = |v: &Option<String>| v.clone().unwrap_or_else(|| "-".to_string());
         let mut mark = String::new();
-        if behind(&r.has, &r.allowed) {
+        if let Some(f) = &r.follows {
+            if f.behind() {
+                mark.push_str(&format!("  ← upgrade: {}", f.words()));
+                any = true;
+            }
+        } else if r.behind() {
             mark.push_str("  ← upgrade");
             any = true;
         } else if behind(&r.allowed, &r.newest) {
@@ -961,10 +1032,18 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
     let mut changes = Changes::new("upgrade");
     // (name, from, to, tag, github repository)
     let mut plan: Vec<Planned> = Vec::new();
+    // the dependencies whose branch has moved
+    let mut following: Vec<(&Outdated, &Followed)> = Vec::new();
     for r in rows
         .iter()
         .filter(|r| names.is_empty() || names.contains(&r.name))
     {
+        if let Some(f) = &r.follows {
+            if f.behind() {
+                following.push((r, f));
+            }
+            continue;
+        }
         let (to, tag) = if major {
             (&r.newest, &r.newest_tag)
         } else {
@@ -982,7 +1061,12 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
             r.github.clone(),
         ));
     }
-    if plan.is_empty() {
+    if plan.is_empty() && following.is_empty() {
+        for r in rows.iter().filter(|r| r.follows.is_some()) {
+            if let Some(n) = &r.note {
+                say!("{}: {n}", r.name);
+            }
+        }
         say!(
             "every dependency is at the newest {} allows",
             if major { "there is" } else { "its requirement" }
@@ -996,6 +1080,26 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
     let mut shelf = super::shelf::load()?;
     let mut new_caps = Vec::new();
     let mut planned: Vec<(String, String)> = Vec::new();
+    let branches = following.iter().map(|(r, f)| {
+        (
+            &r.name,
+            format!("branch {}", f.words()),
+            r.github.as_deref().expect("a branch is a repository's"),
+            f.head.as_deref().expect("behind"),
+        )
+    });
+    let mut news: Vec<(&String, String, String, Option<PathBuf>)> = Vec::new();
+    for (name, detail, repo, head) in branches {
+        // to the git cache only: the install below puts it on the shelf
+        let fetched = olang::pkg::cache::fetch_git(
+            &github::repo_url(repo),
+            &olang::pkg::cache::GitRef::Rev(head.to_string()),
+            false,
+        )
+        .map_err(|e| fail(e.to_string(), "otc outdated"))?;
+        let to = head[..head.len().min(12)].to_string();
+        news.push((name, to, detail, Some(fetched.dir)));
+    }
     for (name, from, to, tag, github) in &plan {
         // the new copy: fetched (to the git cache only, on a dry run)
         let dir: Option<PathBuf> = match (github, tag) {
@@ -1022,6 +1126,13 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
                 .and_then(|l| l.select(&format!("={to}"), None))
                 .map(|p| p.path()),
         };
+        let mut detail = format!("{} → {to}", from.as_deref().unwrap_or("-"));
+        if let Some(t) = tag {
+            detail.push_str(&format!(" ({t})"));
+        }
+        news.push((name, to.clone(), detail, dir));
+    }
+    for (name, to, mut detail, dir) in news {
         let old_dir = before
             .iter()
             .find(|d| &d.name == name)
@@ -1033,10 +1144,6 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
             .filter(|c| !old_caps.contains(c))
             .cloned()
             .collect();
-        let mut detail = format!("{} → {to}", from.as_deref().unwrap_or("-"));
-        if let Some(t) = tag {
-            detail.push_str(&format!(" ({t})"));
-        }
         if let Some(note) = dir
             .as_deref()
             .and_then(|d| Manifest::load(d).ok().and_then(|m| m.package.description))
@@ -1070,6 +1177,11 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
     shelf
         .save()
         .map_err(|e| fail(e.to_string(), "otc doctor"))?;
+    let moved: Vec<String> = plan
+        .iter()
+        .map(|p| p.0.clone())
+        .chain(following.iter().map(|(r, _)| r.name.clone()))
+        .collect();
     let saved = Saved::take(&root);
     let result = (|| -> anyhow::Result<()> {
         if major {
@@ -1087,7 +1199,7 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
             }
         }
         let mut opts = options();
-        opts.upgrade = plan.iter().map(|p| p.0.clone()).collect();
+        opts.upgrade = moved.clone();
         install(&root, &opts).map_err(|e| fail(e.to_string(), "otc list"))?;
         Ok(())
     })();
@@ -1103,7 +1215,7 @@ pub fn upgrade(names: &[String], major: bool, yes: bool) -> anyhow::Result<()> {
     }
     for d in dep_reports(&root)
         .iter()
-        .filter(|d| plan.iter().any(|p| p.0 == d.name))
+        .filter(|d| moved.contains(&d.name))
     {
         say!("{} is now {}", d.name, d.words());
     }

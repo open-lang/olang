@@ -504,7 +504,7 @@ fn resolve_shelf(
     options: &InstallOptions,
     previous: Option<&LockedPackage>,
 ) -> Result<(PathBuf, LockedPackage), PkgError> {
-    let mut shelf = shelf::Shelf::load().map_err(|e| PkgError::Resolve(format!("shelf: {}", e)))?;
+    let shelf = shelf::Shelf::load().map_err(|e| PkgError::Resolve(format!("shelf: {}", e)))?;
     let shelf_err = |e: shelf::ShelfError| PkgError::Resolve(e.to_string());
     let lock_entry = |dir: &Path, version: Option<String>, rev: Option<String>| LockedPackage {
         version,
@@ -537,6 +537,60 @@ fn resolve_shelf(
             dir.clone(),
             lock_entry(&dir, prev.version.clone(), Some(rev.clone())),
         ));
+    }
+    // A branch moves without its version changing, so what the shelf holds
+    // of it cannot say whether it is the newest. An install the person
+    // asked for asks GitHub; a run uses what is held.
+    let branch = ask.and_then(|a| a.strip_prefix("branch "));
+    if let (Some(repo), Some(branch)) = (github, branch)
+        && options.explicit
+        && !options.offline
+    {
+        match newest_of_branch(repo, branch, sname) {
+            Ok(copy) => {
+                let dir = copy.path();
+                return Ok((
+                    dir.clone(),
+                    lock_entry(&dir, Some(copy.version), copy.commit),
+                ));
+            }
+            Err(e) => {
+                // GitHub cannot be asked: the lock's commit stays, and never
+                // an older one the shelf holds under the branch's name
+                let held = previous.and_then(|prev| match &prev.source {
+                    LockedSource::Shelf {
+                        shelf: s,
+                        rev: Some(rev),
+                        github: g,
+                        reference,
+                    } if s == sname && g.as_deref() == github && reference.as_deref() == ask => {
+                        Some((
+                            shelf.held_copy(sname, rev)?,
+                            prev.version.clone(),
+                            rev.clone(),
+                        ))
+                    }
+                    _ => None,
+                });
+                if let Some((dir, version, rev)) = held {
+                    eprintln!(
+                        "note: '{name}' stays at {}: the newest commit of {branch} is not known ({e})",
+                        &rev[..rev.len().min(12)]
+                    );
+                    return Ok((dir.clone(), lock_entry(&dir, version, Some(rev))));
+                }
+                if shelf
+                    .library(sname)
+                    .and_then(|l| l.by_ref(github, branch))
+                    .is_none()
+                {
+                    return Err(PkgError::Resolve(e.to_string()));
+                }
+                eprintln!(
+                    "note: '{name}' is the copy of {branch} this machine holds, which may not be its newest commit ({e})"
+                );
+            }
+        }
     }
     let lib = shelf.library(sname);
     let found: Option<(PathBuf, Option<String>, Option<String>)> = match ask {
@@ -581,6 +635,9 @@ fn resolve_shelf(
             Some(("rev", r)) => github::Ask::Rev(r.to_string()),
             Some(_) => github::Ask::Newest,
         };
+        // another process may have fetched it while this one waited
+        let _turn = shelf::Shelf::lock().map_err(shelf_err)?;
+        let mut shelf = shelf::Shelf::load().map_err(shelf_err)?;
         let f = github::fetch(&mut shelf, repo, &gask, Some(sname), false).map_err(shelf_err)?;
         shelf.save().map_err(shelf_err)?;
         let dir = f.copy.path();
@@ -613,6 +670,21 @@ fn resolve_shelf(
             format!("shelf library '{sname}' holds nothing (`otc shelf list {sname}`)")
         }
     }))
+}
+
+/// The copy of `repo` at the commit `branch` is at on GitHub now, fetched
+/// when the shelf does not hold it.
+fn newest_of_branch(
+    repo: &str,
+    branch: &str,
+    sname: &str,
+) -> Result<shelf::ShelfCopy, shelf::ShelfError> {
+    let _turn = shelf::Shelf::lock()?;
+    let mut shelf = shelf::Shelf::load()?;
+    let ask = github::Ask::Branch(branch.to_string());
+    let fetched = github::fetch(&mut shelf, repo, &ask, Some(sname), false)?;
+    shelf.save()?;
+    Ok(fetched.copy)
 }
 
 /// `resolve_dependency`, with the dependency's previous lock entry for

@@ -200,3 +200,93 @@ fn doctor_fix_moves_the_old_layout_and_locks_keep_working() {
     );
     m.cleanup();
 }
+
+/// A change to a library that keeps its version: one more commit on main.
+fn commit_to_main(gh: &FakeGitHub, work: &std::path::Path, answer: &str) -> String {
+    write_library(work, "shapes", "0.1.0", answer, "");
+    git(work, &["commit", "-q", "-am", answer]);
+    republish(gh, "me/shapes");
+    git(work, &["rev-parse", "HEAD"])
+}
+
+#[test]
+fn a_branch_dependency_moves_to_the_branchs_newest_commit_and_never_back() {
+    let scratch = std::env::temp_dir().join(format!("otc_gh_lib_branch_{}", std::process::id()));
+    let _ = make_writable_and_remove(&scratch);
+    let gh = FakeGitHub::start(&scratch);
+    let work = publish_repo(&gh, "me/shapes", &[("start", "0.1.0", "one", "")], true);
+    let first = git(&work, &["rev-parse", "HEAD"]);
+    let m = Machine::new("lib_branch", Some(&gh));
+    m.ok(&m.dir, &["new", "app"]);
+    let app = m.dir.join("app");
+    let toml = std::fs::read_to_string(app.join("olang.toml")).unwrap();
+    let dep = "shapes = { github = \"me/shapes\", branch = \"main\" }";
+    let toml = if toml.contains("[dependencies]") {
+        toml.replace("[dependencies]", &format!("[dependencies]\n{dep}"))
+    } else {
+        format!("{toml}\n[dependencies]\n{dep}\n")
+    };
+    std::fs::write(app.join("olang.toml"), &toml).unwrap();
+    let lock = || std::fs::read_to_string(app.join("olang.lock")).unwrap();
+    m.ok(&app, &["install"]);
+    assert!(lock().contains(&first), "{}", lock());
+
+    // main moves and the version does not: install keeps the lock's
+    // commit, outdated and upgrade compare commits
+    let second = commit_to_main(&gh, &work, "two");
+    m.ok(&app, &["install"]);
+    assert!(lock().contains(&first), "{}", lock());
+    let j = m.otc(&app, &["outdated", "--format", "json"]).json();
+    assert_eq!(j["dependencies"][0]["behind"], true, "{j}");
+    assert_eq!(j["dependencies"][0]["branch_commit"], second, "{j}");
+    let out = m.ok(&app, &["upgrade", "--dry-run"]);
+    assert!(
+        out.contains(&first[..12]) && out.contains(&second[..12]),
+        "{out}"
+    );
+    assert!(lock().contains(&first), "a dry run writes nothing");
+    let out = m.ok(&app, &["upgrade"]);
+    assert!(
+        out.contains(&first[..12]) && out.contains(&second[..12]),
+        "{out}"
+    );
+    assert!(lock().contains(&second), "{}", lock());
+    let out = m.ok(&app, &["upgrade"]);
+    assert!(out.contains("every dependency is at the newest"), "{out}");
+
+    // a new lock gets the newest commit, whatever the shelf holds
+    let third = commit_to_main(&gh, &work, "three");
+    std::fs::remove_file(app.join("olang.lock")).unwrap();
+    m.ok(&app, &["install"]);
+    assert!(lock().contains(&third), "{}", lock());
+
+    // the newest commit is on the shelf under its commit alone, and an
+    // older one under the branch's name: nothing goes back to that
+    let fourth = commit_to_main(&gh, &work, "four");
+    m.ok(&m.dir, &["shelf", "add", &format!("me/shapes@{fourth}")]);
+    let pinned = lock().replace(&third, &fourth);
+    std::fs::write(app.join("olang.lock"), pinned).unwrap();
+    m.ok(&app, &["install", "--update"]);
+    assert!(lock().contains(&fourth), "{}", lock());
+    // nor with GitHub out of reach
+    let mut offline = Machine::new("lib_branch_offline", None);
+    offline.home = m.home.clone();
+    let out = offline.ok(&app, &["install", "--update"]);
+    assert!(
+        out.contains(&format!("stays at {}", &fourth[..12])),
+        "{out}"
+    );
+    assert!(lock().contains(&fourth), "{}", lock());
+
+    // the shelf's own upgrade fetches the branch's newest commit too
+    let fifth = commit_to_main(&gh, &work, "five");
+    let out = m.ok(&m.dir, &["shelf", "outdated"]);
+    assert!(out.contains("the branch has moved"), "{out}");
+    let out = m.ok(&m.dir, &["shelf", "upgrade"]);
+    assert!(out.contains(&fifth[..12]), "{out}");
+    let out = m.ok(&m.dir, &["shelf", "upgrade"]);
+    assert!(out.contains("is the newest of main, and held"), "{out}");
+    m.cleanup();
+    offline.cleanup();
+    let _ = make_writable_and_remove(&scratch);
+}

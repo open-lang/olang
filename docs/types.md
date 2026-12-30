@@ -6,9 +6,9 @@ it runs, the static checker (`olang check`, or the language server in
 your editor) reports every violation it can prove.
 
 Write the types of every function you name: each parameter and what it
-returns. All the code in this book does. olang 1.2 still runs a function
+returns. All the code in this book does. olang 1.x still runs a function
 that leaves them out, without checking it. Strict typing is planned for
-1.3, and code that is typed today will be ready for it.
+2.0, and code that is typed today will be ready for it.
 
 This chapter explains what to annotate, where annotations are checked,
 what the checker can prove, and how to type a program that was written

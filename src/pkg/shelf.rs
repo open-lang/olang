@@ -550,6 +550,14 @@ impl Shelf {
         shelf
     }
 
+    /// Hold the shelf while it is read, changed and saved, so that programs
+    /// started together do not write over each other's copies. Load it
+    /// after this answers.
+    pub(crate) fn lock() -> Result<std::fs::File, ShelfError> {
+        crate::pkg::cache::lock_file(&Self::file().with_extension("toml.lock"))
+            .map_err(|e| ShelfError::Io(format!("cannot lock the shelf: {e}")))
+    }
+
     pub fn save(&self) -> Result<(), ShelfError> {
         let path = Self::file();
         if let Some(parent) = path.parent() {
@@ -559,7 +567,7 @@ impl Shelf {
         out.version = SHELF_VERSION;
         let text = toml::to_string_pretty(&out).map_err(|e| ShelfError::Parse(e.to_string()))?;
         // written whole, then renamed: a reader never sees half a shelf
-        let staged = path.with_extension("toml.new");
+        let staged = path.with_extension(format!("toml.new-{}", std::process::id()));
         std::fs::write(&staged, text).map_err(|e| ShelfError::Io(e.to_string()))?;
         std::fs::rename(&staged, &path).map_err(|e| ShelfError::Io(e.to_string()))
     }

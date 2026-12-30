@@ -457,12 +457,15 @@ otc shelf add ooyeku/geometry@v1.2.0 --accept-moved
 `otc outdated` lists each shelf or GitHub dependency: what it has, the
 newest its requirement allows, and the newest there is (it reads GitHub
 for GitHub libraries; `--offline` uses only what the shelf holds). A
-dependency pinned to a folder at a commit shows the commits since.
+dependency pinned to a folder at a commit shows the commits since. One
+that asks for a branch shows the commit the lock has and the one the
+branch is at, since a branch moves without its version changing.
 
 `otc upgrade [name…]` moves the lock to the newest each requirement
 allows. It prints each change first (from and to, the tag, the
 library's description) and any capability the new version asks for
 that the old did not; a new capability is not taken without `--yes`.
+A dependency that asks for a branch moves to the branch's newest commit.
 `--dry-run` shows the change and writes nothing; `--major` goes past the
 requirement and writes the new one into `olang.toml`. A failed upgrade
 leaves `olang.toml` and `olang.lock` as they were. The shelf keeps the
@@ -552,7 +555,7 @@ otc shelf list geometry                    # one library, with every project usi
 otc shelf info geometry                    # versions, users, the capabilities it asks for, its docs
 otc shelf use geometry@1.1.0               # this machine's default for a bare `geometry`
 otc shelf use geometry                     # back to the rule: the local folder, else the newest
-otc shelf outdated                         # newer releases of GitHub libraries
+otc shelf outdated                         # newer releases of GitHub libraries, and branches that moved
 otc shelf upgrade                          # fetch them; older copies stay until pruned
 otc shelf remove geometry@1.1.0            # one version (says what uses it first)
 otc shelf remove geometry --yes            # the whole library, although projects use it
@@ -754,7 +757,9 @@ shelf resolved and a checksum of its contents. From there:
 - **A version asked for keeps its copy.** A dependency that asks for a
   version, tag, branch or commit keeps the copy its lock pins, whatever
   the shelf gains, until `otc upgrade` moves it or the manifest asks for
-  something else. A bare name follows the shelf: the next `otc install`
+  something else. An install that has no lock to keep, and `otc install
+  --update`, ask GitHub for a branch's newest commit; when GitHub cannot
+  be reached, the lock's commit stays. A bare name follows the shelf: the next `otc install`
   re-pins it to what the name gives now, and says so.
 - **A library shelved at a commit** does not follow its checkout. `otc
   shelf add <path> --rev <commit>` writes the repository's tree at that

@@ -93,6 +93,57 @@ pub struct Fetched {
     pub rev: Option<String>,
 }
 
+/// Wait for, then hold, the lock file at `path` (made when missing): one
+/// process at a time does what it guards. Let go when the answer drops,
+/// and by the system if the process dies.
+pub(crate) fn lock_file(path: &Path) -> std::io::Result<std::fs::File> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let file = std::fs::File::options()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(path)?;
+    file.lock()?;
+    Ok(file)
+}
+
+/// The commit `r` names in full, and nothing else.
+fn full_commit(r: &GitRef) -> Option<&str> {
+    match r {
+        GitRef::Rev(rev) if rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()) => {
+            Some(rev)
+        }
+        _ => None,
+    }
+}
+
+/// The checkout of commit `rev`, made from the mirror when it is not
+/// there. Unpacked beside its place and then renamed into it, so a
+/// checkout that is there is whole.
+fn checkout(root: &Path, bare_dir: &Path, rev: &str) -> Result<PathBuf, CacheError> {
+    let checkout = root.join("git").join(rev);
+    if checkout.exists() {
+        return Ok(checkout);
+    }
+    let staged = root
+        .join("git")
+        .join(format!(".{rev}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&staged);
+    std::fs::create_dir_all(&staged)?;
+    let made = checkout_via_archive(bare_dir, rev, &staged)
+        .and_then(|_| std::fs::rename(&staged, &checkout).map_err(CacheError::Io));
+    if let Err(e) = made {
+        let _ = std::fs::remove_dir_all(&staged);
+        // another process got there first
+        if !checkout.is_dir() {
+            return Err(e);
+        }
+    }
+    Ok(checkout)
+}
+
 /// Clone (or reuse) a git dependency at a specific ref, returning the cached
 /// checkout directory and the resolved commit SHA.
 ///
@@ -103,6 +154,9 @@ pub struct Fetched {
 /// `offline`: touch no network at all — a commit already checked out, or
 /// one the mirror already holds, is used; anything else is not installed
 /// (`CacheError::Git`, saying so).
+///
+/// Processes that want the same repository at once take turns: the first
+/// fetches it, and the rest find it there.
 pub fn fetch_git(url: &str, git_ref: &GitRef, offline: bool) -> Result<Fetched, CacheError> {
     // A manifest's url and ref reach git's command line: one that starts
     // with `-` would be read as an option (`--upload-pack=<command>` runs
@@ -119,6 +173,8 @@ pub fn fetch_git(url: &str, git_ref: &GitRef, offline: bool) -> Result<Fetched, 
     if offline {
         return fetch_git_offline(&root, &bare_dir, url, git_ref);
     }
+    let wanted = full_commit(git_ref);
+    let _turn = lock_file(&bare_dir.with_extension("lock"))?;
     std::fs::create_dir_all(&bare_dir)?;
 
     // Maintain a bare mirror per URL, updated on demand, so ref resolution is
@@ -135,7 +191,7 @@ pub fn fetch_git(url: &str, git_ref: &GitRef, offline: bool) -> Result<Fetched, 
                 &bare_dir.to_string_lossy(),
             ],
         )?;
-    } else {
+    } else if wanted.is_none_or(|rev| !has_commit(&bare_dir, rev)) {
         // Refresh refs (ignore failure so offline reuse still works). The
         // refspecs are explicit because a `clone --bare` repo has no fetch
         // refspec configured — a plain `fetch --all` would update nothing
@@ -156,20 +212,9 @@ pub fn fetch_git(url: &str, git_ref: &GitRef, offline: bool) -> Result<Fetched, 
     // Resolve the ref to an exact commit SHA.
     let rev = git(Some(&bare_dir), &["rev-parse", git_ref.spec()])?;
 
-    // Check out that commit into a content-addressed directory.
-    let checkout = root.join("git").join(&rev);
-    if !checkout.exists() {
-        std::fs::create_dir_all(&checkout)?;
-        // Use a worktree-free checkout: archive the tree at the rev.
-        let archive = git(Some(&bare_dir), &["archive", "--format=tar", &rev])?;
-        // git archive to stdout then untar is awkward via strings; do it with a
-        // pipe instead.
-        checkout_via_archive(&bare_dir, &rev, &checkout)?;
-        let _ = archive; // (the string form is unused; see checkout_via_archive)
-    }
-
+    let dir = checkout(&root, &bare_dir, &rev)?;
     Ok(Fetched {
-        dir: checkout,
+        dir,
         rev: Some(rev),
     })
 }
@@ -190,15 +235,12 @@ fn fetch_git_offline(
             git_ref.spec()
         ))
     };
-    if let GitRef::Rev(rev) = git_ref
-        && rev.len() == 40
-        && rev.bytes().all(|b| b.is_ascii_hexdigit())
-    {
-        let checkout = root.join("git").join(rev);
-        if checkout.is_dir() {
+    if let Some(rev) = full_commit(git_ref) {
+        let dir = root.join("git").join(rev);
+        if dir.is_dir() {
             return Ok(Fetched {
-                dir: checkout,
-                rev: Some(rev.clone()),
+                dir,
+                rev: Some(rev.to_string()),
             });
         }
     }
@@ -218,18 +260,20 @@ fn fetch_git_offline(
     if rev.is_empty() {
         return Err(not_installed());
     }
-    let checkout = root.join("git").join(&rev);
-    if !checkout.exists() {
-        std::fs::create_dir_all(&checkout)?;
-        if let Err(e) = checkout_via_archive(bare_dir, &rev, &checkout) {
-            let _ = std::fs::remove_dir_all(&checkout);
-            return Err(e);
-        }
-    }
+    let dir = checkout(root, bare_dir, &rev)?;
     Ok(Fetched {
-        dir: checkout,
+        dir,
         rev: Some(rev),
     })
+}
+
+/// Whether the mirror holds commit `rev`.
+fn has_commit(bare_dir: &Path, rev: &str) -> bool {
+    git(
+        Some(bare_dir),
+        &["cat-file", "-e", &format!("{rev}^{{commit}}")],
+    )
+    .is_ok()
 }
 
 /// Extract the tree at `rev` from the bare repo into `dest` using

@@ -682,6 +682,31 @@ fn github_libraries<'a>(
     out
 }
 
+/// The branches the shelf holds copies of among one repository's `copies`,
+/// each with the commit it is at on GitHub now and that of the copy the
+/// shelf has for it.
+fn held_branches(
+    remote: &github::Remote,
+    copies: &[&ShelfCopy],
+) -> Vec<(String, String, Option<String>)> {
+    let mut out: Vec<(String, String, Option<String>)> = Vec::new();
+    // the copy made last for a branch is the one it means
+    for c in copies.iter().rev() {
+        let Some(reference) = &c.reference else {
+            continue;
+        };
+        if out.iter().any(|(b, _, _)| b == reference)
+            || remote.tags.iter().any(|(t, _)| t == reference)
+        {
+            continue;
+        }
+        if let Some((branch, head)) = remote.branches.iter().find(|(b, _)| b == reference) {
+            out.push((branch.clone(), head.clone(), c.commit.clone()));
+        }
+    }
+    out
+}
+
 fn outdated(names: &[String]) -> Result<()> {
     let shelf = load()?;
     for n in names {
@@ -705,10 +730,24 @@ fn outdated(names: &[String]) -> Result<()> {
         };
         let behind = matches!((&newest_held, &newest), (Some(h), Some(n))
             if olang::pkg::shelf::version_order(n, h) == std::cmp::Ordering::Greater);
-        rows.push(serde_json::json!({
-            "name": name, "source": "github", "from": repo, "held": newest_held,
-            "newest": newest, "behind": behind, "error": error,
-        }));
+        let branches = remote
+            .as_ref()
+            .map(|r| held_branches(r, &copies))
+            .unwrap_or_default();
+        // a repository with no release has only its branches to compare
+        if newest.is_some() || error.is_some() || branches.is_empty() {
+            rows.push(serde_json::json!({
+                "name": name, "source": "github", "from": repo, "held": newest_held,
+                "newest": newest, "behind": behind, "error": error,
+            }));
+        }
+        for (branch, head, commit) in branches {
+            rows.push(serde_json::json!({
+                "name": name, "source": "github", "from": repo, "held": newest_held,
+                "branch": branch, "commit": commit, "branch_commit": head,
+                "behind": commit.as_ref() != Some(&head), "error": null,
+            }));
+        }
     }
     // folder snapshots: the commits since, in the repository they came from
     for (name, lib) in &shelf.libraries {
@@ -757,7 +796,27 @@ fn outdated(names: &[String]) -> Result<()> {
             println!("{name}: {e}");
             continue;
         }
+        let short = |v: &serde_json::Value| {
+            v.as_str()
+                .map_or("-", |c| &c[..c.len().min(12)])
+                .to_string()
+        };
         match r["source"].as_str() {
+            Some("github") if r["branch"].is_string() => {
+                let mark = if r["behind"].as_bool() == Some(true) {
+                    any = true;
+                    "  ← the branch has moved"
+                } else {
+                    ""
+                };
+                println!(
+                    "{name}  held {} at {}, now at {} ({}){mark}",
+                    r["branch"].as_str().unwrap_or(""),
+                    short(&r["commit"]),
+                    short(&r["branch_commit"]),
+                    r["from"].as_str().unwrap_or("")
+                );
+            }
             Some("github") => {
                 let held = r["held"].as_str().unwrap_or("-");
                 let newest = r["newest"].as_str().unwrap_or("-");
@@ -798,7 +857,9 @@ fn outdated(names: &[String]) -> Result<()> {
         }
     }
     if any {
-        println!("next: otc shelf upgrade (fetches the newest releases; older copies stay)");
+        println!(
+            "next: otc shelf upgrade (fetches the newest releases and commits; older copies stay)"
+        );
     }
     Ok(())
 }
@@ -822,48 +883,81 @@ fn upgrade(names: &[String], accept_moved: bool) -> Result<()> {
         say!("nothing on the shelf comes from GitHub, so there is nothing to upgrade");
     }
     for (name, repo) in targets {
-        if ctx().dry_run {
-            let remote =
-                github::remote(&repo).map_err(|e| fail(e.to_string(), "otc shelf outdated"))?;
-            if let Some((tag, v, commit)) = remote.newest_release() {
+        let remote =
+            github::remote(&repo).map_err(|e| fail(e.to_string(), "otc shelf outdated"))?;
+        let copies: Vec<ShelfCopy> = shelf
+            .library(&name)
+            .map(|l| l.copies.clone())
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|c| olang::pkg::shelf::same_origin(c.from.as_deref(), &repo))
+            .collect();
+        // the newest release, and the newest commit of each branch held; the
+        // default branch where there is neither
+        let mut asks: Vec<github::Ask> = Vec::new();
+        if remote.newest_release().is_some() {
+            asks.push(github::Ask::Newest);
+        }
+        let branches = held_branches(&remote, &copies.iter().collect::<Vec<_>>());
+        asks.extend(branches.into_iter().map(|(b, _, _)| github::Ask::Branch(b)));
+        if asks.is_empty() {
+            asks.push(github::Ask::Newest);
+        }
+        for ask in asks {
+            let (reference, commit, is_tag) = remote
+                .resolve(&repo, &ask)
+                .map_err(|e| fail(e.to_string(), "otc shelf outdated"))?;
+            let at = &commit[..commit.len().min(12)];
+            if ctx().dry_run {
                 let held = shelf
                     .library(&name)
-                    .is_some_and(|l| l.by_commit(&commit).is_some());
-                if held {
-                    say!("{name} {v} is the newest, and held");
-                } else {
-                    changes.push("fetch", format!("{name} {v}"), format!("{repo} {tag}"));
+                    .and_then(|l| l.by_commit(&commit))
+                    .map(|c| c.version.clone());
+                match (held, is_tag) {
+                    (Some(v), true) => say!("{name} {v} is the newest, and held"),
+                    (Some(v), false) => {
+                        say!("{name} {v} at {at} is the newest of {reference}, and held")
+                    }
+                    (None, true) => changes.push(
+                        "fetch",
+                        format!("{name} {}", reference.trim_start_matches('v')),
+                        format!("{repo} {reference}"),
+                    ),
+                    (None, false) => {
+                        changes.push("fetch", name.clone(), format!("{repo} {reference} at {at}"))
+                    }
+                }
+                continue;
+            }
+            let f =
+                github::fetch(&mut shelf, &repo, &ask, Some(&name), accept_moved).map_err(|e| {
+                    let t = e.to_string();
+                    let next = if t.contains("--accept-moved") {
+                        format!("otc shelf upgrade {name} --accept-moved")
+                    } else {
+                        "otc shelf outdated".to_string()
+                    };
+                    fail(t, next)
+                })?;
+            match (f.held, is_tag) {
+                (true, true) => say!("{name} {} is the newest, and held", f.copy.version),
+                (true, false) => say!(
+                    "{name} {} at {at} is the newest of {reference}, and held",
+                    f.copy.version
+                ),
+                (false, _) => {
+                    let which = if is_tag {
+                        reference
+                    } else {
+                        format!("{reference} at {at}")
+                    };
+                    changes.push(
+                        "fetch",
+                        format!("{name} {}", f.copy.version),
+                        format!("{repo} {which} (older copies stay until `otc shelf prune`)"),
+                    );
                 }
             }
-            continue;
-        }
-        let f = github::fetch(
-            &mut shelf,
-            &repo,
-            &github::Ask::Newest,
-            Some(&name),
-            accept_moved,
-        )
-        .map_err(|e| {
-            let t = e.to_string();
-            let next = if t.contains("--accept-moved") {
-                format!("otc shelf upgrade {name} --accept-moved")
-            } else {
-                "otc shelf outdated".to_string()
-            };
-            fail(t, next)
-        })?;
-        if f.held {
-            say!("{name} {} is the newest, and held", f.copy.version);
-        } else {
-            changes.push(
-                "fetch",
-                format!("{name} {}", f.copy.version),
-                format!(
-                    "{repo} {} (older copies stay until `otc shelf prune`)",
-                    f.copy.reference.clone().unwrap_or_default()
-                ),
-            );
         }
     }
     if !ctx().dry_run {

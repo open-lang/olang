@@ -910,3 +910,86 @@ fn opening_a_project_fetches_nothing() {
         String::from_utf8_lossy(&check.stderr)
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn programs_started_together_wait_for_the_first_download() {
+    let ws = workspace("together");
+    let run = |args: &[&str]| {
+        std::process::Command::new("git")
+            .args(args)
+            .env("GIT_AUTHOR_NAME", "t")
+            .env("GIT_AUTHOR_EMAIL", "t@t")
+            .env("GIT_COMMITTER_NAME", "t")
+            .env("GIT_COMMITTER_EMAIL", "t@t")
+            .output()
+            .unwrap()
+    };
+    let mut manifest =
+        String::from("[package]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\n");
+    for name in ["one", "two"] {
+        let repo = ws.join(format!("hub/me/{name}.git"));
+        write(
+            &repo.join("olang.toml"),
+            &format!("[package]\nname = \"{name}\"\nversion = \"1.0.0\"\n"),
+        );
+        write(
+            &repo.join("index.ol"),
+            &format!("share fn {name}() = \"{name}\"\n"),
+        );
+        let at = repo.to_str().unwrap();
+        for args in [
+            &["-C", at, "init", "--quiet", "--initial-branch=main"][..],
+            &["-C", at, "add", "."],
+            &["-C", at, "commit", "--quiet", "-m", "v1"],
+        ] {
+            assert!(run(args).status.success(), "git {args:?}");
+        }
+        manifest.push_str(&format!(
+            "{name} = {{ github = \"me/{name}\", branch = \"main\" }}\n"
+        ));
+    }
+    write(&ws.join("app/olang.toml"), &manifest);
+    write(
+        &ws.join("app/main.ol"),
+        "use one { one }\nuse two { two }\nprintln(one() + two())\n",
+    );
+    let start = |home: &str| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_olang"))
+            .arg("main.ol")
+            .current_dir(ws.join("app"))
+            .env("OLANG_HOME", ws.join(home))
+            .env("OLANG_SHELF", ws.join(home).join("shelf.toml"))
+            .env("OLANG_CACHE", ws.join(home).join("cache"))
+            .env(
+                "OLANG_GITHUB",
+                format!("file://{}", ws.join("hub").display()),
+            )
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap()
+    };
+    // the first round has no lock file yet, the later ones a complete one,
+    // and every round starts with nothing on the shelf
+    for round in 0..4 {
+        let home = format!("home{round}");
+        let started: Vec<_> = (0..6).map(|_| start(&home)).collect();
+        for child in started {
+            let out = child.wait_with_output().unwrap();
+            assert_eq!(
+                String::from_utf8_lossy(&out.stdout),
+                "onetwo\n",
+                "round {round}: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+        let shelf = fs::read_to_string(ws.join(&home).join("shelf.toml")).unwrap();
+        assert_eq!(shelf.matches("commit = ").count(), 2, "{shelf}");
+    }
+    let _ = std::process::Command::new("chmod")
+        .args(["-R", "u+w"])
+        .arg(&ws)
+        .status();
+    let _ = fs::remove_dir_all(&ws);
+}
