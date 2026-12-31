@@ -12,7 +12,8 @@
 #      allow-list's entries for this version named in the CHANGELOG, and
 #      the gates CI runs (fmt, clippy, the test suite, the examples and
 #      tools/compat-check.sh on the olang the tests built), and the native
-#      compiler's own (olang-aot/tools/gate.sh);
+#      compiler's own with its memory checks (olang-aot/tools/gate.sh
+#      --sanitize); and that GitHub's CI passed on this very commit;
 #   2. bumps the version everywhere it lives (Cargo.toml, playground,
 #      Cargo.lock), opens the CHANGELOG section and its compare links,
 #      and for a new minor writes its stdlib surface snapshot;
@@ -204,6 +205,19 @@ else
     fi
 fi
 
+# CI on this commit: the Linux and Windows builds, the Linux tests and the
+# Linux packages, none of which this machine can answer for
+head=$(git rev-parse HEAD)
+ci=$(gh run list --repo "$REPO" --workflow ci.yml --commit "$head" --status success --limit 1 --json url -q '.[].url' 2>/dev/null) || ci=""
+if [ -n "$ci" ]; then
+    ok "CI passed on $(git rev-parse --short HEAD): $ci"
+elif [ $DRY -eq 1 ]; then
+    warn "CI has not passed on $(git rev-parse --short HEAD): the release itself will stop here"
+else
+    refuse "CI has not passed on $(git rev-parse --short HEAD)." \
+        "Push $BRANCH, then: gh workflow run ci.yml --repo $REPO --ref $BRANCH" "Run this again when it passes."
+fi
+
 # intended compatibility breaks for this version: reviewed, and said
 breaks=$(awk -v v="$VERSION" '
     /^\[\[break\]\]/ { if (ver == v) print what "|" issue "|" kind; what = issue = kind = ver = ""; next }
@@ -248,7 +262,7 @@ else
     fi
     [ -x "$BIN" ] || refuse "no olang at $BIN (set OLANG_RELEASE_BIN)."
     gate "the examples (examples/run_all.ol)" sh -c "cd examples && '$(cd "$(dirname "$BIN")" && pwd)/olang' run run_all.ol"
-    gate "the native compiler (olang-aot/tools/gate.sh)" olang-aot/tools/gate.sh
+    gate "the native compiler and its memory checks (olang-aot/tools/gate.sh --sanitize)" olang-aot/tools/gate.sh --sanitize
 fi
 if [ -x "$BIN" ] || command -v olang >/dev/null; then
     tools/compat-check.sh $([ -x "$BIN" ] && echo --olang "$BIN") >"${LOG:=$(mktemp)}" 2>&1 ||
@@ -342,7 +356,7 @@ ok "committed $(git rev-parse --short HEAD) \"$VERSION${SUMMARY:+: $SUMMARY}\" a
 
 cat <<EOF
 
-${B}Next, by hand (RELEASING.md, steps 4 to 10):${N}
+${B}Next, by hand (RELEASING.md, steps 5 to 11):${N}
 
   # look once more at what is about to go out
   git show --stat HEAD

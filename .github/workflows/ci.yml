@@ -1,19 +1,19 @@
-# CI, currently manual-only: automatic per-push runs are switched off to
-# keep the Actions bill at zero. The full local gate (make prepush, the
-# workspace suite, run_all) remains the verification on every change;
-# dispatch this workflow by hand when a Linux/Windows build check is
-# wanted. The release workflow still fires only on deliberate v* tags.
+# CI: lint, the Linux and Windows builds, the Linux tests, and the Linux
+# release packages. Run by hand (Actions, CI, Run workflow) on the commit a
+# release is made from: tools/release.sh stops when that commit has no
+# passing run. `make prepush` is the check to run on every change.
+#
+# olang-strdist is left out throughout: it is a Zig extension, a member of
+# the workspace because ext-demo names it, and needs Zig 0.17.
+# `make test-zig` checks it.
 name: CI
 
 on:
   workflow_dispatch:
-    inputs:
-      full_tests:
-        description: "also run cargo test --workspace on Linux"
-        type: boolean
-        default: false
 
-# A superseded push's run is wasted spend; cancel it.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -38,7 +38,7 @@ jobs:
       - name: Formatting
         run: cargo fmt --all -- --check
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --exclude olang-strdist --all-targets -- -D warnings
 
   build:
     name: Build (${{ matrix.os }})
@@ -63,21 +63,66 @@ jobs:
       # with SIGBUS on the 4-core runner. `check
       # --all-targets` still compiles every test's code — full build
       # signal, zero test-binary links.
+      # The native compiler's runtime is not built for Windows: no release
+      # has it there, and its jemalloc does not configure under MSVC.
       - name: Build products
-        run: cargo build --workspace
+        run: cargo build --locked --workspace --exclude olang-strdist ${{ runner.os == 'Windows' && '--exclude olang-aot-runtime' || '' }}
       - name: Check all targets
-        run: cargo check --workspace --all-targets
+        run: cargo check --locked --workspace --exclude olang-strdist ${{ runner.os == 'Windows' && '--exclude olang-aot-runtime' || '' }} --all-targets
 
   test:
-    name: Test (Linux, on demand)
-    if: github.event_name == 'workflow_dispatch' && inputs.full_tests
+    name: Test (Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install OpenSSL and the gui libraries
         run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libfontconfig1-dev libxkbcommon-dev libwayland-dev libudev-dev libasound2-dev
+      # the profile `make test` uses: no debug information, whose size
+      # stopped the linker here (SIGBUS)
       - name: Test
-        run: cargo test --workspace
+        run: cargo test --locked --workspace --exclude olang-strdist --profile fasttest
+
+  # What release.yml builds for a tag, by the same recipes and in the same
+  # images, so that a package that does not build is found before the tag.
+  packages:
+    name: Package (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            runner: ubuntu-24.04
+            image: quay.io/pypa/manylinux_2_28_x86_64@sha256:e0adf18521ad35192df733a6c62d35df7801957d24e0470238aacecfab2188a3
+            recipe: build-linux.sh
+          - name: linux-arm64
+            runner: ubuntu-24.04-arm
+            image: quay.io/pypa/manylinux_2_28_aarch64@sha256:a3e02308c822fb6ce0d12248b0c941817ba5e1a1bc9e7bb5929f29c50eaa40a9
+            recipe: build-linux.sh
+          - name: linux-x64-musl
+            runner: ubuntu-24.04
+            image: alpine:3.22@sha256:2e0b81d60597f449baa56dc25d355367869d2dca4cd57e866f1e2b52af3eb55f
+            recipe: build-linux.sh
+          - name: linux-arm64-musl
+            runner: ubuntu-24.04-arm
+            image: alpine:3.22@sha256:2e0b81d60597f449baa56dc25d355367869d2dca4cd57e866f1e2b52af3eb55f
+            recipe: build-linux.sh
+          - name: native-linux-x64
+            runner: ubuntu-24.04
+            image: quay.io/pypa/manylinux_2_28_x86_64@sha256:e0adf18521ad35192df733a6c62d35df7801957d24e0470238aacecfab2188a3
+            recipe: build-native.sh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build in ${{ matrix.image }}
+        env:
+          IMAGE: ${{ matrix.image }}
+          NAME: ${{ matrix.name }}
+          RECIPE: ${{ matrix.recipe }}
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          docker run --rm -v "$PWD:/work" -w /work -e CARGO_TERM_COLOR \
+            "$IMAGE" sh "dist/release/$RECIPE" "$VERSION" "${NAME#native-}"

@@ -34,10 +34,27 @@ tools/release.sh 1.2.0 --dry-run
 ```
 
 This runs every check: formatting, clippy, the test suite, the examples, the
-native compiler's own gate and the compatibility programs. It then makes the
-version bump, shows it, and puts the tree back.
+native compiler's own gate with its memory checks, and the compatibility
+programs. It then makes the version bump, shows it, and puts the tree back.
 
-### 3. Make the commit and the tag
+Run `rustup update stable` first. GitHub builds with the newest stable Rust,
+and its clippy reports things an older one does not.
+
+### 3. Pass CI
+
+A Mac can't build or test the Linux and Windows packages, so GitHub does it
+before there is a tag:
+
+```bash
+git push origin main
+gh workflow run ci.yml --repo open-lang/olang --ref main
+```
+
+That lints and tests on Linux, builds for Windows and builds every Linux
+package the way the release will. The next step refuses to run until it has
+passed on the same commit.
+
+### 4. Make the commit and the tag
 
 ```bash
 tools/release.sh 1.2.0 -m "one line on what it is"
@@ -52,7 +69,7 @@ machine yet. To undo it:
 git tag -d v1.2.0 && git reset --hard HEAD~1
 ```
 
-### 4. Look at what is going out
+### 5. Look at what is going out
 
 ```bash
 git show --stat HEAD
@@ -61,14 +78,14 @@ git log --oneline origin/main..HEAD
 
 Pushing `main` publishes every commit in that second list.
 
-### 5. Push
+### 6. Push
 
 ```bash
 git push origin main
 git push origin v1.2.0
 ```
 
-### 6. Build the macOS packages
+### 7. Build the macOS packages
 
 GitHub builds the Linux and Windows packages and the browser runtime. The
 macOS packages are built on your Mac, from a fresh clone of the tag:
@@ -86,7 +103,7 @@ script keeps to that folder and refuses a package that has another temporary
 path, your home folder or your user name in it. Words in
 `OLANG_RELEASE_REFUSE` are refused too.
 
-### 7. Sign and publish
+### 8. Sign and publish
 
 Write the release notes in a file, then:
 
@@ -110,7 +127,7 @@ The files built on GitHub also get a build attestation. If a GitHub build
 fails for a passing reason, such as a download that timed out, rerun it and
 run `publish` again.
 
-### 8. Check the published release
+### 9. Check the published release
 
 ```bash
 tools/release-check.sh v1.2.0
@@ -121,7 +138,7 @@ a temporary folder with the public installer, runs programs with it (one of
 them compiled natively), and upgrades from the previous release. Add `--all`
 to download and checksum the files for other platforms too.
 
-### 9. Update Homebrew
+### 10. Update Homebrew
 
 Release candidates skip this step.
 
@@ -132,7 +149,7 @@ tools/release-mac.sh homebrew 1.2.0
 It prints the path of the new formula. Copy it over `Formula/olang.rb` in a
 clone of `ooyeku/homebrew-olang`, commit and push.
 
-### 10. Publish the crates
+### 11. Publish the crates
 
 Release candidates skip this step too.
 
@@ -143,7 +160,7 @@ tools/publish-crates.sh
 
 The `olang` name on crates.io belongs to someone else, so the package there is
 `olangc`. A version on crates.io can be yanked but never replaced, which is why
-this comes after the check in step 8.
+this comes after the check in step 9.
 
 ## Release candidates
 
@@ -166,7 +183,7 @@ gh release edit v1.2.0 --repo open-lang/olang --prerelease
 Then undo the other two channels:
 
 - Homebrew: revert the last commit in `ooyeku/homebrew-olang`.
-- crates.io, if step 10 was done: `cargo yank --version 1.2.0 olangc`, and the
+- crates.io, if step 11 was done: `cargo yank --version 1.2.0 olangc`, and the
   same for `olang-image`, `olang-ext`, `olang-ext-macros`, `olangc-ods` and
   `olangc-im`.
 
