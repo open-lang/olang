@@ -78,12 +78,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Install OpenSSL and the gui libraries
-        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libfontconfig1-dev libxkbcommon-dev libwayland-dev libudev-dev libasound2-dev
+      - name: Install OpenSSL, the gui libraries and a font
+        run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core pkg-config libssl-dev libfontconfig1-dev libxkbcommon-dev libwayland-dev libudev-dev libasound2-dev
       # the profile `make test` uses: no debug information, whose size
       # stopped the linker here (SIGBUS)
       - name: Test
-        run: cargo test --locked --workspace --exclude olang-strdist --profile fasttest
+        run: cargo test --locked --workspace --exclude olang-strdist --profile fasttest --no-fail-fast
 
   # What release.yml builds for a tag, by the same recipes and in the same
   # images, so that a package that does not build is found before the tag.
