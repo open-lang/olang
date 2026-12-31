@@ -1,6 +1,9 @@
 //! `--profile`: the program behaves as it does without it, and its profile
 //! names olang functions, inlined ones too, each typed or boxed. The binary
 //! is stripped first, so nothing but its own table can say so.
+//!
+//! Each program runs for half a second or so: a busy virtual machine has
+//! sampled every 10 ms where a Mac does every 1 ms.
 #![cfg(any(
     all(target_os = "linux", target_arch = "x86_64"),
     all(target_os = "macos", target_arch = "aarch64")
@@ -19,7 +22,7 @@ fn spin(rounds: Int) -> Int = {
     for i in range(0, rounds) { n = step(n + i) }
     n
 }
-println(spin(60000000))
+println(spin(200000000))
 ";
 
 /// Boxed, with a thread of its own and a builtin that takes long.
@@ -28,8 +31,8 @@ use json
 use task
 fn keyed(n) = fold(range(0, n), #{}, (m, i) => map_set(m, to_string(i % 500), i))
 fn rounds(n) = fold(range(0, n), 0, (total, i) => total + map_len(keyed(2000)))
-let worker = spawn rounds(150)
-println(rounds(150))
+let worker = spawn rounds(1500)
+println(rounds(1500))
 println(unwrap(task.join(worker)))
 println(json.parse(\"[1]\"))
 ";
@@ -41,7 +44,7 @@ const INLINED: &str = "\
 use json
 let data = unwrap(json.parse(\"[3, 1, 2]\"))
 fn total(n) = fold(range(0, n), 0, (a, i) => a + min(i % 7, len(data)))
-println(total(1500000))
+println(total(6000000))
 ";
 
 fn build_and_run(dir: &Path, name: &str, source: &str) -> (String, Value) {
