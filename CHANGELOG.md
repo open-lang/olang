@@ -88,6 +88,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   later ones, though the first had long ended.
 - `proc.kill` on a child that has ended does nothing. It signalled the
   child's old process id.
+- On Linux, the text of an SVG, such as a chart's labels, is drawn when the
+  system's first choice of sans-serif font is not installed. It was left
+  out.
 - `olang fmt` reads a number with an exponent (`1e-8`), which it refused.
 - `olang check` finds the line of an undefined name in a spread
   (`#{ ...name }`), and takes `crypto.decrypt_aes` with two arguments.

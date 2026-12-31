@@ -319,6 +319,29 @@ fn svg_tree(b: &[u8]) -> Res<resvg::usvg::Tree> {
         .map_err(|e| format!("image: not an SVG this can draw ({e})"))
 }
 
+/// A family to stand for sans-serif when the one set is not installed, as
+/// fontconfig's first preference on Linux may not be: text set in a family
+/// that is not there is left out of the picture. None when the one set is
+/// there, or no font is.
+fn installed_sans_serif(db: &resvg::usvg::fontdb::Database) -> Option<String> {
+    use resvg::usvg::fontdb::{Family, Style, Weight};
+    let has = |name: &str| {
+        db.faces()
+            .any(|f| f.families.iter().any(|(family, _)| family == name))
+    };
+    if has(db.family_name(&Family::SansSerif)) {
+        return None;
+    }
+    let usual = ["DejaVu Sans", "Liberation Sans", "Noto Sans", "Ubuntu"];
+    if let Some(name) = usual.into_iter().find(|name| has(name)) {
+        return Some(name.to_string());
+    }
+    db.faces()
+        .find(|f| !f.monospaced && f.style == Style::Normal && f.weight == Weight::NORMAL)
+        .and_then(|f| f.families.first())
+        .map(|(name, _)| name.clone())
+}
+
 /// The options SVGs are read with: the system's fonts, loaded once a
 /// process (only when an SVG is first drawn), sans-serif the platform's
 /// interface face.
@@ -329,6 +352,9 @@ fn svg_options() -> &'static resvg::usvg::Options<'static> {
         db.load_system_fonts();
         if cfg!(target_os = "macos") {
             db.set_sans_serif_family("Helvetica Neue");
+        }
+        if let Some(name) = installed_sans_serif(&db) {
+            db.set_sans_serif_family(name);
         }
         resvg::usvg::Options {
             fontdb: Arc::new(db),
@@ -1485,6 +1511,20 @@ mod tests {
             .filter(|px| px[3] > 0 && px[0] < 100)
             .count();
         assert!(dark > 50, "the text drew {dark} dark pixels");
+    }
+
+    #[test]
+    fn a_sans_serif_that_is_not_installed_gives_way_to_one_that_is() {
+        let mut db = resvg::usvg::fontdb::Database::new();
+        assert_eq!(installed_sans_serif(&db), None);
+        db.load_system_fonts();
+        db.set_sans_serif_family("No Such Family");
+        if let Some(name) = installed_sans_serif(&db) {
+            db.set_sans_serif_family(name);
+            assert_eq!(installed_sans_serif(&db), None);
+        } else {
+            assert_eq!(db.faces().count(), 0);
+        }
     }
 
     #[test]
