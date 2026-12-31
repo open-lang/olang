@@ -99,7 +99,16 @@ fn a_payload_from_another_runtime_is_refused() {
             c[0] = if c[0] == '9' { '8' } else { '9' };
             c.into_iter().collect()
         });
-        let out = Command::new(&other).output().unwrap();
+        // Linux refuses to run a file that is open for writing, and a child
+        // another test starts holds this one open until it runs its program.
+        let out = loop {
+            match Command::new(&other).output() {
+                Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy => {
+                    std::thread::sleep(std::time::Duration::from_millis(5));
+                }
+                out => break out.unwrap(),
+            }
+        };
         let err = String::from_utf8_lossy(&out.stderr);
         assert_eq!(
             out.status.code(),

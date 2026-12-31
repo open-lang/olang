@@ -19,6 +19,32 @@ fn have_cc() -> bool {
     Command::new(cc).arg("--version").output().is_ok()
 }
 
+/// Whether a program printed what olang did when its `.out` was recorded, on
+/// a Mac. Another system's `sin` or `cbrt` can round the last digit the other
+/// way, so there a number with a decimal point may differ by that much.
+fn same_output(want: &str, got: &str) -> bool {
+    if want == got || cfg!(target_os = "macos") {
+        return want == got;
+    }
+    fn tokens(s: &str) -> Vec<&str> {
+        s.split_inclusive([' ', ',', '[', ']', '(', ')', '\n'])
+            .collect()
+    }
+    fn close(a: &str, b: &str) -> bool {
+        let end = |c: char| " ,[]()\n".contains(c);
+        let (x, y) = (a.trim_end_matches(end), b.trim_end_matches(end));
+        if a[x.len()..] != b[y.len()..] || !x.contains('.') || !y.contains('.') {
+            return false;
+        }
+        match (x.parse::<f64>(), y.parse::<f64>()) {
+            (Ok(x), Ok(y)) => (x - y).abs() <= x.abs() * 1e-15,
+            _ => false,
+        }
+    }
+    let (want, got) = (tokens(want), tokens(got));
+    want.len() == got.len() && want.iter().zip(&got).all(|(a, b)| a == b || close(a, b))
+}
+
 fn run_one(src: &Path, dir: &Path, split: bool) -> Result<(), String> {
     let name = src.file_stem().unwrap().to_str().unwrap();
     let exe = dir.join(name);
@@ -49,7 +75,7 @@ fn run_one(src: &Path, dir: &Path, split: bool) -> Result<(), String> {
     let stdout = String::from_utf8_lossy(&out.stdout);
     let stderr = String::from_utf8_lossy(&out.stderr);
     let expected = std::fs::read_to_string(src.with_extension("out")).unwrap_or_default();
-    if stdout != expected {
+    if !same_output(&expected, &stdout) {
         return Err(format!(
             "{name}: output differs\n--- olang\n{expected}--- native\n{stdout}"
         ));

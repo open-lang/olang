@@ -69,11 +69,27 @@ fn pieces(svg: &str) -> Vec<&str> {
     out
 }
 
+/// An SVG without the id its clip paths are named by (`gg7979f2bc`).
+fn without_id(svg: &str) -> String {
+    let Some((_, rest)) = svg.split_once("<clipPath id=\"") else {
+        return svg.to_string();
+    };
+    let id = rest.split(['-', '"']).next().unwrap_or("");
+    svg.replace(id, "gg")
+}
+
 /// Where a plot is not its golden, which was drawn on a Mac. On a Mac every
 /// byte counts. Another system's `exp` and `ln` can round the last bit the
 /// other way, so there a number may differ by one part in a billion, and one
-/// written to two places by its last place.
+/// written to two places by its last place. The plot's id is a hash of its
+/// data, so it is left out.
 fn difference(golden: &str, svg: &str) -> Option<String> {
+    let (golden, svg) = if cfg!(target_os = "macos") {
+        (golden.to_string(), svg.to_string())
+    } else {
+        (without_id(golden), without_id(svg))
+    };
+    let (golden, svg) = (golden.as_str(), svg.as_str());
     let (want, got) = (pieces(golden), pieces(svg));
     let close = |a: &str, b: &str| {
         let (Ok(x), Ok(y)) = (a.parse::<f64>(), b.parse::<f64>()) else {
