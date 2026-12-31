@@ -7,7 +7,7 @@ one: [docs/extensions.md](../../docs/extensions.md).
 ```toml
 # olang.toml
 [extensions]
-olang-image = "1.1"
+olang-image = "1.3"
 ```
 
 ```olang

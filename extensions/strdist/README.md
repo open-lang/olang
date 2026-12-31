@@ -6,7 +6,7 @@ first olang extension in Zig, and the example of how to publish one.
 ```toml
 # olang.toml
 [extensions]
-olang-strdist = "1.2"
+olang-strdist = "1.3"
 ```
 
 ```bash

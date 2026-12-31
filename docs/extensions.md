@@ -46,7 +46,7 @@ name = "gallery"
 version = "0.1.0"
 
 [extensions]
-olang-image = "1.2"                                        # crates.io
+olang-image = "1.3"                                        # crates.io
 fastmath = { git = "https://github.com/someone/fastmath", tag = "v1" }
 local = { path = "rust/local" }                            # a crate in the project
 strdist = { zig = "zig/strdist.zig" }                      # Zig source in the project
@@ -102,7 +102,7 @@ unwrap(small.save("thumb.png"))
 An extension is a library crate that depends on `olang-ext` and has a
 `pub fn module() -> olang_ext::Module` at its root. `olang-ext` does not
 depend on olang, so an extension builds and tests quickly on its own.
-Its version moves with olang's: `olang-ext` 1.2 is olang 1.2.
+Its version moves with olang's: `olang-ext` 1.3 is olang 1.3.
 
 ```toml
 # Cargo.toml
@@ -112,7 +112,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-olang-ext = "1.2"
+olang-ext = "1.3"
 ```
 
 The usual way to write one is `#[olang_ext::module]` over a Rust module
@@ -559,7 +559,7 @@ yet.
 crate whose `build.rs` calls `olang_ext::zig::build("strdist",
 "src/strdist.zig")` and whose `lib.rs` is `olang_ext::zig_module!(strdist);`.
 That is how to publish one, and it is listed like any crate
-(`olang-strdist = "1.2"`).
+(`olang-strdist = "1.3"`).
 
 Under it is a C ABI, `olang_ext.h` in the `olang-ext` crate: a module
 exports `olang_ext_module_NAME`, which returns a description of its

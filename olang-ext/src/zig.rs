@@ -9,9 +9,9 @@
 //!
 //! ```toml
 //! [dependencies]
-//! olang-ext = "1.2"
+//! olang-ext = "1.3"
 //! [build-dependencies]
-//! olang-ext = "1.2"
+//! olang-ext = "1.3"
 //! ```
 //!
 //! ```ignore
