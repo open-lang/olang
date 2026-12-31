@@ -45,7 +45,7 @@
 const std = @import("std");
 
 /// The API version this file speaks (`OL_API_MAJOR`, `OL_API_MINOR`).
-pub const api_version = .{ 1, 2 };
+pub const api_version = .{ 1, 3 };
 
 // ---------------------------------------------------------------- the ABI
 

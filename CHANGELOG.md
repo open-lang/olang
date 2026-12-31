@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-31
+
 ### Added
 
 - A notebook that seems to set limits, when none were read, says so: a
@@ -12171,7 +12173,8 @@ opt-in bytecode tier (`--ovm-tier`) is now honest, tested, and fast.
 - `crypto.decrypt_aes` accepts the output of `crypto.encrypt_aes` directly
   (the embedded nonce is parsed rather than requiring manual hex slicing).
 
-[Unreleased]: https://github.com/open-lang/olang/compare/v1.2.3...HEAD
+[Unreleased]: https://github.com/open-lang/olang/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/open-lang/olang/compare/v1.2.3...v1.3.0
 [1.2.3]: https://github.com/open-lang/olang/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/open-lang/olang/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/open-lang/olang/compare/v1.2.0...v1.2.1

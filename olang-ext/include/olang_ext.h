@@ -37,7 +37,7 @@ extern "C" {
 #endif
 
 #define OL_API_MAJOR 1
-#define OL_API_MINOR 2
+#define OL_API_MINOR 3
 
 typedef struct OlValue OlValue;
 typedef struct OlCall OlCall;
