@@ -314,6 +314,11 @@ accesskit_winit = { version = "0.34", default-features = false, features = ["acc
 # clipboard. macOS and Windows are unaffected.
 arboard = { version = "3.6", default-features = false, features = ["wayland-data-control"], optional = true }
 rfd = { version = "0.17", optional = true }
+# The native menu bar and context menu, which only macOS shows (elsewhere a
+# UI framework draws the window's menu), and on every system the check of a
+# menu item's `keys`. Without its default gtk feature it is the parser alone
+# on Linux.
+muda = { version = "0.21", default-features = false, optional = true }
 # Pictures (gui/picture.rs): JPEG, WebP, and GIF (its first frame)
 # decoded beside tiny-skia's PNG; SVG drawn by resvg onto tiny-skia
 # (resvg's own raster-image feature is these same three crates; its text
@@ -387,9 +392,7 @@ image = { version = "0.25", default-features = false, features = ["png"], option
 [target.'cfg(windows)'.dependencies]
 crossterm = { version = "0.29", default-features = false, features = ["events", "windows", "bracketed-paste"] }
 
-# The native menu bar (macOS only: elsewhere a UI framework draws the window's menu).
 [target.'cfg(target_os = "macos")'.dependencies]
-muda = { version = "0.21", default-features = false, optional = true }
 # The system's appearance, contrast, motion, transparency, and accent
 # settings, and the notices that they changed (gui/context.rs).
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "block2", "NSWorkspace", "NSAccessibility", "NSPasteboard", "NSBitmapImageRep", "NSImageRep", "NSEvent", "NSApplication", "NSResponder", "NSAppearance", "NSColor", "NSColorSpace", "NSGraphicsContext"], optional = true }

@@ -3464,7 +3464,6 @@ fn menu_items(items: &[Value], depth: usize) -> Result<Vec<MenuItemSpec>, String
             let keys = match get_str(it, "keys", what)? {
                 Some(k) => {
                     let spelled = accel_spelling(k);
-                    #[cfg(target_os = "macos")]
                     spelled
                         .parse::<muda::accelerator::Accelerator>()
                         .map_err(|e| format!("{what}: keys \"{k}\": {e}"))?;

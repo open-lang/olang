@@ -91,6 +91,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - On Linux, the text of an SVG, such as a chart's labels, is drawn when the
   system's first choice of sans-serif font is not installed. It was left
   out.
+- A menu item's `keys` that are not a shortcut, such as `mod+zz+q`, are an
+  error on Linux and Windows too. Only macOS refused them.
+- In a styled field with the caret at the end of a wrapped row, the input
+  method's window opens at the caret. It could open at the start of the
+  next row.
 - `olang fmt` reads a number with an exponent (`1e-8`), which it refused.
 - `olang check` finds the line of an undefined name in a spread
   (`#{ ...name }`), and takes `crypto.decrypt_aes` with two arguments.

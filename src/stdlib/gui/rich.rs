@@ -2288,11 +2288,15 @@ impl RichEditor {
     /// Where the input method's window goes: the composition's start, or
     /// the caret.
     pub fn ime_box(&mut self, ts: &mut TextSystem) -> BoundingBox {
-        let at = self.compose.as_ref().map(|r| r.start).unwrap_or(self.focus);
+        // at a wrap the caret's affinity says which of the two rows it is on
+        let (at, aff) = match &self.compose {
+            Some(r) => (r.start, Affinity::Downstream),
+            None => (self.focus, self.affinity),
+        };
         let (i, l) = self.locate(at);
         self.ensure(i, ts);
         self.refresh(ts);
-        let g = self.caret_geometry(i, l, Affinity::Downstream, 1.0);
+        let g = self.caret_geometry(i, l, aff, 1.0);
         let y = self.ys[i] as f64;
         BoundingBox::new(g.x0, g.y0 + y, g.x1, g.y1 + y)
     }
