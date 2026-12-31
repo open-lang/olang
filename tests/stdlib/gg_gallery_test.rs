@@ -53,6 +53,45 @@ fn gallery() -> Vec<(String, String)> {
         .collect()
 }
 
+/// An SVG as its text and its numbers, in turn.
+fn pieces(svg: &str) -> Vec<&str> {
+    let number = |c: char| c.is_ascii_digit() || c == '.';
+    let mut out = Vec::new();
+    let mut from = 0;
+    let mut inside = false;
+    for (i, c) in svg.char_indices() {
+        if number(c) != inside {
+            out.push(&svg[from..i]);
+            (from, inside) = (i, !inside);
+        }
+    }
+    out.push(&svg[from..]);
+    out
+}
+
+/// Where a plot is not its golden, which was drawn on a Mac. On a Mac every
+/// byte counts. Another system's `exp` and `ln` can round the last bit the
+/// other way, so there a number may differ by one part in a billion, and one
+/// written to two places by its last place.
+fn difference(golden: &str, svg: &str) -> Option<String> {
+    let (want, got) = (pieces(golden), pieces(svg));
+    let close = |a: &str, b: &str| {
+        let (Ok(x), Ok(y)) = (a.parse::<f64>(), b.parse::<f64>()) else {
+            return false;
+        };
+        let places = |s: &str| s.split_once('.').map_or(0, |(_, d)| d.len());
+        let off = (x - y).abs();
+        let last_place = (1..=2).contains(&places(a).max(places(b))) && off < 0.0101;
+        last_place || off <= x.abs() * 1e-9
+    };
+    for (a, b) in want.iter().zip(&got) {
+        if a != b && (cfg!(target_os = "macos") || !close(a, b)) {
+            return Some(format!("{b:?} where the golden has {a:?}"));
+        }
+    }
+    (want.len() != got.len()).then(|| "one is longer".to_string())
+}
+
 #[test]
 fn every_gallery_plot_matches_its_golden_svg() {
     let dir = root().join("tests/golden/gg");
@@ -79,7 +118,11 @@ fn every_gallery_plot_matches_its_golden_svg() {
         }
         match std::fs::read_to_string(&path) {
             Ok(g) if g == *svg => {}
-            Ok(_) => differ.push(format!("{name} differs")),
+            Ok(g) => {
+                if let Some(at) = difference(&g, svg) {
+                    differ.push(format!("{name} differs: {at}"));
+                }
+            }
             Err(_) => differ.push(format!("{name} has no golden (GG_BLESS=1)")),
         }
     }

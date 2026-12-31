@@ -289,14 +289,18 @@ fn a_double_click_drags_by_words_and_a_drag_past_the_edge_scrolls_on() {
           #{ "key": "root", "box": (0, 0, 400, 120) },
           #{ "key": "p", "parent": "root", "role": "input", "box": (0, 0, 400, 30), "edit": #{ "value": "alpha beta gamma delta" } }
         ])
-        // a double click on "beta", dragged into "gamma": both words whole
-        gui.input(w, #{ "kind": "pointer", "action": "down", "x": 60, "y": 15, "clicks": 1 })
-        gui.input(w, #{ "kind": "pointer", "action": "up", "x": 60, "y": 15 })
-        gui.input(w, #{ "kind": "pointer", "action": "down", "x": 60, "y": 15, "clicks": 2 })
+        // a double click on "beta", dragged into "gamma": both words whole.
+        // Where each stands depends on the system's font.
+        let wide = (t) => gui.measure(t, #{}).width
+        let beta = (wide("alpha ") + wide("alpha beta")) / 2.0
+        let gamma = (wide("alpha beta ") + wide("alpha beta gamma")) / 2.0
+        gui.input(w, #{ "kind": "pointer", "action": "down", "x": beta, "y": 15, "clicks": 1 })
+        gui.input(w, #{ "kind": "pointer", "action": "up", "x": beta, "y": 15 })
+        gui.input(w, #{ "kind": "pointer", "action": "down", "x": beta, "y": 15, "clicks": 2 })
         let word = gui.read(w, "selection", "p")
-        gui.input(w, #{ "kind": "pointer", "action": "move", "x": 95, "y": 15 })
+        gui.input(w, #{ "kind": "pointer", "action": "move", "x": gamma, "y": 15 })
         let words = gui.read(w, "selection", "p")
-        gui.input(w, #{ "kind": "pointer", "action": "up", "x": 95, "y": 15 })
+        gui.input(w, #{ "kind": "pointer", "action": "up", "x": gamma, "y": 15 })
         gui.close(w)
 
         let w2 = gui.headless(#{ "size": (300, 200) })

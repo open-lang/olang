@@ -278,20 +278,23 @@ fn a_join_and_a_full_send_wake_without_polling() {
     // Both slept 1 ms between looks: a spawn plus a join took 1.3 ms
     // serially, and backpressure added about 1 ms per send. The bounds
     // here are loose, for a loaded machine; quiet, they are 28-45 µs and
-    // 5 µs. Polling costs every batch its millisecond a look, so the best
-    // of five batches is measured: a whole-run average failed when this
-    // file's CPU-spinning tests ran beside it on a loaded machine.
+    // 5 µs. Polling costs a join its millisecond a look, so the middle one
+    // of 501 joins is measured, which a machine that stops the program now
+    // and then does not move, and the best of five batches of sends.
     let out = run_both(
         "wakeups",
         r#"
 fn one(x) = x + 1
 let _w = task.join(spawn one(1))
-let mut per_join = 1000000.0
-for b in range(0, 5) {
+let mut joins = []
+for i in range(0, 501) {
     let t0 = time.monotonic()
-    for i in range(0, 100) { let _ = task.join(spawn one(i)) }
-    per_join = min(per_join, (time.monotonic() - t0) * 1000.0 / 100.0)
+    let _ = task.join(spawn one(i))
+    joins = joins + [(time.monotonic() - t0) * 1000.0]
 }
+let per_join = sort(joins)[250]
+// the time itself when it is over, for the failure to say
+fn quick(us, most) = if us < most => "true" else => show(us) + " us"
 let mut per_send = 1000000.0
 let mut sent = []
 for b in range(0, 5) {
@@ -303,8 +306,8 @@ for b in range(0, 5) {
     per_send = min(per_send, (time.monotonic() - t1) * 1000.0 / 400.0)
 }
 println(sent)
-println("join quick " + show(per_join < 500.0))
-println("send quick " + show(per_send < 300.0))
+println("join quick " + quick(per_join, 900.0))
+println("send quick " + quick(per_send, 300.0))
 fn later() = { time.sleep(10); 7 }
 let t = spawn later()
 let t2 = time.monotonic()
