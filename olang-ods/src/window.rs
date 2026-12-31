@@ -228,7 +228,7 @@ impl Series {
                             false => None,
                         });
                     } else {
-                        out.push(ok.then(|| t as f64 / c as f64));
+                        out.push(ok.then_some(t as f64 / c as f64));
                     }
                 }
                 if op == AggOp::Sum {

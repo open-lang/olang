@@ -128,6 +128,7 @@ let b = os.interrupted()
     );
 }
 
+#[cfg(unix)]
 /// Is `pid` gone within two seconds? (A killed grandchild is reparented
 /// and reaped; give that a moment.)
 const GONE: &str = r#"

@@ -2993,11 +2993,11 @@ fn where_(args: &[Arg<'_>], dst: &mut Dst<'_>, n: usize) -> Result<bool> {
     }
     let mut any_null = false;
     let (vc, va, vb) = (args[0].valid, args[1].valid, args[2].valid);
-    for w in 0..n.div_ceil(64) {
+    for (w, valid) in dst.valid[..n.div_ceil(64)].iter_mut().enumerate() {
         let cw = pack(c, w);
         let x = vc.word(w, n) & ((cw & va.word(w, n)) | (!cw & vb.word(w, n))) & word_mask(w, n);
         any_null |= x != word_mask(w, n);
-        dst.valid[w] = x;
+        *valid = x;
     }
     Ok(any_null)
 }
@@ -3062,13 +3062,13 @@ fn coalesce(args: &[Arg<'_>], dst: &mut Dst<'_>, n: usize) -> Result<bool> {
         return Ok(false);
     }
     let mut any_null = false;
-    for w in 0..nw {
+    for (w, valid) in dst.valid[..nw].iter_mut().enumerate() {
         let mut x = 0;
         for a in args {
             x |= a.valid.word(w, n);
         }
         any_null |= x != word_mask(w, n);
-        dst.valid[w] = x;
+        *valid = x;
     }
     Ok(any_null)
 }

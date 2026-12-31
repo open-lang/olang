@@ -5,7 +5,7 @@ use std::ffi::{OsStr, OsString};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, SystemTime};
+use std::time::SystemTime;
 
 use crate::{profile, times};
 
@@ -549,6 +549,7 @@ pub(crate) fn read_identity(path: &Path) -> Option<String> {
 #[cfg(unix)]
 fn unchanged_since(path: &Path, time: SystemTime) -> bool {
     use std::os::unix::fs::MetadataExt;
+    use std::time::Duration;
     const CLOCK_STEP: Duration = Duration::from_millis(10);
     let Ok(time) = time.duration_since(SystemTime::UNIX_EPOCH) else {
         return false;

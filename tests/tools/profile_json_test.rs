@@ -71,7 +71,10 @@ fn frame_named<'a>(doc: &'a J, name: &str) -> Option<(usize, &'a J)> {
 
 #[test]
 fn a_json_profile_names_frames_with_their_place_and_each_frame_s_tier() {
-    let dir = project("json", &MAIN.replace("ROUNDS", "60"));
+    // fib(18) is over in microseconds once it is native: a few samples of
+    // 150 landed in it, and now and then none
+    let main = MAIN.replace("ROUNDS", "60").replace("fib(18)", "fib(25)");
+    let dir = project("json", &main);
     let (code, _out, err) = olang(
         &dir,
         &[

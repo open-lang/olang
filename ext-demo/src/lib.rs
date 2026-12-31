@@ -113,7 +113,7 @@ mod fastmath {
 
     /// The mean so far, or `()` before any value.
     pub fn mean(acc: &Acc) -> Option<f64> {
-        (acc.count > 0).then(|| acc.total / acc.count as f64)
+        (acc.count > 0).then_some(acc.total / acc.count as f64)
     }
 
     /// The HOME variable: a function that declares a capability.

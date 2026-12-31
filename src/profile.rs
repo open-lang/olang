@@ -1110,8 +1110,8 @@ fn sample_once(out: &mut Collected) {
         // is meant to name.
         let (mut path, mut tiered) = std::mem::take(&mut out.scratch);
         path.clear();
-        for i in 0..depth {
-            let id = stack.frames[i].load(Ordering::Relaxed);
+        for frame in &stack.frames[..depth] {
+            let id = frame.load(Ordering::Relaxed);
             if path.last() != Some(&id) {
                 path.push(id);
             }

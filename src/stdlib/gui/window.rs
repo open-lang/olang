@@ -5023,7 +5023,6 @@ impl WinState {
         false
     }
 
-    #[allow(clippy::too_many_arguments)]
     /// A spell-checked field's misspelled words, a dotted line under
     /// each (the system's red), as a Mac's text views draw them; the word
     /// being typed at the caret is left until it is done.

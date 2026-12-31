@@ -476,8 +476,7 @@ fn layout<'n>(
         len = len.max(n + 1);
     }
     // A required parameter the call skips over.
-    for i in n_pos..len.min(n) {
-        let p = &sig.params[i];
+    for (i, p) in sig.params.iter().enumerate().take(len.min(n)).skip(n_pos) {
         if p.default == Default::Required && !(0..n_named).any(|j| name_at(j) == p.name) {
             return Err(format!(
                 "{}: missing argument '{}' (argument {})",

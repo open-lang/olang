@@ -551,6 +551,7 @@ test "records" {
     assert_eq!(records["actual"]["value"]["items"], json!([1, 2, 3]));
 }
 
+#[cfg(unix)]
 const LEAVES_OPEN: &str = r#"
 let w = unwrap(fs.watch("."))
 let kept = unwrap(proc.spawn(["sleep", "30"]))

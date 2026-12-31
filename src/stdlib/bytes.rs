@@ -537,11 +537,11 @@ pub fn decode(b: &[u8], encoding: &str, lossy: bool) -> Result<String, String> {
                     b.len()
                 ));
             }
-            let units = b.chunks_exact(2).map(|p| {
+            let units = b.as_chunks::<2>().0.iter().map(|&p| {
                 if le {
-                    u16::from_le_bytes([p[0], p[1]])
+                    u16::from_le_bytes(p)
                 } else {
-                    u16::from_be_bytes([p[0], p[1]])
+                    u16::from_be_bytes(p)
                 }
             });
             let mut out = String::with_capacity(b.len() / 2);

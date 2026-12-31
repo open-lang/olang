@@ -2319,7 +2319,7 @@ pub(crate) fn aggregate_column(
                 AggOp::Mean => Ok(Series::from_f64_options(
                     cnt.iter()
                         .zip(acc)
-                        .map(|(&c, a)| (c > 0).then(|| a as f64 / c as f64))
+                        .map(|(&c, a)| (c > 0).then_some(a as f64 / c as f64))
                         .collect(),
                 )),
                 AggOp::Min => Ok(Series::from_i64_options(
@@ -2362,7 +2362,7 @@ fn finish_f64(
         AggOp::Mean => Series::from_f64_options(
             cnt.iter()
                 .zip(acc)
-                .map(|(&c, a)| (c > 0).then(|| a / c as f64))
+                .map(|(&c, a)| (c > 0).then_some(a / c as f64))
                 .collect(),
         ),
         AggOp::Min => Series::from_f64_options(

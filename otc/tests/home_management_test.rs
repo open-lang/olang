@@ -134,6 +134,7 @@ fn clean_reclaims_cache_and_state_but_not_toolchains() {
     assert!(home.join("toolchains/0.79.0/bin/olang").exists());
 }
 
+#[cfg(unix)]
 #[test]
 fn toolchain_bookkeeping_lists_defaults_and_refuses_correctly() {
     let home = fake_home("toolchains");
@@ -181,8 +182,11 @@ fn toolchain_bookkeeping_lists_defaults_and_refuses_correctly() {
 fn fake_olang(path: &Path, version: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, format!("#!/bin/sh\necho olang {version}\n")).unwrap();
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
 }
 
 /// `otc toolchain list` (and a bare `otc toolchain`) shows every olang on

@@ -21,6 +21,9 @@
 //! caller. Handles are `Pty { id }` structs into a registry, as `proc`'s
 //! are. macOS and Linux; elsewhere `pty.spawn` answers an `Err`.
 
+// what only the Unix side below uses
+#![cfg_attr(not(unix), allow(dead_code, unused_imports))]
+
 use crate::ast::Value;
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;

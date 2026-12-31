@@ -122,6 +122,8 @@ pub fn make_executable(path: &Path) {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
+    #[cfg(not(unix))]
+    let _ = path;
 }
 
 /// Publish olang releases on the fake: `(version, date, prerelease)`

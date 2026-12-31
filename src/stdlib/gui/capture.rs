@@ -177,7 +177,10 @@ fn write_loop(
     // the movie, begun at the first frame (its size is the frame's)
     #[cfg(target_os = "macos")]
     let mut movie: Option<super::avf::MovieWriter> = None;
+    #[cfg(target_os = "macos")]
     let mut last_t: u64 = 0;
+    #[cfg(not(target_os = "macos"))]
+    let _ = &opts;
     let fail = |stats: &Stats, e: String| {
         *stats.failed.lock().unwrap_or_else(|e| e.into_inner()) = Some(e);
     };
@@ -334,8 +337,7 @@ fn write_loop(
             }
             Err(e) => {
                 // a full disk: said once, and nothing more is written
-                *stats.failed.lock().unwrap_or_else(|e| e.into_inner()) =
-                    Some(format!("a frame could not be written: {e}"));
+                fail(&stats, format!("a frame could not be written: {e}"));
                 while let Some((q, _)) = pending.pop_front() {
                     stats.in_flight.fetch_sub(1, Ordering::Relaxed);
                     q.buf.unmap();
@@ -358,10 +360,13 @@ pub fn png_rgb(w: u32, h: u32, row: usize, rgba: &[u8]) -> Vec<u8> {
     let mut cur = vec![0u8; line];
     for y in 0..h {
         let src = &rgba[y * row..y * row + w * 4];
-        for (d, s) in cur.chunks_exact_mut(3).zip(src.chunks_exact(4)) {
-            d[0] = s[0];
-            d[1] = s[1];
-            d[2] = s[2];
+        for (d, s) in cur
+            .as_chunks_mut::<3>()
+            .0
+            .iter_mut()
+            .zip(src.as_chunks::<4>().0)
+        {
+            d.copy_from_slice(&s[..3]);
         }
         raw.push(2u8);
         raw.extend(cur.iter().zip(prev.iter()).map(|(c, p)| c.wrapping_sub(*p)));

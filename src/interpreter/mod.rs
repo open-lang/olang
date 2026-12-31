@@ -7683,6 +7683,26 @@ fn tests_ran_once(module: &str, test: &str) -> bool {
         .unwrap_or(true)
 }
 
+/// A bridge interpreter's table of the program's functions: the VM's own
+/// table, shared as it is, with the names two definitions share left out
+/// by lookup. Removing them built every bridge a private copy of the
+/// table's nodes, 36.8 MB across an editor's bridges, one a spawned
+/// task's VM.
+#[derive(Clone)]
+struct BridgeFunctions {
+    functions: ImHashMap<String, Arc<Function>>,
+    ambiguous: Arc<std::collections::HashSet<String>>,
+}
+
+impl BridgeFunctions {
+    fn get(&self, name: &str) -> Option<&Arc<Function>> {
+        if self.ambiguous.contains(name) {
+            return None;
+        }
+        self.functions.get(name)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -7910,25 +7930,5 @@ mod tests {
         assert!(interpreter.would_create_circular_dependency("C", "A")); // Would create cycle
         assert!(interpreter.would_create_circular_dependency("C", "B")); // Would create cycle
         assert!(interpreter.would_create_circular_dependency("B", "A")); // Would create cycle
-    }
-}
-
-/// A bridge interpreter's table of the program's functions: the VM's own
-/// table, shared as it is, with the names two definitions share left out
-/// by lookup. Removing them built every bridge a private copy of the
-/// table's nodes, 36.8 MB across an editor's bridges, one a spawned
-/// task's VM.
-#[derive(Clone)]
-struct BridgeFunctions {
-    functions: ImHashMap<String, Arc<Function>>,
-    ambiguous: Arc<std::collections::HashSet<String>>,
-}
-
-impl BridgeFunctions {
-    fn get(&self, name: &str) -> Option<&Arc<Function>> {
-        if self.ambiguous.contains(name) {
-            return None;
-        }
-        self.functions.get(name)
     }
 }

@@ -4059,7 +4059,7 @@ pub extern "C" fn olr_host(program: extern "C" fn() -> i32) -> i32 {
         std::thread::Builder::new()
             .name("main".to_string())
             .stack_size(256 * 1024 * 1024)
-            .spawn(move || program())
+            .spawn(program)
             .expect("starting the program's thread")
     };
     #[cfg(feature = "whole-engine")]

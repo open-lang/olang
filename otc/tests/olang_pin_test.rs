@@ -168,6 +168,7 @@ fn a_pin_nothing_installed_satisfies_is_said_never_installed() {
     assert!(out.contains("no installed olang satisfies it"), "{out}");
 }
 
+#[cfg(unix)]
 #[test]
 fn a_local_build_is_linked_as_a_toolchain() {
     let home = scratch("link-home");

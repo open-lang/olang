@@ -2,6 +2,7 @@
 //! removed and renamed, a folder with a file inside, a burst of a
 //! thousand as one batch, ignored folders left out on the watching
 //! thread — through FSEvents on macOS.
+#![cfg(target_os = "macos")]
 
 use olang::{Interpreter, Parser, Value};
 use std::fs;
