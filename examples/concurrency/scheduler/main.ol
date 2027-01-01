@@ -16,12 +16,12 @@ for r in results {
 let slowest = col.max_by(results, (r) => r.ms)
 println(`slowest: ${slowest.name} at ${slowest.ms}ms (total wall time ~ this, not the sum)`)
 
-// ── Timeouts: give each fetch a 100ms budget ────────────────────────
+// ── Timeouts: give each fetch a 500ms budget ────────────────────────
 // The budget bounds how long we wait. A task that blows it keeps running.
-println("── with a 100ms timeout budget ──")
-for spec in [("fast", 40), ("slow", 250)] {
+println("── with a 500ms timeout budget ──")
+for spec in [("fast", 40), ("slow", 1500)] {
     let (name, latency) = spec
-    let outcome = with_timeout(name, latency, 100)
+    let outcome = with_timeout(name, latency, 500)
     let verdict = if outcome.name == "TIMEOUT" => "timed out (still running)" else => `ok (${outcome.ms}ms)`
     println("  " + str.pad_end(name, 6, " ") + verdict)
 }
